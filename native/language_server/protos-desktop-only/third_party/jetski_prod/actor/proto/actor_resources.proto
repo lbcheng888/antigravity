@@ -1,0 +1,19 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43e93e2 (va 0x1043e93e2, __TEXT.__rodata), descriptor length 332 B, sha256 407680443ad7c3f4
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package agency;
+
+import "google/api/inclusion.proto";
+
+option java_package = "com.google.learning.agents.agency.protocol";
+option features.field_presence = IMPLICIT;
+option features.enum_type = OPEN;
+option features.utf8_validation = NONE;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform";
+
+message ActorResources {
+  repeated string resource_paths = 1;
+}

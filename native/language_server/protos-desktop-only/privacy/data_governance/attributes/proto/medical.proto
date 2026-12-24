@@ -1,0 +1,146 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x453c4ab (va 0x10453c4ab, __TEXT.__rodata), descriptor length 4903 B, sha256 88afed2c4d96b2b2
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Medical {
+
+  message Sandbox {
+    Prefix prefix = 1 [deprecated = true, (unresolved_option_377079205) = "Use Shield sandbox (go/da-shield).", (unresolved_option_377276026) = 1];
+    Codename codename = 2 [deprecated = true, (unresolved_option_377079205) = "Use Shield sandbox (go/da-shield).", (unresolved_option_377276026) = 1];
+    DataType data_type = 3 [deprecated = true, (unresolved_option_377079205) = "Use Shield sandbox (go/da-shield).", (unresolved_option_377276026) = 1];
+    RiskLevel risk_level = 4 [deprecated = true];
+    SensitivityLevel sensitivity_level = 5 [deprecated = true, (unresolved_option_377079205) = "Use Shield sandbox (go/da-shield).", (unresolved_option_377276026) = 1];
+
+    enum DataType {
+      DATATYPE_UNKNOWN = 0;
+      DEID = 10 [(unresolved_option_204438976) = "DEID", (unresolved_option_321358229) = "go/health-information-governance-manual#bookmark=id.9rf947tlqiq"];
+      ID = 20 [(unresolved_option_204438976) = "ID", (unresolved_option_321358229) = "go/health-information-governance-manual#bookmark=id.80s6pfidl6ml"];
+    }
+
+    enum RiskLevel {
+      RISK_LEVEL_UNKNOWN = 0 [(unresolved_option_204438976) = "Unknown"];
+      L10_NON_SENSITIVE = 10 [(unresolved_option_204438976) = "Level 1"];
+      L20_PUBLIC_DEID_WITH_DAP = 20 [(unresolved_option_204438976) = "Level 2"];
+      L30_PRIVATE_DEID_SAMPLE = 30 [(unresolved_option_204438976) = "Level 3"];
+      L40_PRIVATE_DEID = 40 [(unresolved_option_204438976) = "Level 4"];
+      L50_PSEUDONYMOUS = 50 [(unresolved_option_204438976) = "Level 5"];
+      L60_PRIVATE_ID_RESEARCH = 60 [(unresolved_option_204438976) = "Level 6"];
+      L70_PRIVATE_ID_PRODUCTION = 70 [(unresolved_option_204438976) = "Level 7"];
+      L70_PLUS_USER_DATA = 80 [(unresolved_option_204438976) = "Level 7+"];
+    }
+
+    enum SensitivityLevel {
+      SENSITIVITY_LEVEL_UNKNOWN = 0 [(unresolved_option_204438976) = "Unknown"];
+      L100_NON_SENSITIVE = 100 [(unresolved_option_204438976) = "Level 1"];
+      L200_PUBLIC_DEID_WITH_DAP = 200 [(unresolved_option_204438976) = "Level 2"];
+      L300_PRIVATE_DEID_SAMPLE = 300 [(unresolved_option_204438976) = "Level 3"];
+      L400_PRIVATE_DEID_PUBLIC_PSEUDO = 400 [(unresolved_option_204438976) = "Level 4"];
+      L500_PRIVATE_ID_RESEARCH_PSEUDO = 500 [(unresolved_option_204438976) = "Level 5"];
+      L600_PRIVATE_ID_PRODUCTION = 600 [(unresolved_option_204438976) = "Level 6"];
+      L700_PRIVATE_USER_DATA = 700 [(unresolved_option_204438976) = "Level 7"];
+    }
+
+    enum Prefix {
+      PREFIX_UNKNOWN = 0 [(unresolved_option_204438976) = "Unknown"];
+      HEALTH_RESEARCH = 1 [(unresolved_option_204438976) = "Health Research"];
+      MEDICAL_RECORDS_PROD = 2 [(unresolved_option_204438976) = "Medical Records Prod"];
+      MI6 = 3 [(unresolved_option_204438976) = "MI6", (unresolved_option_321358229) = "go/medical-imaging"];
+      AUDIO_BIOMARKERS = 4 [(unresolved_option_204438976) = "Audio Biomarkers"];
+      HEALTH_SENSING = 5 [(unresolved_option_204438976) = "Health Sensing"];
+      MEDICAL_ENDOSCOPY = 6 [(unresolved_option_204438976) = "Medical Endoscopy"];
+      MEDICAL_IVF = 7 [(unresolved_option_204438976) = "Medical IVF"];
+      RAD_VALIDATION = 8 [(unresolved_option_204438976) = "RAD Validation"];
+      DMHR = 9 [(unresolved_option_204438976) = "DMHR"];
+      GENOMICS = 10 [(unresolved_option_204438976) = "Genomics"];
+      VICO = 11 [(unresolved_option_204438976) = "VICO"];
+      GAS = 12 [(unresolved_option_204438976) = "GAS", (unresolved_option_321358229) = "go/gas"];
+      G4C_AUDIO = 13 [(unresolved_option_204438976) = "G4C Audio", (unresolved_option_321358229) = "go/g4c"];
+      CONSUMER_HEALTH_RESEARCH = 14 [(unresolved_option_204438976) = "Consumer Health Research", (unresolved_option_321358229) = "go/consumer-health-research-team"];
+      MEDICAL_RECORDS = 15 [(unresolved_option_204438976) = "Medical Records", (unresolved_option_321358229) = "go/g4c"];
+      CHR_ARDS = 16 [(unresolved_option_204438976) = "Consumer Health Research ARDS", (unresolved_option_321358229) = "go/research-ards-design"];
+    }
+
+    enum Codename {
+      CODENAME_UNKNOWN = 0 [(unresolved_option_204438976) = "Unknown"];
+      ANDROMEDA = 1 [(unresolved_option_204438976) = "Andromeda"];
+      BONN = 2 [(unresolved_option_204438976) = "Bonn"];
+      CALLISTO = 3 [(unresolved_option_204438976) = "Callisto"];
+      CARME = 4 [(unresolved_option_204438976) = "Carme"];
+      CENTAURI = 5 [(unresolved_option_204438976) = "Centauri"];
+      CHBMIT = 6 [(unresolved_option_204438976) = "CHBMIT"];
+      CTU_UHB_CTGDB = 7 [(unresolved_option_204438976) = "CTU UHB CTGBF"];
+      DIONE = 8 [(unresolved_option_204438976) = "Dione"];
+      DRACONIS = 9 [(unresolved_option_204438976) = "Draconis"];
+      ELARA = 10 [(unresolved_option_204438976) = "Elara"];
+      ENDOSCOPY = 11 [(unresolved_option_204438976) = "Endoscopy"];
+      ERSA = 12 [(unresolved_option_204438976) = "Ersa"];
+      EUROPA = 13 [(unresolved_option_204438976) = "Europa"];
+      GALLIFREY = 14 [(unresolved_option_204438976) = "Gallifrey"];
+      GANYMEDE = 15 [(unresolved_option_204438976) = "Ganymede"];
+      GOOGLERSKINDRIVE = 16 [(unresolved_option_204438976) = "GOOGLERSKINDRIVE"];
+      GREIP = 17 [(unresolved_option_204438976) = "Greip"];
+      HELIOS = 18 [(unresolved_option_204438976) = "Helios"];
+      HIPPO = 19 [(unresolved_option_204438976) = "Hippo"];
+      I2B2 = 20 [(unresolved_option_204438976) = "I2B2"];
+      JANUS = 21 [(unresolved_option_204438976) = "Janus"];
+      JUGGLE = 22 [(unresolved_option_204438976) = "Juggle"];
+      JUPITER = 23 [(unresolved_option_204438976) = "Jupiter"];
+      KARI = 24 [(unresolved_option_204438976) = "Kari"];
+      LOCUST = 25 [(unresolved_option_204438976) = "Locust"];
+      LUSITANIA = 26 [(unresolved_option_204438976) = "Lusitania"];
+      MARS = 27 [(unresolved_option_204438976) = "Mars"];
+      MEDLINE = 28 [(unresolved_option_204438976) = "Medline"];
+      MEDOCR = 29 [(unresolved_option_204438976) = "Medcor"];
+      MERCURY = 30 [(unresolved_option_204438976) = "Mercury"];
+      MI6_DERM = 31 [(unresolved_option_204438976) = "MI6 Derm"];
+      MI6_RADIOLOGY = 32 [(unresolved_option_204438976) = "MI6 Radiology"];
+      MI6_RADIOLOGY_COLLABORATORS = 33 [(unresolved_option_204438976) = "MI6 Radiology Collaborators"];
+      MI6_RADIOLOGY_MAMMO = 34 [(unresolved_option_204438976) = "MI6 Radiology Mammo"];
+      MI6_RETINA = 35 [(unresolved_option_204438976) = "MI6 Retina"];
+      MI6_SMILY = 36 [(unresolved_option_204438976) = "MI6 Smily"];
+      MIMIC3 = 37 [(unresolved_option_204438976) = "MIMIC3"];
+      MIMIC3_CALLISTO = 38 [(unresolved_option_204438976) = "MIMIC3 Callisto"];
+      MIMIC3_WAVEFORM = 39 [(unresolved_option_204438976) = "MIMIC3 Waveform"];
+      MIMIC4 = 40 [(unresolved_option_204438976) = "MIMIC4"];
+      NDAR = 41 [(unresolved_option_204438976) = "NDAR"];
+      NEPTUNE = 42 [(unresolved_option_204438976) = "Neptune"];
+      OCTANE_MOORFIELDS = 43 [(unresolved_option_204438976) = "Octane Moorfields"];
+      POLARIS = 44 [(unresolved_option_204438976) = "Polaris"];
+      RADICAL_UCLH = 45 [(unresolved_option_204438976) = "Radical UCLH"];
+      SHHS = 47 [(unresolved_option_204438976) = "SHHS"];
+      SPIRO = 48 [(unresolved_option_204438976) = "Spiro"];
+      SURTUR = 49 [(unresolved_option_204438976) = "Surtur"];
+      TELESTO = 50 [(unresolved_option_204438976) = "Telesto"];
+      TEMPLEF = 51 [(unresolved_option_204438976) = "Templef"];
+      TEST = 52 [(unresolved_option_204438976) = "Test"];
+      TITAN = 53 [(unresolved_option_204438976) = "Titan"];
+      TYCHO = 54 [(unresolved_option_204438976) = "Tycho"];
+      UK_BIOBANK_WF = 55 [(unresolved_option_204438976) = "UK Biobank WF"];
+      URANUS = 56 [(unresolved_option_204438976) = "Uranus"];
+      VENUS = 57 [(unresolved_option_204438976) = "Venus"];
+      VIVO = 58 [(unresolved_option_204438976) = "Vivo"];
+      VULCAN = 59 [(unresolved_option_204438976) = "Vulcan"];
+      WAVEFORMS = 60 [(unresolved_option_204438976) = "Waveforms"];
+      WOLF = 61 [(unresolved_option_204438976) = "Wolf"];
+      YMIR = 62 [(unresolved_option_204438976) = "YMIR"];
+      TASSEO = 63 [(unresolved_option_204438976) = "Tasseo"];
+      BIDMC = 64 [(unresolved_option_204438976) = "BIDMC"];
+      SNOWBOURN = 65 [(unresolved_option_204438976) = "SNOWBOURN", (unresolved_option_204438977) = "snowburn", (unresolved_option_321358229) = "go/snowbourn"];
+    }
+  }
+
+  message Data {
+    Sandbox sandbox = 1 [deprecated = true, (unresolved_option_377079205) = "Use Shield sandbox (go/da-shield)."];
+  }
+}

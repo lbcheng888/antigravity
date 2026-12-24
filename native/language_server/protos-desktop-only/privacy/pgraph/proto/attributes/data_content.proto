@@ -1,0 +1,19 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43e952e (va 0x1043e952e, __TEXT.__rodata), descriptor length 332 B, sha256 0d98c7e7a0987d3c
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package pgraph.attributes;
+
+import "google/api/inclusion.proto";
+
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nBproto_file:security/context/proto/policy/rpc_security_policy.proto\n\034package:google/cloud/datahub";
+
+enum DataContent {
+  DATA_CONTENT_UNDEFINED = 0;
+  DATA_CONTENT_YES = 1;
+  DATA_CONTENT_NO = 2;
+  DATA_CONTENT_UNKNOWN = 3;
+}

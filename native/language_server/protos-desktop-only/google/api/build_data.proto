@@ -1,0 +1,31 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4416bcf (va 0x104416bcf, __TEXT.__rodata), descriptor length 684 B, sha256 526b7b1e7c19928b
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "BuildDataProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option csharp_namespace = "Google.Api";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+message ConfigGeneratorBuildData {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  optional int64 changelist = 1 [(unresolved_option_40075780) = 1500];
+  protobuf.Timestamp invocation_time = 2 [(unresolved_option_40075780) = 2100];
+}
+
+message BuildData {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  ConfigGeneratorBuildData config_generator = 1;
+}

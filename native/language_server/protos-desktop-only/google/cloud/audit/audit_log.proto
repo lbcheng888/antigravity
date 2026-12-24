@@ -1,0 +1,191 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45a86d5 (va 0x1045a86d5, __TEXT.__rodata), descriptor length 7400 B, sha256 07f7fd2d394de99f
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.cloud.audit;
+
+import public "google/cloud/audit/policy_violation_info.proto";
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/cloud/audit/authorization_logging_options.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/rpc/context/attribute_context.proto";
+import "google/rpc/status.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.cloud.audit";
+option java_outer_classname = "AuditLogProto";
+option java_multiple_files = true;
+option cc_enable_arenas = true;
+option (unresolved_option_525000017) = "\n\003all";
+
+message AuditLog {
+  reserved 1, 5, 6, 10, 13, 14;
+  string api_version_identifier = 27;
+  string service_name = 7;
+  string method_name = 8;
+  string resource_name = 11;
+  ResourceLocation resource_location = 20;
+  protobuf.Struct resource_original_state = 19;
+  int64 num_response_items = 12;
+  rpc.Status status = 2;
+  AuthenticationInfo authentication_info = 3;
+  repeated AuthorizationInfo authorization_info = 9;
+  PolicyViolationInfo policy_violation_info = 25;
+  repeated PolicyViolationInfo policy_violations = 26 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  RequestMetadata request_metadata = 4;
+  protobuf.Struct request = 16;
+  protobuf.Struct response = 17;
+  protobuf.Struct metadata = 18;
+  protobuf.Any service_data = 15 [deprecated = true];
+  bytes audit_loggable_mint = 21 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bytes loggable_ubermint = 24 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bytes audit_loggable_service_control_token = 22 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated Redaction redactions = 23 [(unresolved_option_72295727) = "\022\"TRUSTED_TESTER_AUDIT_LOG_REDACTION"];
+  CallerAgent caller_agent = 28;
+}
+
+message AuthenticationInfo {
+  string principal_email = 1 [(unresolved_option_40075780) = 1106];
+  int64 principal = 3 [(unresolved_option_40075780) = 1105, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string authority_selector = 2;
+  protobuf.Struct third_party_principal = 4;
+  string service_account_key_name = 5;
+  repeated ServiceAccountDelegationInfo service_account_delegation_info = 6;
+  string service_account_delegation_session_id = 7 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string principal_subject = 8 [(unresolved_option_40075780) = 1100];
+  ServiceDelegationHistory service_delegation_history = 9;
+  protobuf.Struct loggable_short_lived_credential = 10;
+  ShortTermCredential short_term_credential = 12 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  OAuthInfo oauth_info = 11;
+}
+
+message AuthorizationInfo {
+  string resource = 1;
+  string permission = 2;
+  optional bool granted = 3;
+  AuthorizationLoggingOptions authorization_logging_options = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  rpc.context.AttributeContext.Resource resource_attributes = 5;
+  bytes admin_access_control_authorization_info = 6 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  PermissionType permission_type = 7;
+  optional bool direct_auth = 8 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional string impersonation_peer_borg_role = 9 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  PrivilegedAccessManagerMetadata privileged_access_manager_metadata = 10 [(unresolved_option_1052) = "\003"];
+
+  enum PermissionType {
+    PERMISSION_TYPE_UNSPECIFIED = 0;
+    ADMIN_READ = 1;
+    ADMIN_WRITE = 2;
+    DATA_READ = 3;
+    DATA_WRITE = 4;
+  }
+
+  message PrivilegedAccessManagerMetadata {
+    repeated AuditPamBindingId pam_binding_ids = 1 [(unresolved_option_1052) = "\003"];
+  }
+}
+
+message RequestMetadata {
+  string caller_ip = 1 [(unresolved_option_40075780) = 1301];
+  string caller_supplied_user_agent = 2;
+  string caller_network = 3;
+  string caller_location = 9 [(unresolved_option_40075780) = 1700, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string caller_region_code = 10 [(unresolved_option_40075780) = 1700, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string caller_internal_gce_vnid = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string caller_gce_network_project_number = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool caller_is_gce_client = 6 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  rpc.context.AttributeContext.Request request_attributes = 7;
+  rpc.context.AttributeContext.Peer destination_attributes = 8;
+}
+
+message ResourceLocation {
+  repeated string current_locations = 1;
+  repeated string original_locations = 2;
+}
+
+message ServiceAccountDelegationInfo {
+  string principal_subject = 3;
+  oneof Authority {
+    FirstPartyPrincipal first_party_principal = 1;
+    ThirdPartyPrincipal third_party_principal = 2;
+  }
+
+  message FirstPartyPrincipal {
+    string principal_email = 1;
+    protobuf.Struct service_metadata = 2;
+  }
+
+  message ThirdPartyPrincipal {
+    protobuf.Struct third_party_claims = 1;
+  }
+}
+
+message ShortTermCredential {
+  oneof short_lived_token {
+    OauthToken oauth_token = 1 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    SignedJwt signed_jwt = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+}
+
+message OauthToken {
+  string token_prefix = 1 [(unresolved_option_40075780) = 1100, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message SignedJwt {
+  string subject = 1 [(unresolved_option_40075780) = 1100, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string scope = 2 [(unresolved_option_40075780) = 1906, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string issuer = 3 [(unresolved_option_40075780) = 1100, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  protobuf.Timestamp expire_time = 4 [(unresolved_option_40075780) = 2100, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message OAuthInfo {
+  string oauth_client_id = 1 [(unresolved_option_40075780) = 1500];
+}
+
+message ServiceDelegationHistory {
+  string original_principal = 1 [(unresolved_option_40075780) = 1100];
+  repeated ServiceMetadata service_metadata = 2;
+
+  message ServiceMetadata {
+    optional string principal_subject = 1 [(unresolved_option_40075780) = 1100];
+    optional string service_domain = 2 [(unresolved_option_40075780) = 999];
+    protobuf.Struct job_metadata = 3;
+  }
+}
+
+message Redaction {
+  option (unresolved_option_72295727) = "\022\"TRUSTED_TESTER_AUDIT_LOG_REDACTION";
+  RedactionType type = 1;
+  string field = 2;
+  string reason = 3;
+
+  enum RedactionType {
+    REDACTION_TYPE_UNSPECIFIED = 0;
+    CLEARED = 1;
+    REPLACED = 2;
+    FAILED_TO_PROVIDE = 3;
+    NOT_REQUIRED = 4;
+    PARTIAL = 5;
+  }
+}
+
+message AuditPamBindingId {
+  string container = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+  string grant_uuid = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+}
+
+message CallerAgent {
+  AuthorityType authority = 1 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string id = 2 [(unresolved_option_40075780) = 1100, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum AuthorityType {
+    AUTHORITY_TYPE_UNSPECIFIED = 0;
+    SELF = 1;
+    ON_BEHALF_OF = 2;
+  }
+}

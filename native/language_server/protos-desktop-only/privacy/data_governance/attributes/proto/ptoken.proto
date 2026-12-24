@@ -1,0 +1,47 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44dfdb4 (va 0x1044dfdb4, __TEXT.__rodata), descriptor length 3211 B, sha256 e57b22ed02a794f7
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/pattributes/public/proto/p18e_controls.proto";
+import "privacy/ptoken/public/core/logical_policy.proto";
+import "privacy/ptoken/public/core/ptoken_type.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_outer_classname = "PTokenProtoFile";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message PToken {
+
+  message Data {
+    optional bool contains_only_ptokens = 1 [(unresolved_option_233938569) = "ContainsOnlyPtokens", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#contains_only_ptokens"];
+  }
+
+  message Storage {
+    optional string extraction_spec = 1 [(unresolved_option_233938569) = "pToken Extraction Spec", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#extraction_spec"];
+    repeated ptoken.PTokenType.Enum types = 2 [packed = true, (unresolved_option_233938569) = "pToken Types", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#types"];
+    optional RowLevelProductProvenance row_level_product_provenance = 3 [(unresolved_option_233938569) = "Presence of row level product provenance in pTokens", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#row_level_product_provenance"];
+    optional bool personal_intelligence_data_sharing_contains_data_in_scope = 4 [(unresolved_option_233938569) = "Personal Intelligence Data Sharing Scope", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#personal_intelligence_data_sharing_contains_data_in_scope"];
+    optional pattributes.P18eControls.Signals p18e_enforcement_level = 5 [(unresolved_option_233938569) = "Policy p18e enforcement level", (unresolved_option_233938575) = "Controls for personal intelligence data proliferation enforcement.", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#p18e_enforcement_level"];
+
+    enum RowLevelProductProvenance {
+      PROVENANCE_IN_PTOKENS_UNSPECIFIED = 0;
+      PROVENANCE_AVAILABLE_IN_PTOKENS = 1 [(unresolved_option_204438976) = "Product provenance available in pTokens", (unresolved_option_204438977) = "At least some rows contain pTokens with full product provenance."];
+      PROVENANCE_MISSING_IN_PTOKENS = 2 [(unresolved_option_204438976) = "Product provenance not available in pTokens", (unresolved_option_204438977) = "No rows of this dataset contain pTokens with full product provenance."];
+    }
+  }
+
+  message Process {
+    repeated ptoken.LogicalPolicy.Enum request_policy_enforcement = 1 [packed = true, (unresolved_option_233938569) = "Request policy enforcement", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#request_policy_enforcement"];
+    repeated ptoken.LogicalPolicy.Enum request_policy_global_rampup = 2 [packed = true, (unresolved_option_233938569) = "Request policy global rampup opt-in", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#request_policy_enforcement"];
+    repeated ptoken.LogicalPolicy.Enum request_policy_enforcement_optout = 3 [packed = true, (unresolved_option_233938569) = "Request policy enforcement opt-out", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#request_policy_enforcement"];
+    repeated ptoken.LogicalPolicy.Enum request_policy_enforcement_optout_from_filtering = 4 [packed = true, (unresolved_option_233938569) = "Request policy enforcement opt-out from filtering", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#request_policy_enforcement"];
+    repeated ptoken.LogicalPolicy.Enum request_policy_enforcement_discovery_opt_in = 5 [packed = true, (unresolved_option_233938569) = "Request policy enforcement opt-in for discovery", (unresolved_option_321231810) = "go/dg-classification:custom-ptoken#request_policy_enforcement"];
+  }
+}

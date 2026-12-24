@@ -1,0 +1,39 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4457aea (va 0x104457aea, __TEXT.__rodata), descriptor length 1309 B, sha256 d746eff7b2361c5a
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Location {
+  reserved 3;
+  string cluster = 1 [deprecated = true, (unresolved_option_377276026) = 1];
+  string iso3166_region = 2 [deprecated = true, (unresolved_option_377276026) = 1];
+  string cloud_region = 4 [deprecated = true, (unresolved_option_377276026) = 1];
+  string cloud_zone = 5 [deprecated = true, (unresolved_option_377276026) = 1];
+}
+
+message EncryptionProperties {
+  EncryptionStatus status = 1;
+  repeated CryptographicKeyStatus cryptographic_key_status = 2 [(unresolved_option_233938569) = "Cryptographic Key Status", (unresolved_option_233938575) = "The status of the cryptographic key used for data encryption."];
+
+  enum EncryptionStatus {
+    ENCRYPTION_STATUS_UNSPECIFIED = 0;
+    NOT_ENCRYPTED = 1 [(unresolved_option_204438976) = "Not Encrypted"];
+    PARTIALLY_ENCRYPTED = 2 [(unresolved_option_204438976) = "Partially Encrypted"];
+    ENCRYPTED = 3 [(unresolved_option_204438976) = "Encrypted"];
+  }
+
+  enum CryptographicKeyStatus {
+    CRYPTOGRAPHIC_KEY_STATUS_UNSPECIFIED = 0;
+    CRYPTOGRAPHIC_KEY_STATUS_INACCESSIBLE_TO_GOOGLERS = 1 [(unresolved_option_204438976) = "Cryptographic Key Inaccessible to Googlers", (unresolved_option_204438977) = "The cryptographic key used for data encryption is not accessible by Googlers."];
+  }
+}

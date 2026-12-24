@@ -1,0 +1,18 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4402c4a (va 0x104402c4a, __TEXT.__rodata), descriptor length 513 B, sha256 acebb543710e98de
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/data_residency_location_restriction.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message IntendedDataResidencyLocations {
+  repeated DataResidencyLocationRestriction location_restrictions = 1;
+}

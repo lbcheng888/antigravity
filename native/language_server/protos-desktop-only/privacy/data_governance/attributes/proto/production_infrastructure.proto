@@ -1,0 +1,34 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44bbb60 (va 0x1044bbb60, __TEXT.__rodata), descriptor length 2756 B, sha256 8bedbf14679985dd
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "net/proto2/proto/descriptor.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/data_governance/attributes/proto/production_impact.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message ProductionInfrastructure {
+  Environment environment = 1 [(unresolved_option_233938569) = "Environment", (unresolved_option_233938575) = "Indicates whether an object is PROD or NONPROD.", (unresolved_option_321231810) = "go/production-annotations#environment"];
+  repeated int64 impacted_team_product_id = 2 [(unresolved_option_233938569) = "Impacted Team Graph Node IDs", (unresolved_option_233938575) = "Team Graph Team ID(s) that the annotated GUri is an infrastructure component of.", (unresolved_option_321231810) = "go/production-annotations#impacted_team_product_id"];
+  ProductionImpact reason = 3 [(unresolved_option_233938569) = "Impact / Reason", (unresolved_option_233938575) = "Worst case production impact of access to the GUri.", (unresolved_option_321231810) = "go/production-annotations#reason"];
+  bool grants_read_access_only = 4 [(unresolved_option_233938569) = "Grants read access only", (unresolved_option_233938575) = "Indicates whether access to this object or its associated objects would only provide read capabilities to the production service.", (unresolved_option_321231810) = "go/production-annotations#grants_read_access_only"];
+  bool grants_access_to_mpa_protected_endpoint_only = 5 [(unresolved_option_233938569) = "Grants access to MPA protected endpoint only", (unresolved_option_233938575) = "Indicates whether access to this object or its associated objects would only provide access to an endpoint which is already protected with MPA.", (unresolved_option_321231810) = "go/production-annotations#grants_access_to_mpa_protected_endpoint_only"];
+  bool blast_radius_contained = 6 [(unresolved_option_233938569) = "Blast radius contained", (unresolved_option_233938575) = "Indicates whether compromise of this object can lead to reasonably contained issues.", (unresolved_option_321231810) = "go/production-annotations#blast_radius_contained"];
+  bool grants_innocuous_write_access_only = 7 [deprecated = true, (unresolved_option_233938569) = "Grants innocuous write access only", (unresolved_option_233938575) = "Indicates whether access to this object or its associated objects would only provide innocuous write capabilities to the production service.", (unresolved_option_321231810) = "go/production-annotations#grants_innocuous_write_access_only", (unresolved_option_377276026) = 1];
+
+  enum Environment {
+    option (unresolved_option_306455367) = "Indicates whether an object is PROD or NONPROD.";
+    option (unresolved_option_321189327) = "go/production-annotations#environment";
+    ENVIRONMENT_UNDEFINED = 0;
+    PROD = 1 [(unresolved_option_204438976) = "Prod", (unresolved_option_204438977) = "Deployment environment where software components perform their intended uses by end users.", (unresolved_option_321358229) = "go/production-infrastructure-proto"];
+    NONPROD = 2 [(unresolved_option_204438976) = "NonProd", (unresolved_option_204438977) = "Any environment that is not Prod.", (unresolved_option_321358229) = "go/production-infrastructure-proto"];
+  }
+}

@@ -1,0 +1,226 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4590435 (va 0x104590435, __TEXT.__rodata), descriptor length 6778 B, sha256 9b20b960c6a6feac
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "UrlMapProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+message UrlMap {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string name = 1;
+  string description = 2;
+  GfeTarget default_backend = 3;
+  repeated UrlMapRule rules = 4;
+  HttpFrontendOptions http_config = 5;
+  RLSTarget rls = 6 [deprecated = true];
+
+  message UrlMapRule {
+    reserved 4;
+    string selector = 1;
+    oneof specifier {
+      GfeTarget backend = 2;
+      LegacyGfeService legacy_gfe_service = 6;
+      EasyApisRoutingConfig easyapis_routing_config = 8;
+      RLSTarget rls = 9;
+      ScottyTarget scotty = 10;
+      TrafficMoverTarget traffic_mover = 13;
+    }
+    repeated string example_paths = 3;
+    repeated string path_regex = 5;
+    repeated string path_exact = 11;
+    repeated string path_prefix = 12;
+    repeated Header headers = 14;
+    string grpc_location = 7;
+
+    message Header {
+      string key = 1;
+      string value = 2;
+    }
+  }
+}
+
+message BackendOptions {
+  string healthz_string = 1;
+  MaxConnections max_connections = 2;
+  BackendResponsiveness backend_responsiveness = 3;
+  BackendPickingAlgorithm backend_picking_algorithm = 4;
+  ShuffleShardingOption shuffle_sharding_option = 6;
+  StickinessOption stickiness_option = 5;
+
+  enum MaxConnections {
+    MAX_CONNECTIONS_DEFAULT = 0;
+    MAX_CONNECTIONS_LOW = 1;
+    MAX_CONNECTIONS_MEDIUM = 2;
+    MAX_CONNECTIONS_HIGH = 3;
+  }
+
+  enum BackendResponsiveness {
+    BACKEND_RESPONSIVENESS_DEFAULT = 0;
+    BACKEND_RESPONSIVENESS_FAST = 1;
+    BACKEND_RESPONSIVENESS_MEDIUM = 2;
+    BACKEND_RESPONSIVENESS_SLOW = 3;
+  }
+
+  enum BackendPickingAlgorithm {
+    reserved 3;
+    PICKING_ALGORITHM_DEFAULT = 0;
+    PICKING_ALGORITHM_WEIGHTED_ROUND_ROBIN = 1;
+    PICKING_ALGORITHM_LEAST_LOADED = 2;
+    PICKING_ALGORITHM_SHUFFLE_SHARDING = 4;
+  }
+
+  enum StickinessOption {
+    STICKINESS_NONE = 0;
+    STICKINESS_SOFT_CLIENT_IP_PORT = 1;
+    STICKINESS_HARD_TASK_LEVEL = 10;
+  }
+
+  message ShuffleShardingOption {
+    optional int32 shard_size = 1;
+    string key_builder = 2;
+  }
+}
+
+message GfeTarget {
+  string target = 1;
+  string cloudpath_target = 4;
+  BackendOptions backend_options = 2;
+  string traffic_mover_id = 3 [(unresolved_option_40075780) = 999];
+}
+
+message LegacyGfeService {
+  string service = 1;
+}
+
+message EasyApisRoutingConfig {
+  string backend_target_template = 1;
+  repeated string locations = 2;
+  string traffic_mover_id = 3 [(unresolved_option_40075780) = 999];
+}
+
+message HttpFrontendOptions {
+  QosClass qos_class = 1;
+  GrpcMode grpc_mode = 2;
+  RequestSize request_size = 3;
+  int32 cache_hit_log_fallthrough_denom = 4;
+  string dos_service = 5;
+  bool block_in_embargoed_countries = 6;
+  bool block_geographically_for_enterprise_management = 11;
+  bool allow_internal_redirects = 7;
+  string cookie_policy = 8;
+  bool allow_websocket_upgrade = 9;
+  ResponseEncoding response_encoding = 10;
+  TcpKeepalive tcp_keepalive = 12;
+
+  enum QosClass {
+    QOS_CLASS_DEFAULT = 0;
+    QOS_CLASS_AF2 = 4;
+    QOS_CLASS_AF3 = 5;
+    QOS_CLASS_AF4 = 6;
+  }
+
+  enum GrpcMode {
+    GRPC_DEFAULT = 0;
+    GRPC_DISABLED = 1;
+    GRPC_ENABLED_SIMPLE = 2;
+    GRPC_ENABLED_WITH_BACKEND_GRPC = 3;
+  }
+
+  enum RequestSize {
+    REQUEST_SIZE_DEFAULT = 0;
+    REQUEST_SIZE_LOW = 1;
+    REQUEST_SIZE_MEDIUM = 2;
+    REQUEST_SIZE_HIGH = 3;
+  }
+
+  enum ResponseEncoding {
+    RESPONSE_ENCODING_DEFAULT = 0;
+    RESPONSE_ENCODING_SMART_GZIP = 1;
+    RESPONSE_ENCODING_ORIGINAL = 2;
+  }
+
+  enum TcpKeepalive {
+    TCP_KEEPALIVE_DEFAULT = 0;
+    TCP_KEEPALIVE_DISABLED = 1;
+    TCP_KEEPALIVE_FAST = 2;
+  }
+}
+
+message ScottyTarget {
+  string target = 1 [(unresolved_option_40075780) = 999];
+  string universe = 2 [(unresolved_option_40075780) = 999];
+  string location = 3 [(unresolved_option_40075780) = 999];
+  string partition = 4 [(unresolved_option_40075780) = 999];
+  string sub_partition = 5 [(unresolved_option_40075780) = 999];
+  string customer = 6 [(unresolved_option_40075780) = 999];
+  BackendOptions backend_options = 7;
+  string traffic_mover_id = 8 [(unresolved_option_40075780) = 999];
+}
+
+message RLSTarget {
+  repeated HttpKeyBuilder http_keybuilders = 1;
+  repeated GrpcKeyBuilder grpc_keybuilders = 2;
+  string lookup_service = 3;
+  string namespace = 4;
+  repeated string valid_lb_services = 5;
+  string default_lb_service = 6;
+  BackendOptions backend_options = 7;
+  string traffic_mover_id = 8 [(unresolved_option_40075780) = 999];
+}
+
+message TrafficMoverTarget {
+  string original_backend_traffic_mover_id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  string alternative_backend_traffic_mover_id = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  oneof migration_config {
+    float traffic_fraction = 3 [(unresolved_option_1052) = "\002"];
+    bool cleanup_phase = 4 [(unresolved_option_1052) = "\002"];
+  }
+  string force_alternative_service_if_header_present = 5 [(unresolved_option_1052) = "\001"];
+  string force_original_service_if_header_present = 6 [(unresolved_option_1052) = "\001"];
+  string force_original_service_if_header_not_present = 7 [(unresolved_option_1052) = "\001"];
+}
+
+message HttpKeyBuilder {
+  repeated string host_patterns = 1;
+  repeated string path_patterns = 2;
+  repeated NameMatcher query_parameters = 3;
+  repeated NameMatcher headers = 4;
+  map<string, string> constant_keys = 5;
+}
+
+message NameMatcher {
+  string key = 1;
+  repeated string names = 2;
+  bool required_match = 3;
+}
+
+message GrpcKeyBuilder {
+  repeated Name names = 1;
+  ExtraKeys extra_keys = 3;
+  repeated NameMatcher headers = 2;
+  map<string, string> constant_keys = 4;
+
+  message Name {
+    string service = 1;
+    string method = 2;
+  }
+
+  message ExtraKeys {
+    string host = 1;
+    string service = 2;
+    string method = 3;
+  }
+}

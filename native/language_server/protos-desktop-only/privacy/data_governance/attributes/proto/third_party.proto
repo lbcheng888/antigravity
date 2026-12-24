@@ -1,0 +1,36 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4477550 (va 0x104477550, __TEXT.__rodata), descriptor length 1739 B, sha256 7060b3c1bf8e0fb7
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message ThirdParty {
+  Data data = 1;
+
+  message Data {
+    repeated ThirdPartyDataCategory data_category = 1 [(unresolved_option_233938569) = "", (unresolved_option_233938575) = ""];
+    LicenseInfo license_info = 2;
+    classification.Category.HasCategory allowed_for_commercial_use = 3 [(unresolved_option_233938569) = "DataEligibleForCommercial", (unresolved_option_233938575) = "Data which is allowed to be used in commercial products"];
+    classification.Category.HasCategory allowed_for_ml = 4 [(unresolved_option_233938569) = "DataEligibleForML", (unresolved_option_233938575) = "Data which allows to be used in ML-related products"];
+
+    enum ThirdPartyDataCategory {
+      DATA_CATEGORY_UNSPECIFIED = 0;
+      DATA_CATEGORY_OPEN_SOURCE_LICENSE = 1 [(unresolved_option_204438976) = "Open Source Data", (unresolved_option_204438977) = "Data comes with the open source license."];
+      DATA_CATEGORY_PUBLIC_CUSTOM_LICENSE = 2 [(unresolved_option_204438976) = "Custom License Data", (unresolved_option_204438977) = "Data comes with the custom data use license or term."];
+      DATA_CATEGORY_PRIVATE_CONTRACT = 3 [(unresolved_option_204438976) = "Commercial Licensed Data", (unresolved_option_204438977) = "Data comes with the commerical data license or contract."];
+    }
+
+    message LicenseInfo {
+      string expire_date_time = 1 [(unresolved_option_233938569) = "license_expire_date_time", (unresolved_option_233938575) = "The license or contract expiration date time. Typically it's used for the private license or contract. \"YYYY-MM-DDTHH:MM:SS\" in America/Los_Angeles"];
+    }
+  }
+}

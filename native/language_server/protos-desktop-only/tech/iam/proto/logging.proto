@@ -1,0 +1,37 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x440f44d (va 0x10440f44d, __TEXT.__rodata), descriptor length 616 B, sha256 63bf78d7b0886f98
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package tech.iam;
+
+import "net/proto2/proto/descriptor.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option (unresolved_option_71304954) = "latest";
+
+message FieldLogOption {
+  HandleOption handle_option = 1;
+  string type_url = 2;
+
+  enum HandleOption {
+    NORMAL = 0;
+    NOT_LOGGED = 1;
+    SPECIAL_HANDLING = 2;
+    IGNORE_MISSING_DST_FIELDS = 3;
+    UNPACK_ANY = 4;
+  }
+}
+
+message MethodLogOption {
+  bool logged = 1;
+}
+
+extend proto2.FieldOptions {
+  FieldLogOption log_option = 139642647;
+}
+
+extend proto2.MethodOptions {
+  MethodLogOption method_log_option = 139642647;
+}

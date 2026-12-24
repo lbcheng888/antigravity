@@ -1,0 +1,153 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x461691e (va 0x10461691e, __TEXT.__rodata), descriptor length 12408 B, sha256 79fc9b9b22d784e7
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "google/protobuf/duration.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message DataIntegrity {
+  int64 contact_team_id = 1 [(unresolved_option_233938569) = "Contact Team ID", (unresolved_option_233938575) = "Team that is responsible for the data integrity of the dataset.", (unresolved_option_321231810) = "go/da-data-integrity#contact_team_id"];
+  int64 plan_id = 2 [(unresolved_option_233938569) = "DI Plan ID", (unresolved_option_233938575) = "The ID of the pre-defined plan for Data Integrity.", (unresolved_option_321231810) = "go/da-data-integrity#plan_id"];
+  SourceOfTruth source_of_truth = 3 [(unresolved_option_233938569) = "Source of truth", (unresolved_option_233938575) = "Whether the matching dataset can be derived or regenerated completely.", (unresolved_option_321231810) = "go/da-data-integrity#source_of_truth"];
+  BusinessImportance business_importance = 4 [(unresolved_option_233938569) = "Business Importance", (unresolved_option_233938575) = "How important is the type of data to Alphabet business.", (unresolved_option_321231810) = "go/da-data-integrity#business_importance"];
+  DataIntegrityRing data_integrity_ring = 7 [(unresolved_option_233938569) = "Data Integrity Ring", (unresolved_option_233938575) = "The data integrity ring for this data (go/di-ring-classification)", (unresolved_option_321231810) = "go/di-ring-classification"];
+  repeated RecoveryObjectiveSet recovery_objective_set = 6 [(unresolved_option_233938569) = "Recovery Objective Set", (unresolved_option_233938575) = "Defines the relevant data recovery objectives, optionally associated with a particular recovery scenario.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set"];
+  Custom custom = 5;
+
+  enum SourceOfTruth {
+    UNDEFINED_SOURCE_OF_TRUTH = 0;
+    SOURCE_OF_TRUTH_YES = 1 [(unresolved_option_204438976) = "Yes", (unresolved_option_204438977) = "The dataset is the source of truth.", (unresolved_option_321358229) = "go/da-data-integrity#source_of_truth.SOURCE_OF_TRUTH_YES"];
+    SOURCE_OF_TRUTH_NO = 2 [(unresolved_option_204438976) = "No", (unresolved_option_204438977) = "The dataset is not the source of truth.", (unresolved_option_321358229) = "go/da-data-integrity#source_of_truth.SOURCE_OF_TRUTH_NO"];
+  }
+
+  enum BusinessImportance {
+    UNDEFINED_BUSINESS_IMPORTANCE = 0;
+    BUSINESS_IMPORTANCE_CRITICAL = 1 [(unresolved_option_204438976) = "Critical", (unresolved_option_204438977) = "The type of data contained in this dataset is critical to Alphabet.", (unresolved_option_321358229) = "go/da-data-integrity#business_importance.BUSINESS_IMPORTANCE_CRITICAL"];
+    BUSINESS_IMPORTANCE_MINOR = 2 [(unresolved_option_204438976) = "Minor", (unresolved_option_204438977) = "The type of data contained in this dataset is minor and will only occur minor problems if lost.", (unresolved_option_321358229) = "go/da-data-integrity#business_importance.BUSINESS_IMPORTANCE_MINOR"];
+  }
+
+  enum DataIntegrityRing {
+    DATA_INTEGRITY_RING_UNSPECIFIED = 0;
+    DATA_INTEGRITY_RING_MISSION_CRITICAL = 1 [(unresolved_option_204438976) = "Mission Critical", (unresolved_option_204438977) = "DI Ring 0: Mission critical data. Zero/near-zero loss tolerance; core company, financial, or auth data (go/di-rings#ring-0)"];
+    DATA_INTEGRITY_RING_HIGH_VALUE = 2 [(unresolved_option_204438976) = "High Value", (unresolved_option_204438977) = "DI Ring 1: High value data. Core product and primary user data (go/di-rings#ring-1)"];
+    DATA_INTEGRITY_RING_MEDIUM_VALUE = 3 [(unresolved_option_204438976) = "Medium Value", (unresolved_option_204438977) = "DI Ring 2: Medium value data. E.g. Operational, telemetry, and secondary business data (go/di-rings#ring-2)"];
+    DATA_INTEGRITY_RING_LOW_VALUE = 4 [(unresolved_option_204438976) = "Low Value", (unresolved_option_204438977) = "DI Ring 3: Low value data. E.g. Derived data recomputable from upstream source of truth (go/di-rings#ring-3)"];
+    DATA_INTEGRITY_RING_UNPROTECTED = 5 [(unresolved_option_204438976) = "Unprotected", (unresolved_option_204438977) = "DI Ring 4: Non-production, testing, or temporary scratch data (go/di-rings#ring-4)"];
+    DATA_INTEGRITY_RING_NA = 6 [(unresolved_option_204438976) = "Not Applicable", (unresolved_option_204438977) = "DI Ring N/A: System or component does not own or persist data (go/di-rings#ring-na)"];
+  }
+
+  message RecoveryPointObjective {
+    Toolbox.DurationObjective max_age_of_recovery_point = 1 [(unresolved_option_233938569) = "Maximum Age of Recovery Point", (unresolved_option_233938575) = "The worst tolerable case scenario for the amount of data loss.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set.rpo.max_age_of_recovery_point"];
+  }
+
+  message RecoveryWindowObjective {
+    Toolbox.DurationObjective min_recovery_data_retention = 1 [(unresolved_option_233938569) = "Minimum Recovery Data Retention", (unresolved_option_233938575) = "The minimum amount of time that we require data to be retained for use in the event of disaster recovery.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set.rwo.min_recovery_data_retention"];
+  }
+
+  message RecoveryTimeObjective {
+    Toolbox.DurationObjective recovery_time_objective = 1 [(unresolved_option_233938569) = "Recovery Time Objective", (unresolved_option_233938575) = "The maximum amount of time we can tolerate for a recovery operation.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set.rto.recovery_time_objective"];
+    float max_fraction_of_rto_for_restore = 2 [(unresolved_option_233938569) = "Max Fraction of Recovery Time Objective for Restore.", (unresolved_option_233938575) = "The maximum fraction of the Recovery Time Objective that can be spent on restoring data.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set.rto.max_fraction_of_rto_for_restore"];
+  }
+
+  message RecoveryObjectiveSet {
+    Toolbox.RecoveryScenario recovery_scenario = 1 [(unresolved_option_233938569) = "Recovery Scenario", (unresolved_option_233938575) = "The recovery scenario for this set of objectives.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set.recovery_scenario"];
+    RecoveryPointObjective rpo = 2 [(unresolved_option_233938569) = "Recovery Point Objective (RPO)", (unresolved_option_233938575) = "The recovery point objective for this set of objectives.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set.rpo"];
+    RecoveryWindowObjective rwo = 3 [(unresolved_option_233938569) = "Recovery Window Objective (RWO)", (unresolved_option_233938575) = "The recovery window objective for this set of objectives.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set.rwo"];
+    RecoveryTimeObjective rto = 4 [(unresolved_option_233938569) = "Recovery Time Objective (RTO)", (unresolved_option_233938575) = "The recovery time objective for this set of objectives.", (unresolved_option_321231810) = "go/da-data-integrity#recovery_objective_set.rto"];
+  }
+}
+
+message Toolbox {
+
+  enum RecoveryScenario {
+    UNDEFINED_RECOVERY_SCENARIO = 0;
+    RECOVERY_SCENARIO_INFRASTRUCTURE_FAILURE = 1 [(unresolved_option_204438976) = "Infrastructure Failure", (unresolved_option_204438977) = "The data is lost due to infrastructure failure."];
+    RECOVERY_SCENARIO_APPLICATION_FAILURE = 2 [(unresolved_option_204438976) = "Application Failure", (unresolved_option_204438977) = "The data is lost due to application bug."];
+  }
+
+  enum BackupStatus {
+    BACKUP_STATUS_UNKNOWN = 0;
+    NO_BACKUPS = 1 [(unresolved_option_204438976) = "No Backups", (unresolved_option_204438977) = "Data are not backed up.", (unresolved_option_321358229) = "go/da-data-integrity#no_backups"];
+    MANUAL_BACKUPS = 2 [(unresolved_option_204438976) = "Manual Backups", (unresolved_option_204438977) = "The backups are manually run and need someone to do it all the time.", (unresolved_option_321358229) = "go/da-data-integrity##backup_status.MANUAL_BACKUPS"];
+    AUTOMATIC_BACKUPS = 3 [(unresolved_option_204438976) = "Automatic Backups", (unresolved_option_204438977) = "Automated scripts and tooling to back up the data.", (unresolved_option_321358229) = "go/da-data-integrity#backup_status.AUTOMATIC_BACKUPS"];
+  }
+
+  enum BackupAlertStatus {
+    BACKUPALERTSTATUS_UNKNOWN = 0;
+    NO_ALERTS = 1 [(unresolved_option_204438976) = "No Alerts", (unresolved_option_204438977) = "If the backup process is failing, no alerts will be sent.", (unresolved_option_321358229) = "go/da-data-integrity#backup_alert_status.NO_ALERTS"];
+    ALERTING = 2 [(unresolved_option_204438976) = "Alerting", (unresolved_option_204438977) = "If the backup process is failing, alerts will be sent.", (unresolved_option_321358229) = "go/da-data-integrity#backup_alert_status.ALERTING"];
+  }
+
+  enum RecoveryType {
+    RECOVERY_TYPE_UNKNOWN = 0;
+    NO_RECOVERY_POSSIBLE = 1 [(unresolved_option_204438976) = "No Recovery", (unresolved_option_204438977) = "No recovery possible.", (unresolved_option_321358229) = "go/da-data-integrity#recovery_type.NO_RECOVERY"];
+    REGENERATE = 2 [(unresolved_option_204438976) = "Regenerate", (unresolved_option_204438977) = "Data can be regenerated from other sources.", (unresolved_option_321358229) = "go/da-data-integrity#recovery_type.REGENERATE"];
+    RESTORE = 3 [(unresolved_option_204438976) = "Restore", (unresolved_option_204438977) = "Data can be restored from other backups.", (unresolved_option_321358229) = "go/da-data-integrity#recovery_type.RESTORE"];
+  }
+
+  enum RecoveryTestingStatus {
+    RECOVERY_TESTING_UNKNOWN = 0;
+    NO_RECOVERY_TESTING = 1 [(unresolved_option_204438976) = "No recovery testing", (unresolved_option_204438977) = "No recovery testing.", (unresolved_option_321358229) = "go/da-data-integrity#recovery_testing_status.NO_RECOVERY_TESTING"];
+    MANUAL_RESTORE_TESTING = 2 [(unresolved_option_204438976) = "Manual restore testing", (unresolved_option_204438977) = "The restore process needs to be manually tested.", (unresolved_option_321358229) = "go/da-data-integrity#recovery_testing_status.MANUAL_RESTORE_TESTING"];
+    AUTOMATED_RESTORE_TESTING = 3 [(unresolved_option_204438976) = "Automated restore testing", (unresolved_option_204438977) = "Automation in place to test the restore process.", (unresolved_option_321358229) = "go/da-data-integrity#recovery_testing_status.AUTOMATED_RESTORE_TESTING"];
+    AUTOMATED_RESTORE_TESTING_WITH_MONITORING = 4 [(unresolved_option_204438976) = "Automated restore testing with monitoring", (unresolved_option_204438977) = "Automation and monitoring are in place to test the restore process.", (unresolved_option_321358229) = "go/da-data-integrity#recovery_testing_status.AUTOMATED_RESTORE_TESTING_WITH_MONITORING"];
+  }
+
+  message DurationObjective {
+    optional google.protobuf.Duration goal = 1 [(unresolved_option_233938569) = "Goal", (unresolved_option_233938575) = "The target duration for some time-based objective."];
+    optional google.protobuf.Duration period = 2 [(unresolved_option_233938569) = "Period", (unresolved_option_233938575) = "The period over which the goal should be met, subject to the error budget."];
+    optional double error_budget = 3 [(unresolved_option_233938569) = "Error Budget", (unresolved_option_233938575) = "The allowable percentage of the period where the goal may be unmet without considering the objective unmet."];
+  }
+}
+
+message Custom {
+  Geo geo = 1 [(unresolved_option_233938569) = "Geo Extension", (unresolved_option_321231810) = "go/da-data-integrity#geo"];
+  Play play = 2 [(unresolved_option_233938569) = "Play Extension", (unresolved_option_321231810) = "go/da-data-integrity#play"];
+  PlatDev platdev = 3 [(unresolved_option_233938569) = "Platforms and Devices Extension", (unresolved_option_321231810) = "go/da-data-integrity#platdev"];
+
+  message Geo {
+    Toolbox.BackupStatus backup_status = 1 [(unresolved_option_233938569) = "Backup Status", (unresolved_option_321231810) = "go/da-data-integrity#backup_status"];
+    google.protobuf.Duration recovery_point_objective = 2 [(unresolved_option_233938569) = "Recovery Point Objective (RPO)", (unresolved_option_321231810) = "go/da-data-integrity#rpo"];
+    google.protobuf.Duration full_restore_estimate = 3 [(unresolved_option_233938569) = "Full Restore Estimate", (unresolved_option_321231810) = "go/da-data-integrity#full_restore_estimate"];
+    Toolbox.BackupAlertStatus backup_alert_status = 4 [(unresolved_option_233938569) = "Backup Alert Status", (unresolved_option_321231810) = "go/da-data-integrity#backup_alert_status"];
+    Toolbox.RecoveryType recovery_type = 5 [(unresolved_option_233938569) = "Recovery Type", (unresolved_option_321231810) = "go/da-data-integrity#recovery_type"];
+    Toolbox.RecoveryTestingStatus recovery_testing_status = 6 [(unresolved_option_233938569) = "Recovery Testing Status", (unresolved_option_321231810) = "go/da-data-integrity#recovering_testing_status"];
+  }
+
+  message Play {
+    Toolbox.BackupStatus backup_status = 1 [(unresolved_option_233938569) = "Backup Status", (unresolved_option_321231810) = "go/da-data-integrity#backup_status"];
+    google.protobuf.Duration recovery_point_objective = 2 [(unresolved_option_233938569) = "Recovery Point Objective (RPO)", (unresolved_option_321231810) = "go/da-data-integrity#rpo"];
+    google.protobuf.Duration single_key_restore_estimate = 3 [(unresolved_option_233938569) = "Single Key Restore Estimate", (unresolved_option_321231810) = "go/da-data-integrity#single_key_restore_estimate"];
+    google.protobuf.Duration full_restore_estimate = 4 [(unresolved_option_233938569) = "Full Restore Estimate", (unresolved_option_321231810) = "go/da-data-integrity#full_restore_estimate"];
+    Toolbox.BackupAlertStatus backup_alert_status = 7 [(unresolved_option_233938569) = "Backup Alert Status", (unresolved_option_321231810) = "go/da-data-integrity#backup_alert_status"];
+    ReplicationType replication_type = 8 [(unresolved_option_233938569) = "Replication Type", (unresolved_option_321231810) = "go/da-data-integrity#replication_type"];
+    repeated Toolbox.RecoveryType recovery_type = 9 [(unresolved_option_233938569) = "TODO", (unresolved_option_321231810) = "go/da-data-integrity#recovery_type"];
+
+    enum ReplicationType {
+      UNDEFINED_REPLICATIONTYPE = 0;
+      SINGLY_HOMED = 1 [(unresolved_option_204438976) = "Single Homed", (unresolved_option_321358229) = "go/da-data-integrity#replication_type.SINGLY_HOMED"];
+      MULTI_ZONE = 2 [(unresolved_option_204438976) = "Multi Zone", (unresolved_option_321358229) = "go/da-data-integrity#replication_type.MULTI_ZONE"];
+      MULTI_REGION = 3 [(unresolved_option_204438976) = "Multi Region", (unresolved_option_321358229) = "go/da-data-integrity#replication_type.MULTI_REGION"];
+    }
+  }
+
+  message PlatDev {
+    Durability durability = 1 [(unresolved_option_233938569) = "Durability Criticality Tier", (unresolved_option_321231810) = "go/da-data-integrity#durability"];
+
+    enum Durability {
+      UNDEFINED_DURABILITY = 0;
+      AUTHORITATIVE = 1 [(unresolved_option_204438976) = "Data is crucial and irreplaceable", (unresolved_option_321358229) = "go/da-data-integrity#durability.AUTHORITATIVE"];
+      DERIVABLE = 2 [(unresolved_option_204438976) = "Data is a derivative of another", (unresolved_option_321358229) = "go/da-data-integrity#durability.DERIVABLE"];
+      TRIVIAL = 3 [(unresolved_option_204438976) = "Data can be safely deleted", (unresolved_option_321358229) = "go/da-data-integrity#durability.TRIVIAL"];
+    }
+  }
+}

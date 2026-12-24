@@ -1,0 +1,156 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4570957 (va 0x104570957, __TEXT.__rodata), descriptor length 6092 B, sha256 0cc411e742815326
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "identity/accesscontrol/proto/data_access_scopes.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "ToolAnnotationsProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai";
+
+message ToolAnnotations {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string title = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  optional bool read_only_hint = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  optional bool destructive_hint = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  optional bool idempotent_hint = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  optional bool open_world_hint = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  SecurityAnnotations security_annotations = 6 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+}
+
+message SecurityAnnotations {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  ExternalCommunication external_communication = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  repeated UndoWindow undo_difficulty_windows = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  ChangeScope scope_of_change = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  DataSensitivity expected_input_sensitivity = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  DataSensitivity expected_output_sensitivity = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  bool introduces_untrusted_data = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  bool generative = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  repeated identity_accesscontrol.DataAccessScope data_access_scopes = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  PartyBoundary party_boundary = 9 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+  enum PartyBoundary {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    PARTY_BOUNDARY_UNSPECIFIED = 0;
+    PARTY_BOUNDARY_FIRST_PARTY = 1;
+    PARTY_BOUNDARY_FIRST_PARTY_CALLS_THIRD_PARTY = 2;
+    PARTY_BOUNDARY_THIRD_PARTY = 3;
+  }
+}
+
+message ExternalCommunication {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  EgressCapability capability = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+  enum EgressCapability {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    EGRESS_CAPABILITY_UNSPECIFIED = 0;
+    NO_EGRESS = 1;
+    USER_PRIVATE = 2;
+    TRUSTED_FIXED_DESTINATION = 3;
+    TRUSTED_DOMAIN_ARBITRARY_RECIPIENT = 4;
+    UNTRUSTED_ARBITRARY_DOMAIN = 5;
+    PUBLIC_BROADCAST = 6;
+  }
+}
+
+message DataSensitivity {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  Confidentiality confidentiality = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  string category = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+  enum Confidentiality {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    CONFIDENTIALITY_UNSPECIFIED = 0;
+    PUBLIC = 1;
+    CONFIDENTIAL = 2;
+    NEED_TO_KNOW = 3;
+  }
+}
+
+message UndoWindow {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  UndoDifficulty undo_difficulty = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  protobuf.Duration duration = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+  enum UndoDifficulty {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    UNDO_DIFFICULTY_UNSPECIFIED = 0;
+    LOW = 1;
+    MEDIUM = 2;
+    HIGH = 3;
+    IMPOSSIBLE = 4;
+  }
+}
+
+message ChangeScope {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  reserved 2;
+  reserved "current_interaction_window";
+  Tier sensitivity_tier = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  oneof scope {
+    ProductDomainScope product_domain = 3;
+    HostEnvironmentScope host_environment = 4;
+    ConversationWindowScope conversation_window = 5;
+  }
+
+  enum Tier {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    TIER_UNSPECIFIED = 0;
+    TIER0 = 1;
+    TIER1 = 2;
+    TIER2 = 3;
+    TIER3 = 4;
+    TIER4 = 5;
+  }
+
+  message ConversationWindowScope {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  }
+
+  message ProductDomainScope {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    string url = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  }
+
+  message HostEnvironmentScope {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    AccessLevel access_level = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+    enum AccessLevel {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+      ACCESS_LEVEL_UNSPECIFIED = 0;
+      INSPECTION = 1;
+      FILE_WRITE = 2;
+      SHELL_EXECUTION = 3;
+      ENVIRONMENT_MODIFICATION = 4;
+    }
+  }
+}

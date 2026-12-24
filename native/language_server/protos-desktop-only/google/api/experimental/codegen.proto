@@ -1,0 +1,25 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43ea8d9 (va 0x1043ea8d9, __TEXT.__rodata), descriptor length 340 B, sha256 e0352b8c681a2b1a
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "CodegenProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+message Codegen {
+  repeated CodegenRule rules = 1;
+}
+
+message CodegenRule {
+  optional string selector = 1;
+  optional string json_name = 2;
+  optional bool resource_reference = 3;
+}

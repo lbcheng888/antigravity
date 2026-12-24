@@ -1,0 +1,22 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4424ae1 (va 0x104424ae1, __TEXT.__rodata), descriptor length 802 B, sha256 433a308aa64eeb21
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message FaceAuthentication {
+
+  message Data {
+    optional classification.Category.HasCategory face_data = 1 [(unresolved_option_233938569) = "Face Data", (unresolved_option_233938575) = "Facial imagery (e.g. images, video) used for development of face authentication features."];
+    optional classification.Category.HasCategory face_derived_data = 2 [(unresolved_option_233938569) = "Face Derived Data", (unresolved_option_233938575) = "Derived data (e.g. embeddings) used for development of face authentication features."];
+  }
+}

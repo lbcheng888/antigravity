@@ -1,0 +1,40 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x444b931 (va 0x10444b931, __TEXT.__rodata), descriptor length 1180 B, sha256 5b326945e5f8f155
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "FileOutputConfigProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+option (unresolved_option_5) = 2;
+
+message FileOutputConfig {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  oneof config {
+    Inline inline = 1 [(unresolved_option_1052) = "\001"];
+    Stored stored = 2 [(unresolved_option_1052) = "\001"];
+  }
+
+  message Blobstore {
+    string root_directory = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  }
+
+  message Inline {
+  }
+
+  message Stored {
+    oneof storage {
+      Blobstore blobstore = 1 [(unresolved_option_1052) = "\001"];
+    }
+  }
+}

@@ -1,0 +1,94 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44f6712 (va 0x1044f6712, __TEXT.__rodata), descriptor length 3685 B, sha256 bc7ceb993a707684
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package data_residency.mapping;
+
+import "dataresidency/mapping/cloud/cloud_locations_enum.proto";
+import "dataresidency/mapping/gdm/gdm_locations_enum.proto";
+import "dataresidency/mapping/workspace/workspace_locations_enum.proto";
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.dataresidency.mapping";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n]proto_file:privacy/data_governance/attributes/proto/data_residency_location_restriction.proto\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n\034package:google/cloud/datahub\n&package:google/cloud/servicenetworking\n%package:google/internal/logsfrontdoor\n\"package:google/internal/plx/apiary\n5package:vr/glasses/utilities/sound/nlp/python/service";
+
+enum DataResidencyNamespace {
+  option (unresolved_option_525000035) = "\n\004\n\002\357]";
+  UNDEFINED = 0;
+  TEST = 1;
+  WORKSPACE = 2;
+  CLOUD = 3;
+  GDM = 4;
+}
+
+enum DataResidencyLocationState {
+  option (unresolved_option_525000035) = "\n\004\n\002\374]";
+  STATE_UNDEFINED = 0;
+  STATE_ACTIVE = 1;
+  STATE_DEPRECATED = 2;
+}
+
+message DataResidencyLocationProto {
+  DataResidencyNamespace data_residency_namespace = 1;
+  string location_key = 2 [(unresolved_option_40075780) = 12015];
+}
+
+message DataResidencyLocationOrUnspecifiedProto {
+  oneof restriction {
+    Unspecified unspecified = 1;
+    DataResidencyLocationProto location = 2;
+  }
+
+  message Unspecified {
+  }
+}
+
+message DataResidencyLocationEnum {
+  oneof enum_value {
+    workspace.WorkspaceDataResidencyLocation workspace_enum = 1 [(unresolved_option_40075780) = 12015, (unresolved_option_233938569) = "Workspace Data Residency Handling location", (unresolved_option_233938575) = "A Workspace Data Residency Handling location; see go/workspace-data-residency-locations."];
+    cloud.CloudDataResidencyLocation cloud_enum = 2 [(unresolved_option_40075780) = 12015, (unresolved_option_233938569) = "Cloud Data Residency Handling location", (unresolved_option_233938575) = "A Cloud Data Residency Handling location; see go/cloud-data-residency-locations."];
+    gdm.GDMDataResidencyLocation gdm_enum = 3 [(unresolved_option_40075780) = 12015, (unresolved_option_233938569) = "GDM Data Residency Handling location", (unresolved_option_233938575) = "A GDM Data Residency Handling location; see go/gdm-data-residency-locations."];
+  }
+}
+
+message DataResidencyLocationRestrictionProto {
+  oneof restriction {
+    Unrestricted unrestricted = 1;
+    DataResidencyLocationProto restricted_to = 2;
+  }
+
+  message Unrestricted {
+  }
+}
+
+message DataResidencyLocationEnumRestriction {
+  oneof restriction {
+    Unrestricted unrestricted = 1;
+    DataResidencyLocationEnum restricted_to = 2;
+  }
+
+  message Unrestricted {
+  }
+}
+
+message DataResidencyLocationInfo {
+  repeated string prod_region = 1 [(unresolved_option_40075780) = 12015];
+  DataResidencyLocationEnum location_enum = 2;
+  DataResidencyLocationState state = 3;
+  repeated string cluster = 4 [(unresolved_option_40075780) = 12015];
+}
+
+message DataResidencyLocations {
+  DataResidencyNamespace data_residency_namespace = 1;
+  map<string, DataResidencyLocationInfo> location_info = 2 [(unresolved_option_40093572) = "\022\004\n\002\357]"];
+  bool allow_overlapping_locations = 3 [(unresolved_option_40075780) = 12028];
+}
+
+message DataResidencyLocationsBundle {
+  repeated DataResidencyLocations all_data_residency_locations = 1;
+}

@@ -1,0 +1,55 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4463436 (va 0x104463436, __TEXT.__rodata), descriptor length 1474 B, sha256 0aa3f669cca14ee9
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package learning.gemini.memory;
+
+import "google/protobuf/duration.proto";
+import "learning/gemini/agents/projects/memory/backend/storage.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.learning.gemini.memory";
+
+export enum ClientId {
+  CLIENT_ID_UNSPECIFIED = 0;
+  CLIENT_ID_JETSKI = 1;
+  CLIENT_ID_REMY = 2;
+  CLIENT_ID_SOBI = 3;
+  CLIENT_ID_ASTRA = 4;
+  CLIENT_ID_JITRO = 5;
+  CLIENT_ID_VSWE = 6;
+  CLIENT_ID_VEGA = 7;
+  CLIENT_ID_AVID = 8;
+  CLIENT_ID_NEEDLEWORK = 9;
+  CLIENT_ID_GEMINI_API = 10;
+  CLIENT_ID_MANGO = 11;
+  CLIENT_ID_NIVAS = 12;
+  CLIENT_ID_PROBER = 13;
+  CLIENT_ID_ASK_STUDIO = 14;
+  CLIENT_ID_MARS = 15;
+  CLIENT_ID_LOTUS = 16;
+  CLIENT_ID_GP_STUDIO = 17;
+  CLIENT_ID_TEAMLM = 18;
+  CLIENT_ID_OTTO_3P = 19;
+  CLIENT_ID_GEMINI_NOTEBOOK = 20;
+}
+
+message ClientRegistry {
+  repeated ClientPermission clients = 1;
+
+  message GroupRetentionPolicy {
+    string group_id = 1 [(unresolved_option_40075780) = 1100];
+    google.protobuf.Duration memory_ttl = 2 [(unresolved_option_40075780) = 12025];
+  }
+
+  message ClientPermission {
+    ClientId client_id = 1;
+    repeated string allowed_users = 2 [(unresolved_option_40075780) = 1121];
+    repeated string allowed_mdb_groups = 3 [(unresolved_option_40075780) = 1121];
+    StorageBackendType storage = 4;
+    google.protobuf.Duration default_memory_ttl = 5 [(unresolved_option_40075780) = 12025];
+    repeated GroupRetentionPolicy group_retention_policies = 6;
+  }
+}

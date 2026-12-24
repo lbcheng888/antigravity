@@ -1,0 +1,11 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43aeb02 (va 0x1043aeb02, __TEXT.__rodata), descriptor length 129 B, sha256 6bde7388dcebf05d
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package genai.skills;
+
+export message SkillCustomExtensions {
+  extensions 1000 to max;
+}

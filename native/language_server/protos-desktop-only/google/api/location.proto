@@ -1,0 +1,46 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x445e578 (va 0x10445e578, __TEXT.__rodata), descriptor length 1409 B, sha256 66f3d3e0d84738a2
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "LocationProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option cc_enable_arenas = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n?package:java/com/google/developers/console/testing/fakebackends";
+
+message SupportedLocation {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  reserved 2, 3, 4;
+  string location_id = 1;
+  string regions = 5;
+  string zones = 6;
+  string geos = 9 [(unresolved_option_40075780) = 999];
+  repeated LocationGroup groups = 7;
+  LocationPolicy location_policy_override = 8;
+
+  message LocationGroup {
+    string group_id = 1;
+    string locations = 2;
+  }
+
+  message LocationProperties {
+    string location_id = 1;
+    string display_name = 2;
+    map<string, string> labels = 3;
+    bool for_testing = 4;
+  }
+
+  message LocationPolicy {
+    repeated LocationProperties location_properties = 1;
+  }
+}

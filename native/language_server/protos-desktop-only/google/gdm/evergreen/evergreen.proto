@@ -1,0 +1,51 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44359fb (va 0x1044359fb, __TEXT.__rodata), descriptor length 965 B, sha256 58f9458b23083596
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package evergreen.v2;
+
+import "google/api/inclusion.proto";
+import public "google/gdm/evergreen/chunk.proto";
+import "google/protobuf/any.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.evergreen.v2";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n\003all";
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+message Node {
+  string id = 1;
+  repeated string child_ids = 4;
+  optional Chunk chunk = 5;
+}
+
+message NodeFragment {
+  string id = 1;
+  int32 seq = 2;
+  bool continued = 3;
+  repeated string child_ids = 4;
+  optional Chunk chunk_fragment = 5;
+}
+
+message NamedParameter {
+  string name = 1;
+  string id = 2;
+}
+
+message TargetSpec {
+  reserved 3;
+  string id = 1;
+  string signature = 2 [(unresolved_option_40075780) = 2800];
+}
+
+message Action {
+  reserved 1;
+  string name = 2;
+  repeated NamedParameter inputs = 3;
+  repeated NamedParameter outputs = 4;
+  repeated google.protobuf.Any configs = 5;
+  TargetSpec target_spec = 6;
+}

@@ -1,0 +1,21 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x440b4e1 (va 0x10440b4e1, __TEXT.__rodata), descriptor length 584 B, sha256 ea9f425732e3ca38
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Faroe {
+
+  message Data {
+    classification.Category.HasCategory has_mbd_or_hfald = 1 [(unresolved_option_233938569) = "HasMbdOrHfald", (unresolved_option_233938575) = "Contains Measured Body Data or Health and Fitness LocationData that is in scope for the Faroe commitments."];
+  }
+}

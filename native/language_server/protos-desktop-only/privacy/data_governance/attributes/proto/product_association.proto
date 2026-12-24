@@ -1,0 +1,62 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44d9afc (va 0x1044d9afc, __TEXT.__rodata), descriptor length 3121 B, sha256 1fef12dbb7a7b731
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "moma/teams/graph/external/proto/node_type.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message DataProductAssociation {
+  oneof product_association {
+    ProductComputationParams computation_params = 3;
+    AnyProduct any_product = 2;
+    Products products = 1;
+  }
+
+  message ProductComputationParams {
+    repeated int32 baseline_products = 1 [(unresolved_option_233938569) = "Baseline product IDs.", (unresolved_option_233938575) = "The list of product IDs this dataset contains data from, in addition to observed products.", (unresolved_option_499752697) = "\002"];
+    string ignore_observations_before = 2 [(unresolved_option_233938569) = "Ignore observations before", (unresolved_option_233938575) = "Ignores product IDs observed in production before this date, \"YYYY-MM-DD\" in America/Los_Angeles)."];
+  }
+
+  message Products {
+    repeated int32 product_id = 1 [(unresolved_option_233938569) = "List of product IDs", (unresolved_option_233938575) = "The list of product IDs this dataset contains data from.", (unresolved_option_499752697) = "\002"];
+  }
+
+  message AnyProduct {
+    bool dummy_field_do_not_use = 20 [deprecated = true, (unresolved_option_377079205) = "Do not use.", (unresolved_option_377276026) = 1];
+  }
+}
+
+message DataProductAssociationRestriction {
+  repeated int32 product_id = 1 [(unresolved_option_233938569) = "List of product IDs", (unresolved_option_233938575) = "The list of product IDs to which this dataset is restricted on write.", (unresolved_option_499752697) = "\002"];
+  InfraProductIdBehavior infra_product_id_behavior = 2 [(unresolved_option_233938569) = "Infra product ID behavior", (unresolved_option_233938575) = "Behavior with which to treat infra product IDs being written to this dataset. See go/dma52-infra-products for details."];
+
+  enum InfraProductIdBehavior {
+    UNSPECIFIED = 0 [(unresolved_option_204438976) = "Unspecified", (unresolved_option_204438977) = "Infra product IDs do not receive any special behavior, and are treated the same as regular product IDs. They will be filtered out unless specified in the product_id allowlist."];
+    ALLOW_ALL_INFRA_PRODUCT_IDS = 1 [(unresolved_option_204438976) = "Allow all infra product IDs", (unresolved_option_204438977) = "All infra product IDs are allowed to be written to this dataset."];
+  }
+}
+
+message ProcessProductAssociation {
+  int32 default_product_id = 1 [(unresolved_option_233938569) = "Default product ID.", (unresolved_option_233938575) = "Represents the product on whose behalf the process is acting.", (unresolved_option_499752697) = "\002"];
+}
+
+message StorageProductAssociation {
+  int32 default_product_id = 1 [(unresolved_option_233938569) = "Default product ID.", (unresolved_option_233938575) = "Represents the product associated with the objects (rows) without pToken.", (unresolved_option_499752697) = "\002"];
+}
+
+message FineGrainedProductAssociation {
+  repeated int32 product_id = 1 [(unresolved_option_233938569) = "List of product IDs", (unresolved_option_233938575) = "The list of product IDs this storage belongs to.", (unresolved_option_499752697) = "\002"];
+}
+
+message DualObservationProductAssociation {
+  repeated int32 product_id = 1 [(unresolved_option_233938569) = "List of product IDs", (unresolved_option_233938575) = "The list of product IDs which can dual observe dataset. Each product listed is allowed to access the data as they have their own copy without taking ownership. See go/ptoken-policy-do-v6 for details.", (unresolved_option_499752697) = "\002"];
+}

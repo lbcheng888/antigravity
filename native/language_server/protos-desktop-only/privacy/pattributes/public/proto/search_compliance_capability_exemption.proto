@@ -1,0 +1,22 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4467a80 (va 0x104467a80, __TEXT.__rodata), descriptor length 1518 B, sha256 cc2b8655ee42a89d
+// boundary: option_dependency_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package pattributes;
+
+import "privacy/data_governance/attributes/proto/classification.proto";
+import option "google/api/inclusion.proto";
+
+option java_package = "com.google.privacy.pattributes.proto";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+export enum SearchComplianceCapabilityExemption {
+  SEARCH_COMPLIANCE_CAPABILITY_EXEMPTION_UNSPECIFIED = 0 [(unresolved_option_204438976) = "Unspecified", (unresolved_option_204438977) = "Default value, which should not be used."];
+  SEARCH_COMPLIANCE_CAPABILITY_EXEMPT_FROM_SEARCH_MODEL_TRAINING_EXCLUSIONS = 1 [(unresolved_option_204438976) = "Exempt from Search Model Training Exclusions", (unresolved_option_204438977) = "Exempt from enforcement of Search Model Training Exclusions capability."];
+  SEARCH_COMPLIANCE_CAPABILITY_EXEMPT_FROM_SEARCH_ADS_LIMITATIONS = 2 [(unresolved_option_204438976) = "Exempt from Search Ads Limitations", (unresolved_option_204438977) = "Exempt from enforcement of Search Ads Limitations capability."];
+  SEARCH_COMPLIANCE_CAPABILITY_EXEMPT_FROM_GENAI_TRAINING_EXCLUSIONS = 3 [(unresolved_option_204438976) = "Exempt from Search GenAI Training Exclusions", (unresolved_option_204438977) = "Exempt from enforcement of Search GenAI Training Exclusions capability."];
+  SEARCH_COMPLIANCE_CAPABILITY_EXEMPT_FROM_SALT_NO_PERSONALIZATION = 4 [(unresolved_option_204438976) = "Exempt from Search Ads Limitation Tier: No Personalization", (unresolved_option_204438977) = "Exempt from enforcement of Search Ads Limitation Tier: No Personalization capability."];
+  SEARCH_COMPLIANCE_CAPABILITY_EXEMPT_FROM_SALT_NO_DATA_READING = 5 [(unresolved_option_204438976) = "Exempt from Search Ads Limitation Tier: No Data Reading", (unresolved_option_204438977) = "Exempt from enforcement of Search Ads Limitation Tier: No Data Reading capability."];
+}

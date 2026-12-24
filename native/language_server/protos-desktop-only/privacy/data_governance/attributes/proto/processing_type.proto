@@ -1,0 +1,20 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x440c74a (va 0x10440c74a, __TEXT.__rodata), descriptor length 595 B, sha256 5e9bf10f0f29670f
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+enum ProcessingType {
+  PROCESSING_TYPE_UNSPECIFIED = 0 [(unresolved_option_204438976) = "Unspecified", (unresolved_option_204438977) = "Unspecified processing type"];
+  PROCESSING_TYPE_COPY = 1 [(unresolved_option_204438976) = "Copy", (unresolved_option_204438977) = "Processing copies data"];
+  PROCESSING_TYPE_ML_INFERENCE = 2 [(unresolved_option_204438976) = "ML model inference", (unresolved_option_204438977) = "Processing inference on ML models"];
+}

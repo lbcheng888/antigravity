@@ -1,0 +1,37 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x443e299 (va 0x10443e299, __TEXT.__rodata), descriptor length 1038 B, sha256 589eef6fa1d7beb3
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/any.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.genai";
+option features.field_presence = IMPLICIT;
+option features.enum_type = OPEN;
+option features.utf8_validation = NONE;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform";
+option (unresolved_option_5) = 2;
+
+message RuntimeContextUpdate {
+  option (unresolved_option_535801960) = "\n\033\n\006gemini\022\021GENAI_PRIVATE_SDK\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  reserved 1;
+  reserved event_type, tools;
+  google.protobuf.Any location_context = 2 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string timezone = 3 [(unresolved_option_40075780) = 1700, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  UserLocale user_locale = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  google.protobuf.Any tool_context_extensions = 5 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  message UserLocale {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    string language_code = 1 [(unresolved_option_40075780) = 1601];
+    string region_code = 2 [(unresolved_option_40075780) = 1700];
+  }
+}

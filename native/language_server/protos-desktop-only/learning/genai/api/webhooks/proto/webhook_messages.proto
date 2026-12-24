@@ -1,0 +1,141 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x456aae2 (va 0x10456aae2, __TEXT.__rodata), descriptor length 6023 B, sha256 f878de2d934998c9
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package genai;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "net/proto2/contrib/validator/annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.genai";
+option java_outer_classname = "WebhookMessagesProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform";
+
+message Webhook {
+  option (unresolved_option_1053) = "\n)generativelanguage.googleapis.com/Webhook\022\022webhooks/{webhook}*\010webhooks2\007webhook";
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  string name = 1 [(unresolved_option_40075780) = 1900];
+  string uri = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022Hmatches($, `^https://.*`) ?: Invalid webhook URI. Must start with https.\022>len($) <= 2048 ?: Webhook URI must be 2048 characters or less."];
+  repeated string subscribed_events = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022-len($) > 0 ?: At least one event is required.\032\321\002matches($, `^(batch\\.succeeded|batch\\.expired|batch\\.failed|interaction\\.requires_action|interaction\\.completed|interaction\\.failed|video\\.generated)$`) ?: Invalid subscribed event. Supported values are: batch.succeeded, batch.expired, batch.failed, interaction.requires_action, interaction.completed, interaction.failed, video.generated"];
+  google.protobuf.Timestamp create_time = 4 [(unresolved_option_1052) = "\003"];
+  google.protobuf.Timestamp update_time = 5 [(unresolved_option_1052) = "\003"];
+  repeated SigningSecret signing_secrets = 6 [(unresolved_option_1052) = "\003"];
+  WebhookState state = 7 [(unresolved_option_1052) = "\003"];
+  string new_signing_secret = 8 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2601];
+  string id = 9 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+
+  enum WebhookState {
+    WEBHOOK_STATE_UNSPECIFIED = 0;
+    WEBHOOK_STATE_ENABLED = 1;
+    WEBHOOK_STATE_DISABLED = 2;
+    WEBHOOK_STATE_DISABLED_DUE_TO_FAILED_DELIVERIES = 3;
+  }
+}
+
+message WebhookUpdate {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  optional string name = 1 [(unresolved_option_40075780) = 1100];
+  optional string uri = 2 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022Hmatches($, `^https://.*`) ?: Invalid webhook URI. Must start with https.\022>len($) <= 2048 ?: Webhook URI must be 2048 characters or less."];
+  repeated string subscribed_events = 3 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\032\321\002matches($, `^(batch\\.succeeded|batch\\.expired|batch\\.failed|interaction\\.requires_action|interaction\\.completed|interaction\\.failed|video\\.generated)$`) ?: Invalid subscribed event. Supported values are: batch.succeeded, batch.expired, batch.failed, interaction.requires_action, interaction.completed, interaction.failed, video.generated"];
+  optional Webhook.WebhookState state = 4 [(unresolved_option_127878962) = "\022\276\001$ != Webhook.WebhookState.WEBHOOK_STATE_UNSPECIFIED and $ != Webhook.WebhookState.WEBHOOK_STATE_DISABLED_DUE_TO_FAILED_DELIVERIES ?: Invalid state. Only 'enabled' and 'disabled' are allowed."];
+}
+
+message SigningSecret {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  string truncated_secret = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+  google.protobuf.Timestamp expire_time = 2 [(unresolved_option_1052) = "\003"];
+}
+
+message CreateWebhookRequest {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  reserved 2;
+  reserved "webhook_id";
+  Webhook webhook = 1 [(unresolved_option_1052) = "\002"];
+}
+
+message GetWebhookRequest {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  string id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_127878962) = "\022Omatches($, `^[a-zA-Z0-9_-]{1,36}$`) ?: Invalid id. Must be up to 36 characters."];
+}
+
+message ListWebhooksRequest {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  int32 page_size = 1 [(unresolved_option_127878962) = "\022=$ >= 0 and $ <= 1000 ?: page_size must be between 0 and 1000."];
+  string page_token = 2;
+}
+
+message ListWebhooksResponse {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  repeated Webhook webhooks = 1;
+  string next_page_token = 2;
+}
+
+message UpdateWebhookRequest {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  WebhookUpdate webhook = 1 [(unresolved_option_1052) = "\002"];
+  string id = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_127878962) = "\022Omatches($, `^[a-zA-Z0-9_-]{1,36}$`) ?: Invalid id. Must be up to 36 characters."];
+  google.protobuf.FieldMask update_mask = 2 [(unresolved_option_127878962) = "\0225isValidFieldMask($, $webhook) ?: Invalid update_mask."];
+}
+
+message DeleteWebhookRequest {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  string id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_127878962) = "\022Omatches($, `^[a-zA-Z0-9_-]{1,36}$`) ?: Invalid ID. Must be up to 36 characters."];
+}
+
+message RotateSigningSecretRequest {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  string id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_127878962) = "\022Omatches($, `^[a-zA-Z0-9_-]{1,36}$`) ?: Invalid ID. Must be up to 36 characters."];
+  RevocationBehavior revocation_behavior = 2;
+
+  enum RevocationBehavior {
+    REVOCATION_BEHAVIOR_UNSPECIFIED = 0;
+    REVOKE_PREVIOUS_SECRETS_AFTER_H24 = 1;
+    REVOKE_PREVIOUS_SECRETS_IMMEDIATELY = 2;
+  }
+}
+
+message RotateSigningSecretResponse {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  string secret = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2601];
+}
+
+message PingWebhookRequest {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  string id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_127878962) = "\022Omatches($, `^[a-zA-Z0-9_-]{1,36}$`) ?: Invalid ID. Must be up to 36 characters."];
+}
+
+message PingWebhookResponse {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+}
+
+message WebhookConfig {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\021\n\006vertex\022\007v1beta1";
+  option (unresolved_option_535801960) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  reserved 2;
+  repeated string uris = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\032Hmatches($, `^https://.*`) ?: Invalid webhook URI. Must start with https.\032>len($) <= 2048 ?: Webhook URI must be 2048 characters or less."];
+  google.protobuf.Struct user_metadata = 3 [(unresolved_option_40075780) = 1900];
+}

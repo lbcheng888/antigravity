@@ -1,0 +1,108 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44b2893 (va 0x1044b2893, __TEXT.__rodata), descriptor length 2626 B, sha256 a33413ca73003e78
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package apps_annotations;
+
+import "net/proto2/proto/descriptor.proto";
+
+option java_package = "com.google.apps.annotations.proto";
+option java_outer_classname = "WorkspaceAnnotations";
+
+enum SemanticType {
+  ST_UNSPECIFIED = 0;
+  ST_RESERVED_12001 = 12001 [deprecated = true];
+  ST_RESERVED_12002 = 12002 [deprecated = true];
+  ST_RESERVED_12003 = 12003 [deprecated = true];
+  ST_RESERVED_12004 = 12004 [deprecated = true];
+  ST_RESERVED_12005 = 12005 [deprecated = true];
+  ST_RESERVED_12006 = 12006 [deprecated = true];
+  ST_RESERVED_12007 = 12007 [deprecated = true];
+  ST_RESERVED_12008 = 12008 [deprecated = true];
+  ST_RESERVED_12009 = 12009 [deprecated = true];
+  ST_RESERVED_12010 = 12010 [deprecated = true];
+  ST_RESERVED_12011 = 12011 [deprecated = true];
+  ST_RESERVED_12012 = 12012 [deprecated = true];
+  ST_RESERVED_12013 = 12013 [deprecated = true];
+  ST_RESERVED_12014 = 12014 [deprecated = true];
+  ST_RESERVED_12015 = 12015 [deprecated = true];
+  ST_RESERVED_12016 = 12016 [deprecated = true];
+  ST_RESERVED_12017 = 12017 [deprecated = true];
+  ST_RESERVED_12018 = 12018 [deprecated = true];
+  ST_RESERVED_12019 = 12019 [deprecated = true];
+  ST_RESERVED_12020 = 12020 [deprecated = true];
+  ST_RESERVED_12021 = 12021 [deprecated = true];
+  ST_RESERVED_12022 = 12022 [deprecated = true];
+  ST_RESERVED_12023 = 12023 [deprecated = true];
+  ST_RESERVED_12024 = 12024 [deprecated = true];
+  ST_RESERVED_12025 = 12025 [deprecated = true];
+  ST_RESERVED_12026 = 12026 [deprecated = true];
+  ST_RESERVED_12027 = 12027 [deprecated = true];
+  ST_RESERVED_12028 = 12028 [deprecated = true];
+  ST_RESERVED_12029 = 12029 [deprecated = true];
+  ST_RESERVED_12030 = 12030 [deprecated = true];
+  ST_RESERVED_12031 = 12031 [deprecated = true];
+  ST_RESERVED_12032 = 12032 [deprecated = true];
+  ST_RESERVED_12033 = 12033 [deprecated = true];
+  ST_RESERVED_12034 = 12034 [deprecated = true];
+  ST_RESERVED_12035 = 12035 [deprecated = true];
+  ST_RESERVED_12036 = 12036 [deprecated = true];
+  ST_RESERVED_12038 = 12038 [deprecated = true];
+  ST_PTOKEN = 12037;
+}
+
+enum FilterScope {
+  FILTER_SCOPE_UNSPECIFIED = 0;
+  WORKSPACE_DATA_CLASS = 1;
+}
+
+message MessageDetails {
+  reserved 1;
+  optional PolicyTargetEntityInfo policy_target_entity_info = 2;
+}
+
+message PolicyTargetEntityInfo {
+  repeated TargetEntityInfo field_proto_paths = 1;
+  repeated EucEntityType target_euc_ids = 2;
+  optional string root_proto_path = 3;
+  repeated PolicyTargetEntityInfo children = 4;
+  optional MatchType match_type = 5;
+
+  enum EucEntityType {
+    EUC_ENTITY_TYPE_UNSPECIFIED = 0;
+    EUC_ENTITY_TYPE_GAIA_ID = 1;
+    EUC_ENTITY_TYPE_CUSTOMER_ID = 2;
+  }
+
+  enum MatchType {
+    UNSPECIFIED = 0;
+    MATCH_ANY = 1;
+    MATCH_ALL = 2;
+    MATCH_ONE_OF = 3;
+  }
+
+  message TargetEntityInfo {
+    optional string path = 1;
+    optional Type type = 2;
+
+    enum Type {
+      TARGET_ENTITY_TYPE_UNSPECIFIED = 0;
+      GAIA_ID = 1;
+      CUSTOMER_ID = 2;
+      TAKEOUT_ENTITY_ID = 3;
+      VAULT_MATTER_ID = 4;
+    }
+  }
+}
+
+extend proto2.FieldOptions {
+  optional SemanticType semantic_type = 484328798;
+  repeated string msg_type_name = 535801098;
+  optional string enum_type_name = 535801099;
+}
+
+extend proto2.MessageOptions {
+  optional MessageDetails msg_details = 525000006;
+}

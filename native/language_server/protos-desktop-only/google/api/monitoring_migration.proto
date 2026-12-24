@@ -1,0 +1,125 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x451759f (va 0x10451759f, __TEXT.__rodata), descriptor length 4250 B, sha256 d840157ae8f0597c
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "MonitoringAutomationMigrationProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n\036package:google/api/cloudquotas\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n'package:google/internal/api/cloudquotas\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n\026package:google/logging\n%package:image/tenor/boq/api/v2/server\n\031package:google/monitoring\n?package:java/com/google/developers/console/testing/fakebackends\nFpackage:java/com/google/firebase/console/testing/services/serviceusage\nDpackage:java/com/google/firebase/console/testing/services/monitoring";
+
+message MonitoringMigration {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  reserved 2;
+  MonitoringBackend monitoring_backend = 1;
+  MetricMapping metric_mappings = 3;
+  SchemaInfo schema_info = 4;
+  AliasMetricInfo alias_metric_info = 5;
+
+  enum MonitoringBackend {
+    UNSPECIFIED = 0;
+    STACKDRIVER = 1;
+    CLOUD_MONARCH = 2;
+  }
+
+  message MetricMapping {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    string metric = 1;
+    string monitored_resource = 2;
+    repeated LabelMapping label_mappings = 3;
+
+    message LabelMapping {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      string source_label = 1;
+      oneof destination_label {
+        string destination_metric_label = 2;
+        string destination_resource_label = 3;
+      }
+    }
+  }
+
+  message SchemaInfo {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    string target_schema_name = 1;
+    LoggedResourceType logged_resource_type = 2;
+    repeated LabelTranslation label_translation = 3;
+    repeated ConstantValue constant_values = 4;
+    repeated HashedValue hashed_values = 5;
+    repeated RecipeValue recipe_values = 6;
+    SpecializedSchemaState specialized_schema_state = 7;
+    bool shared_resource = 8;
+
+    message LoggedResourceType {
+      string type = 1;
+    }
+
+    message TypedLabelValue {
+      oneof value {
+        int64 int64_value = 1;
+        bool bool_value = 2;
+        string string_value = 3;
+      }
+    }
+
+    message LabelTranslation {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      string external_label = 1;
+      string target_schema_label = 2;
+    }
+
+    message ConstantValue {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      string target_schema_label = 1;
+      TypedLabelValue value = 2;
+    }
+
+    message RecipeValue {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      string recipe_label = 1;
+      TypedLabelValue value = 2;
+      repeated string expansion_prefixes = 3;
+      repeated TypedLabelValue expansion_values = 4;
+    }
+
+    message HashedValue {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      string target_schema_label = 1;
+      Source hash_source = 2;
+
+      enum Source {
+        UNKNOWN = 0;
+        METRIC_TYPE = 1;
+      }
+    }
+
+    message SpecializedSchemaState {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      MigrationStage stage = 1;
+      repeated string present_target_schema_labels = 2;
+      repeated string absent_target_schema_labels = 3;
+      repeated string present_metric_prefixes = 4;
+      repeated string absent_metric_prefixes = 5;
+
+      enum MigrationStage {
+        NONE = 0;
+        IN_PROGRESS = 1;
+      }
+    }
+  }
+
+  message AliasMetricInfo {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    repeated string monarch_metric_name = 1;
+    optional string write_metric_name = 2;
+    repeated string resource_types = 3;
+    int64 project_override = 4;
+  }
+}

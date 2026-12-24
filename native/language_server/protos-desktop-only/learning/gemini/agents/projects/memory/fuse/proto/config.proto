@@ -1,0 +1,114 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4511334 (va 0x104511334, __TEXT.__rodata), descriptor length 4167 B, sha256 3a5bbde129ef7145
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package jetski_memory;
+
+import "devtools/library_club/cltool/zhu/proto_arg_spec.proto";
+import "google/protobuf/duration.proto";
+import "learning/gemini/agents/projects/memory/backend/clients.proto";
+
+option java_outer_classname = "ConfigOuterClass";
+option java_multiple_files = true;
+
+message FakeLatency {
+  double mean_ms = 1 [default = 50];
+  double stddev_ms = 2 [default = 10];
+}
+
+message FakeMemoryBackendConfig {
+  int32 port = 1 [default = 0];
+  FakeLatency read_latency = 2;
+  FakeLatency write_latency = 3;
+  FakeLatency list_latency = 4;
+  int32 num_initial_memories = 8 [default = 100];
+  int64 size_mean_bytes = 9 [default = 4096];
+  int64 size_stddev_bytes = 10 [default = 1024];
+  int64 random_seed = 11;
+  bool read_only = 12;
+}
+
+message SmithBackendConfig {
+  string target = 1;
+  string memory_group = 2;
+}
+
+message DumboBackendConfig {
+  string target = 1;
+  string resource_name = 2;
+  IpcProxyConfig ipc_proxy = 3;
+  bool read_only = 4;
+}
+
+message SkillsBackendConfig {
+  reserved 2;
+  reserved use_slope_gated;
+  string target = 1;
+}
+
+message HippoBackendConfig {
+  string target = 1;
+}
+
+message VmsBackendConfig {
+  string volume_id = 1;
+  string server_address = 2;
+  string environment = 3;
+  bool read_only = 4;
+  DumboBackendConfig dumbo = 5;
+  HippoBackendConfig hippo = 6;
+}
+
+message IpcProxyConfig {
+  int32 fd_req = 1 [default = 4];
+  int32 fd_resp = 2 [default = 3];
+  int32 timeout_ms = 3 [default = 5000];
+  string sock = 4;
+}
+
+message MemoryMountConfig {
+  reserved 7, 8;
+  reserved sojo, memory_bank;
+  oneof backend_config {
+    SmithBackendConfig smith = 1 [deprecated = true];
+    DumboBackendConfig dumbo = 2;
+    FakeMemoryBackendConfig fake = 3;
+    SkillsBackendConfig skills = 5;
+    VmsBackendConfig vms = 11;
+  }
+  bool eager_cache_warming = 4 [default = true, deprecated = true];
+  google.protobuf.Duration poll_changes_period = 6 [(unresolved_option_535801571) = "\n.Interval for change polling (e.g. '1h', '30s')"];
+  string description = 9;
+  bool async_flush = 10 [(unresolved_option_535801571) = " \003"];
+  bool disable_ambient_search = 12 [(unresolved_option_535801571) = " \003"];
+  bool disable_memory_rules = 13 [(unresolved_option_535801571) = " \003"];
+  bool default_hidden_visibility = 14 [(unresolved_option_535801571) = " \003"];
+  bool allow_dream_writes = 15 [(unresolved_option_535801571) = " \003"];
+}
+
+message FuseConfig {
+  reserved 3, 4, 5, 7, 8, 10, 11, 13, 16, 17, 22, 24, 25, 33;
+  string config = 1 [default = "~/.gemini/config/memory.txtpb", (unresolved_option_535801571) = "\n'Path to daemon configuration proto file"];
+  learning.gemini.memory.ClientId client_id = 31 [default = CLIENT_ID_JETSKI];
+  oneof backend_config {
+    string smith_backend_target = 2 [deprecated = true];
+    string dumbo_backend_target = 26 [deprecated = true];
+    FakeMemoryBackendConfig fake_backend = 21 [deprecated = true];
+  }
+  string root_dir = 12 [default = "~/memory", (unresolved_option_535801571) = "\n.Root directory where memory groups are mounted"];
+  repeated string memory_groups = 20 [deprecated = true, (unresolved_option_535801571) = " \003"];
+  map<string, MemoryMountConfig> mounts = 27 [(unresolved_option_535801571) = " \003"];
+  string daemon_socket_file = 23 [(unresolved_option_535801571) = "\n$Override for daemon socket file path"];
+  int32 daemon_port = 28 [(unresolved_option_535801571) = "\n6Expose the daemon service on a port in addition to UDS"];
+  string log_dir = 15 [(unresolved_option_535801571) = "\n$Directory path for storing log files"];
+  int32 num_threads = 6 [default = 4, (unresolved_option_535801571) = "\n0Number of worker threads for serving daemon RPCs"];
+  bool async_flush = 14 [default = true, (unresolved_option_535801571) = " \003"];
+  google.protobuf.Duration debounce_window = 18 [deprecated = true, (unresolved_option_535801571) = " \003"];
+  google.protobuf.Duration poll_changes_period = 19 [(unresolved_option_535801571) = "\n=Polling interval for spanner change log (e.g. '30s', '500ms')*\00330s"];
+  int64 cache_max_mb = 9 [default = 512, (unresolved_option_535801571) = "\n&Maximum size of the cache in megabytes"];
+  int64 sql_max_ram_mb = 30 [default = 8192, (unresolved_option_535801571) = "\n3Maximum RAM in megabytes for concurrent SQL queries"];
+  bool disable_skills = 29;
+  bool disable_default_mount = 34;
+}

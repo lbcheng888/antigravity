@@ -1,0 +1,42 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x442290f (va 0x10442290f, __TEXT.__rodata), descriptor length 779 B, sha256 488c65448953fdf7
+// boundary: option_dependency_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package cltool;
+
+import "net/proto2/proto/descriptor.proto";
+import option "third_party/java/protobuf/java_features.proto";
+import option "third_party/protobuf/cpp_features.proto";
+
+option java_outer_classname = "ProtoArgSpecOuterClass";
+
+enum ArgType {
+  option features.(unresolved_option_1000) = "\030\000";
+  option features.(unresolved_option_1001) = "(\002";
+  ARG_TYPE_UNSPECIFIED = 0;
+  ARG_TYPE_OPTION = 1;
+  ARG_TYPE_POSITIONAL = 2;
+  ARG_TYPE_PROTO_ONLY = 3;
+}
+
+message ProtoArgSpec {
+  option features.(unresolved_option_1001) = "(\002";
+  ArgType arg_type = 4;
+  string help = 1 [features.(unresolved_option_1000) = "\020\003"];
+  string short_name = 2 [features.(unresolved_option_1000) = "\020\003"];
+  PositionalSpec positional = 3;
+  string default_text = 5 [features.(unresolved_option_1000) = "\020\003"];
+}
+
+message PositionalSpec {
+  option features.(unresolved_option_1001) = "(\002";
+  int32 order = 1 [default = 0];
+  int32 min_args = 2 [default = 1];
+  int32 max_args = 3 [default = 1];
+}
+
+extend proto2.FieldOptions {
+  ProtoArgSpec arg_spec = 535801571;
+}

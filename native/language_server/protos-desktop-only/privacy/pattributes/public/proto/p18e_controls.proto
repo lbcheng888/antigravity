@@ -1,0 +1,25 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43eba39 (va 0x1043eba39, __TEXT.__rodata), descriptor length 345 B, sha256 1d975659a7fa59bb
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package pattributes;
+
+import "google/api/inclusion.proto";
+
+option java_package = "com.google.privacy.pattributes.proto";
+option java_outer_classname = "P18eControlsProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message P18eControls {
+
+  enum Signals {
+    reserved 1;
+    reserved "NONE";
+    UNSPECIFIED = 0;
+    EXPLICIT_PTOKEN_ONLY = 2;
+    EXPLICIT_PTOKEN_AND_PRC = 3;
+  }
+}

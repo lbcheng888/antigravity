@@ -1,0 +1,28 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x440be0a (va 0x10440be0a, __TEXT.__rodata), descriptor length 590 B, sha256 0843d924c6c7d0b1
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package beyond.files;
+
+import "learning/genai/beyond/files/proto/extended_file_metadata.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.learning.genai.beyond.files.proto";
+option java_multiple_files = true;
+
+message File {
+  reserved 3, 4;
+  string guri = 1 [(unresolved_option_40075780) = 1100];
+  bytes data = 2 [ctype = CORD, (unresolved_option_40075780) = 1900];
+  FileMetadata metadata = 5;
+}
+
+message FileMetadata {
+  reserved 4;
+  string name = 1 [(unresolved_option_40075780) = 1900];
+  string mime_type = 2;
+  string source_guri = 5 [(unresolved_option_40075780) = 1100];
+  ExtendedFileMetadata extended_metadata = 3;
+}

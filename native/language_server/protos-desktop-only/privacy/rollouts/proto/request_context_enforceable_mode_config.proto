@@ -1,0 +1,33 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4444a76 (va 0x104444a76, __TEXT.__rodata), descriptor length 1096 B, sha256 097895786a64f7a4
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package ptoken.policy_rollouts;
+
+import "google/api/inclusion.proto";
+import "privacy/ptoken/public/proto/policies/policy_id.proto";
+
+option java_package = "com.google.privacy.ptoken.policyrollouts";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message RequestContextEnforceableModeConfig {
+  optional PolicyId policy_id = 1;
+  optional RequestContextEnforceableMode request_context_enforceable_mode = 2;
+  optional RequestContextEnforceableMode request_context_enforceable_mode_without_consents = 3;
+
+  enum RequestContextEnforceableMode {
+    UNSPECIFIED = 0;
+    NOT_ENFORCEABLE = 1;
+    EARLY_ENFORCEABLE = 2 [deprecated = true];
+    ENFORCEABLE = 3;
+    DISCOVERY_ENFORCEABLE = 4;
+    LAUNCHED = 5;
+  }
+}
+
+message RequestContextEnforceableModeConfigs {
+  repeated RequestContextEnforceableModeConfig request_context_enforceable_mode_configs = 1;
+}

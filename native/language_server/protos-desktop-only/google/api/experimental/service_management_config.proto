@@ -1,0 +1,54 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4474036 (va 0x104474036, __TEXT.__rodata), descriptor length 1665 B, sha256 ea25f7c9f2a143fd
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/any.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "ServiceManagementConfigProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto\n*package:cloud/control2/integration/hub/api";
+
+message ServiceManagementConfig {
+  reserved 8;
+  DeploymentMode deployment_mode = 1;
+  bool include_legacy_components = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  ConfigDestination config_destination = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string prod_service_name = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  BuildMode build_mode = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  UniverseConfig universe_config = 6 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  protobuf.Any proto_dep_info = 7 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional string api_service_build_package_path = 9 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated string toolchain_experiments = 10 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string stable_config_id = 11 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string stable_service_name = 12 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum DeploymentMode {
+    NORMAL = 0;
+    SKIP_CANARY = 1;
+  }
+
+  enum ConfigDestination {
+    UNSPECIFIED = 0;
+    STAGING = 1;
+  }
+
+  enum BuildMode {
+    BUILD_MODE_UNSPECIFIED = 0;
+    BUILD_MODE_V1 = 1;
+    BUILD_MODE_V2 = 2;
+  }
+
+  message UniverseConfig {
+    string name = 1 [(unresolved_option_1052) = "\005"];
+    bool turnup = 2;
+  }
+}

@@ -1,0 +1,27 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4444ebe (va 0x104444ebe, __TEXT.__rodata), descriptor length 1101 B, sha256 9597865d784b4528
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/inclusion.proto";
+import "google/api/migration.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "ServiceTierProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+option (unresolved_option_5) = 2;
+
+enum ServiceTier {
+  option (unresolved_option_214180820) = "\032'\n\030SERVICE_TIER_CONTRIBUTOR\022\013contributor\032!\n\025SERVICE_TIER_DEFERRED\022\010deferred\032\031\n\021SERVICE_TIER_FLEX\022\004flex\032!\n\025SERVICE_TIER_PRIORITY\022\010priority\032!\n\025SERVICE_TIER_STANDARD\022\010standard\032'\n\030SERVICE_TIER_UNSPECIFIED\022\013unspecified";
+  SERVICE_TIER_UNSPECIFIED = 0;
+  SERVICE_TIER_STANDARD = 1;
+  SERVICE_TIER_FLEX = 2;
+  SERVICE_TIER_PRIORITY = 3;
+  SERVICE_TIER_DEFERRED = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  SERVICE_TIER_CONTRIBUTOR = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}

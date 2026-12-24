@@ -1,0 +1,68 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45c17a0 (va 0x1045c17a0, __TEXT.__rodata), descriptor length 8385 B, sha256 418bde2ff87a3580
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_21596320) = 1;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Audio {
+  option (unresolved_option_306457841) = "Annotations associated with Audio data.";
+
+  message Data {
+    AudioCategory audio_category = 1 [(unresolved_option_233938569) = "Audio categories", (unresolved_option_233938575) = "Describe datasets and data stores to match the definitions of audio data Categories outlined in go/audiopolicy. Select all attributes that apply.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#audio-category"];
+    classification.Category.HasCategory identifies_sensitive_personal_characteristics = 2 [(unresolved_option_233938569) = "Data identifies sensitive personal characteristics", (unresolved_option_233938575) = "The audio data is from sources or contains content related to GDPR special categories of data such as like racial or ethnic origin, religious beliefs, sexual orientation, etc.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#identifies_sensitive_personal_characteristics"];
+    classification.Category.HasCategory is_copy = 3 [(unresolved_option_233938569) = "Is a copy", (unresolved_option_233938575) = "The audio dataset is a copy or the data store contains copies of original datasets.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#is_copy"];
+
+    message AudioCategory {
+      reserved 3;
+      UserAudio user_audio = 1 [(unresolved_option_233938569) = "User audio", (unresolved_option_233938575) = "User Audio Data is audio data processed or collected from all individuals who interact with an Alphabet company\342\200\231s consumer product or service (including from Dogfood, Feedback, Bugs, crash logs, Sherlog, 1P APIs, 3P APIs, etc).", (unresolved_option_321231810) = "go/dga-audio-custom-extension#audio-category"];
+      EnterpriseAudio enterprise_audio = 2 [(unresolved_option_233938569) = "Enterprise audio", (unresolved_option_233938575) = "Enterprise Audio Data is audio data processed or collected through an Alphabet company\342\200\231s products or services on behalf of a customer who has contracted with an Alphabet company for specific services, or audio data provided to an Alphabet company by a customer as permitted by contract.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#audio-category"];
+      classification.Category.HasCategory audio_acquired = 5 [(unresolved_option_233938569) = "Acquired R&D Audio Data", (unresolved_option_233938575) = "Audio Data from human participants that an Alphabet company procures for the purposes of R&D under a commercial license.Examples includes Audio recordings provided by vendors, data purchased from data brokers, content extracted from third-party web sites, or university data sets that require a commercial license.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#audio-acquired"];
+      classification.Category.HasCategory public_audio = 6 [(unresolved_option_233938569) = "Public R&D Audio Data", (unresolved_option_233938575) = "Audio Data that has been granted to the public specifically for R&D under a public license. Examples include Audio Data datasets from companies (such as Mozilla Common Voice), universities, or research institutions that have been released under a public license.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#public-audio"];
+      SyntheticAudio synthetic_audio = 4 [(unresolved_option_233938569) = "Synthetic audio", (unresolved_option_233938575) = "Synthetic Audio Data is audio data algorithmically generated or produced by an Alphabet company or third party, such as audio data generated from text through text-to-speech (TTS) synthesis, voice building, voice morphing.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#audio-category"];
+
+      message UserAudio {
+        reserved 1, 2, 3, 4;
+        classification.Category.HasCategory public_audio = 5 [(unresolved_option_233938569) = "Public user audio data", (unresolved_option_233938575) = "User Audio Data from publicly available YouTube videos or other services such as Photos. Public data can become private,see go/public-user-data-guidelines.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#user-audiopublic-audio"];
+        classification.Category.HasCategory private_donated = 6 [(unresolved_option_233938569) = "Donated private user audio data", (unresolved_option_233938575) = "Donated Private User Audio Data means all User Audio Data that is not Public User Audio Data, and has been given to an Alphabet company for its own R&D. Examples include Voice Requests from Search, Assistant, Maps (when the VAA setting is enabled), Audio Data from Google Meet recordings, Nest video recordings, or an Alphabet company\342\200\231s customer service recordings.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#user-audioprivate-donated"];
+        classification.Category.HasCategory private_non_donated = 7 [(unresolved_option_233938569) = "Non-donated private user audio data", (unresolved_option_233938575) = "Non-donated Private User Audio Data means all User Audio Data that is not Public User Audio Data, and which has not been given to an Alphabet company for its own R&D. Examples include Voice Requests from Search, Assistant, Maps when the VAA setting is disabled.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#user-audioprivate-non-donated"];
+      }
+
+      message EnterpriseAudio {
+        reserved 1, 2;
+        classification.Category.HasCategory donated = 3 [(unresolved_option_233938569) = "Donated enterprise audio data", (unresolved_option_233938575) = "Audio Data from enterprise customers collected by services such as Cloud and Google Workspace Core Services, that has been given to an Alphabet company for its own R&D.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#enterprise-audiodonated"];
+        classification.Category.HasCategory non_donated = 4 [(unresolved_option_233938569) = "Non-donated enterprise audio data", (unresolved_option_233938575) = "Audio Data from enterprise customers collected by services such as Cloud and Google Workspace Core Services, that has not been given to an Alphabet company for its own R&D.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#enterprise-audionon-donated"];
+      }
+
+      message SyntheticAudio {
+        reserved 1, 2;
+        classification.Category.HasCategory pre_approved = 3 [(unresolved_option_233938569) = "Pre-approved synthetic audio data", (unresolved_option_233938575) = "Audio Data algorithmically generated by an Alphabet company or third party that has been ARC-safelisted and trained on public, aggregated, or anonymized text. Examples include Audio Data synthesized using an Assistant Voice reading from public, aggregated, or anonymized text.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#synthetic-audiopre-approved"];
+        classification.Category.HasCategory limited_use = 4 [(unresolved_option_233938569) = "Limited-use synthetic audio data", (unresolved_option_233938575) = "Audio Data synthesized using a non-pre-approved voice, or any voice reading from non-anonymized text from a User.", (unresolved_option_321231810) = "go/dga-audio-custom-extension#synthetic-audiolimited-use"];
+      }
+    }
+  }
+
+  message Process {
+    repeated ProcessingPurpose processing_purpose = 1 [(unresolved_option_233938569) = "Describes reason for processing audio", (unresolved_option_321231810) = "go/dga-audio-custom-extension#:Process.processing_purpose"];
+
+    enum ProcessingPurpose {
+      option (unresolved_option_306455367) = "Reason why the audio is being processed";
+      option (unresolved_option_321189327) = "go/dga-audio-custom-extension#processing_purpose";
+      UNKNOWN = 0;
+      SOUND_SEARCH = 1 [(unresolved_option_204438976) = "Sound Search", (unresolved_option_204438977) = "Audio processing used for song identification.", (unresolved_option_321358229) = "go/dga-audio-custom-extension#Process.ProcessingPurpose.SOUND_SEARCH"];
+      TEXT_TO_SPEECH = 2 [(unresolved_option_204438976) = "Text To Speech", (unresolved_option_204438977) = "Audio processing used for text-to-speech synthesis.", (unresolved_option_321358229) = "go/dga-audio-custom-extension#Process.ProcessingPurpose.TEXT_TO_SPEECH"];
+      AUTOMATIC_SPEECH_RECOGNITION = 3 [(unresolved_option_204438976) = "Automatic Speech Recognition", (unresolved_option_204438977) = "Audio processing used for transforming sound to text.", (unresolved_option_321358229) = "go/dga-audio-custom-extension#Process.ProcessingPurpose.AUTOMATIC_SPEECH_RECOGNITION"];
+      VOICE_MATCH_PERSONALIZATION = 4 [(unresolved_option_204438976) = "Voice Match Personalization", (unresolved_option_204438977) = "Audio processing used for creating personalization models based on a user's voice.", (unresolved_option_321358229) = "go/dga-audio-custom-extension#Process.ProcessingPurpose.VOICE_MATCH_PERSONALIZATION"];
+      MULTI_DEVICE_ARBITRATION = 5 [(unresolved_option_204438976) = "Multi Device Arbitration", (unresolved_option_204438977) = "Audio processing used for creating models based on multi device arbitration.", (unresolved_option_321358229) = "go/dga-audio-custom-extension#Process.ProcessingPurpose.MULTI_DEVICE_ARBITRATION"];
+    }
+  }
+}

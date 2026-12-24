@@ -1,0 +1,32 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x445eaf9 (va 0x10445eaf9, __TEXT.__rodata), descriptor length 1415 B, sha256 ba3bbecc5626eafd
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package pattributes.wipeout;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.pattributes.wipeout";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n\003all";
+
+message WipeoutService {
+  string name = 1;
+  WipeoutServiceEnvironment environment = 2;
+  WipeoutDeletionMode mode = 3 [(unresolved_option_233938569) = "Deletion Mode", (unresolved_option_233938575) = "The mode of deletion processing for the Wipeout Centralized Monitoring integration."];
+  repeated string additional_guris_covered_by_monitoring = 4 [(unresolved_option_233938569) = "Additional GUris Covered by Monitoring", (unresolved_option_233938575) = "Additional GUris that are covered by this integration. These guris will be marked as being 'covered' by this integration and share the same monitoring state as the primary guri being scanned.  The expectation is that the storage system owner has some mechanism to ensure that wipeout events will ultimately trigger a deletion on these covered GUris if necessary."];
+
+  enum WipeoutServiceEnvironment {
+    WIPEOUT_SERVICE_ENV_UNSPECIFIED = 0;
+    WIPEOUT_SERVICE_ENV_PROD = 1;
+    WIPEOUT_SERVICE_ENV_DEV = 2;
+  }
+
+  enum WipeoutDeletionMode {
+    WIPEOUT_DELETION_MODE_UNSPECIFIED = 0;
+    WIPEOUT_DELETION_MODE_SCAN_ONLY = 1 [(unresolved_option_204438976) = "Scan Only", (unresolved_option_204438977) = "Dataset will be scanned and results published to the dashboard, but no deletion actions will be taken."];
+  }
+}

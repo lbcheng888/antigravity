@@ -1,0 +1,27 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43f4841 (va 0x1043f4841, __TEXT.__rodata), descriptor length 404 B, sha256 522a390aecd6139c
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package moma.teams.graph.external;
+
+import "net/proto2/proto/descriptor.proto";
+
+option java_package = "com.google.moma.teams.graph.external";
+option java_multiple_files = true;
+option (unresolved_option_2) = 2;
+option (unresolved_option_5) = 2;
+
+enum TeamGraphNodeType {
+  TYPE_UNKNOWN = 0;
+  TYPE_TEAM = 1;
+  TYPE_PRODUCT = 2;
+  TYPE_SYSTEM = 3;
+  TYPE_COLLECTION = 4;
+  TYPE_ASSET_GROUP = 5;
+}
+
+extend proto2.FieldOptions {
+  repeated TeamGraphNodeType tg_node_type = 499752697;
+}

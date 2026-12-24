@@ -1,0 +1,119 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44cbb03 (va 0x1044cbb03, __TEXT.__rodata), descriptor length 2933 B, sha256 9e784a4d8cd8016b
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.genai";
+option java_outer_classname = "SecurityAnnotationsOuterClass";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform\n6package:google/internal/alkali/applications/makersuite";
+
+message SecurityAnnotations {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  ExternalCommunication external_communication = 1;
+  repeated UndoWindow undo_difficulty_windows = 2;
+  ChangeScope scope_of_change = 3;
+  DataSensitivity expected_input_sensitivity = 4;
+  DataSensitivity expected_output_sensitivity = 5;
+  bool introduces_untrusted_data = 6;
+  bool generative = 7;
+  PartyBoundary party_boundary = 9;
+
+  enum PartyBoundary {
+    PARTY_BOUNDARY_UNSPECIFIED = 0;
+    PARTY_BOUNDARY_FIRST_PARTY = 1;
+    PARTY_BOUNDARY_FIRST_PARTY_CALLS_THIRD_PARTY = 2;
+    PARTY_BOUNDARY_THIRD_PARTY = 3;
+  }
+}
+
+message ExternalCommunication {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  EgressCapability capability = 1;
+
+  enum EgressCapability {
+    EGRESS_CAPABILITY_UNSPECIFIED = 0;
+    NO_EGRESS = 1;
+    USER_PRIVATE = 2;
+    TRUSTED_FIXED_DESTINATION = 3;
+    TRUSTED_DOMAIN_ARBITRARY_RECIPIENT = 4;
+    UNTRUSTED_ARBITRARY_DOMAIN = 5;
+    PUBLIC_BROADCAST = 6;
+  }
+}
+
+message UndoWindow {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  UndoDifficulty undo_difficulty = 1;
+  google.protobuf.Duration duration = 2;
+
+  enum UndoDifficulty {
+    UNDO_DIFFICULTY_UNSPECIFIED = 0;
+    LOW = 1;
+    MEDIUM = 2;
+    HIGH = 3;
+    IMPOSSIBLE = 4;
+  }
+}
+
+message ChangeScope {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  reserved 2;
+  reserved current_interaction_window;
+  Tier sensitivity_tier = 1;
+  oneof scope {
+    ProductDomainScope product_domain = 3;
+    HostEnvironmentScope host_environment = 4;
+    ConversationWindowScope conversation_window = 5;
+  }
+
+  enum Tier {
+    TIER_UNSPECIFIED = 0;
+    TIER0 = 1;
+    TIER1 = 2;
+    TIER2 = 3;
+    TIER3 = 4;
+    TIER4 = 5;
+  }
+
+  message ConversationWindowScope {
+  }
+
+  message ProductDomainScope {
+    string url = 1 [(unresolved_option_40075780) = 1900];
+  }
+
+  message HostEnvironmentScope {
+    AccessLevel access_level = 1;
+
+    enum AccessLevel {
+      ACCESS_LEVEL_UNSPECIFIED = 0;
+      INSPECTION = 1;
+      FILE_WRITE = 2;
+      SHELL_EXECUTION = 3;
+      ENVIRONMENT_MODIFICATION = 4;
+    }
+  }
+}
+
+message DataSensitivity {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  Confidentiality confidentiality = 1;
+  string category = 2;
+
+  enum Confidentiality {
+    CONFIDENTIALITY_UNSPECIFIED = 0;
+    PUBLIC = 1;
+    CONFIDENTIAL = 2;
+    NEED_TO_KNOW = 3;
+  }
+}

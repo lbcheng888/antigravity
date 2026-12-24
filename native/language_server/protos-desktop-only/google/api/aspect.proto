@@ -1,0 +1,27 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4421cf0 (va 0x104421cf0, __TEXT.__rodata), descriptor length 773 B, sha256 5b5ae5840530e18e
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/protobuf/struct.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "AspectProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n-package:google/internal/api/servicemanagement\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n?package:java/com/google/developers/console/testing/fakebackends";
+
+message Aspect {
+  string kind = 1;
+  protobuf.Struct spec = 2;
+  repeated AspectRule rules = 3 [(unresolved_option_1052) = "\001"];
+
+  message AspectRule {
+    string selector = 1 [(unresolved_option_1052) = "\002"];
+    protobuf.Struct config = 2 [(unresolved_option_1052) = "\002"];
+  }
+}

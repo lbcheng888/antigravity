@@ -1,0 +1,34 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4422f26 (va 0x104422f26, __TEXT.__rodata), descriptor length 782 B, sha256 f77e21df1562849f
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "ConsumerProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n?package:java/com/google/developers/console/testing/fakebackends";
+
+message ProjectProperties {
+  repeated Property properties = 1;
+}
+
+message Property {
+  string name = 1;
+  PropertyType type = 2;
+  string description = 3;
+
+  enum PropertyType {
+    UNSPECIFIED = 0;
+    INT64 = 1;
+    BOOL = 2;
+    STRING = 3;
+    DOUBLE = 4;
+  }
+}

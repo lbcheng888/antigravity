@@ -1,0 +1,15 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43c9662 (va 0x1043c9662, __TEXT.__rodata), descriptor length 198 B, sha256 b37cb93df11820e8
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package beyond.files;
+
+option java_package = "com.google.learning.genai.beyond.files.proto";
+
+message ExtendedFileMetadata {
+  reserved 1000, 1010;
+  extensions 1001 to 1009;
+  extensions 1011 to max;
+}

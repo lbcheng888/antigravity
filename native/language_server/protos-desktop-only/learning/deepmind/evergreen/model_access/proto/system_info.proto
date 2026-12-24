@@ -1,0 +1,73 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44ab106 (va 0x1044ab106, __TEXT.__rodata), descriptor length 2468 B, sha256 3f2856094770690b
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package deepmind.evergreen.v1;
+
+import "google/api/inclusion.proto";
+import "google/protobuf/struct.proto";
+import "learning/deepmind/evergreen/model_access/proto/content.proto";
+import "learning/deepmind/evergreen/model_access/proto/generation_config.proto";
+import "learning/deepmind/goodall/proto/evergreen/gdm_labs_config.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.learning.deepmind.evergreen.v1";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n\033package:google/internal/cnc\n(package:google/internal/deepmind/goodall";
+
+enum Capability {
+  CAPABILITY_UNSPECIFIED = 0;
+  CAPABILITY_INTERACTIVE_TOKENIZE = 1;
+  CAPABILITY_REALTIME_INTERACTION = 2;
+}
+
+message ContentExample {
+  string title = 1;
+  Content content = 2;
+}
+
+message SubstreamInfo {
+  string substream_name = 1 [(unresolved_option_40075780) = 999];
+  repeated string mimetypes = 2;
+}
+
+message SystemConfiguration {
+  string identifier = 1;
+  google.protobuf.Struct vars = 2;
+  repeated SystemConfiguration subsystems = 3;
+  repeated CheckpointInfo checkpoints = 4;
+  GenerationConfig default_generation_config = 11;
+  int32 max_input_token_count = 5;
+  int32 max_output_token_count = 6;
+  Content preamble = 7;
+  int32 batch_size = 8;
+  bool history_cache_enabled = 9;
+  repeated string model_specific_config_types = 10;
+
+  message CheckpointInfo {
+    string path = 1;
+  }
+}
+
+message RuntimeInfo {
+  reserved 2;
+  int64 xmanager_xid = 1 [(unresolved_option_40075780) = 12015];
+  repeated string endpoint_urls = 3;
+}
+
+message SystemInfo {
+  string name = 1;
+  string title = 2 [(unresolved_option_40075780) = 999];
+  string description = 3 [(unresolved_option_40075780) = 999];
+  repeated string allowed_users = 4 [(unresolved_option_40075780) = 999];
+  repeated ContentExample content_examples = 5;
+  repeated string docs_to_ack = 6;
+  repeated SubstreamInfo input_substreams = 7;
+  repeated SubstreamInfo output_substreams = 8;
+  SystemConfiguration system_configuration = 9;
+  RuntimeInfo runtime_info = 11;
+  repeated Capability capabilities = 12;
+  deepmind_goodall_proto_evergreen.GdmLabsConfig gdm_labs_config = 13;
+}

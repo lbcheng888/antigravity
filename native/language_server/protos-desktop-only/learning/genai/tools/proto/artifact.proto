@@ -1,0 +1,40 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4442483 (va 0x104442483, __TEXT.__rodata), descriptor length 1069 B, sha256 9ff6386b34f7cfee
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package genai.tools;
+
+import "learning/genai/api/interactions/proto/content.proto";
+import "learning/genai/beyond/files/proto/file.proto";
+import "learning/genai/tools/proto/artifact_data.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+import "third_party/jetski/cortex_pb/custom_extensions.proto";
+import "third_party/jetski_prod/actor/proto/custom_extensions.proto";
+
+option java_package = "com.google.learning.genai.tools";
+
+message Artifact {
+  string name = 1 [(unresolved_option_40075780) = 999];
+  oneof data {
+    ArtifactData inline_data = 2 [(unresolved_option_40075780) = 1900];
+    beyond.files.File file = 3 [deprecated = true, (unresolved_option_40075780) = 1900];
+    ImageContent image = 4 [(unresolved_option_40075780) = 1900];
+    AudioContent audio = 5 [(unresolved_option_40075780) = 1900];
+    VideoContent video = 6 [(unresolved_option_40075780) = 1900];
+    DocumentContent document = 7 [(unresolved_option_40075780) = 1900];
+  }
+}
+
+message Artifacts {
+  repeated Artifact artifacts = 1;
+
+  extend agency.CustomExtensions {
+    Artifacts artifacts_ext = 113;
+  }
+
+  extend exa.cortex_pb.CustomExtensions {
+    Artifacts jetski_ext = 108;
+  }
+}

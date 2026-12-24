@@ -1,0 +1,26 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43f3a21 (va 0x1043f3a21, __TEXT.__rodata), descriptor length 399 B, sha256 f19a4e7739e634e2
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package sherlog;
+
+import "net/proto2/proto/descriptor.proto";
+
+message SanitizationOptions {
+
+  enum Action {
+    reserved 2;
+    UNSPECIFIED_ACTION = 0;
+    FORCE_REMOVE = 1;
+  }
+}
+
+extend proto2.FieldOptions {
+  optional SanitizationOptions.Action field_sanitization = 196542800;
+}
+
+extend proto2.MessageOptions {
+  optional SanitizationOptions.Action message_sanitization = 196303301;
+}

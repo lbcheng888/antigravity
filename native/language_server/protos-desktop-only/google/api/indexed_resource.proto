@@ -1,0 +1,24 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43f3264 (va 0x1043f3264, __TEXT.__rodata), descriptor length 394 B, sha256 30d047abeaa5a51f
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "IndexedResourceProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option cc_enable_arenas = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+message IndexedResource {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string resource_type = 1;
+  repeated string permissions = 2;
+}

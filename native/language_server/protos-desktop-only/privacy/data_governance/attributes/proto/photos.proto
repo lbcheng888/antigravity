@@ -1,0 +1,65 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45a144e (va 0x1045a144e, __TEXT.__rodata), descriptor length 7186 B, sha256 d9006bb40c1de653
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Photos {
+  option (unresolved_option_306457841) = "Annotations associated with the Google Photos product.";
+
+  message Data {
+    MediaType media_type = 1 [deprecated = true, (unresolved_option_377079205) = "Use media_types instead.", (unresolved_option_377276026) = 1];
+    repeated MediaType media_types = 3;
+    DataContents data_contents = 2 [(unresolved_option_233938569) = "Data contents", (unresolved_option_233938575) = "The Google Photos data content classification for specialized types. The fields in this message are independent, each should be set to YES if the specific classification applies to any data contained within the object and NO if it does not.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#data-contents-message"];
+    Benchmarks benchmarks = 4;
+
+    enum MediaType {
+      option (unresolved_option_306455367) = "Specific type of Google Photos media related content";
+      option (unresolved_option_321189327) = "go/dga-photos-custom-extension#media-type-enum";
+      MEDIA_TYPE_UNSET = 0;
+      MEDIA_TYPE_CONTENT = 1 [(unresolved_option_204438976) = "Content", (unresolved_option_204438977) = "The media data or bytes that make up image, video, audio files, that originate from the user through features like backup (backed up JPEG, MP4, etc. creations, edited media, thumbnails, transcodes, etc.).", (unresolved_option_321358229) = "go/dga-photos-custom-extension#Data.MediaType.MEDIA_TYPE_CONTENT"];
+      MEDIA_TYPE_ATTRIBUTES = 2 [(unresolved_option_204438976) = "Attributes", (unresolved_option_204438977) = "Information or metadata associated with the media content that originate from the media itself (width, height, descriptions, time stamps, album organization, etc.). This is CONTEXT_CONTENT in go/dg-classification:semantic-context.", (unresolved_option_321358229) = "go/dga-photos-custom-extension#Data.MediaType.MEDIA_TYPE_ATTRIBUTES"];
+      MEDIA_TYPE_DERIVED_ATTRIBUTES = 3 [(unresolved_option_204438976) = "Derived attributes", (unresolved_option_204438977) = "Information associated with the media that originates from product processing (MI signal inferred from media or attributes/metadata, etc.). This is CONTEXT_CONTENT in go/dg-classification:semantic-context.", (unresolved_option_321358229) = "go/dga-photos-custom-extension#Data.MediaType.MEDIA_TYPE_DERIVED_ATTRIBUTES"];
+      MEDIA_TYPE_NONE = 4 [(unresolved_option_204438976) = "None", (unresolved_option_204438977) = "Photos product data that is not related to or derived from user media (product feature state, configuration, logging data, etc.).", (unresolved_option_321358229) = "go/dga-photos-custom-extension#Data.MediaType.MEDIA_TYPE_NONE"];
+    }
+
+    message DataContents {
+      classification.Category.HasCategory derived_resource_data = 1 [(unresolved_option_233938569) = "Derived resource data", (unresolved_option_233938575) = "Algorithmic or ML related data derived from Photos data, such as an ML model trained using Photos data.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#derived-resource-data"];
+      FaceRelatedContents face_contents = 2 [(unresolved_option_233938569) = "Face-related contents", (unresolved_option_233938575) = "Face related data. Face detection and clustering related, face attributes (e.g. eyes closed, etc.), facial templates, further derived fields like face cluster ID.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#face-contentsface-related"];
+      LocationRelatedContents location_contents = 3 [(unresolved_option_233938569) = "Location-related contents", (unresolved_option_233938575) = "Media location related contents. Media location describes where the photo or video was captured by a separate app or camera. This makes it different from other types of user location that are recorded directly by the Photos app. See: go/dg-classification:geo_location for how to annotate other types of  user location.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#location-contentsmedia-location"];
+      classification.Category.HasCategory sharing_or_ownership_state = 4 [(unresolved_option_233938569) = "Sharing or ownership state", (unresolved_option_233938575) = "Objects containing product state (e.g. spanner columns, etc.) that control sharing, ownership, or access to other user media should set this field to YES.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#sharing-or-ownership-state"];
+
+      message FaceRelatedContents {
+        classification.Category.HasCategory face_related = 1 [(unresolved_option_233938569) = "Face related", (unresolved_option_233938575) = "Data associated with the output of face related algorithms (bounding boxes, face attributes, e.g., smile, eyes closed), etc.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#face-contentsface-related"];
+        classification.Category.HasCategory face_landmark = 2 [(unresolved_option_233938569) = "Facial landmark", (unresolved_option_233938575) = "Data containing facial landmark information (e.g. coordinates of eyes, nose, mouth, etc.).", (unresolved_option_321231810) = "go/dga-photos-custom-extension#face-contentsface-landmark"];
+        classification.Category.HasCategory face_template = 3 [(unresolved_option_233938569) = "Face template", (unresolved_option_233938575) = "Data related to face templates (e.g. template vectors used for face search or clustering).", (unresolved_option_321231810) = "go/dga-photos-custom-extension#face-contentsface-template"];
+        classification.Category.HasCategory further_derived_fields = 4 [(unresolved_option_233938569) = "Facial derived fields", (unresolved_option_233938575) = "Data or fields derived from face detection and face clustering (e.g. cluster IDs, labels, etc.).", (unresolved_option_321231810) = "go/dga-photos-custom-extension#face-contentsfurther-derived-fields"];
+      }
+
+      message LocationRelatedContents {
+        classification.Category.HasCategory media_location = 1 [(unresolved_option_233938569) = "Media Location", (unresolved_option_233938575) = "Whether media location data exists.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#location-contentsmedia-location"];
+        classification.Category.GeoLocation.Coarse media_location_coarse = 2 [(unresolved_option_233938569) = "Media Location Coarse", (unresolved_option_233938575) = "Coarseness or precision level of the media location data.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#location-contentsmedia-location-coarse"];
+      }
+    }
+
+    message Benchmarks {
+      classification.Category.HasCategory benchmarks = 1 [(unresolved_option_233938569) = "Photos Benchmarks data", (unresolved_option_233938575) = "Data associated with Photos Benchmarks. Objects that contain any data associated with Photos Benchmarks should set this field to YES.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#Benchmarks.benchmarks"];
+      Donated donated = 2 [(unresolved_option_233938569) = "Photos Benchmarks donated data.", (unresolved_option_233938575) = "Data was supplied to Google under the terms of the Benchmarks donation program.", (unresolved_option_321231810) = "go/dga-photos-custom-extension#Data.Benchmarks.Donated"];
+
+      enum Donated {
+        UNDEFINED = 0;
+        DONATED_YES = 1 [(unresolved_option_204438976) = "Yes", (unresolved_option_204438977) = "The object contains exclusively donated data.", (unresolved_option_321358229) = "go/dga-photos-custom-extension#Data.Benchmarks.Donated.YES"];
+        DONATED_NO = 2 [(unresolved_option_204438976) = "No", (unresolved_option_204438977) = "The object does not contain any donated data.", (unresolved_option_321358229) = "go/dga-photos-custom-extension#Data.Benchmarks.Donated.NO"];
+        DONATED_MIXED = 3 [(unresolved_option_204438976) = "Mixed", (unresolved_option_204438977) = "The object contains a combination of donated and non-donated data.", (unresolved_option_321358229) = "go/dga-photos-custom-extension#Data.Benchmarks.Donated.MIXED"];
+      }
+    }
+  }
+}

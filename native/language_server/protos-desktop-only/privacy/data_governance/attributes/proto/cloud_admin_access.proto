@@ -1,0 +1,24 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x441ea39 (va 0x10441ea39, __TEXT.__rodata), descriptor length 755 B, sha256 0377b0c65a0ba9ac
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+enum DataFormat {
+  FORMAT_UNSPECIFIED = 0;
+  FORMAT_FULL = 1 [(unresolved_option_204438976) = "Full data", (unresolved_option_204438977) = "Indicates that the access is to the actual, direct data itself."];
+  FORMAT_LOG = 2 [(unresolved_option_204438976) = "Log data", (unresolved_option_204438977) = "Indicates that the data accessed is either a log in itself, or is to log data that may contain fragments of relevant data."];
+}
+
+message CloudAdminAccess {
+  optional DataFormat data_format = 1;
+}

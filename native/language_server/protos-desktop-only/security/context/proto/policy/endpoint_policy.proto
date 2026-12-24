@@ -1,0 +1,318 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4657d2c (va 0x104657d2c, __TEXT.__rodata), descriptor length 14158 B, sha256 f18ed9d73d4da54a
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package security.context;
+
+import "google/api/inclusion.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/empty.proto";
+import "identity/ubermint/proto/universe.proto";
+import "privacy/data_governance/attributes/proto/annotations.proto";
+import "security/context/proto/policy/creds_condition.proto";
+import "security/context/proto/policy/cross_product_sharing.proto";
+import "security/context/proto/policy/policy_processing.proto";
+import "security/context/proto/policy/role_name.proto";
+import "security/context/proto/policy/usage_restriction.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.security.context";
+option java_outer_classname = "EndpointPolicyProtoFile";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n0package:google/corp/payments/swift/admin/service\n:package:google/corp/payments/swift/fileagent/admin/service\n<package:google/corp/production/resources/frontend/graphql/v1\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n'package:google/internal/cloud/clientapi\n:package:java/com/google/prod/resources/frontend/boq/server\n?package:java/com/google/developers/console/testing/fakebackends";
+option (unresolved_option_2) = 2;
+option (unresolved_option_5) = 2;
+
+message EndpointPolicy {
+  reserved 6, 7, 10;
+  repeated rpcsp.PolicyRewriteName enable_rewrites = 11;
+  repeated rpcsp.PolicyRewriteName disable_rewrites = 12;
+  repeated rpcsp.PolicyCheckName enable_checks = 13;
+  repeated rpcsp.PolicyCheckName disable_checks = 14;
+  repeated string rpc_methods = 1;
+  repeated string actions = 2;
+  repeated string labels = 3 [(unresolved_option_401461094) = "\010\000\010\003\010\001\010\002\010\004\010\005\022=Unsupported for all Frameworks in 2.0; see http://b/119563639"];
+  repeated string http_handlers = 16 [(unresolved_option_401461094) = "\010\002\010\007\010\t\010\004\010\005\022&In development; see http://b/254614861"];
+  repeated string http_paths = 18 [(unresolved_option_401461094) = "\010\000\010\002\010\007\010\t\010\004\010\005\022&In development; see http://b/270932132"];
+  repeated RoleBinding bindings = 4;
+  repeated EndpointPolicyCondition conditions = 8;
+  repeated EndpointPolicyDarklaunchCondition darklaunch_conditions = 17;
+  oneof data_governance_annotations_oneof {
+    privacy.data_governance.attributes.Annotations data_governance_annotations = 5;
+    string includes_data_governance_annotations = 19;
+  }
+  optional AuthenticationConfig authentication_config = 9;
+  optional ProxyServiceConfig proxy_service_config = 15 [(unresolved_option_401461094) = "\010\000\010\001\010\002\010\003\010\004\010\005\010\006\022\031Not fully implemented yet"];
+}
+
+message RoleBinding {
+  optional string description = 6;
+  optional RoleName role = 1;
+  optional Members members = 2;
+  repeated BindingCondition conditions = 3;
+  oneof admin_config {
+    AdminAccessControlConfig admin_access_control = 4;
+    DisabledAdminAccessControlConfig disable_admin_access_control = 5;
+  }
+  optional MpaReviewerConfig reviewer_config = 7 [(unresolved_option_401461094) = "\010\000\010\001\010\002\010\003\010\004\022DAll frameworks not supported until field is launched see b/240142572"];
+}
+
+message AdminAccessControlConfig {
+  reserved 4;
+  optional bool allow_break_glass = 1 [default = false, deprecated = true];
+  optional BreakGlassConfig allow_break_glass_access = 5;
+  optional AdminAccessEnforcement enforcement = 3 [deprecated = true];
+  optional Container.BaselineControls baseline_controls = 7;
+  oneof non_unilateral_access_controls {
+    MultiPartyAuthorizationConfig require_mpa = 2;
+  }
+  optional GinLoggingFailureBehavior gin_logging_failure_behavior = 6 [default = UNSPECIFIED];
+
+  enum AdminAccessEnforcement {
+    reserved 1;
+    ADMIN_ACCESS_ENFORCEMENT_DEFAULT = 0;
+  }
+
+  enum GinLoggingFailureBehavior {
+    UNSPECIFIED = 0;
+    FAIL_CLOSED = 1;
+  }
+
+  message BreakGlassConfig {
+    optional BreakGlassMpaConfig require_mpa = 1;
+    optional bool require_omg = 2;
+  }
+
+  message Container {
+
+    enum BaselineControls {
+      AUTOMATIC = 0;
+      INPUT_PRESENCE = 1;
+      BREAK_GLASS_ONLY = 2 [(unresolved_option_401461094) = ""];
+    }
+  }
+}
+
+message MultiPartyAuthorizationConfig {
+  optional string review_guidance = 1;
+  optional google.protobuf.Duration approval_cache_duration = 2;
+}
+
+message BreakGlassMpaConfig {
+}
+
+message DisabledAdminAccessControlConfig {
+  optional bool disable_audit_logging = 1 [default = false];
+  optional Audit audit = 2;
+
+  enum Audit {
+    AUDIT_UNSPECIFIED = 0;
+    DISABLE_LOGGING = 1;
+    ENABLE_LOGGING_LITE = 2;
+    ENABLE_LOGGING = 3;
+  }
+}
+
+message MpaReviewerConfig {
+  repeated string preferred_reviewers_from_rotations = 2 [(unresolved_option_401461094) = "\010\000\010\001\010\002\010\003\010\004\022DAll frameworks not supported until field is launched see b/240142572"];
+  repeated string preferred_reviewers = 1 [(unresolved_option_40075780) = 1106, (unresolved_option_40270992) = "\020\001", (unresolved_option_401461094) = "\010\000\010\001\010\002\010\003\010\004\022DAll frameworks not supported until field is launched see b/240142572"];
+  repeated string includes = 3;
+}
+
+message Members {
+  reserved 4, 5;
+  repeated string includes = 10;
+  repeated string prod_users = 1 [(unresolved_option_40075780) = 1106, (unresolved_option_40270992) = "\020\001"];
+  repeated string prod_groups = 2;
+  repeated string local_prod_groups = 8 [(unresolved_option_401461094) = "\010\001\010\005\022\017See b/183615597"];
+  repeated string prod_authority_selectors = 3;
+  repeated string corp_groups = 13 [(unresolved_option_401461094) = "\010\000\010\002\010\004\010\005\022=corp_groups is only supported in HttpSP, see go/httpsp/status"];
+  optional google.protobuf.Empty all = 9;
+  optional google.protobuf.Empty all_normal_users = 6;
+  optional google.protobuf.Empty self = 7;
+  optional google.protobuf.Empty all_except_anonymous = 11;
+  optional AllInternalNormalUsers all_internal_normal_users = 14 [(unresolved_option_401461094) = "\010\000\010\001\010\002\010\003\010\004\010\r\010\005\010\007\010\006\010\t\010\014\010\n\010\013\022CThis field is not yet implemented, see b/586542804 for more details"];
+}
+
+message BindingCondition {
+  reserved 3, 6, 7;
+  extensions 1111 [(unresolved_option_1) = "\n\022resource_condition\0224security.context.validation.custom.ResourceCondition"];
+  extensions 1112 [(unresolved_option_1) = "\n\034credential_service_condition\022Fsecurity.context.validation.custom.payments.CredentialServiceCondition"];
+  extensions 1001 [(unresolved_option_1) = "\n\016test_condition\0225security.context.validation.custom.test.TestCondition"];
+  extensions 1002 [(unresolved_option_1) = "\n\026test_another_condition\022<security.context.validation.custom.test.TestAnotherCondition"];
+  optional string description = 1;
+  oneof condition_definition {
+    PeerUserCondition peer_user = 2;
+    PeerUserCondition primary_peer_user = 12;
+    ExcludePeerUserCondition exclude_peer_user = 15;
+    ExcludePeerUserCondition exclude_primary_peer_user = 16;
+    PeerSecurityRealmCondition peer_security_realm = 4 [deprecated = true];
+    ExcludeInsecureUsersCondition exclude_insecure_users = 5;
+    ExcludeProdAuthoritySelectorsCondition exclude_prod_authority_selectors = 17;
+    ApplicationAuthorizationCheckCondition application_authorization_check = 8;
+    ZanzibarAuthorizationCheckCondition zanzibar_authorization_check = 9;
+    UserAttributionCondition user_attribution = 10;
+    ImpersonationTargetCondition impersonation_target = 11;
+    PeerDelegationTargetCondition peer_delegation_target = 14;
+    CredsCondition creds = 13;
+    SecurityRealmCondition security_realm = 18;
+    AllowOnlyNonInternalUsersCondition allow_only_non_internal_users = 19 [(unresolved_option_401461094) = "\010\000\010\001\010\002\010\003\010\004\010\r\010\005\010\007\010\006\010\t\010\014\010\n\010\013\022GThis condition is not yet implemented, see b/586542804 for more details"];
+  }
+}
+
+message PeerUserCondition {
+  repeated string includes = 5;
+  repeated string prod_users = 1 [(unresolved_option_40075780) = 1106, (unresolved_option_40270992) = "\020\001"];
+  repeated string prod_groups = 2;
+  repeated string local_prod_groups = 3 [(unresolved_option_401461094) = "\010\001\010\005\022\017See b/183615597"];
+  optional google.protobuf.Empty self = 4;
+}
+
+message ExcludePeerUserCondition {
+  repeated string prod_users = 1 [(unresolved_option_40075780) = 1106, (unresolved_option_40270992) = "\020\001"];
+  repeated string prod_groups = 2;
+  repeated string includes = 3;
+}
+
+message PeerSecurityRealmCondition {
+  reserved 1;
+  repeated string includes = 7;
+  repeated string realms = 2;
+  optional google.protobuf.Empty persons_in_corp = 9;
+  optional google.protobuf.Empty local_realm = 11;
+  optional google.protobuf.Empty local_campus = 3;
+  optional google.protobuf.Empty local_metro = 4;
+  optional google.protobuf.Empty local_cloud_region = 5;
+  optional google.protobuf.Empty local_prod_region = 8;
+  optional google.protobuf.Empty default_covering_realms = 6;
+  optional google.protobuf.Empty crypto_core_covering_realms = 10;
+  optional google.protobuf.Empty data_center_tier6 = 12;
+}
+
+message SecurityRealmCondition {
+  reserved 1;
+  repeated string includes = 7;
+  repeated string realms = 2;
+  optional google.protobuf.Empty persons_in_corp = 9;
+  optional google.protobuf.Empty local_realm = 11;
+  optional google.protobuf.Empty local_campus = 3;
+  optional google.protobuf.Empty local_metro = 4;
+  optional google.protobuf.Empty local_cloud_region = 5;
+  optional google.protobuf.Empty local_prod_region = 8;
+  optional google.protobuf.Empty default_covering_realms = 6;
+  optional google.protobuf.Empty crypto_core_covering_realms = 10;
+  optional google.protobuf.Empty data_center_tier6 = 12;
+}
+
+message ExcludeAgentsCondition {
+  repeated string exempt_prod_groups = 2;
+}
+
+message ExcludeInsecureUsersCondition {
+  repeated string prod_users = 1 [(unresolved_option_40075780) = 1106, (unresolved_option_40270992) = "\020\001"];
+  repeated string includes = 2;
+}
+
+message ExcludeProdAuthoritySelectorsCondition {
+}
+
+message AllInternalNormalUsers {
+}
+
+message AllowOnlyNonInternalUsersCondition {
+}
+
+message UserAttributionCondition {
+  repeated string includes = 4;
+  repeated string prod_users = 5 [(unresolved_option_40075780) = 1106, (unresolved_option_40270992) = "\020\001"];
+  repeated string prod_groups = 1;
+  repeated string local_prod_groups = 2 [(unresolved_option_401461094) = "\010\001\010\005\022\017See b/183615597"];
+  repeated string corp_groups = 6 [(unresolved_option_401461094) = "\010\000\010\002\010\003\010\004\010\005\022;Only Apps Framework is supported as of now. see b/272815293"];
+  optional google.protobuf.Empty self = 3;
+}
+
+message ImpersonationTargetCondition {
+  optional google.protobuf.Empty all_normal_users = 1;
+  optional google.protobuf.Empty all_prod_users = 2;
+}
+
+message PeerDelegationTargetCondition {
+  repeated string prod_users = 1 [(unresolved_option_40075780) = 1106, (unresolved_option_40270992) = "\020\001"];
+  optional google.protobuf.Empty all_normal_users = 2;
+  optional google.protobuf.Empty all_prod_users = 3;
+  repeated string includes = 4;
+}
+
+message AuthenticationConfig {
+  repeated ubermint.UberMintPlatform additional_ubermint_platforms = 1 [packed = true];
+  optional bool default_anonymous_mode = 4 [default = false];
+  optional ThinMintControl.Values thinmint_control = 5 [(unresolved_option_401461094) = "\010\003\022\017See b/214033237", (unresolved_option_401461094) = "\010\001\010\002\022kThinmint support is currently not planned in Java or Go. Please contact go/dpci-support for feature request"];
+  optional AllowedAuthenticationMethods allowed_authentication_methods = 6 [(unresolved_option_401461094) = "\010\000\010\003\010\004\010\006\010\002\010\007\010\t\022\017See b/314165922"];
+
+  enum AllowedAuthenticationMethods {
+    UNSPECIFIED = 0 [(unresolved_option_401461094) = "\010\000\010\003\010\004\010\006\010\002\010\007\010\t\022\017See b/314165922"];
+    LOAS_AND_DEFAULT_EUC = 1 [(unresolved_option_401461094) = "\010\000\010\003\010\004\010\006\010\002\010\007\010\t\022\017See b/314165922"];
+    LOAS_ONLY = 2 [(unresolved_option_401461094) = "\010\000\010\003\010\004\010\006\010\002\010\007\010\t\022\017See b/314165922"];
+  }
+}
+
+message ThinMintControl {
+
+  enum Values {
+    UNSPECIFIED = 0 [(unresolved_option_401461094) = "\010\003\022\017See b/214033237", (unresolved_option_401461094) = "\010\001\010\002\022kThinmint support is currently not planned in Java or Go. Please contact go/dpci-support for feature request"];
+    IGNORED = 1 [(unresolved_option_401461094) = "\010\003\022\017See b/214033237", (unresolved_option_401461094) = "\010\001\010\002\022kThinmint support is currently not planned in Java or Go. Please contact go/dpci-support for feature request"];
+    FORWARDED = 2 [(unresolved_option_401461094) = "\010\003\022\017See b/214033237", (unresolved_option_401461094) = "\010\001\010\002\022kThinmint support is currently not planned in Java or Go. Please contact go/dpci-support for feature request"];
+    CONSUMED = 3 [(unresolved_option_401461094) = "\010\003\022\017See b/214033237", (unresolved_option_401461094) = "\010\001\010\002\022kThinmint support is currently not planned in Java or Go. Please contact go/dpci-support for feature request"];
+  }
+}
+
+message LegacyAuthorizationCheckRequiredCondition {
+}
+
+message ApplicationAuthorizationCheckCondition {
+}
+
+message ZanzibarAuthorizationCheckCondition {
+}
+
+message EndpointPolicyCondition {
+  optional string description = 1;
+  oneof condition_definition {
+    PeerUserCondition peer_user = 2;
+    PeerSecurityRealmCondition peer_security_realm = 3 [deprecated = true];
+    CrossProductSharingCondition cross_product_sharing = 4;
+    CredsCondition creds = 5;
+    SecurityRealmCondition security_realm = 6;
+    ExcludeAgentsCondition exclude_agents = 7;
+    WorkspaceCldrTrustBoundaryCondition enforce_workspace_cldr_trust_boundary = 8 [(unresolved_option_401461094) = "\010\000\010\002\010\007\022(Currently only supported in C++ and Java"];
+  }
+}
+
+message EndpointPolicyDarklaunchCondition {
+  optional string description = 1;
+  oneof condition_definition {
+    CrossProductSharingCondition cross_product_sharing = 2;
+  }
+}
+
+message CrossProductSharingCondition {
+  reserved 3;
+  oneof check_type {
+    EnableConsentCheckCondition enable_consent_check = 1;
+    cross_product_sharing.EnableGcpOriginCheck enable_gcp_origin_check = 4 [(unresolved_option_401461094) = "\010\000\010\001\010\002\010\003\010\004\010\007\010\005\010\006\022$Not implemented yet; see b/416236872"];
+    cross_product_sharing.DenyP18eHealthDataCheck deny_p18e_health_data = 5 [(unresolved_option_401461094) = "\010\000\010\001\010\002\010\007\010\005\010\r\010\t\010\014\022@Currently only supported in C++ (except Plaque); see b/565766492"];
+  }
+  optional int32 override_product_id = 2;
+
+  message EnableConsentCheckCondition {
+    optional PeerUserCondition exclude_peers = 1;
+  }
+}
+
+message ProxyServiceConfig {
+}
+
+message WorkspaceCldrTrustBoundaryCondition {
+}

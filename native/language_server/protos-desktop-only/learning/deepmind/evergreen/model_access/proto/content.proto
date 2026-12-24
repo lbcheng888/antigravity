@@ -1,0 +1,71 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44a8ac6 (va 0x1044a8ac6, __TEXT.__rodata), descriptor length 2442 B, sha256 4b23c695314cd97a
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package deepmind.evergreen.v1;
+
+import "google/api/inclusion.proto";
+import "google/gdm/evergreen/evergreen.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/timestamp.proto";
+import "net/proto2/proto/descriptor.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.learning.deepmind.evergreen.v1";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n&package:google/corp/youtube/genai/eval\n0package:google/corp/youtube/genai/evalplayground\n#package:google/internal/appcatalyst\n+package:google/internal/chrome/modelquality\n\033package:google/internal/cnc\n)package:google/internal/corelabs/delaware\n(package:google/internal/deepmind/goodall\n/package:google/internal/intelligence/dbw/server\n'package:google/internal/labs/cloudbreak\n'package:google/internal/robotics/devops\n&package:google/internal/vision/overlay";
+
+message Content {
+  repeated ContentChunk chunks = 1;
+}
+
+message ContentChunk {
+  string mimetype = 1;
+  oneof content {
+    bytes data = 2 [(unresolved_option_40075780) = 1900];
+    string blobref = 7 [(unresolved_option_40075780) = 1900];
+  }
+  string chunk_id = 3;
+  Metadata metadata = 4;
+  string substream_name = 5;
+  TokenizedChunk tokens = 6;
+}
+
+message EvergreenProtoOptions {
+  bool is_control_chunk = 1;
+}
+
+message Metadata {
+  reserved 2;
+  repeated google.protobuf.Any other = 1;
+  string role = 3;
+  string file_name = 4 [(unresolved_option_40075780) = 1900];
+  int32 file_size = 5 [(unresolved_option_40075780) = 1900];
+  EvergreenProtoOptions proto_options = 6;
+  string group_id = 7 [(unresolved_option_40075780) = 999];
+  string channel = 9 [(unresolved_option_40075780) = 999];
+  string environment = 11 [(unresolved_option_40075780) = 999];
+  google.protobuf.Timestamp capture_time = 8;
+  repeated string tags = 10 [(unresolved_option_40075780) = 999];
+  bytes thought_signature = 12;
+}
+
+message TokenizedChunk {
+  string tokenizer = 1;
+  repeated int32 token_ids = 2;
+  string soft_tokens_dtype = 6 [(unresolved_option_40075780) = 999];
+  bytes soft_tokens = 7 [(unresolved_option_40075780) = 999];
+  int32 soft_tokens_length = 8 [(unresolved_option_40075780) = 999];
+  int32 soft_tokens_num_channels = 9 [(unresolved_option_40075780) = 999];
+  repeated bytes data = 3;
+  repeated string token_name = 4;
+  repeated float logprob = 5;
+  .evergreen.v2.Array top_k_tokens = 10 [(unresolved_option_40075780) = 999];
+  .evergreen.v2.Array top_k_scores = 11 [(unresolved_option_40075780) = 999];
+}
+
+extend proto2.MessageOptions {
+  EvergreenProtoOptions evergreen_proto_options = 535801057;
+}

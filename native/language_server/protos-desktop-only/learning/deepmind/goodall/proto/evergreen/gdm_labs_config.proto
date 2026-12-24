@@ -1,0 +1,43 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4447a29 (va 0x104447a29, __TEXT.__rodata), descriptor length 1125 B, sha256 a945f7147d153af8
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package deepmind_goodall_proto_evergreen;
+
+import "google/api/inclusion.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/field_mask.proto";
+
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n\033package:google/internal/cnc\n(package:google/internal/deepmind/goodall";
+
+message GdmLabsConfig {
+  reserved 4, 8;
+  LogMode default_log_mode = 1;
+  repeated google.protobuf.Any default_generate_configs = 2;
+  google.protobuf.FieldMask supported_config_fields = 3;
+  bool private_inference_enabled = 6;
+  SupportInfo support_info = 7;
+  repeated string tags = 9;
+
+  enum LogMode {
+    LOG_MODE_UNSPECIFIED = 0;
+    LOG_MODE_INCOGNITO = 1;
+    LOG_MODE_DOGFOOD = 2;
+  }
+}
+
+message Link {
+  string text = 1;
+  string url = 2;
+}
+
+message SupportInfo {
+  Link owner = 1;
+  Link chat_room_link = 2;
+}
+
+message ChunkRedactionMetadata {
+  string redacted_reason = 1;
+}

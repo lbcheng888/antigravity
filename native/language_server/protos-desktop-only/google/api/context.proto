@@ -1,0 +1,29 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x440a755 (va 0x10440a755, __TEXT.__rodata), descriptor length 574 B, sha256 4c89f5fefb0e2e8a
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "ContextProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+message Context {
+  repeated ContextRule rules = 1 [(unresolved_option_158361448) = "\200\001\001"];
+}
+
+message ContextRule {
+  string selector = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated string requested = 2 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated string provided = 3;
+  repeated string allowed_request_extensions = 4;
+  repeated string allowed_response_extensions = 5;
+}

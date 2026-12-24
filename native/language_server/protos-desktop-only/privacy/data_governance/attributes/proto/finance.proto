@@ -1,0 +1,37 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x449fe46 (va 0x10449fe46, __TEXT.__rodata), descriptor length 2335 B, sha256 0b1ec1119dc192d9
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Finance {
+  option (unresolved_option_306457841) = "Data Governance Annotations that are specific to the Finance PA";
+  Data data = 1;
+
+  message Data {
+    option (unresolved_option_306457841) = "Annotations that describe data held in production systems owned by Finance teams.";
+    option (unresolved_option_321173585) = "go/dga-finance-custom-extension#Data";
+    repeated TablePurpose table_purpose = 1 [(unresolved_option_233938569) = "TablePurpose", (unresolved_option_233938575) = "The purpose for which a table exists; including Single Source of Truth, Domain Specific Source of Truth, Reporting, Pipeline and Development, or Personal Analysis and Prototyping."];
+    repeated string finance_data_steward = 2 [(unresolved_option_233938569) = "FinanceDataSteward", (unresolved_option_233938575) = "The Finance Data Steward for the dataset. This is the username of the steward, without @google.com. If multiple stewards are present, each steward should be a single person rather than a concatenated string."];
+
+    enum TablePurpose {
+      option (unresolved_option_306455367) = "The purpose for which a table exists; including Single Source of Truth, Domain Specific Source of Truth, Reporting, Pipeline and Development, or Personal Analysis and Prototyping.";
+      option (unresolved_option_321189327) = "go/dga-finance-custom-extension#Data.TablePurpose";
+      UNKNOWN_USAGE_PURPOSE = 0 [(unresolved_option_204438976) = "Unknown Usage Purpose", (unresolved_option_321358229) = "go/dga-finance-custom-extension#Data.TablePurpose.UNKNOWN_USAGE_PURPOSE"];
+      SINGLE_SOURCE_OF_TRUTH = 1 [(unresolved_option_204438976) = "Single Source of Truth (SSOT)", (unresolved_option_321358229) = "go/dga-finance-custom-extension#Data.TablePurpose.SINGLE_SOURCE_OF_TRUTH"];
+      DOMAIN_SPECIFIC_SOURCE_OF_TRUTH = 2 [(unresolved_option_204438976) = "Domain Specific Source of Truth (DSSOT)", (unresolved_option_321358229) = "go/dga-finance-custom-extension#Data.TablePurpose.DOMAIN_SPECIFIC_SOURCE_OF_TRUTH"];
+      REPORTING = 3 [(unresolved_option_204438976) = "Reporting", (unresolved_option_321358229) = "go/dga-finance-custom-extension#Data.TablePurpose.REPORTING"];
+      PIPELINE_AND_DEVELOPMENT = 4 [(unresolved_option_204438976) = "Pipeline and Development", (unresolved_option_321358229) = "go/dga-finance-custom-extension#Data.TablePurpose.PIPELINE_AND_DEVELOPMENT"];
+      PERSONAL_ANALYSIS_AND_PROTOTYPING = 5 [(unresolved_option_204438976) = "Personal Analysis and Prototyping", (unresolved_option_321358229) = "go/dga-finance-custom-extension#Data.TablePurpose.PERSONAL_ANALYSIS_AND_PROTOTYPING"];
+    }
+  }
+}

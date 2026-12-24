@@ -1,0 +1,44 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x443de8d (va 0x10443de8d, __TEXT.__rodata), descriptor length 1036 B, sha256 01373beb6da3520e
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "net/proto2/proto/descriptor.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "AnalyticsProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+message Analytics {
+  repeated AnalyticsDestination producer_destinations = 1;
+  repeated AnalyticsRule rules = 2;
+
+  message AnalyticsDestination {
+    string monitored_resource = 1;
+    repeated string metrics = 2;
+  }
+}
+
+message AnalyticsRule {
+  string selector = 1;
+  AnalyticsSamplingConfiguration sampling_configuration = 2;
+  BusinessIntelligenceConfig business_intelligence = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool append_trace_id = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message AnalyticsSamplingConfiguration {
+  bool enable_sampling = 1;
+  double sampling_ratio = 2;
+}
+
+message BusinessIntelligenceConfig {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  bool active_developer_method = 1;
+}

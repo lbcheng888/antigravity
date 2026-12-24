@@ -1,0 +1,40 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x447cff5 (va 0x10447cff5, __TEXT.__rodata), descriptor length 1833 B, sha256 750414116e66335e
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes.classification;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message GeoLocation {
+
+  message Process {
+
+    enum LocationType {
+      option (unresolved_option_321189327) = "go/dg-classification:geo_location#Process.LocationType";
+      LOCATION_UNDEFINED = 0;
+      CURRENT_USER_LOCATION = 1 [(unresolved_option_204438976) = "Current User Location", (unresolved_option_321358229) = "go/dg-classification:geo_location#Process.LocationType.CURRENT_USER_LOCATION"];
+      HISTORICAL_USER_LOCATION = 2 [(unresolved_option_204438976) = "Historical User Location", (unresolved_option_321358229) = "go/dg-classification:geo_location#Process.LocationType.HISTORICAL_USER_LOCATION"];
+      NOT_A_USER_LOCATION = 3 [(unresolved_option_204438976) = "Not A User Location", (unresolved_option_321358229) = "go/dg-classification:geo_location#Process.LocationType.NOT_A_USER_LOCATION"];
+      LOCATION_OTHER = 4 [(unresolved_option_308218636) = 1];
+    }
+
+    enum CoarseningTransformation {
+      option (unresolved_option_321189327) = "go/dg-classification:geo_location#Process.CoarseningTransformation";
+      COARSENING_TRANSFORMATION_UNDEFINED = 0;
+      UNCOARSENED = 1 [(unresolved_option_204438976) = "Uncoarsened", (unresolved_option_321358229) = "go/dg-classification:geo_location#Process.CoarseningTransformation.UNCOARSENED"];
+      COARSENED_AT_3_PLUS_1_LEVEL = 2 [(unresolved_option_204438976) = "Coarsend At 3+1 Level", (unresolved_option_321358229) = "go/dg-classification:geo_location#Process.CoarseningTransformation.COARSENED_AT_3_PLUS_1_LEVEL"];
+      COARSENED_AT_COUNTRY_LEVEL = 3 [(unresolved_option_204438976) = "Coarsend At Country Level", (unresolved_option_321358229) = "go/dg-classification:geo_location#Process.CoarseningTransformation.COARSENED_AT_COUNTRY_LEVEL"];
+      LOCATION_REMOVED = 4 [(unresolved_option_204438976) = "Location Removed", (unresolved_option_321358229) = "go/dg-classification:geo_location#Process.CoarseningTransformation.LOCATION_REMOVED"];
+      LOCATION_FORWARDED = 5 [(unresolved_option_204438976) = "Location Forwarded", (unresolved_option_321358229) = "go/dg-classification:geo_location#Process.CoarseningTransformation.LOCATION_FORWARDED"];
+      COARSENING_TRANSFORMATION_OTHER = 6 [(unresolved_option_308218636) = 1];
+    }
+  }
+}

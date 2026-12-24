@@ -1,0 +1,312 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x465b47a (va 0x10465b47a, __TEXT.__rodata), descriptor length 14456 B, sha256 3285eb58e12ef0cb
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/ai/generativelanguage/v1main/resolution.proto";
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "VerbalizationOptionsProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n\037package:google/cloud/aiplatform\n package:google/firebase/vertexai\n\036package:google/internal/alkali";
+option (unresolved_option_5) = 2;
+
+message VerbalizationOptions {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+  reserved 3;
+  VerbalizationSchema verbalization_schema = 1 [(unresolved_option_1052) = "\001"];
+  TokenManagementOptions token_management_options = 2 [(unresolved_option_1052) = "\001"];
+  optional string recipe_id = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  MediaResolution image_media_resolution = 5 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1alpha,v1beta"];
+  MediaResolution video_frame_media_resolution = 6 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1alpha,v1beta"];
+  VerbalizationMode verbalization_mode = 7 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  MergeStrategy merge_strategy = 8 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  ImageEncoderType image_encoder_type = 9 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  AudioEncoderType audio_encoder_type = 10 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum VerbalizationMode {
+    VERBALIZATION_MODE_UNSPECIFIED = 0;
+    CONTENT_ONLY = 1;
+    REFERENCE_ONLY = 2;
+    CONTENT_AND_REFERENCE = 3;
+  }
+
+  enum MergeStrategy {
+    MERGE_STRATEGY_UNSPECIFIED = 0;
+    MERGE = 1;
+    EXPLICIT_OPTIONS = 2;
+  }
+
+  enum ImageEncoderType {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    IMAGE_ENCODER_TYPE_UNSPECIFIED = 0;
+    COCAPLUS = 1;
+    GEMVIS_V1P1 = 2;
+    GEMVIS_V1P2 = 3;
+  }
+
+  enum AudioEncoderType {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    AUDIO_ENCODER_TYPE_UNSPECIFIED = 0;
+    HARD_TOKENS = 1;
+    V9P4 = 2;
+  }
+}
+
+message VerbalizationSchema {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+  reserved 1, 3, 6, 7, 10, 12, 13, 14;
+  optional TableOutputType table_output_type = 2 [(unresolved_option_1052) = "\001"];
+  optional string separator = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional string page_index_format = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional string page_end_format = 26 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional SpreadsheetOutputFormat spreadsheet_output_format = 27 [(unresolved_option_1052) = "\001"];
+  optional string truncation_marker = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional string timezone = 20 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1700, (unresolved_option_69646961) = " \001"];
+  CitationChunkingOptions citation_chunking_options = 9 [(unresolved_option_1052) = "\001"];
+  PanAndScanSchema pan_and_scan_schema = 11 [(unresolved_option_1052) = "\001"];
+  MMVerbalizationOptions image_verbalization_options = 15 [(unresolved_option_1052) = "\001"];
+  MMVerbalizationOptions audio_verbalization_options = 16 [(unresolved_option_1052) = "\001"];
+  oneof video_options {
+    MMVerbalizationOptions video_verbalization_options = 17 [(unresolved_option_1052) = "\001"];
+    VideoComponentVerbalizationOptions video_component_options = 23 [(unresolved_option_1052) = "\001"];
+  }
+  ModalityInterleavingOptions modality_interleaving_options = 25 [(unresolved_option_1052) = "\001"];
+  EmailOptions email_options = 19 [(unresolved_option_1052) = "\001"];
+  ChatOptions chat_options = 21 [(unresolved_option_1052) = "\001"];
+  ImageFactsSchema image_facts_schema = 18 [(unresolved_option_1052) = "\001"];
+  PdfSchema pdf_schema = 22 [(unresolved_option_1052) = "\001"];
+  HighFidelityDocumentOptions high_fidelity_document_options = 24 [(unresolved_option_1052) = "\001"];
+  MeetingOptions meeting_options = 28 [(unresolved_option_1052) = "\001"];
+  bool include_metadata = 29 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+
+  enum TableOutputType {
+    TABLE_OUTPUT_TYPE_UNSPECIFIED = 0;
+    TABLE_OUTPUT_TYPE_CSV = 1;
+    TABLE_OUTPUT_TYPE_MARKDOWN = 2;
+  }
+
+  enum SpreadsheetOutputFormat {
+    SPREADSHEET_OUTPUT_FORMAT_UNSPECIFIED = 0;
+    SPREADSHEET_OUTPUT_FORMAT_WORKBOOK = 1;
+  }
+
+  message CitationChunkingOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    optional bool citation_chunking_enabled = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+    optional int32 citation_chunk_preferred_num_tokens = 2 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional int32 citation_chunk_max_num_tokens = 3 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional int32 citation_chunk_min_num_tokens = 4 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional int32 citation_chunk_max_num_chunks = 5 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional int32 citation_max_num_chunks_tokens_threshold = 6 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional string table_top_caption = 7 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional CitationGranularityOptions citation_granularity_options = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    CitationTranscriptOptions transcript_options = 9 [(unresolved_option_1052) = "\001"];
+
+    message CitationGranularityOptions {
+      optional bool only_file_level_citations = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    }
+
+    message CitationTranscriptOptions {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+      CitationLabelGranularity citation_label_granularity = 1 [(unresolved_option_1052) = "\001"];
+
+      enum CitationLabelGranularity {
+        CITATION_LABEL_GRANULARITY_UNSPECIFIED = 0;
+        SECTION = 1;
+      }
+    }
+  }
+
+  message PanAndScanSchema {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    optional string original_image_text = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional string cropped_image_text = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional CoordinateFormat coordinate_format = 3 [(unresolved_option_1052) = "\001"];
+
+    enum CoordinateFormat {
+      UNSPECIFIED = 0;
+      COORDINATE_FORMAT_DEFAULT = 1;
+    }
+  }
+
+  message MMVerbalizationOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    optional bool bytes_enabled = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool selected_tokens_enabled = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool image_facts_enabled = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool image_latents_enabled = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool audio_transcription_enabled = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional TimestampPrecisionFormat timestamp_precision_format = 6 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional AudioTimestampingOptions audio_timestamping_options = 7 [deprecated = true, (unresolved_option_1052) = "\001"];
+
+    enum TimestampPrecisionFormat {
+      TIMESTAMP_FORMAT_UNSPECIFIED = 0;
+      DEFAULT = 1;
+      WITH_MILLIS = 2;
+    }
+
+    enum AudioTimestampingMode {
+      AUDIO_TIMESTAMPING_MODE_DEFAULT = 0;
+      AT_MOST_EVERY_MILLIS = 1;
+    }
+
+    message AudioTimestampingOptions {
+      AudioTimestampingMode mode = 1;
+      int32 at_most_every_millis = 2;
+    }
+  }
+
+  message VideoComponentVerbalizationOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    MMVerbalizationOptions frame_options = 1 [(unresolved_option_1052) = "\001"];
+    MMVerbalizationOptions audio_options = 2 [(unresolved_option_1052) = "\001"];
+    protobuf.Duration start_offset = 3 [(unresolved_option_1052) = "\001"];
+    protobuf.Duration end_offset = 4 [(unresolved_option_1052) = "\001"];
+    optional double fps = 5 [(unresolved_option_1052) = "\001"];
+  }
+
+  message ModalityInterleavingOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    bool no_frames_interleaving = 1 [(unresolved_option_1052) = "\001"];
+    bool no_audio_interleaving = 2 [(unresolved_option_1052) = "\001"];
+    bool interleave_transcript = 3 [(unresolved_option_1052) = "\001"];
+    TimestampPrecision timestamp_precision = 4 [(unresolved_option_1052) = "\001"];
+    int32 audio_timestamp_at_most_every_millis = 5 [(unresolved_option_1052) = "\001"];
+
+    enum TimestampPrecision {
+      TIMESTAMP_PRECISION_DEFAULT = 0;
+      TIMESTAMP_PRECISION_MILLIS = 1;
+    }
+  }
+
+  message EmailQuotedTextDetectionOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    optional bool quoted_text_detection_enabled = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool email_text_cleaner_enabled = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool quotes_from_the_first_message_kept = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool fail_open = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool signatures_removed = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional bool group_footers_removed = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  }
+
+  message EmailOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    EmailOutputFormat output_format = 1 [(unresolved_option_1052) = "\001"];
+    EmailQuotedTextDetectionOptions quoted_text_detection_options = 2 [(unresolved_option_1052) = "\001"];
+    repeated string attachment_mime_types = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+
+    enum EmailOutputFormat {
+      EMAIL_OUTPUT_FORMAT_UNSPECIFIED = 0;
+      FORMATTED_TEXT = 1;
+      JSON = 2;
+    }
+  }
+
+  message ChatOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    optional bool verbalize_unread_message_count = 1 [(unresolved_option_1052) = "\001"];
+  }
+
+  message ImageFactsSchema {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    optional string piece_separator = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional string entities_separator = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional string hcc_separator = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    repeated ImageFactsPiece pieces = 4 [(unresolved_option_1052) = "\001"];
+    optional bool image_facts_after_image = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+
+    message ImageFactsPiece {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+      oneof piece {
+        string plain_text = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+        string ocr_text_format = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+        string whole_image_entities_format = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+        string image_region_entities_format = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+        string entities_format = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+        string people_entities_format = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+        string high_confidence_results_format = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+        string lens_scene_description_format = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+      }
+    }
+  }
+
+  message PdfSchema {
+    optional bool verbalize_page_number = 1 [(unresolved_option_1052) = "\001"];
+    optional bool verbalize_pdf_delimiters = 2 [(unresolved_option_1052) = "\001"];
+    optional bool verbalize_text_delimiters = 3 [(unresolved_option_1052) = "\001"];
+  }
+
+  message HighFidelityDocumentOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    CommentPlacement comment_placement = 1 [(unresolved_option_1052) = "\001"];
+
+    enum CommentPlacement {
+      COMMENT_PLACEMENT_UNSPECIFIED = 0;
+      END_OF_CHAPTER = 1;
+      END_OF_PARAGRAPH = 2;
+      INLINE = 3;
+    }
+  }
+
+  message MeetingOptions {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+    GeneralVerbalizationMode general_verbalization_mode = 1 [(unresolved_option_1052) = "\001"];
+    MeetingTranscriptOptions transcript_options = 2 [(unresolved_option_1052) = "\001"];
+    MeetingCalendarOptions calendar_options = 3 [(unresolved_option_1052) = "\001"];
+
+    enum GeneralVerbalizationMode {
+      GENERAL_VERBALIZATION_MODE_UNSPECIFIED = 0;
+      FULL = 1;
+      WITH_METADATA = 2;
+    }
+
+    message MeetingTranscriptOptions {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+      TimestampGranularity timestamp_granularity = 1 [(unresolved_option_1052) = "\001"];
+
+      enum TimestampGranularity {
+        TIMESTAMP_GRANULARITY_UNSPECIFIED = 0;
+        SECTION = 1;
+        PARAGRAPH = 2;
+      }
+    }
+
+    message MeetingCalendarOptions {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+      int32 max_invitee_count = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    }
+  }
+}
+
+message TokenManagementOptions {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+  optional int32 max_num_tokens = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+}

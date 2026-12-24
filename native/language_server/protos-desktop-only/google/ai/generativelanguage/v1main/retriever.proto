@@ -1,0 +1,150 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x457e605 (va 0x10457e605, __TEXT.__rodata), descriptor length 6528 B, sha256 b791946e7d767934
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/timestamp.proto";
+import "net/proto2/contrib/validator/annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "RetrieverProto";
+option java_multiple_files = true;
+option (unresolved_option_5) = 2;
+
+message FileSearchStore {
+  option (unresolved_option_1053) = "\n1generativelanguage.googleapis.com/FileSearchStore\022$fileSearchStores/{file_search_store}*\020fileSearchStores2\017fileSearchStore";
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\031v1beta4,v1beta,v1alpha,v1";
+  string name = 1 [(unresolved_option_1052) = "\010\005\003", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022\223\001empty($) or matches($, `fileSearchStores/[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?`)?: FileSearchStore name does not match expected format or is too long."];
+  string display_name = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1908, (unresolved_option_127878962) = "\022Flen($) <= 512 ?: display_name cannot be more than 512 characters long."];
+  protobuf.Timestamp create_time = 3 [(unresolved_option_1052) = "\003"];
+  protobuf.Timestamp update_time = 4 [(unresolved_option_1052) = "\003"];
+  int64 active_documents_count = 5 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = ""];
+  int64 pending_documents_count = 6 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = ""];
+  int64 failed_documents_count = 7 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = ""];
+  int64 size_bytes = 8 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = ""];
+  int64 total_size_bytes = 9 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string embedding_model = 10 [(unresolved_option_1052) = "\001", (unresolved_option_1055) = "\n'generativelanguage.googleapis.com/Model", (unresolved_option_40075780) = 999];
+}
+
+message Corpus {
+  option (unresolved_option_1053) = "\n(generativelanguage.googleapis.com/Corpus\022\020corpora/{corpus}*\007corpora2\006corpus";
+  option (unresolved_option_143069646) = "\022\026v1beta4,v1beta,v1alpha";
+  string name = 1 [(unresolved_option_1052) = "\010\005\003", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022\201\001empty($) or matches($, `corpora/[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?`)?: Corpus name does not match expected format or is too long."];
+  string display_name = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1908, (unresolved_option_127878962) = "\022Flen($) <= 512 ?: display_name cannot be more than 512 characters long."];
+  protobuf.Timestamp create_time = 3 [(unresolved_option_1052) = "\003"];
+  protobuf.Timestamp update_time = 4 [(unresolved_option_1052) = "\003"];
+}
+
+message Document {
+  option (unresolved_option_1053) = "\n*generativelanguage.googleapis.com/Document\0229fileSearchStores/{file_search_store}/documents/{document}*\tdocuments2\010document";
+  option (unresolved_option_143069646) = "\022\031v1beta4,v1beta,v1alpha,v1";
+  string name = 1 [(unresolved_option_1052) = "\010\005", (unresolved_option_40075780) = 1900];
+  string display_name = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1908, (unresolved_option_127878962) = "\022Flen($) <= 512 ?: display_name cannot be more than 512 characters long."];
+  repeated CustomMetadata custom_metadata = 3 [(unresolved_option_1052) = "\001", (unresolved_option_127878962) = "\022Blen($) <= 20 ?: Document cannot have more than 20 custom_metadata."];
+  protobuf.Timestamp update_time = 4 [(unresolved_option_1052) = "\003"];
+  protobuf.Timestamp create_time = 5 [(unresolved_option_1052) = "\003"];
+  State state = 6 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = ""];
+  int64 size_bytes = 7 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = ""];
+  int64 total_size_bytes = 9 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string mime_type = 8 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = ""];
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    STATE_PENDING = 1;
+    STATE_ACTIVE = 2;
+    STATE_FAILED = 10;
+  }
+}
+
+message StringList {
+  option (unresolved_option_143069646) = "\022\031v1beta4,v1beta,v1alpha,v1";
+  repeated string values = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022+not empty($) ?: StringList cannot be empty.\022;len($) <= 10 ?: StringList cannot have more than 10 values.\0321not empty($) ?: StringList value cannot be empty.\032Jlen($) <= 256 ?: StringList value cannot be more than 256 characters long."];
+}
+
+message CustomMetadata {
+  option (unresolved_option_143069646) = "\022\031v1beta4,v1beta,v1alpha,v1";
+  reserved 3 to 5;
+  string key = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1908, (unresolved_option_127878962) = "\022\231\001matches($, `[a-zA-Z0-9-_]{1,128}`) ?: Invalid key. Valid keys can only contain up to 128 alphanumeric characters, plus dashes (-) and/or underscores (_)."];
+  oneof value {
+    option (unresolved_option_127878962) = "\n\004true";
+    string string_value = 2 [(unresolved_option_40075780) = 1908, (unresolved_option_127878962) = "\022Flen($) <= 256 ?: string_value cannot be more than 256 characters long."];
+    StringList string_list_value = 6;
+    float numeric_value = 7 [(unresolved_option_40075780) = 1900];
+  }
+}
+
+message MetadataFilter {
+  option (unresolved_option_143069646) = "\022\031v1beta4,v1beta,v1alpha,v1";
+  string key = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1908, (unresolved_option_127878962) = "\022\350\002matches($, `(document|chunk)[\\.]custom_metadata[\\.][a-zA-Z0-9-_]{1,128}`)?: Invalid MetadataFilter key. Valid keys have the following format: (1) document.custom_metadata.key (for document metadata); or (2) chunk.custom_metadata.key (for chunk metadata), where the key can only contain up to 128 alphanumeric characters, plus dashes (-) and/or underscores (_)."];
+  repeated Condition conditions = 2 [(unresolved_option_1052) = "\002", (unresolved_option_127878962) = "\0229not empty($) ?: At least one condition must be specified."];
+}
+
+message Condition {
+  option (unresolved_option_143069646) = "\022\031v1beta4,v1beta,v1alpha,v1";
+  reserved 2 to 4;
+  oneof value {
+    option (unresolved_option_127878962) = "\n\004true";
+    string string_value = 1 [(unresolved_option_40075780) = 1901, (unresolved_option_127878962) = "\022Flen($) <= 256 ?: string_value cannot be more than 256 characters long."];
+    float numeric_value = 6 [(unresolved_option_40075780) = 1901];
+  }
+  Operator operation = 5 [(unresolved_option_1052) = "\002", (unresolved_option_127878962) = "\0229$ != OPERATOR_UNSPECIFIED ?: operation must be specified."];
+
+  enum Operator {
+    OPERATOR_UNSPECIFIED = 0;
+    LESS = 1;
+    LESS_EQUAL = 2;
+    EQUAL = 3;
+    GREATER_EQUAL = 4;
+    GREATER = 5;
+    NOT_EQUAL = 6;
+    INCLUDES = 7;
+    EXCLUDES = 8;
+  }
+}
+
+message Chunk {
+  option (unresolved_option_1053) = "\n'generativelanguage.googleapis.com/Chunk\0224corpora/{corpus}/documents/{document}/chunks/{chunk}*\006chunks2\005chunk";
+  option (unresolved_option_143069646) = "\022\031v1beta4,v1beta,v1alpha,v1";
+  string name = 1 [(unresolved_option_1052) = "\010\005", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022\327\001empty($) or matches($, `corpora/[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?/documents/[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?/chunks/[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?`)?: Chunk name does not match expected format or is too long."];
+  ChunkData data = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1908];
+  repeated CustomMetadata custom_metadata = 3 [(unresolved_option_1052) = "\001", (unresolved_option_127878962) = "\022?len($) <= 20 ?: Chunk cannot have more than 20 custom_metadata."];
+  protobuf.Timestamp create_time = 4 [(unresolved_option_1052) = "\003"];
+  protobuf.Timestamp update_time = 5 [(unresolved_option_1052) = "\003"];
+  State state = 6 [(unresolved_option_1052) = "\003"];
+  ChunkSourceMetadata source_metadata = 7 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    STATE_PENDING_PROCESSING = 1;
+    STATE_ACTIVE = 2;
+    STATE_FAILED = 10;
+  }
+}
+
+message ChunkSourceMetadata {
+  int32 page_number = 1 [(unresolved_option_1052) = "\003"];
+}
+
+message ChunkData {
+  option (unresolved_option_143069646) = "\022\031v1beta4,v1beta,v1alpha,v1";
+  oneof data {
+    string string_value = 1 [(unresolved_option_40075780) = 1908];
+    string blob_id = 2 [(unresolved_option_40075780) = 1117];
+  }
+  DataType data_type = 3 [(unresolved_option_1052) = "\003"];
+
+  enum DataType {
+    DATA_TYPE_UNSPECIFIED = 0;
+    TEXT = 1;
+    IMAGE = 2;
+  }
+}

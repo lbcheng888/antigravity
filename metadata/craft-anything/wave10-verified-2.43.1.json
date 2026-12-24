@@ -1,0 +1,5673 @@
+{
+  "schema": "antigravity.craft_anything.wave10_verified.v1",
+  "generated_at": "2026-12-24T23:01:27.917Z",
+  "craft_anything_binary": "/tmp/craft_anything_w10",
+  "craft_anything_sha256": "a92892aabf4c034475c2e7a3a093746a6d5fd0afbff3f07dcfc6085ff095764d",
+  "cheng_lang_commit": "0f5f450e6ca59feecd18c0f23741ba2491664508",
+  "targets": {
+    "app": "/Applications/Antigravity.app",
+    "app_version": "2.43.1",
+    "agy": "/Users/mac/.local/bin/agy",
+    "agy_version": "1.6.4",
+    "repo": "/Users/mac/antigravity"
+  },
+  "checks": {
+    "apple_plist_show": {
+      "tool": "apple_plist_show",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "ok": true,
+        "evidence_id": "ev_a63db5a2b690ffbf5b5edd01",
+        "result": {
+          "ok": true,
+          "format": "xml_plist",
+          "key_count": 59,
+          "truncated": false,
+          "keys": [
+            {
+              "key": "CFBundleDisplayName",
+              "type": "string",
+              "value": "Antigravity"
+            },
+            {
+              "key": "CFBundleExecutable",
+              "type": "string",
+              "value": "Antigravity"
+            },
+            {
+              "key": "CFBundleIconFile",
+              "type": "string",
+              "value": "icon.icns"
+            },
+            {
+              "key": "CFBundleIconName",
+              "type": "string",
+              "value": "AppIcon"
+            },
+            {
+              "key": "CFBundleIdentifier",
+              "type": "string",
+              "value": "com.google.antigravity"
+            },
+            {
+              "key": "CFBundleInfoDictionaryVersion",
+              "type": "string",
+              "value": "6.0"
+            },
+            {
+              "key": "CFBundleName",
+              "type": "string",
+              "value": "Antigravity"
+            },
+            {
+              "key": "CFBundlePackageType",
+              "type": "string",
+              "value": "APPL"
+            },
+            {
+              "key": "CFBundleShortVersionString",
+              "type": "string",
+              "value": "2.43.1"
+            },
+            {
+              "key": "CFBundleURLTypes",
+              "type": "array",
+              "value": "<array>"
+            },
+            {
+              "key": "CFBundleTypeRole",
+              "type": "string",
+              "value": "Editor"
+            },
+            {
+              "key": "CFBundleURLName",
+              "type": "string",
+              "value": "Antigravity"
+            },
+            {
+              "key": "CFBundleURLSchemes",
+              "type": "array",
+              "value": "<array>"
+            },
+            {
+              "key": "CFBundleVersion",
+              "type": "string",
+              "value": "2.43.1"
+            },
+            {
+              "key": "DTCompiler",
+              "type": "string",
+              "value": "com.apple.compilers.llvm.clang.1_0"
+            },
+            {
+              "key": "DTSDKBuild",
+              "type": "string",
+              "value": "24F74"
+            },
+            {
+              "key": "DTSDKName",
+              "type": "string",
+              "value": "macosx15.5"
+            },
+            {
+              "key": "DTXcode",
+              "type": "string",
+              "value": "1640"
+            },
+            {
+              "key": "DTXcodeBuild",
+              "type": "string",
+              "value": "16F6"
+            },
+            {
+              "key": "ElectronAsarIntegrity",
+              "type": "dict",
+              "value": "<dict>"
+            },
+            {
+              "key": "Resources/app.asar",
+              "type": "dict",
+              "value": "<dict>"
+            },
+            {
+              "key": "algorithm",
+              "type": "string",
+              "value": "SHA256"
+            },
+            {
+              "key": "hash",
+              "type": "string",
+              "value": "da07bdb080ee17fe3ecaadffa35374fe8a93693c35d4795844cb854b2972d37b"
+            },
+            {
+              "key": "Resources/default_app.asar",
+              "type": "dict",
+              "value": "<dict>"
+            },
+            {
+              "key": "algorithm",
+              "type": "string",
+              "value": "SHA256"
+            },
+            {
+              "key": "hash",
+              "type": "string",
+              "value": "f80143a17fad2075fe6cf176e07033a41a878dba7f31e7ab4f6f14fcc34162dc"
+            },
+            {
+              "key": "LSApplicationCategoryType",
+              "type": "string",
+              "value": "public.app-category.developer-tools"
+            },
+            {
+              "key": "LSEnvironment",
+              "type": "dict",
+              "value": "<dict>"
+            },
+            {
+              "key": "MallocNanoZone",
+              "type": "string",
+              "value": "0"
+            },
+            {
+              "key": "LSMinimumSystemVersion",
+              "type": "string",
+              "value": "13.0"
+            },
+            {
+              "key": "NSAppTransportSecurity",
+              "type": "dict",
+              "value": "<dict>"
+            },
+            {
+              "key": "NSAllowsArbitraryLoads",
+              "type": "true",
+              "value": true
+            },
+            {
+              "key": "NSAllowsLocalNetworking",
+              "type": "true",
+              "value": true
+            },
+            {
+              "key": "NSExceptionDomains",
+              "type": "dict",
+              "value": "<dict>"
+            },
+            {
+              "key": "127.0.0.1",
+              "type": "dict",
+              "value": "<dict>"
+            },
+            {
+              "key": "NSIncludesSubdomains",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "NSTemporaryExceptionAllowsInsecureHTTPLoads",
+              "type": "true",
+              "value": true
+            },
+            {
+              "key": "NSTemporaryExceptionAllowsInsecureHTTPSLoads",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "NSTemporaryExceptionMinimumTLSVersion",
+              "type": "string",
+              "value": "1.0"
+            },
+            {
+              "key": "NSTemporaryExceptionRequiresForwardSecrecy",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "localhost",
+              "type": "dict",
+              "value": "<dict>"
+            },
+            {
+              "key": "NSIncludesSubdomains",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "NSTemporaryExceptionAllowsInsecureHTTPLoads",
+              "type": "true",
+              "value": true
+            },
+            {
+              "key": "NSTemporaryExceptionAllowsInsecureHTTPSLoads",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "NSTemporaryExceptionMinimumTLSVersion",
+              "type": "string",
+              "value": "1.0"
+            },
+            {
+              "key": "NSTemporaryExceptionRequiresForwardSecrecy",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "NSAudioCaptureUsageDescription",
+              "type": "string",
+              "value": "This app needs access to audio capture"
+            },
+            {
+              "key": "NSBluetoothAlwaysUsageDescription",
+              "type": "string",
+              "value": "This app needs access to Bluetooth"
+            },
+            {
+              "key": "NSBluetoothPeripheralUsageDescription",
+              "type": "string",
+              "value": "This app needs access to Bluetooth"
+            },
+            {
+              "key": "NSCameraUsageDescription",
+              "type": "string",
+              "value": "This app needs access to the camera"
+            },
+            {
+              "key": "NSHighResolutionCapable",
+              "type": "true",
+              "value": true
+            },
+            {
+              "key": "NSHumanReadableCopyright",
+              "type": "string",
+              "value": "Copyright © 2026 Google"
+            },
+            {
+              "key": "NSMainNibFile",
+              "type": "string",
+              "value": "MainMenu"
+            },
+            {
+              "key": "NSMicrophoneUsageDescription",
+              "type": "string",
+              "value": "Antigravity needs access to your microphone for Voice mode."
+            },
+            {
+              "key": "NSPrefersDisplaySafeAreaCompatibilityMode",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "NSPrincipalClass",
+              "type": "string",
+              "value": "AtomApplication"
+            },
+            {
+              "key": "NSQuitAlwaysKeepsWindows",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "NSRequiresAquaSystemAppearance",
+              "type": "false",
+              "value": false
+            },
+            {
+              "key": "NSSupportsAutomaticGraphicsSwitching",
+              "type": "true",
+              "value": true
+            }
+          ]
+        }
+      }
+    },
+    "js_electron_fuses_show": {
+      "tool": "js_electron_fuses_show",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "selected_path": "/Applications/Antigravity.app/Contents/Frameworks/Electron Framework.framework/Electron Framework",
+        "examined_files": [
+          "/Applications/Antigravity.app/Contents/Frameworks/Electron Framework.framework/Electron Framework"
+        ],
+        "sentinel_count": 1,
+        "sentinel_missing": false,
+        "unknown_wire_version": false,
+        "wires": [
+          {
+            "file": "/Applications/Antigravity.app/Contents/Frameworks/Electron Framework.framework/Electron Framework",
+            "sentinel_offset": 158199252,
+            "sentinel_offset_hex": "0x96dedd4",
+            "wire_version": 1,
+            "declared_length": 9,
+            "truncated": false,
+            "fuses": [
+              {
+                "index": 0,
+                "name": "RunAsNode",
+                "state": "enabled",
+                "raw_byte": 49,
+                "meaning": "ELECTRON_RUN_AS_NODE is honoured: anyone who can start the app can make it run arbitrary JavaScript as plain Node.js under the app's identity.",
+                "hardened": false
+              },
+              {
+                "index": 1,
+                "name": "EnableCookieEncryption",
+                "state": "disabled",
+                "raw_byte": 48,
+                "meaning": "Cookies are stored on disk without Electron's OS-key encryption.",
+                "hardened": false
+              },
+              {
+                "index": 2,
+                "name": "EnableNodeOptionsEnvironmentVariable",
+                "state": "enabled",
+                "raw_byte": 49,
+                "meaning": "NODE_OPTIONS and NODE_EXTRA_CA_CERTS are honoured: the environment can preload code or add trusted certificate authorities.",
+                "hardened": false
+              },
+              {
+                "index": 3,
+                "name": "EnableNodeCliInspectArguments",
+                "state": "enabled",
+                "raw_byte": 49,
+                "meaning": "--inspect / --inspect-brk and SIGUSR1 are honoured: a debugger can attach to the main process.",
+                "hardened": false
+              },
+              {
+                "index": 4,
+                "name": "EnableEmbeddedAsarIntegrityValidation",
+                "state": "disabled",
+                "raw_byte": 48,
+                "meaning": "app.asar is loaded without integrity validation; edits to it are not detected.",
+                "hardened": false
+              },
+              {
+                "index": 5,
+                "name": "OnlyLoadAppFromAsar",
+                "state": "disabled",
+                "raw_byte": 48,
+                "meaning": "Electron also looks for an app/ folder and default_app.asar, so code placed there can be loaded instead.",
+                "hardened": false
+              },
+              {
+                "index": 6,
+                "name": "LoadBrowserProcessSpecificV8Snapshot",
+                "state": "disabled",
+                "raw_byte": 48,
+                "meaning": "The main process uses the shared V8 snapshot.",
+                "hardened": null
+              },
+              {
+                "index": 7,
+                "name": "GrantFileProtocolExtraPrivileges",
+                "state": "enabled",
+                "raw_byte": 49,
+                "meaning": "Pages loaded from file:// get privileges beyond what a normal browser gives them.",
+                "hardened": false
+              },
+              {
+                "index": 8,
+                "name": "WasmTrapHandlers",
+                "state": "enabled",
+                "raw_byte": 49,
+                "meaning": "V8 may use signal handlers to catch out-of-bounds WebAssembly memory access (64-bit systems).",
+                "hardened": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "apple_dylibs_resolve": {
+      "hub_window_space.node": {
+        "tool": "apple_dylibs_resolve",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "bundle": "/Applications/Antigravity.app",
+          "main_executable": "Contents/Resources/bin/hub_window_space.node",
+          "image_count": 1,
+          "outcomes": {
+            "resolved": 0,
+            "system": 3,
+            "unresolved": 0,
+            "unresolved-weak": 0,
+            "undetermined": 0
+          },
+          "images": [
+            {
+              "path": "Contents/Resources/bin/hub_window_space.node",
+              "architecture": "arm64",
+              "file_type": "dylib",
+              "install_name": "/tmpfs/src/Antigravity.app/Contents/Resources/bin/hub_window_space.node",
+              "rpaths": [],
+              "dependencies": [
+                {
+                  "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libSystem.B.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      },
+      "agy-desktop-script": {
+        "tool": "apple_dylibs_resolve",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "bundle": "/Applications/Antigravity.app",
+          "main_executable": "Contents/Resources/bin/agy-desktop-script",
+          "image_count": 1,
+          "outcomes": {
+            "resolved": 0,
+            "system": 12,
+            "unresolved": 0,
+            "unresolved-weak": 0,
+            "undetermined": 0
+          },
+          "images": [
+            {
+              "path": "Contents/Resources/bin/agy-desktop-script",
+              "architecture": "arm64",
+              "file_type": "execute",
+              "install_name": "",
+              "rpaths": [
+                "/usr/lib/swift"
+              ],
+              "dependencies": [
+                {
+                  "name": "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/JavaScriptCore",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libSystem.B.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libobjc.A.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCore.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftDarwin.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftDispatch.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftIOKit.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftObjectiveC.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftXPC.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      },
+      "cable_ble_scanner": {
+        "tool": "apple_dylibs_resolve",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "bundle": "/Applications/Antigravity.app",
+          "main_executable": "Contents/Resources/bin/cable_ble_scanner",
+          "image_count": 1,
+          "outcomes": {
+            "resolved": 0,
+            "system": 13,
+            "unresolved": 0,
+            "unresolved-weak": 0,
+            "undetermined": 0
+          },
+          "images": [
+            {
+              "path": "Contents/Resources/bin/cable_ble_scanner",
+              "architecture": "arm64",
+              "file_type": "execute",
+              "install_name": "",
+              "rpaths": [
+                "/usr/lib/swift"
+              ],
+              "dependencies": [
+                {
+                  "name": "/System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libSystem.B.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libc++.1.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libobjc.A.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCore.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftDarwin.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftDispatch.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftIOKit.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftObjectiveC.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftXPC.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftFoundation.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      },
+      "agy-desktop-helper": {
+        "tool": "apple_dylibs_resolve",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "bundle": "/Applications/Antigravity.app",
+          "main_executable": "Contents/Resources/bin/agy-desktop-helper",
+          "image_count": 1,
+          "outcomes": {
+            "resolved": 0,
+            "system": 40,
+            "unresolved": 0,
+            "unresolved-weak": 0,
+            "undetermined": 0
+          },
+          "images": [
+            {
+              "path": "Contents/Resources/bin/agy-desktop-helper",
+              "architecture": "arm64",
+              "file_type": "execute",
+              "install_name": "",
+              "rpaths": [
+                "/usr/lib/swift"
+              ],
+              "dependencies": [
+                {
+                  "name": "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/ScreenCaptureKit.framework/Versions/A/ScreenCaptureKit",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/Metal.framework/Versions/A/Metal",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libSystem.B.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libobjc.A.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftAVFoundation.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCore.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCoreAudio.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCoreImage.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCoreMIDI.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftDarwin.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftDispatch.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftIOKit.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftMetal.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftOSLog.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftObjectiveC.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftQuartzCore.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftSpatial.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftXPC.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswift_Concurrency.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftos.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftsimd.dylib",
+                  "kind": "weak",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCoreMedia.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/swift/libswiftCoreGraphics.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      },
+      "agy-desktop-rtc": {
+        "tool": "apple_dylibs_resolve",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "bundle": "/Applications/Antigravity.app",
+          "main_executable": "Contents/Resources/bin/agy-desktop-rtc",
+          "image_count": 1,
+          "outcomes": {
+            "resolved": 0,
+            "system": 4,
+            "unresolved": 0,
+            "unresolved-weak": 0,
+            "undetermined": 0
+          },
+          "images": [
+            {
+              "path": "Contents/Resources/bin/agy-desktop-rtc",
+              "architecture": "arm64",
+              "file_type": "execute",
+              "install_name": "",
+              "rpaths": [],
+              "dependencies": [
+                {
+                  "name": "/usr/lib/libSystem.B.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libresolv.9.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      },
+      "language_server": {
+        "tool": "apple_dylibs_resolve",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "bundle": "/Applications/Antigravity.app",
+          "main_executable": "Contents/Resources/bin/language_server",
+          "image_count": 1,
+          "outcomes": {
+            "resolved": 0,
+            "system": 9,
+            "unresolved": 0,
+            "unresolved-weak": 0,
+            "undetermined": 0
+          },
+          "images": [
+            {
+              "path": "Contents/Resources/bin/language_server",
+              "architecture": "arm64",
+              "file_type": "execute",
+              "install_name": "",
+              "rpaths": [],
+              "dependencies": [
+                {
+                  "name": "/usr/lib/libresolv.9.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libobjc.A.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libc++.1.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/usr/lib/libSystem.B.dylib",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                },
+                {
+                  "name": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+                  "kind": "normal",
+                  "outcome": "system",
+                  "status": "system_cache",
+                  "resolved_path": "",
+                  "via_rpath": ""
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      }
+    },
+    "apple_swift_types_list": {
+      "agy-desktop-script": {
+        "tool": "apple_swift_types_list",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "architecture": "arm64",
+          "swift_sections": [
+            "__swift5_typeref",
+            "__swift5_capture",
+            "__swift5_entry",
+            "__swift5_reflstr",
+            "__swift5_fieldmd",
+            "__swift5_builtin",
+            "__swift5_assocty",
+            "__swift5_proto",
+            "__swift5_types"
+          ],
+          "count": 16,
+          "field_count": 7,
+          "conformance_count": 5,
+          "damaged_records": 0,
+          "types": [
+            {
+              "name": "Runner",
+              "path": "main.Runner",
+              "kind": "class",
+              "source": "record",
+              "addr": "0x10001d6fc",
+              "field_count": 6,
+              "fields": [
+                "ctx",
+                "onLine",
+                "checkStalled",
+                "violation",
+                "failed",
+                "buffer"
+              ]
+            },
+            {
+              "name": "WritingOptions",
+              "path": "__C.WritingOptions",
+              "kind": "struct",
+              "source": "record",
+              "addr": "0x10001d744",
+              "field_count": 1,
+              "fields": [
+                "rawValue"
+              ]
+            },
+            {
+              "name": "main.Runner",
+              "path": "main.Runner",
+              "kind": "class",
+              "role": "metadata accessor",
+              "source": "symbol",
+              "addr": "0x1000024ec",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "__C.NSJSONWritingOptions",
+              "path": "__C.NSJSONWritingOptions",
+              "kind": "struct",
+              "role": "metadata accessor",
+              "source": "symbol",
+              "addr": "0x1000053c4",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "main.Runner",
+              "path": "main.Runner",
+              "kind": "class",
+              "role": "type descriptor",
+              "source": "symbol",
+              "addr": "0x10001d6fc",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "__C.NSJSONWritingOptions",
+              "path": "__C.NSJSONWritingOptions",
+              "kind": "struct",
+              "role": "type descriptor",
+              "source": "symbol",
+              "addr": "0x10001d744",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "__C.NSJSONWritingOptions",
+              "path": "__C.NSJSONWritingOptions",
+              "kind": "struct",
+              "role": "full type metadata",
+              "source": "symbol",
+              "addr": "0x100020310",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "main.Runner",
+              "path": "main.Runner",
+              "kind": "class",
+              "role": "metaclass",
+              "source": "symbol",
+              "addr": "0x1000242b0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "main.Runner",
+              "path": "main.Runner",
+              "kind": "class",
+              "role": "full type metadata",
+              "source": "symbol",
+              "addr": "0x1000242d8",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "main.Runner",
+              "path": "main.Runner",
+              "kind": "class",
+              "role": "type metadata",
+              "source": "symbol",
+              "addr": "0x1000242f0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Dispatch.DispatchWorkItemFlags",
+              "path": "Dispatch.DispatchWorkItemFlags",
+              "kind": "struct",
+              "role": "metadata accessor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Dispatch.DispatchWorkItemFlags",
+              "path": "Dispatch.DispatchWorkItemFlags",
+              "kind": "struct",
+              "role": "type descriptor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Dispatch.DispatchQoS",
+              "path": "Dispatch.DispatchQoS",
+              "kind": "struct",
+              "role": "metadata accessor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Swift.Equatable",
+              "path": "Swift.Equatable",
+              "kind": "protocol",
+              "role": "protocol descriptor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "(extension in Swift.String):Foundation.Encoding",
+              "path": "(extension in Swift.String):Foundation.Encoding",
+              "kind": "struct",
+              "role": "metadata accessor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Swift.RawRepresentable",
+              "path": "Swift.RawRepresentable",
+              "kind": "protocol",
+              "role": "protocol descriptor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            }
+          ],
+          "reader_notes": [],
+          "warnings": []
+        }
+      },
+      "cable_ble_scanner": {
+        "tool": "apple_swift_types_list",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "architecture": "arm64",
+          "swift_sections": [
+            "__swift5_entry",
+            "__swift5_typeref",
+            "__swift5_reflstr",
+            "__swift5_fieldmd",
+            "__swift5_types"
+          ],
+          "count": 9,
+          "field_count": 3,
+          "conformance_count": 0,
+          "damaged_records": 0,
+          "types": [
+            {
+              "name": "CableBleScanner",
+              "path": "cable_ble_scanner.CableBleScanner",
+              "kind": "class",
+              "source": "record",
+              "addr": "0x100006850",
+              "field_count": 3,
+              "fields": [
+                "central",
+                "seen",
+                "targetUuids"
+              ]
+            },
+            {
+              "name": "cable_ble_scanner.CableBleScanner",
+              "path": "cable_ble_scanner.CableBleScanner",
+              "kind": "class",
+              "role": "metadata accessor",
+              "source": "symbol",
+              "addr": "0x10000333c",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "cable_ble_scanner.CableBleScanner",
+              "path": "cable_ble_scanner.CableBleScanner",
+              "kind": "class",
+              "role": "type descriptor",
+              "source": "symbol",
+              "addr": "0x100006850",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "cable_ble_scanner.CableBleScanner",
+              "path": "cable_ble_scanner.CableBleScanner",
+              "kind": "class",
+              "role": "full type metadata",
+              "source": "symbol",
+              "addr": "0x10000c4e0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "cable_ble_scanner.CableBleScanner",
+              "path": "cable_ble_scanner.CableBleScanner",
+              "kind": "class",
+              "role": "type metadata",
+              "source": "symbol",
+              "addr": "0x10000c4f8",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Foundation.Data",
+              "path": "Foundation.Data",
+              "kind": "struct",
+              "role": "type descriptor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Dispatch.DispatchWorkItemFlags",
+              "path": "Dispatch.DispatchWorkItemFlags",
+              "kind": "struct",
+              "role": "metadata accessor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Dispatch.DispatchWorkItemFlags",
+              "path": "Dispatch.DispatchWorkItemFlags",
+              "kind": "struct",
+              "role": "type descriptor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            },
+            {
+              "name": "Dispatch.DispatchQoS",
+              "path": "Dispatch.DispatchQoS",
+              "kind": "struct",
+              "role": "metadata accessor",
+              "source": "symbol",
+              "addr": "0x0",
+              "field_count": 0,
+              "fields": []
+            }
+          ],
+          "reader_notes": [],
+          "warnings": []
+        }
+      },
+      "agy-desktop-helper": {
+        "tool": "apple_swift_types_list",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "architecture": "arm64",
+          "swift_sections": [
+            "__swift5_typeref",
+            "__swift5_capture",
+            "__swift5_reflstr",
+            "__swift5_assocty",
+            "__swift5_fieldmd",
+            "__swift5_builtin",
+            "__swift5_proto",
+            "__swift5_types",
+            "__swift5_mpenum",
+            "__swift5_protos",
+            "__swift5_entry"
+          ],
+          "count": 0,
+          "field_count": 0,
+          "conformance_count": 0,
+          "damaged_records": 3,
+          "types": [],
+          "reader_notes": [
+            "3 Swift type record(s) can't be read, so types may be missing from the list"
+          ],
+          "warnings": [
+            "3 Swift type record(s) can't be read, so types may be missing from the list"
+          ]
+        }
+      }
+    },
+    "apple_macho_show": {
+      "agy-desktop-rtc": {
+        "tool": "apple_macho_show",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "evidence_id": "ev_0f3ea041b0eaa242d26bd137",
+          "result": {
+            "ok": true,
+            "format": "macho",
+            "is_fat": false,
+            "bits": 64,
+            "cputype": "arm64",
+            "filetype": "EXECUTE",
+            "ncmds": 18,
+            "sizeofcmds": 2776,
+            "entry_offset": "0x83eb0",
+            "has_unixthread": false,
+            "has_code_signature": true,
+            "slices": [],
+            "segments": [
+              {
+                "name": "__PAGEZERO",
+                "vmaddr": "0x0",
+                "vmsize": 4294967296,
+                "fileoff": 0,
+                "filesize": 0
+              },
+              {
+                "name": "__TEXT",
+                "vmaddr": "0x100000000",
+                "vmsize": 8241152,
+                "fileoff": 0,
+                "filesize": 8241152
+              },
+              {
+                "name": "__DATA_CONST",
+                "vmaddr": "0x1007dc000",
+                "vmsize": 1117072,
+                "fileoff": 8241152,
+                "filesize": 1117072
+              },
+              {
+                "name": "__DATA",
+                "vmaddr": "0x1008f0000",
+                "vmsize": 511224,
+                "fileoff": 9371648,
+                "filesize": 282144
+              },
+              {
+                "name": "__DWARF",
+                "vmaddr": "0x100970000",
+                "vmsize": 0,
+                "fileoff": 9666560,
+                "filesize": 4044130
+              },
+              {
+                "name": "__LINKEDIT",
+                "vmaddr": "0x100970000",
+                "vmsize": 1245184,
+                "fileoff": 13713408,
+                "filesize": 1243936
+              }
+            ],
+            "sections": [
+              {
+                "segname": "__TEXT",
+                "sectname": "__text",
+                "addr": "0x100001000",
+                "size": 4228852
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__symbol_stub1",
+                "addr": "0x100409700",
+                "size": 1176
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__rodata",
+                "addr": "0x100409ba0",
+                "size": 184953
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__lrodata_gopcln",
+                "addr": "0x100436e20",
+                "size": 3812099
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__rodata",
+                "addr": "0x1007dc000",
+                "size": 58216
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__go_type",
+                "addr": "0x1007ea370",
+                "size": 1053184
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__go_func",
+                "addr": "0x1008eb570",
+                "size": 4872
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__got",
+                "addr": "0x1008ec878",
+                "size": 792
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_buildinfo",
+                "addr": "0x1008f0000",
+                "size": 672
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_fipsinfo",
+                "addr": "0x1008f02a0",
+                "size": 120
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_module",
+                "addr": "0x1008f0320",
+                "size": 568
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__noptrdata",
+                "addr": "0x1008f0560",
+                "size": 193537
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__data",
+                "addr": "0x10091f980",
+                "size": 87186
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__bss",
+                "addr": "0x100934e20",
+                "size": 168728
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__noptrbss",
+                "addr": "0x10095e140",
+                "size": 60344
+              },
+              {
+                "segname": "__DWARF",
+                "sectname": "__zdebug_abbrev",
+                "addr": "0x100970000",
+                "size": 354
+              },
+              {
+                "segname": "__DWARF",
+                "sectname": "__zdebug_line",
+                "addr": "0x100970162",
+                "size": 737729
+              },
+              {
+                "segname": "__DWARF",
+                "sectname": "__zdebug_frame",
+                "addr": "0x100a24323",
+                "size": 168674
+              },
+              {
+                "segname": "__DWARF",
+                "sectname": "__debug_gdb_scri",
+                "addr": "0x100a4d605",
+                "size": 46
+              },
+              {
+                "segname": "__DWARF",
+                "sectname": "__zdebug_info",
+                "addr": "0x100a4d633",
+                "size": 1857097
+              },
+              {
+                "segname": "__DWARF",
+                "sectname": "__zdebug_loc",
+                "addr": "0x100c12c7c",
+                "size": 1040168
+              },
+              {
+                "segname": "__DWARF",
+                "sectname": "__zdebug_ranges",
+                "addr": "0x100d10ba4",
+                "size": 240062
+              }
+            ],
+            "dylibs": [
+              "/usr/lib/libSystem.B.dylib",
+              "/usr/lib/libresolv.9.dylib",
+              "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+              "/System/Library/Frameworks/Security.framework/Versions/A/Security"
+            ],
+            "dylib_entries": [
+              {
+                "name": "/usr/lib/libSystem.B.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/usr/lib/libresolv.9.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+                "kind": "normal",
+                "options": []
+              }
+            ],
+            "exports": [],
+            "forwarded_exports": [],
+            "exports_partial": false,
+            "reader_notes": [],
+            "objc_sections": [],
+            "swift_sections": []
+          }
+        }
+      },
+      "language_server": {
+        "tool": "apple_macho_show",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "evidence_id": "ev_b84ff48d4ecba85702537987",
+          "result": {
+            "ok": true,
+            "format": "macho",
+            "is_fat": false,
+            "bits": 64,
+            "cputype": "arm64",
+            "filetype": "EXECUTE",
+            "ncmds": 24,
+            "sizeofcmds": 3776,
+            "entry_offset": "0x92410",
+            "has_unixthread": false,
+            "has_code_signature": true,
+            "slices": [],
+            "segments": [
+              {
+                "name": "__PAGEZERO",
+                "vmaddr": "0x0",
+                "vmsize": 4294967296,
+                "fileoff": 0,
+                "filesize": 0
+              },
+              {
+                "name": "__TEXT",
+                "vmaddr": "0x100000000",
+                "vmsize": 153600000,
+                "fileoff": 0,
+                "filesize": 153600000
+              },
+              {
+                "name": "__DATA_CONST",
+                "vmaddr": "0x10927c000",
+                "vmsize": 31621120,
+                "fileoff": 153600000,
+                "filesize": 31621120
+              },
+              {
+                "name": "__DATA",
+                "vmaddr": "0x10b0a4000",
+                "vmsize": 46088192,
+                "fileoff": 185221120,
+                "filesize": 45580288
+              },
+              {
+                "name": "__LINKEDIT",
+                "vmaddr": "0x10dc98000",
+                "vmsize": 1769472,
+                "fileoff": 230801408,
+                "filesize": 1755792
+              }
+            ],
+            "sections": [
+              {
+                "segname": "__TEXT",
+                "sectname": "__text",
+                "addr": "0x100000f00",
+                "size": 67605832
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__stubs",
+                "addr": "0x10407a448",
+                "size": 5136
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__stub_helper",
+                "addr": "0x10407b858",
+                "size": 5040
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__rodata",
+                "addr": "0x10407cc20",
+                "size": 13360889
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__lrodata_gopcln",
+                "addr": "0x104d3ab20",
+                "size": 71906103
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__cstring",
+                "addr": "0x1091cde58",
+                "size": 119932
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__const",
+                "addr": "0x1091eb300",
+                "size": 450280
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__gcc_except_tab",
+                "addr": "0x1092591e8",
+                "size": 77176
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__literals",
+                "addr": "0x10926bf60",
+                "size": 2760
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__ustring",
+                "addr": "0x10926ca28",
+                "size": 1154
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__unwind_info",
+                "addr": "0x10926ceac",
+                "size": 48832
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__eh_frame",
+                "addr": "0x109278d70",
+                "size": 1072
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__got",
+                "addr": "0x10927c000",
+                "size": 304
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__const",
+                "addr": "0x10927c130",
+                "size": 43504
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__rodata",
+                "addr": "0x109286b20",
+                "size": 5222592
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__go_type",
+                "addr": "0x109781be0",
+                "size": 26292848
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__go_func",
+                "addr": "0x10b094e50",
+                "size": 49144
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__mod_init_func",
+                "addr": "0x10b0a0e48",
+                "size": 720
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__la_symbol_ptr",
+                "addr": "0x10b0a4000",
+                "size": 3424
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_buildinfo",
+                "addr": "0x10b0a4d60",
+                "size": 688
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_fipsinfo",
+                "addr": "0x10b0a5020",
+                "size": 120
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_module",
+                "addr": "0x10b0a50a0",
+                "size": 568
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__noptrdata",
+                "addr": "0x10b0a52e0",
+                "size": 44381729
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__data",
+                "addr": "0x10daf8980",
+                "size": 1192992
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__thread_vars",
+                "addr": "0x10dc1bda0",
+                "size": 408
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__thread_data",
+                "addr": "0x10dc1bf40",
+                "size": 72
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__thread_bss",
+                "addr": "0x10dc1bfa0",
+                "size": 137
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__bss",
+                "addr": "0x10dc1c040",
+                "size": 347896
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__noptrbss",
+                "addr": "0x10dc70f40",
+                "size": 86880
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__common",
+                "addr": "0x10dc862c0",
+                "size": 67484
+              }
+            ],
+            "dylibs": [
+              "/usr/lib/libresolv.9.dylib",
+              "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+              "/usr/lib/libobjc.A.dylib",
+              "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+              "/usr/lib/libc++.1.dylib",
+              "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+              "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+              "/usr/lib/libSystem.B.dylib",
+              "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
+            ],
+            "dylib_entries": [
+              {
+                "name": "/usr/lib/libresolv.9.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/usr/lib/libobjc.A.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/usr/lib/libc++.1.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/usr/lib/libSystem.B.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+                "kind": "normal",
+                "options": []
+              }
+            ],
+            "exports": [],
+            "forwarded_exports": [],
+            "exports_partial": false,
+            "reader_notes": [],
+            "objc_sections": [],
+            "swift_sections": []
+          }
+        }
+      },
+      "agy": {
+        "tool": "apple_macho_show",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "evidence_id": "ev_50f1efdc21d929ce31113871",
+          "result": {
+            "ok": true,
+            "format": "macho",
+            "is_fat": false,
+            "bits": 64,
+            "cputype": "arm64",
+            "filetype": "EXECUTE",
+            "ncmds": 29,
+            "sizeofcmds": 4696,
+            "entry_offset": "0x92dd0",
+            "has_unixthread": false,
+            "has_code_signature": true,
+            "slices": [],
+            "segments": [
+              {
+                "name": "__PAGEZERO",
+                "vmaddr": "0x0",
+                "vmsize": 4294967296,
+                "fileoff": 0,
+                "filesize": 0
+              },
+              {
+                "name": "__TEXT",
+                "vmaddr": "0x100000000",
+                "vmsize": 226525184,
+                "fileoff": 0,
+                "filesize": 226525184
+              },
+              {
+                "name": "__DATA_CONST",
+                "vmaddr": "0x10d808000",
+                "vmsize": 37109760,
+                "fileoff": 226525184,
+                "filesize": 37109760
+              },
+              {
+                "name": "__DATA",
+                "vmaddr": "0x10fb6c000",
+                "vmsize": 52609024,
+                "fileoff": 263634944,
+                "filesize": 49709056
+              },
+              {
+                "name": "__LINKEDIT",
+                "vmaddr": "0x112d98000",
+                "vmsize": 2129920,
+                "fileoff": 313344000,
+                "filesize": 2126000
+              }
+            ],
+            "sections": [
+              {
+                "segname": "__TEXT",
+                "sectname": "__text",
+                "addr": "0x1000012c0",
+                "size": 85316500
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__stubs",
+                "addr": "0x10515e654",
+                "size": 5424
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__stub_helper",
+                "addr": "0x10515fb84",
+                "size": 5328
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__rodata",
+                "addr": "0x105161060",
+                "size": 24214521
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__lrodata_gopcln",
+                "addr": "0x106878c60",
+                "size": 116252115
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__cstring",
+                "addr": "0x10d756a34",
+                "size": 123392
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__const",
+                "addr": "0x10d774c40",
+                "size": 464600
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__objc_methname",
+                "addr": "0x10d7e6318",
+                "size": 258
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__literals",
+                "addr": "0x10d7e6420",
+                "size": 3556
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__gcc_except_tab",
+                "addr": "0x10d7e7204",
+                "size": 77460
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__ustring",
+                "addr": "0x10d7fa098",
+                "size": 1154
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__unwind_info",
+                "addr": "0x10d7fa51c",
+                "size": 48896
+              },
+              {
+                "segname": "__TEXT",
+                "sectname": "__eh_frame",
+                "addr": "0x10d806420",
+                "size": 1144
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__got",
+                "addr": "0x10d808000",
+                "size": 328
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__const",
+                "addr": "0x10d808150",
+                "size": 44440
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__rodata",
+                "addr": "0x10d812f00",
+                "size": 5955024
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__go_type",
+                "addr": "0x10ddc0cd0",
+                "size": 31043432
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__go_func",
+                "addr": "0x10fb5bc38",
+                "size": 57728
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__cfstring",
+                "addr": "0x10fb69db8",
+                "size": 64
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__mod_init_func",
+                "addr": "0x10fb69df8",
+                "size": 720
+              },
+              {
+                "segname": "__DATA_CONST",
+                "sectname": "__objc_imageinfo",
+                "addr": "0x10fb6a0c8",
+                "size": 8
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__la_symbol_ptr",
+                "addr": "0x10fb6c000",
+                "size": 3616
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_buildinfo",
+                "addr": "0x10fb6ce20",
+                "size": 656
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_fipsinfo",
+                "addr": "0x10fb6d0c0",
+                "size": 120
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__go_module",
+                "addr": "0x10fb6d140",
+                "size": 568
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__noptrdata",
+                "addr": "0x10fb6d380",
+                "size": 48270433
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__data",
+                "addr": "0x112976000",
+                "size": 1423072
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__objc_classrefs",
+                "addr": "0x112ad16e0",
+                "size": 48
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__objc_selrefs",
+                "addr": "0x112ad1710",
+                "size": 96
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__thread_vars",
+                "addr": "0x112ad1770",
+                "size": 408
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__thread_data",
+                "addr": "0x112ad1920",
+                "size": 72
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__thread_bss",
+                "addr": "0x112ad1980",
+                "size": 137
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__bss",
+                "addr": "0x112ad1a40",
+                "size": 503928
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__noptrbss",
+                "addr": "0x112b4cac0",
+                "size": 2329784
+              },
+              {
+                "segname": "__DATA",
+                "sectname": "__common",
+                "addr": "0x112d85780",
+                "size": 67484
+              }
+            ],
+            "dylibs": [
+              "/usr/lib/libresolv.9.dylib",
+              "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+              "/usr/lib/libobjc.A.dylib",
+              "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+              "/usr/lib/libc++.1.dylib",
+              "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation",
+              "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox",
+              "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio",
+              "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices",
+              "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+              "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+              "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+              "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+              "/usr/lib/libSystem.B.dylib"
+            ],
+            "dylib_entries": [
+              {
+                "name": "/usr/lib/libresolv.9.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/usr/lib/libobjc.A.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/usr/lib/libc++.1.dylib",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+                "kind": "normal",
+                "options": []
+              },
+              {
+                "name": "/usr/lib/libSystem.B.dylib",
+                "kind": "normal",
+                "options": []
+              }
+            ],
+            "exports": [],
+            "forwarded_exports": [],
+            "exports_partial": false,
+            "reader_notes": [],
+            "objc_sections": [
+              "__objc_methname",
+              "__objc_imageinfo",
+              "__objc_classrefs",
+              "__objc_selrefs"
+            ],
+            "swift_sections": []
+          }
+        }
+      }
+    },
+    "native_go_binary_show": {
+      "agy-desktop-rtc": {
+        "tool": "native_go_binary_show",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "format": "go_binary",
+          "container": "macho",
+          "is_go": true,
+          "buildinfo_found": true,
+          "buildinfo_offset": 9371648,
+          "buildinfo_encoding": "inline",
+          "pointer_size": 8,
+          "go_version": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+          "main_module": "google3",
+          "dep_count": 0,
+          "deps": [],
+          "setting_count": 7,
+          "settings": [
+            "-buildmode=pie",
+            "-compiler=gc",
+            "DefaultGODEBUG=cryptocustomrand=1,httpservecontentkeepheaders=1,randseednop=0,rsa1024min=0,x509negativeserial=1,x509usepolicies=0",
+            "CGO_ENABLED=1",
+            "GOARCH=arm64",
+            "GOEXPERIMENT=fieldtrack,boringcrypto,greenteagc,mapsplitgroup,nogolistexportnewformat,noruntimecgopurego,randomizedheapbase64",
+            "GOOS=darwin"
+          ],
+          "pclntab_found": true,
+          "pclntab_offset": 4419104,
+          "pclntab_layout": "1.20+",
+          "pclntab_pointer_size": 8,
+          "pclntab_quantum": 4,
+          "pclntab_big_endian": false,
+          "declared_functions": 10681,
+          "functions_read": 128,
+          "functions": [
+            "internal/abi.BoundsDecode",
+            "internal/abi.NoEscape",
+            "internal/abi.Kind.String",
+            "internal/abi.TypeOf",
+            "internal/abi.(*Type).Kind",
+            "internal/abi.(*Type).Len",
+            "internal/abi.(*Type).Size",
+            "internal/abi.(*Type).NumMethod",
+            "internal/abi.(*Type).ExportedMethods",
+            "internal/abi.(*Type).Uncommon",
+            "internal/abi.(*Type).uncommonUnsafe",
+            "internal/abi.(*UncommonType).ExportedMethods",
+            "internal/abi.(*InterfaceType).NumMethod",
+            "internal/abi.Name.IsBlank",
+            "internal/abi.Name.ReadVarint",
+            "internal/abi.Name.DataChecked",
+            "internal/abi.addChecked",
+            "internal/abi.Name.Data",
+            "internal/abi.Name.Name",
+            "internal/abi.Name.Tag",
+            "internal/abi.Name.HasTag",
+            "internal/abi.NewName",
+            "internal/abi.writeVarint",
+            "internal/abi.(*Type).DescriptorSize",
+            "internal/abi.(*Type).ArrayType",
+            "internal/abi.(*Type).ChanType",
+            "internal/abi.(*Type).FuncType",
+            "internal/abi.(*FuncType).descriptorSizes",
+            "internal/abi.(*FuncType).NumIn",
+            "internal/abi.(*FuncType).NumOut",
+            "internal/abi.(*Type).InterfaceType",
+            "internal/abi.(*InterfaceType).descriptorSizes",
+            "internal/abi.(*Type).MapType",
+            "internal/abi.(*Type).PointerType",
+            "internal/abi.(*Type).SliceType",
+            "internal/abi.(*Type).StructType",
+            "internal/abi.(*StructType).descriptorSizes",
+            "internal/abi.(*Kind).String",
+            "internal/abi.(*Name).Name",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Kind",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Len",
+            "internal/abi..embed.1.0.internal/abi.(*Type).NumMethod",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Size",
+            "internal/cpu.Initialize",
+            "internal/cpu.processOptions",
+            "internal/cpu.indexByte",
+            "internal/cpu.doinit",
+            "internal/cpu.osInit",
+            "internal/cpu.sysctlEnabled",
+            "type:.eq.SM10",
+            "internal/runtime/sys.init",
+            "internal/runtime/sys.EnableDIT",
+            "internal/runtime/sys.DITEnabled",
+            "internal/runtime/sys.DisableDIT",
+            "internal/runtime/maps.cloneGroup",
+            "internal/abi.(*MapType).IndirectKey",
+            "internal/abi.(*MapType).IndirectElem",
+            "internal/runtime/maps.(*groupReference).elem",
+            "internal/runtime/maps.(*groupReference).key",
+            "internal/runtime/maps.newMap",
+            "internal/runtime/maps.depthToShift",
+            "internal/runtime/maps.mapCapacityFor",
+            "internal/runtime/maps.alignUpPow2",
+            "internal/runtime/maps.(*Map).grow",
+            "internal/runtime/maps.(*Map).Used",
+            "internal/runtime/maps.(*Map).totalCapacity",
+            "internal/runtime/maps.(*Map).directoryAt",
+            "internal/runtime/maps.(*Map).growTo",
+            "internal/runtime/maps.(*groupsReference).group",
+            "internal/runtime/maps.(*Map).installTableSplit",
+            "internal/runtime/maps.(*Map).replaceTable",
+            "internal/runtime/maps.(*Map).directorySet",
+            "internal/runtime/maps.(*Map).getWithKey",
+            "internal/runtime/maps.(*Map).directoryIndex",
+            "internal/runtime/maps.(*Map).getWithKeySmall",
+            "internal/runtime/maps.h2",
+            "internal/runtime/maps.ctrlGroup.matchH2",
+            "internal/runtime/maps.ctrlGroupMatchH2",
+            "internal/runtime/maps.bitset.removeFirst",
+            "internal/runtime/maps.bitset.first",
+            "internal/runtime/maps.bitsetFirst",
+            "internal/runtime/maps.(*Map).putSlotSmall",
+            "internal/abi.(*MapType).NeedKeyUpdate",
+            "internal/runtime/maps.ctrlGroup.matchEmptyOrDeleted",
+            "internal/runtime/maps.ctrlGroupMatchEmptyOrDeleted",
+            "internal/runtime/maps.(*ctrlGroup).set",
+            "internal/runtime/maps.(*Map).growToSmall",
+            "internal/runtime/maps.newGroups",
+            "internal/runtime/maps.(*ctrlGroup).setEmpty",
+            "internal/runtime/maps.(*Map).growToTable",
+            "internal/runtime/maps.(*ctrlGroup).get",
+            "internal/runtime/maps.(*Map).Delete",
+            "internal/runtime/maps.mapKeyError",
+            "internal/abi.(*MapType).HashMightPanic",
+            "internal/runtime/maps.(*Map).deleteSmall",
+            "internal/abi.(*Type).Pointers",
+            "internal/runtime/maps.(*Map).Clear",
+            "internal/runtime/maps.(*Map).clearSmall",
+            "internal/runtime/maps.(*Map).Clone",
+            "internal/runtime/maps.mapKeyError2",
+            "internal/abi.(*Type).IsDirectIface",
+            "internal/runtime/maps.unhashableTypeError.Error",
+            "internal/runtime/maps.MemHash",
+            "internal/runtime/maps.MemHash32",
+            "internal/runtime/maps.memHash32Fallback",
+            "internal/runtime/maps.mix",
+            "internal/runtime/maps.MemHash64",
+            "internal/runtime/maps.memHash64Fallback",
+            "internal/runtime/maps.AlgInit",
+            "internal/runtime/maps.initAlgAES",
+            "internal/runtime/maps.(*Map).putSlotSmallFast32",
+            "internal/runtime/maps.(*table).uncheckedPutSlotForAssignFast32",
+            "internal/runtime/maps.makeProbeSeq",
+            "internal/runtime/maps.probeSeq.next",
+            "internal/runtime/maps.(*Map).putSlotSmallFast64",
+            "internal/runtime/maps.(*table).uncheckedPutSlotForAssignFast64",
+            "internal/runtime/maps.(*Map).putSlotSmallFastPtr",
+            "internal/runtime/maps.(*table).uncheckedPutSlotForAssignFastPtr",
+            "internal/runtime/maps.(*Map).getWithoutKeySmallFastStr",
+            "internal/runtime/maps.longStringQuickEqualityTest",
+            "internal/runtime/maps.add",
+            "internal/runtime/maps.(*Map).putSlotSmallFastStr",
+            "internal/runtime/maps.(*table).uncheckedPutSlotForAssignFastStr",
+            "internal/runtime/maps.memHashFallback",
+            "internal/runtime/maps.r8",
+            "internal/runtime/maps.readUnaligned64",
+            "internal/byteorder.LEUint64",
+            "internal/runtime/maps.r4"
+          ]
+        }
+      },
+      "language_server": {
+        "tool": "native_go_binary_show",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "format": "go_binary",
+          "container": "macho",
+          "is_go": true,
+          "buildinfo_found": true,
+          "buildinfo_offset": 185224544,
+          "buildinfo_encoding": "inline",
+          "pointer_size": 8,
+          "go_version": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+          "main_module": "google3",
+          "dep_count": 0,
+          "deps": [],
+          "setting_count": 8,
+          "settings": [
+            "-buildmode=pie",
+            "-compiler=gc",
+            "-tags=external,include_agyhub_bundle",
+            "DefaultGODEBUG=cryptocustomrand=1,httpservecontentkeepheaders=1,randseednop=0,rsa1024min=0,x509negativeserial=1,x509usepolicies=0",
+            "CGO_ENABLED=1",
+            "GOARCH=arm64",
+            "GOEXPERIMENT=fieldtrack,boringcrypto,greenteagc,mapsplitgroup,nogolistexportnewformat,noruntimecgopurego,randomizedheapbase64",
+            "GOOS=darwin"
+          ],
+          "pclntab_found": true,
+          "pclntab_offset": 80980768,
+          "pclntab_layout": "1.20+",
+          "pclntab_pointer_size": 8,
+          "pclntab_quantum": 4,
+          "pclntab_big_endian": false,
+          "declared_functions": 229525,
+          "functions_read": 128,
+          "functions": [
+            "internal/abi.(*RegArgs).Dump",
+            "internal/abi.(*RegArgs).IntRegArgAddr",
+            "internal/abi.(*IntArgRegBitmap).Set",
+            "internal/abi.(*IntArgRegBitmap).Get",
+            "internal/abi.BoundsDecode",
+            "internal/abi.NoEscape",
+            "internal/abi.(*MapType).NeedKeyUpdate",
+            "internal/abi.(*MapType).HashMightPanic",
+            "internal/abi.(*MapType).IndirectKey",
+            "internal/abi.(*MapType).IndirectElem",
+            "internal/abi.Kind.String",
+            "internal/abi.TypeOf",
+            "internal/abi.(*Type).Kind",
+            "internal/abi.(*Type).HasName",
+            "internal/abi.(*Type).Pointers",
+            "internal/abi.(*Type).IsDirectIface",
+            "internal/abi.(*Type).GcSlice",
+            "internal/abi.(*UncommonType).Methods",
+            "internal/abi.addChecked",
+            "internal/abi.(*UncommonType).ExportedMethods",
+            "internal/abi.(*Type).Len",
+            "internal/abi.(*Type).Common",
+            "internal/abi.(*Type).ChanDir",
+            "internal/abi.(*Type).Uncommon",
+            "internal/abi.(*Type).uncommonUnsafe",
+            "internal/abi.(*Type).UFlags",
+            "internal/abi.(*Type).NotInHeap",
+            "internal/abi.(*Type).Elem",
+            "internal/abi.(*Type).StructType",
+            "internal/abi.(*Type).MapType",
+            "internal/abi.(*Type).PointerType",
+            "internal/abi.(*Type).SliceType",
+            "internal/abi.(*Type).ArrayType",
+            "internal/abi.(*Type).ChanType",
+            "internal/abi.(*Type).FuncType",
+            "internal/abi.(*Type).InterfaceType",
+            "internal/abi.(*Type).Size",
+            "internal/abi.(*Type).Align",
+            "internal/abi.(*Type).FieldAlign",
+            "internal/abi.(*Type).ExportedMethods",
+            "internal/abi.(*Type).NumMethod",
+            "internal/abi.(*InterfaceType).NumMethod",
+            "internal/abi.(*Type).Key",
+            "internal/abi.(*FuncType).In",
+            "internal/abi.(*FuncType).InSlice",
+            "internal/abi.(*FuncType).NumIn",
+            "internal/abi.(*FuncType).NumOut",
+            "internal/abi.(*FuncType).Out",
+            "internal/abi.(*FuncType).OutSlice",
+            "internal/abi.(*FuncType).IsVariadic",
+            "internal/abi.(*StructField).Embedded",
+            "internal/abi.Name.IsEmbedded",
+            "internal/abi.Name.DataChecked",
+            "internal/abi.Name.Data",
+            "internal/abi.Name.IsExported",
+            "internal/abi.Name.HasTag",
+            "internal/abi.Name.ReadVarint",
+            "internal/abi.Name.IsBlank",
+            "internal/abi.Name.Name",
+            "internal/abi.Name.Tag",
+            "internal/abi.NewName",
+            "internal/abi.writeVarint",
+            "internal/abi.(*Type).DescriptorSize",
+            "internal/abi.(*FuncType).descriptorSizes",
+            "internal/abi.(*InterfaceType).descriptorSizes",
+            "internal/abi.(*StructType).descriptorSizes",
+            "internal/abi.(*Kind).String",
+            "internal/abi.(*Name).Data",
+            "internal/abi.(*Name).DataChecked",
+            "internal/abi.(*Name).HasTag",
+            "internal/abi.(*Name).IsBlank",
+            "internal/abi.(*Name).IsEmbedded",
+            "internal/abi.(*Name).IsExported",
+            "internal/abi.(*Name).Name",
+            "internal/abi.(*Name).ReadVarint",
+            "internal/abi.(*Name).Tag",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Align",
+            "internal/abi..embed.1.0.internal/abi.(*Type).ArrayType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).ChanDir",
+            "internal/abi..embed.1.0.internal/abi.(*Type).ChanType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Common",
+            "internal/abi..embed.1.0.internal/abi.(*Type).DescriptorSize",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Elem",
+            "internal/abi..embed.1.0.internal/abi.(*Type).ExportedMethods",
+            "internal/abi..embed.1.0.internal/abi.(*Type).FieldAlign",
+            "internal/abi..embed.1.0.internal/abi.(*Type).FuncType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).GcSlice",
+            "internal/abi..embed.1.0.internal/abi.(*Type).HasName",
+            "internal/abi..embed.1.0.internal/abi.(*Type).InterfaceType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).IsDirectIface",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Key",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Kind",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Len",
+            "internal/abi..embed.1.0.internal/abi.(*Type).MapType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).NotInHeap",
+            "internal/abi..embed.1.0.internal/abi.(*Type).NumMethod",
+            "internal/abi..embed.1.0.internal/abi.(*Type).PointerType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Pointers",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Size",
+            "internal/abi..embed.1.0.internal/abi.(*Type).SliceType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).StructType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).UFlags",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Uncommon",
+            "type:.eq.M20K4M8",
+            "internal/cpu.Initialize",
+            "internal/cpu.processOptions",
+            "internal/cpu.indexByte",
+            "internal/cpu.doinit",
+            "internal/cpu.osInit",
+            "internal/cpu.sysctlEnabled",
+            "type:.eq.SM10",
+            "internal/runtime/sys.init",
+            "internal/runtime/sys.EnableDIT",
+            "internal/runtime/sys.DITEnabled",
+            "internal/runtime/sys.DisableDIT",
+            "internal/runtime/maps.cloneGroup",
+            "internal/runtime/maps.(*groupReference).elem",
+            "internal/runtime/maps.(*groupReference).key",
+            "internal/runtime/maps.newMap",
+            "internal/runtime/maps.depthToShift",
+            "internal/runtime/maps.mapCapacityFor",
+            "internal/runtime/maps.alignUpPow2",
+            "internal/runtime/maps.(*Map).Grow",
+            "internal/runtime/maps.(*Map).grow",
+            "internal/runtime/maps.(*Map).Used",
+            "internal/runtime/maps.(*Map).totalCapacity",
+            "internal/runtime/maps.(*Map).directoryAt",
+            "internal/runtime/maps.(*Map).growTo"
+          ]
+        }
+      },
+      "agy": {
+        "tool": "native_go_binary_show",
+        "deep": true,
+        "rc": 0,
+        "stderr": "",
+        "output": {
+          "ok": true,
+          "format": "go_binary",
+          "container": "macho",
+          "is_go": true,
+          "buildinfo_found": true,
+          "buildinfo_offset": 263638560,
+          "buildinfo_encoding": "inline",
+          "pointer_size": 8,
+          "go_version": "go1.28-20261220-RC00 cl/1049412699 +0066243b49 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+          "main_module": "google3",
+          "dep_count": 0,
+          "deps": [],
+          "setting_count": 8,
+          "settings": [
+            "-buildmode=pie",
+            "-compiler=gc",
+            "-tags=external,include_agyhub_bundle",
+            "DefaultGODEBUG=cryptocustomrand=1,httpservecontentkeepheaders=1,randseednop=0,rsa1024min=0,x509negativeserial=1,x509usepolicies=0",
+            "CGO_ENABLED=1",
+            "GOARCH=arm64",
+            "GOEXPERIMENT=fieldtrack,boringcrypto,greenteagc,mapsplitgroup,nogolistexportnewformat,noruntimecgopurego,randomizedheapbase64",
+            "GOOS=darwin"
+          ],
+          "pclntab_found": true,
+          "pclntab_offset": 109546592,
+          "pclntab_layout": "1.20+",
+          "pclntab_pointer_size": 8,
+          "pclntab_quantum": 4,
+          "pclntab_big_endian": false,
+          "declared_functions": 265637,
+          "functions_read": 128,
+          "functions": [
+            "internal/abi.(*RegArgs).Dump",
+            "internal/abi.(*RegArgs).IntRegArgAddr",
+            "internal/abi.(*IntArgRegBitmap).Set",
+            "internal/abi.(*IntArgRegBitmap).Get",
+            "internal/abi.BoundsDecode",
+            "internal/abi.NoEscape",
+            "internal/abi.(*MapType).NeedKeyUpdate",
+            "internal/abi.(*MapType).HashMightPanic",
+            "internal/abi.(*MapType).IndirectKey",
+            "internal/abi.(*MapType).IndirectElem",
+            "internal/abi.Kind.String",
+            "internal/abi.TypeOf",
+            "internal/abi.(*Type).Kind",
+            "internal/abi.(*Type).HasName",
+            "internal/abi.(*Type).Pointers",
+            "internal/abi.(*Type).IsDirectIface",
+            "internal/abi.(*Type).GcSlice",
+            "internal/abi.(*UncommonType).Methods",
+            "internal/abi.addChecked",
+            "internal/abi.(*UncommonType).ExportedMethods",
+            "internal/abi.(*Type).Len",
+            "internal/abi.(*Type).Common",
+            "internal/abi.(*Type).ChanDir",
+            "internal/abi.(*Type).Uncommon",
+            "internal/abi.(*Type).uncommonUnsafe",
+            "internal/abi.(*Type).UFlags",
+            "internal/abi.(*Type).NotInHeap",
+            "internal/abi.(*Type).Elem",
+            "internal/abi.(*Type).StructType",
+            "internal/abi.(*Type).MapType",
+            "internal/abi.(*Type).PointerType",
+            "internal/abi.(*Type).SliceType",
+            "internal/abi.(*Type).ArrayType",
+            "internal/abi.(*Type).ChanType",
+            "internal/abi.(*Type).FuncType",
+            "internal/abi.(*Type).InterfaceType",
+            "internal/abi.(*Type).Size",
+            "internal/abi.(*Type).Align",
+            "internal/abi.(*Type).FieldAlign",
+            "internal/abi.(*Type).ExportedMethods",
+            "internal/abi.(*Type).NumMethod",
+            "internal/abi.(*InterfaceType).NumMethod",
+            "internal/abi.(*Type).Key",
+            "internal/abi.(*FuncType).In",
+            "internal/abi.(*FuncType).InSlice",
+            "internal/abi.(*FuncType).NumIn",
+            "internal/abi.(*FuncType).NumOut",
+            "internal/abi.(*FuncType).Out",
+            "internal/abi.(*FuncType).OutSlice",
+            "internal/abi.(*FuncType).IsVariadic",
+            "internal/abi.(*StructField).Embedded",
+            "internal/abi.Name.IsEmbedded",
+            "internal/abi.Name.DataChecked",
+            "internal/abi.Name.Data",
+            "internal/abi.Name.IsExported",
+            "internal/abi.Name.HasTag",
+            "internal/abi.Name.ReadVarint",
+            "internal/abi.Name.IsBlank",
+            "internal/abi.Name.Name",
+            "internal/abi.Name.Tag",
+            "internal/abi.NewName",
+            "internal/abi.writeVarint",
+            "internal/abi.(*Type).DescriptorSize",
+            "internal/abi.(*FuncType).descriptorSizes",
+            "internal/abi.(*InterfaceType).descriptorSizes",
+            "internal/abi.(*StructType).descriptorSizes",
+            "internal/abi.(*Kind).String",
+            "internal/abi.(*Name).Data",
+            "internal/abi.(*Name).DataChecked",
+            "internal/abi.(*Name).HasTag",
+            "internal/abi.(*Name).IsBlank",
+            "internal/abi.(*Name).IsEmbedded",
+            "internal/abi.(*Name).IsExported",
+            "internal/abi.(*Name).Name",
+            "internal/abi.(*Name).ReadVarint",
+            "internal/abi.(*Name).Tag",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Align",
+            "internal/abi..embed.1.0.internal/abi.(*Type).ArrayType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).ChanDir",
+            "internal/abi..embed.1.0.internal/abi.(*Type).ChanType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Common",
+            "internal/abi..embed.1.0.internal/abi.(*Type).DescriptorSize",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Elem",
+            "internal/abi..embed.1.0.internal/abi.(*Type).ExportedMethods",
+            "internal/abi..embed.1.0.internal/abi.(*Type).FieldAlign",
+            "internal/abi..embed.1.0.internal/abi.(*Type).FuncType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).GcSlice",
+            "internal/abi..embed.1.0.internal/abi.(*Type).HasName",
+            "internal/abi..embed.1.0.internal/abi.(*Type).InterfaceType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).IsDirectIface",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Key",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Kind",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Len",
+            "internal/abi..embed.1.0.internal/abi.(*Type).MapType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).NotInHeap",
+            "internal/abi..embed.1.0.internal/abi.(*Type).NumMethod",
+            "internal/abi..embed.1.0.internal/abi.(*Type).PointerType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Pointers",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Size",
+            "internal/abi..embed.1.0.internal/abi.(*Type).SliceType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).StructType",
+            "internal/abi..embed.1.0.internal/abi.(*Type).UFlags",
+            "internal/abi..embed.1.0.internal/abi.(*Type).Uncommon",
+            "type:.eq.M20K4M8",
+            "internal/cpu.Initialize",
+            "internal/cpu.processOptions",
+            "internal/cpu.indexByte",
+            "internal/cpu.doinit",
+            "internal/cpu.osInit",
+            "internal/cpu.sysctlEnabled",
+            "type:.eq.SM10",
+            "internal/runtime/sys.init",
+            "internal/runtime/sys.EnableDIT",
+            "internal/runtime/sys.DITEnabled",
+            "internal/runtime/sys.DisableDIT",
+            "internal/runtime/maps.cloneGroup",
+            "internal/runtime/maps.(*groupReference).elem",
+            "internal/runtime/maps.(*groupReference).key",
+            "internal/runtime/maps.newMap",
+            "internal/runtime/maps.depthToShift",
+            "internal/runtime/maps.mapCapacityFor",
+            "internal/runtime/maps.alignUpPow2",
+            "internal/runtime/maps.(*Map).Grow",
+            "internal/runtime/maps.(*Map).grow",
+            "internal/runtime/maps.(*Map).Used",
+            "internal/runtime/maps.(*Map).totalCapacity",
+            "internal/runtime/maps.(*Map).directoryAt",
+            "internal/runtime/maps.(*Map).growTo"
+          ]
+        }
+      }
+    },
+    "native_bytes_show_electron_fuse": {
+      "tool": "native_bytes_show",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "ok": true,
+        "evidence_id": "ev_f18549eaf92cbd8364c0e421",
+        "result": {
+          "ok": true,
+          "offset": 158199252,
+          "length": 48,
+          "total_size": 201996992,
+          "total_bytes": 201996992,
+          "truncated": true,
+          "hex": "64 4c 37 70 4b 47 64 6e 4e 7a 37 39 36 50 62 62 6a 51 57 4e 4b 6d 48 58 42 5a 61 42 39 74 73 58 01 09 31 30 31 31 30 30 30 31 31 00 03 00 00 00",
+          "ascii": "dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX..101100011....."
+        }
+      }
+    },
+    "native_functions_list_hub_space": {
+      "tool": "native_functions_list",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "ok": true,
+        "evidence_id": "ev_e632a9c232b1477cb02111b5",
+        "result": {
+          "ok": true,
+          "format": "macho",
+          "arch": "arm64",
+          "base_vaddr": "0x710",
+          "symbol_count": 15,
+          "count": 15,
+          "truncated": false,
+          "functions": [
+            {
+              "index": 0,
+              "address": "0x710",
+              "offset": 1808,
+              "size": 0,
+              "name": "_node_api_module_get_api_version_v1",
+              "kind": "symbol"
+            },
+            {
+              "index": 1,
+              "address": "0x718",
+              "offset": 1816,
+              "size": 0,
+              "name": "_napi_register_module_v1",
+              "kind": "symbol"
+            },
+            {
+              "index": 2,
+              "address": "0x8f4",
+              "offset": 2292,
+              "size": 0,
+              "name": "_js_is_available",
+              "kind": "symbol"
+            },
+            {
+              "index": 3,
+              "address": "0x970",
+              "offset": 2416,
+              "size": 0,
+              "name": "_js_disclosed_symbols",
+              "kind": "symbol"
+            },
+            {
+              "index": 4,
+              "address": "0xaf0",
+              "offset": 2800,
+              "size": 0,
+              "name": "_js_get_active_space_id",
+              "kind": "symbol"
+            },
+            {
+              "index": 5,
+              "address": "0xb9c",
+              "offset": 2972,
+              "size": 0,
+              "name": "_js_get_managed_spaces",
+              "kind": "symbol"
+            },
+            {
+              "index": 6,
+              "address": "0x1058",
+              "offset": 4184,
+              "size": 0,
+              "name": "_js_get_window_space_ids",
+              "kind": "symbol"
+            },
+            {
+              "index": 7,
+              "address": "0x1260",
+              "offset": 4704,
+              "size": 0,
+              "name": "_js_move_own_window_to_space",
+              "kind": "symbol"
+            },
+            {
+              "index": 8,
+              "address": "0x16c8",
+              "offset": 5832,
+              "size": 0,
+              "name": "_load_sls_once",
+              "kind": "symbol"
+            },
+            {
+              "index": 9,
+              "address": "0x17b4",
+              "offset": 6068,
+              "size": 0,
+              "name": "_dict_space_id",
+              "kind": "symbol"
+            },
+            {
+              "index": 10,
+              "address": "0x18ac",
+              "offset": 6316,
+              "size": 0,
+              "name": "_cf_number_to_i32",
+              "kind": "symbol"
+            },
+            {
+              "index": 11,
+              "address": "0x1928",
+              "offset": 6440,
+              "size": 0,
+              "name": "_create_single_wid_array",
+              "kind": "symbol"
+            },
+            {
+              "index": 12,
+              "address": "0x19d8",
+              "offset": 6616,
+              "size": 0,
+              "name": "_copy_window_space_ids_js",
+              "kind": "symbol"
+            },
+            {
+              "index": 13,
+              "address": "0x1b88",
+              "offset": 7048,
+              "size": 0,
+              "name": "_make_move_result",
+              "kind": "symbol"
+            },
+            {
+              "index": 14,
+              "address": "0x1cf4",
+              "offset": 7412,
+              "size": 0,
+              "name": "_is_live_user_desktop_space",
+              "kind": "symbol"
+            }
+          ]
+        }
+      }
+    },
+    "native_function_pseudocode_hub_space": {
+      "tool": "native_function_pseudocode",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "ok": true,
+        "function": "_js_get_active_space_id",
+        "entry": "0xaf0",
+        "signature": "int64_t _js_get_active_space_id(int64_t x0, int64_t x1)",
+        "pseudo_code": "int64_t _js_get_active_space_id(int64_t x0, int64_t x1) {\n  sp = sp - #0x40;\n  // undecoded .word 0x6d0123e9\n  // prologue save x20, x19, [sp, #32]\n  // prologue save x29, x30, [sp, #48]\n  x29 = sp + #0x30;\n  x19 = x0;\n  adrp(x0, 0x8000);\n  x0 = x0 + #0x120;\n  adrp(x1, 0x1000);\n  x1 = x1 + #0x6c8;\n  x0 = sub_0x205c();\n  // undecoded .word 0x6f00e408\n  if (cbnz) goto loc_0xb68;\nloc_0xb24:\n  adrp(x8, 0x8000);\n  w8 = *[x8, #0x138];\n  // undecoded .word 0x360001e8\n  adrp(x8, 0x8000);\n  x8 = *[x8, #0x140];\n  x0 = (*(x8))();\n  // cmp w0, #0x1\n  if (b.lt) goto loc_0xb68;\nloc_0xb44:\n  adrp(x8, 0x8000);\n  x8 = *[x8, #0x148];\n  x0 = (*(x8))();\n  x8 = x0 - #0x1;\n  // undecoded .word 0x9e630000\n  x9 = #0xffe0, lsl #48;\n  // cmp x8, x9\n  // undecoded .word 0x6f00e401\n  // undecoded .word 0x1e613c08\nloc_0xb68:\n  // undecoded .word 0xf90007ff\n  x1 = sp + #0x8;\n  x0 = x19;\n  // undecoded .word 0x4ea81d00\n  x0 = sub_0x1fd8();\n  x8 = *[sp, #0x8];\n  // cmp w0, #0x0\n  // undecoded .word 0x9a9f0100\n  // epilogue restore x29, x30, [sp, #48]\n  // epilogue restore x20, x19, [sp, #32]\n  // undecoded .word 0x6d4123e9\n  sp = sp + #0x40;\n  return x0;\n}\n",
+        "lines": 48,
+        "gotos": 2,
+        "calls": [
+          "sub_0x205c",
+          "sub_0x1fd8"
+        ],
+        "strings": [],
+        "engine": "clean-room lifter"
+      }
+    },
+    "native_function_pseudocode_ble_main": {
+      "tool": "native_function_pseudocode",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "ok": true,
+        "function": "_main",
+        "entry": "0x100002fdc",
+        "signature": "int64_t _main(int64_t x0, int64_t x1)",
+        "pseudo_code": "int64_t _main(int64_t x0, int64_t x1) {\n  // prologue save x28, x27, [sp, #-96]!\n  // prologue save x26, x25, [sp, #16]\n  // prologue save x24, x23, [sp, #32]\n  // prologue save x22, x21, [sp, #48]\n  // prologue save x20, x19, [sp, #64]\n  // prologue save x29, x30, [sp, #80]\n  x29 = sp + #0x50;\n  sp = sp - #0x30;\n  x0 = #0x0;\n  x0 = sub_0x100005298();\n  x19 = x0;\n  x26 = *[x0, #-0x8];\n  x8 = *[x26, #0x40];\n  x9 = x8;\n  adrp(x16, 0x100008000);\n  x16 = *[x16, #0xb0];\n  x0 = (*(x16))();\n  x9 = sp + #0x0;\n  x8 = x8 + #0xf;\n  x8 = x8 & #0xfffffffffffffff0;\n  x21 = x9 - x8;\n  sp = x21 + #0x0;\n  x0 = #0x0;\n  x0 = sub_0x1000052b0();\n  x22 = x0;\n  x27 = *[x0, #-0x8];\n  x8 = *[x27, #0x40];\n  x9 = x8;\n  adrp(x16, 0x100008000);\n  x16 = *[x16, #0xb0];\n  x0 = (*(x16))();\n  x9 = sp + #0x0;\n  x8 = x8 + #0xf;\n  x8 = x8 & #0xfffffffffffffff0;\n  x23 = x9 - x8;\n  sp = x23 + #0x0;\n  adrp(x1, 0x10000c000);\n  x1 = x1 + #0x7b8;\n  adrp(x2, 0x10000c000);\n  x2 = x2 + #0x470;\n  x0 = #0x0;\n  x0 = _$sSo18OS_dispatch_sourceCMaTm();\n  x24 = x0;\n  adrp(x1, 0x10000c000);\n  x1 = x1 + #0x7c0;\n  adrp(x2, 0x10000c000);\n  x2 = x2 + #0x478;\n  x0 = #0x0;\n  x0 = _$sSo18OS_dispatch_sourceCMaTm();\n  x20 = x0;\n  x0 = sub_0x100005334();\n  x25 = x0;\n  w0 = #0x0;\n  x1 = x25;\n  x20 = x24;\n  x0 = sub_0x100005340();\n  x20 = x0;\n  x0 = x25;\n  x0 = sub_0x100005550();\n  adrp(x28, 0x10000c000);\n  // undecoded .word 0xf9044b94\n  x0 = x20;\n  x0 = sub_0x100005730();\n  x24 = x0;\n  adrp(x8, 0x100003000);\n  x8 = x8 + #0x1e0;\n  // prologue save x8, xzr, [x29, #-96]\n  adrp(x8, 0x100008000);\n  x8 = *[x8, #0xa8];\n  *[x29, #-0x80] = x8;\n  adrp(x8, 0x100005000);\n  d0 = *[x8, #0xfa0];\n  // undecoded .word 0xfc1883a0\n  adrp(x8, 0x100003000);\n  x8 = x8 + #0x248;\n  adrp(x9, 0x100008000);\n  x9 = x9 + #0x0;\n  // prologue save x8, x9, [x29, #-112]\n  x0 = x29 - #0x80;\n  x0 = sub_0x100005430();\n  x25 = x0;\n  x8 = x23;\n  x0 = sub_0x1000052a4();\n  x8 = x21;\n  x0 = x24;\n  x0 = _$sSo18OS_dispatch_sourceP8DispatchE15setEventHandler3qos5flags7handleryAC0D3QoSV_AC0D13WorkItemFlagsVyyXBSgtFfA0_();\n  x0 = x23;\n  x1 = x21;\n  x2 = x25;\n  x3 = x24;\n  x0 = sub_0x10000534c();\n  x0 = x25;\n  x0 = sub_0x10000543c();\n  x8 = *[x26, #0x8];\n  x0 = x21;\n  x1 = x19;\n  x0 = (*(x8))();\n  x8 = *[x27, #0x8];\n  x0 = x23;\n  x1 = x22;\n  x0 = (*(x8))();\n  x20 = *[x28, #0x890];\n  x0 = x20;\n  x0 = sub_0x100005730();\n  x0 = sub_0x100005358();\n  x0 = _$s17cable_ble_scanner15CableBleScannerCMa();\n  x0 = sub_0x10000552c();\n  x0 = sub_0x1000057e0();\n  adrp(x8, 0x10000c000);\n  // undecoded .word 0xf9044d00\n  adrp(x8, 0x10000c000);\n  x0 = *[x8, #0x480];\n  x0 = sub_0x100005544();\n  x0 = sub_0x100005820();\n  x29 = x29;\n  x0 = sub_0x100005568();\n  x19 = x0;\n  x0 = sub_0x100005840();\n  x0 = x19;\n  x0 = sub_0x100005550();\n  w0 = #0x0;\n  sp = x29 - #0x50;\n  // epilogue restore x29, x30, [sp, #80]\n  // epilogue restore x20, x19, [sp, #64]\n  // epilogue restore x22, x21, [sp, #48]\n  // epilogue restore x24, x23, [sp, #32]\n  // epilogue restore x26, x25, [sp, #16]\n  // epilogue restore x28, x27, [sp], #96\n  return x0;\n}\n",
+        "lines": 131,
+        "gotos": 0,
+        "calls": [
+          "sub_0x100005298",
+          "sub_0x1000052b0",
+          "_$sSo18OS_dispatch_sourceCMaTm",
+          "_$sSo18OS_dispatch_sourceCMaTm",
+          "sub_0x100005334",
+          "sub_0x100005340",
+          "sub_0x100005550",
+          "sub_0x100005730",
+          "sub_0x100005430",
+          "sub_0x1000052a4",
+          "_$sSo18OS_dispatch_sourceP8DispatchE15setEventHandler3qos5flags7handleryAC0D3QoSV_AC0D13WorkItemFlagsVyyXBSgtFfA0_",
+          "sub_0x10000534c",
+          "sub_0x10000543c",
+          "sub_0x100005730",
+          "sub_0x100005358",
+          "_$s17cable_ble_scanner15CableBleScannerCMa",
+          "sub_0x10000552c",
+          "sub_0x1000057e0",
+          "sub_0x100005544",
+          "sub_0x100005820",
+          "sub_0x100005568",
+          "sub_0x100005840",
+          "sub_0x100005550"
+        ],
+        "strings": [],
+        "engine": "clean-room lifter"
+      }
+    },
+    "native_objdump_run_strings_pos": {
+      "tool": "native_objdump_run",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "ok": true,
+        "tool": "strings",
+        "flag": "-a",
+        "truncated": false,
+        "evidence_id": "ev_d970b305c922eb4e7fa687a9",
+        "output": "isAvailable\ndisclosedSymbols\ngetActiveSpaceId\ngetManagedSpaces\ngetWindowSpaceIds\nmoveOwnWindowToSpace\n/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight\nSLSMainConnectionID\nSLSGetActiveSpace\nSLSCopyManagedDisplaySpaces\nSLSCopySpacesForWindows\nSLSMoveWindowsToManagedSpace\nDisplay Identifier\ndisplayIdentifier\nCurrent Space\ncurrentSpaceId\nSpaces\ntype\nspaces\nid64\nManagedSpaceID\ninvalid_args\nnot_own_pid\nunavailable\ninvalid_target_space\nalloc_failed\nreadback_failed\nreadback_mismatch\nverified\nspaceIds\nreason\n"
+      }
+    },
+    "native_objdump_run_strings_neg": {
+      "tool": "native_objdump_run",
+      "deep": true,
+      "rc": 1,
+      "stderr": "{\"code\":\"program_failed\",\"category\":\"failed\",\"message\":\"flag_not_allowed: -f\",\"retryable\":false}",
+      "output": {
+        "raw_stdout_head": ""
+      }
+    },
+    "js_app_map_dist": {
+      "tool": "js_app_map",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "graph_id": "abc0bef1280df800",
+        "label": "dist",
+        "format": "directory",
+        "app_kind": "electron",
+        "options": {
+          "input_path": "/Users/mac/antigravity/dist",
+          "include_dependencies": false,
+          "include_node_modules": false,
+          "source_paths": [],
+          "max_files": 256,
+          "max_file_bytes": 8388608,
+          "max_total_bytes": 33554432,
+          "max_nodes": 25000
+        },
+        "include_dependencies": false,
+        "include_node_modules": false,
+        "package": {
+          "name": "",
+          "version": "",
+          "main": ""
+        },
+        "entry_points": {
+          "main": ""
+        },
+        "ipc": [
+          {
+            "channel": "deep-link:get-stored",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:acquire",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:show",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:hide",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:set-bounds-sync",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:set-theme-color",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:set-pinned",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:set-agent-controlling",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:set-overlay-active",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:set-portal-overlay-open",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:elevate",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:set-drag-over",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:demote",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:find",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:stop-find",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:focus-hub",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:navigate",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:control",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:send-mouse",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:send-key",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:insert-text",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:set-viewport-size",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:capture-page",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "wcv:dispose",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "dialog:open-workspace",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "dialog:get-default-download-dir",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "dialog:open-workspaces",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "updater:apply",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "updater:quit-and-install",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "updater:get-state",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "notification:send",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "notification:open-system-preferences",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "mic:get-access-status",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "mic:request-access",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "mic:open-system-preferences",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "storage:get-items-sync",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "storage:get-items",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "storage:update-items",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "logs:electron",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "extensions:send-authorities",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "agent:update-active-count",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:set-title-bar-overlay",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:minimize",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:maximize",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:unmaximize",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:is-maximized",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:close",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:toggle-devtools",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:show-context-menu",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "window:close-context-menu",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "window:zoom-in",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:zoom-out",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "window:reset-zoom",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "app:relaunch",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "updater:check-for-updates",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "shell:open-external",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "shell:reveal-in-file-picker",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "webview:set-download-dir",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:set-agent-controlled",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:open-download",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:show-download-in-folder",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:cancel-download",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:resolve-download",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:download-image",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "dialog:select-download-dir",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "ide:is-installed",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:get-memory-usage",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "wsl:get-state",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "wsl:connect",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:execute-js-isolated-world",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:get-network-requests",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:clear-network-requests",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:webmcp-set-enabled",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:webmcp-list-tools",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:webmcp-call-tool",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:webmcp-cancel-tool-call",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:set-dialog-policy",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:handle-javascript-dialog",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:set-file-chooser-policy",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:handle-file-chooser",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:set-input-files",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:resolve-upload-files",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:list-frames",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "webview:execute-js-frame-isolated-world",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "script-jail:run",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "script-jail:abort",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "script-jail:warm",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "wizard:complete",
+            "main": true,
+            "renderer": true,
+            "paired": true
+          },
+          {
+            "channel": "ssh:get-state",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "ssh:list-hosts",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "ssh:forget-recent-host",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "ssh:choose-config-file",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "ssh:connect",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "ssh:take-intent",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "ssh:stop-server",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "ssh:open-local-window",
+            "main": true,
+            "renderer": false,
+            "paired": false
+          },
+          {
+            "channel": "updater:state-changed",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "notification:clicked",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "storage:changed",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "deep-link",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "wcv:push-cursor-state",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "wcv:remote-control-command-ack",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "wcv:reclaim-remote-control",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "mcp-app-view:create",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "webview:device-chooser-subscriber-state",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "mcp-app:message",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "agy-script-jail:port",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "webauthn:cable-available",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "webauthn:cable-get-assertion",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "webauthn:cable-cancel-assertion",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "wizard:setup-complete",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "ssh-prompt:show",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "ssh-prompt:submit",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          },
+          {
+            "channel": "ssh-prompt:cancel",
+            "main": false,
+            "renderer": true,
+            "paired": false
+          }
+        ],
+        "windows": [],
+        "endpoints": [
+          {
+            "api": "literal",
+            "url": "http://127.0.0.1",
+            "line": 7
+          },
+          {
+            "api": "literal",
+            "url": "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app",
+            "line": 77
+          },
+          {
+            "api": "literal",
+            "url": "https://storage.googleapis.com/antigravity-public",
+            "line": 79
+          },
+          {
+            "api": "literal",
+            "url": "https://cloudcode-pa.googleapis.com",
+            "line": 88
+          },
+          {
+            "api": "literal",
+            "url": "http://${trimmed}",
+            "line": 626
+          },
+          {
+            "api": "literal",
+            "url": "wss://${domain}/cable/connect/${routingIdHex}/${tunnelIdHex}",
+            "line": 572
+          },
+          {
+            "api": "literal",
+            "url": "http://127.0.0.1:9",
+            "line": 98
+          },
+          {
+            "api": "literal",
+            "url": "http://[${addr}]",
+            "line": 85
+          },
+          {
+            "api": "literal",
+            "url": "http://${host}",
+            "line": 103
+          },
+          {
+            "api": "literal",
+            "url": "ws://127.0.0.1:${port}${wsPath}",
+            "line": 272
+          },
+          {
+            "api": "literal",
+            "url": "http://127.0.0.1",
+            "line": 224
+          },
+          {
+            "api": "literal",
+            "url": "https://agy-loading.invalid",
+            "line": 48
+          },
+          {
+            "api": "literal",
+            "url": "https://antigravity.google/docs",
+            "line": 296
+          },
+          {
+            "api": "literal",
+            "url": "http://${expectedHost}",
+            "line": 193
+          },
+          {
+            "api": "literal",
+            "url": "https://${host}/",
+            "line": 259
+          },
+          {
+            "api": "literal",
+            "url": "https://${h}/*",
+            "line": 495
+          },
+          {
+            "api": "literal",
+            "url": "https://generativelanguage.googleapis.com",
+            "line": 6
+          },
+          {
+            "api": "literal",
+            "url": "https://daily-cloudcode-pa.googleapis.com",
+            "line": 7
+          },
+          {
+            "api": "literal",
+            "url": "http://127.0.0.1",
+            "line": 3243
+          },
+          {
+            "api": "literal",
+            "url": "https://${host}/",
+            "line": 76
+          },
+          {
+            "api": "literal",
+            "url": "https://",
+            "line": 77
+          },
+          {
+            "api": "literal",
+            "url": "http://127.0.0.1:1234/",
+            "line": 117
+          },
+          {
+            "api": "literal",
+            "url": "http://127.0.0.1",
+            "line": 171
+          },
+          {
+            "api": "literal",
+            "url": "https://antigravity-ide-auto-updater-974169037036.us-central1.run.app/api/update/${platformKey}/stable/latest",
+            "line": 60
+          },
+          {
+            "api": "literal",
+            "url": "http://${exports.LS_HOST}:${port}",
+            "line": 30
+          },
+          {
+            "api": "literal",
+            "url": "http://localhost",
+            "line": 86
+          },
+          {
+            "api": "literal",
+            "url": "https://www.googleapis.com/auth/cloud-platform",
+            "line": 19
+          },
+          {
+            "api": "literal",
+            "url": "https://www.googleapis.com/auth/userinfo.email",
+            "line": 20
+          },
+          {
+            "api": "literal",
+            "url": "https://www.googleapis.com/auth/userinfo.profile",
+            "line": 21
+          },
+          {
+            "api": "literal",
+            "url": "https://www.googleapis.com/auth/cclog",
+            "line": 22
+          },
+          {
+            "api": "literal",
+            "url": "https://www.googleapis.com/auth/experimentsandconfigs",
+            "line": 23
+          },
+          {
+            "api": "literal",
+            "url": "https://www.googleapis.com/auth/flexible-api",
+            "line": 26
+          },
+          {
+            "api": "literal",
+            "url": "https://accounts.google.com",
+            "line": 31
+          },
+          {
+            "api": "literal",
+            "url": "https://www.googleapis.com/auth/aicode",
+            "line": 35
+          },
+          {
+            "api": "literal",
+            "url": "https://auth.cloud.google",
+            "line": 51
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${d.httpPort}/exa.language_server_pb.LanguageServerService/Exit",
+            "line": 456
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${d.httpPort}/exa.language_server_pb.LanguageServerService/${method}",
+            "line": 513
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${d.httpPort}/auth/mint",
+            "line": 563
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${d.httpPort}/healthz",
+            "line": 616
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${discovery.httpPort}/",
+            "line": 1018
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${httpPort}/healthz",
+            "line": 1030
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${port}${pathAndQuery}",
+            "line": 1305
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${ls.httpPort}/exa.language_server_pb.LanguageServerService/GetSidecars",
+            "line": 104
+          },
+          {
+            "api": "literal",
+            "url": "http://${REMOTE_LOOPBACK}:${port}${url.pathname || '/'}${url.search}",
+            "line": 258
+          },
+          {
+            "api": "literal",
+            "url": "https://agy-ssh.invalid",
+            "line": 51
+          },
+          {
+            "api": "literal",
+            "url": "https://antigravity.google/auth-success",
+            "line": 15
+          }
+        ],
+        "routes": [
+          {
+            "method": "route",
+            "path": "/mnt/${drive[1].toLowerCase()}${rest}",
+            "line": 270
+          },
+          {
+            "method": "route",
+            "path": "/",
+            "line": 86
+          },
+          {
+            "method": "route",
+            "path": "/",
+            "line": 121
+          },
+          {
+            "method": "route",
+            "path": "/mock/logs/main.log",
+            "line": 14
+          }
+        ],
+        "bundlers": [],
+        "vendors": [
+          {
+            "name": "electron-updater",
+            "version": null,
+            "source": "marker",
+            "line": 45
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 40
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 43
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 48
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 50
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 52
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 47
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 8
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 13
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 41
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 49
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 43
+          },
+          {
+            "name": "electron-log",
+            "version": null,
+            "source": "marker",
+            "line": 11
+          }
+        ],
+        "modules_total": 212,
+        "listed_files": 212,
+        "omitted": 0,
+        "unread_count": 0,
+        "unlisted_count": 0,
+        "truncated": false,
+        "coverage_status": "complete",
+        "limitations": [],
+        "modules_array_len": 212,
+        "modules_sample": [
+          {
+            "path": "constants.js",
+            "bytes": 1438,
+            "bundlers": [],
+            "facts_truncated": false
+          },
+          {
+            "path": "guestCrossSiteCredentials.js",
+            "bytes": 10327,
+            "bundlers": [],
+            "facts_truncated": false
+          },
+          {
+            "path": "scriptJailLockdown.js",
+            "bytes": 9148,
+            "bundlers": [],
+            "facts_truncated": false
+          },
+          {
+            "path": "guestRequestHeaders.js",
+            "bytes": 1995,
+            "bundlers": [],
+            "facts_truncated": false
+          },
+          {
+            "path": "customScheme.js",
+            "bytes": 4858,
+            "bundlers": [],
+            "facts_truncated": false
+          },
+          {
+            "path": "guestWebMcpController.js",
+            "bytes": 17969,
+            "bundlers": [],
+            "facts_truncated": false
+          },
+          {
+            "path": "preload.js",
+            "bytes": 97328,
+            "bundlers": [],
+            "facts_truncated": true
+          },
+          {
+            "path": "keybindings.js",
+            "bytes": 1549,
+            "bundlers": [],
+            "facts_truncated": false
+          },
+          {
+            "path": "wsl.js",
+            "bytes": 28915,
+            "bundlers": [],
+            "facts_truncated": false
+          },
+          {
+            "path": "mcpAppViews.js",
+            "bytes": 20960,
+            "bundlers": [],
+            "facts_truncated": false
+          }
+        ]
+      }
+    },
+    "js_source_bundle_compare": {
+      "tool": "js_source_bundle_compare",
+      "deep": true,
+      "rc": 0,
+      "stderr": "",
+      "output": {
+        "ok": true,
+        "id": "ev_77b85c6b00e0f810c0d08554",
+        "op": "js_source_bundle_compare",
+        "summary": "211 of 211 source script(s) examined; 201 matched; 10 unmatched; 0 uncertain; 11 bundle unit(s) with no observed source match.",
+        "confidence": "inferred",
+        "limitations": [],
+        "coverage": {
+          "status": "unknown"
+        },
+        "result": {
+          "summary": {
+            "source_scripts": 211,
+            "scripts_examined": 211,
+            "matched": 201,
+            "unmatched_sources": 10,
+            "uncertain_sources": 0,
+            "bundle_units_without_source": 11
+          },
+          "matched": [
+            {
+              "source": "deviceChooser.ts",
+              "bundle": "deviceChooser.js",
+              "score": 280,
+              "reason": "strong"
+            },
+            {
+              "source": "languageServer.ts",
+              "bundle": "languageServer.js",
+              "score": 660,
+              "reason": "strong"
+            },
+            {
+              "source": "chromeCookieWriter.ts",
+              "bundle": "chromeCookieWriter.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "chromePaths.ts",
+              "bundle": "beyondcorpPac.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "catcherPreload.ts",
+              "bundle": "catcherChannels.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "guestFileAttachment.ts",
+              "bundle": "guestFileAttachment.js",
+              "score": 580,
+              "reason": "strong"
+            },
+            {
+              "source": "loadingOverlay.ts",
+              "bundle": "loadingOverlay.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "guestPermissionPolicy.ts",
+              "bundle": "guestPermissionPolicy.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "loginShellEnv.ts",
+              "bundle": "loginShellEnv.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "chromeProfileGate.ts",
+              "bundle": "chromeProfileGate.js",
+              "score": 560,
+              "reason": "strong"
+            },
+            {
+              "source": "nodeWrapper.ts",
+              "bundle": "nodeWrapper.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "main.ts",
+              "bundle": "main.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "guestDialogController.ts",
+              "bundle": "guestDialogController.js",
+              "score": 400,
+              "reason": "strong"
+            },
+            {
+              "source": "chromeCookieImportIpc.ts",
+              "bundle": "chromeCookieImportIpc.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "mendelFlagSync.ts",
+              "bundle": "mendelFlagSync.js",
+              "score": 380,
+              "reason": "strong"
+            },
+            {
+              "source": "lsDefaults.ts",
+              "bundle": "lsDefaults.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "hubWindows.ts",
+              "bundle": "hubWindows.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "wcvZOrderController.ts",
+              "bundle": "wcvZOrderController.js",
+              "score": 520,
+              "reason": "strong"
+            },
+            {
+              "source": "hubZoom.ts",
+              "bundle": "hubZoom.js",
+              "score": 220,
+              "reason": "strong"
+            },
+            {
+              "source": "storage.ts",
+              "bundle": "storage.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "webviewCookieSites.ts",
+              "bundle": "webviewCookieSites.js",
+              "score": 600,
+              "reason": "strong"
+            },
+            {
+              "source": "wcvIpcHandlers.ts",
+              "bundle": "wcvIpcHandlers.js",
+              "score": 460,
+              "reason": "strong"
+            },
+            {
+              "source": "utils.ts",
+              "bundle": "utils.js",
+              "score": 1220,
+              "reason": "strong"
+            },
+            {
+              "source": "siteSuffixes.ts",
+              "bundle": "siteSuffixes.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "webviewWebAuthnPreload.ts",
+              "bundle": "webviewWebAuthnPreload.js",
+              "score": 520,
+              "reason": "strong"
+            },
+            {
+              "source": "guestFileChooserController.ts",
+              "bundle": "guestFileChooserController.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "redirects.ts",
+              "bundle": "redirects.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "windowState.ts",
+              "bundle": "windowState.js",
+              "score": 560,
+              "reason": "strong"
+            },
+            {
+              "source": "ipcHandlers.ts",
+              "bundle": "ipcHandlers.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "menu.ts",
+              "bundle": "menu.js",
+              "score": 360,
+              "reason": "strong"
+            },
+            {
+              "source": "hostBridgeServer.ts",
+              "bundle": "hostBridgeServer.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "webviewPopupSecurity.ts",
+              "bundle": "webviewPopupSecurity.js",
+              "score": 160,
+              "reason": "strong"
+            },
+            {
+              "source": "guestAgentControl.ts",
+              "bundle": "guestAgentControl.js",
+              "score": 260,
+              "reason": "strong"
+            },
+            {
+              "source": "webviewSecurityState.ts",
+              "bundle": "webviewSecurityState.js",
+              "score": 780,
+              "reason": "strong"
+            },
+            {
+              "source": "isolatedWorldExec.ts",
+              "bundle": "isolatedWorldExec.js",
+              "score": 320,
+              "reason": "strong"
+            },
+            {
+              "source": "webauthn.ts",
+              "bundle": "webauthn.js",
+              "score": 260,
+              "reason": "strong"
+            },
+            {
+              "source": "updater.ts",
+              "bundle": "updater.js",
+              "score": 440,
+              "reason": "strong"
+            },
+            {
+              "source": "types.ts",
+              "bundle": "types.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "chromeCookieDecrypt.ts",
+              "bundle": "chromeCookieDecrypt.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "appChannel.ts",
+              "bundle": "appChannel.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "mcpAppViewPreload.ts",
+              "bundle": "mcpAppViewPreload.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "beyondcorpPac.ts",
+              "bundle": "beyondcorpPac.js",
+              "score": 380,
+              "reason": "strong"
+            },
+            {
+              "source": "loginShellEnvReads.ts",
+              "bundle": "loginShellEnvReads.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "customWindowControls.ts",
+              "bundle": "customWindowControls.js",
+              "score": 160,
+              "reason": "strong"
+            },
+            {
+              "source": "loginShellPolicy.ts",
+              "bundle": "loginShellPolicy.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "scriptJailPreload.ts",
+              "bundle": "scriptJailPreload.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "faviconStore.ts",
+              "bundle": "faviconStore.js",
+              "score": 300,
+              "reason": "strong"
+            },
+            {
+              "source": "webviewDownloadRouting.ts",
+              "bundle": "webviewDownloadRouting.js",
+              "score": 1200,
+              "reason": "strong"
+            },
+            {
+              "source": "constants.ts",
+              "bundle": "constants.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "scriptJailLockdown.ts",
+              "bundle": "scriptJailLockdown.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "guestCrossSiteCredentials.ts",
+              "bundle": "guestCrossSiteCredentials.js",
+              "score": 420,
+              "reason": "strong"
+            },
+            {
+              "source": "guestRequestHeaders.ts",
+              "bundle": "guestRequestHeaders.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "guestWebMcpController.ts",
+              "bundle": "guestWebMcpController.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "customScheme.ts",
+              "bundle": "customScheme.js",
+              "score": 160,
+              "reason": "strong"
+            },
+            {
+              "source": "preload.ts",
+              "bundle": "preload.js",
+              "score": 760,
+              "reason": "strong"
+            },
+            {
+              "source": "keybindings.ts",
+              "bundle": "keybindings.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "wsl.ts",
+              "bundle": "wsl.js",
+              "score": 1280,
+              "reason": "strong"
+            },
+            {
+              "source": "debugConsole.ts",
+              "bundle": "debugConsole.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "mcpAppViews.ts",
+              "bundle": "mcpAppViews.js",
+              "score": 800,
+              "reason": "strong"
+            },
+            {
+              "source": "qrEncoder.ts",
+              "bundle": "qrEncoder.js",
+              "score": 440,
+              "reason": "strong"
+            },
+            {
+              "source": "chromeCookieSqlite.ts",
+              "bundle": "chromeCookieSqlite.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "chromeCookieImporter.ts",
+              "bundle": "chromeCookieImporter.js",
+              "score": 280,
+              "reason": "strong"
+            },
+            {
+              "source": "tray.ts",
+              "bundle": "tray.js",
+              "score": 340,
+              "reason": "strong"
+            },
+            {
+              "source": "authBootstrap.ts",
+              "bundle": "authBootstrap.js",
+              "score": 720,
+              "reason": "strong"
+            },
+            {
+              "source": "webviewPromptPreload.ts",
+              "bundle": "webviewPromptPreload.js",
+              "score": 220,
+              "reason": "strong"
+            },
+            {
+              "source": "paths.ts",
+              "bundle": "paths.js",
+              "score": 420,
+              "reason": "strong"
+            },
+            {
+              "source": "webviewUploadValidation.ts",
+              "bundle": "webviewUploadValidation.js",
+              "score": 360,
+              "reason": "strong"
+            },
+            {
+              "source": "chromeCookieCdp.ts",
+              "bundle": "chromeCookieCdp.js",
+              "score": 260,
+              "reason": "strong"
+            },
+            {
+              "source": "wcvBrowserRegistry.ts",
+              "bundle": "wcvBrowserRegistry.js",
+              "score": 600,
+              "reason": "strong"
+            },
+            {
+              "source": "catcherChannels.ts",
+              "bundle": "catcherChannels.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "guestPromptController.ts",
+              "bundle": "guestPromptController.js",
+              "score": 260,
+              "reason": "strong"
+            },
+            {
+              "source": "guestDebugger.ts",
+              "bundle": "guestDebugger.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "webviewBrowser.ts",
+              "bundle": "webviewBrowser.js",
+              "score": 1220,
+              "reason": "strong"
+            },
+            {
+              "source": "cablev2.ts",
+              "bundle": "cablev2.js",
+              "score": 1240,
+              "reason": "strong"
+            },
+            {
+              "source": "guestNetworkController.ts",
+              "bundle": "guestNetworkController.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "guestNetworkSanitizer.ts",
+              "bundle": "guestNetworkSanitizer.js",
+              "score": 920,
+              "reason": "strong"
+            },
+            {
+              "source": "externalUrl.ts",
+              "bundle": "externalUrl.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "provisionSplash.ts",
+              "bundle": "provisionSplash.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "scriptJail.ts",
+              "bundle": "scriptJail.js",
+              "score": 1260,
+              "reason": "strong"
+            },
+            {
+              "source": "guestFrameBridge.ts",
+              "bundle": "guestFrameBridge.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "guestFramePolicy.ts",
+              "bundle": "guestFramePolicy.js",
+              "score": 460,
+              "reason": "strong"
+            },
+            {
+              "source": "__mocks__/electron.ts",
+              "bundle": "__mocks__/electron.js",
+              "score": 540,
+              "reason": "strong"
+            },
+            {
+              "source": "__mocks__/electron-updater.ts",
+              "bundle": "__mocks__/electron-updater.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "proto/actuator_pb.ts",
+              "bundle": "proto/actuator_pb.js",
+              "score": 440,
+              "reason": "strong"
+            },
+            {
+              "source": "proto/host_bridge_pb.ts",
+              "bundle": "proto/host_bridge_pb.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "proto/computer_viewer_pb.ts",
+              "bundle": "proto/computer_viewer_pb.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "proto/browser_viewer_pb.ts",
+              "bundle": "proto/browser_viewer_pb.js",
+              "score": 360,
+              "reason": "strong"
+            },
+            {
+              "source": "proto/computer_payload_pb.ts",
+              "bundle": "proto/computer_payload_pb.js",
+              "score": 440,
+              "reason": "strong"
+            },
+            {
+              "source": "test/helpers.ts",
+              "bundle": "test/helpers.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/intentMediator.ts",
+              "bundle": "computerActuator/intentMediator.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "computerActuator/scriptJailRunner.ts",
+              "bundle": "scriptJail.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/registerComputerActuator.ts",
+              "bundle": "computerActuator/registerComputerActuator.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/intentPolicy.ts",
+              "bundle": "computerActuator/index.js",
+              "score": 120,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/scriptMediator.ts",
+              "bundle": "computerActuator/scriptMediator.js",
+              "score": 320,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/intentFacade.ts",
+              "bundle": "computerActuator/index.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/scriptRunner.ts",
+              "bundle": "computerActuator/scriptRunner.js",
+              "score": 420,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/parkedOps.ts",
+              "bundle": "computerActuator/parkedOps.js",
+              "score": 620,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/appAdmission.ts",
+              "bundle": "computerActuator/appAdmission.js",
+              "score": 220,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/occludedFreezePolicy.ts",
+              "bundle": "computerActuator/occludedFreezePolicy.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/computerOps.ts",
+              "bundle": "computerActuator/computerOps.js",
+              "score": 1220,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/fakeComputerDriver.ts",
+              "bundle": "computerActuator/fakeComputerDriver.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/axDiff.ts",
+              "bundle": "computerActuator/axDiff.js",
+              "score": 500,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/colors.ts",
+              "bundle": "desktopHost/colors.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "desktopHost/pairing.ts",
+              "bundle": "desktopHost/pairing.js",
+              "score": 320,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/main.ts",
+              "bundle": "desktopHost/main.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/previewManager.ts",
+              "bundle": "desktopHost/previewManager.js",
+              "score": 900,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/finalScreenshots.ts",
+              "bundle": "desktopHost/finalScreenshots.js",
+              "score": 620,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/rtcSender.ts",
+              "bundle": "desktopHost/rtcSender.js",
+              "score": 780,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/frames.ts",
+              "bundle": "desktopHost/frames.js",
+              "score": 260,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/takeovers.ts",
+              "bundle": "desktopHost/takeovers.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "desktopHost/actuatorClient.ts",
+              "bundle": "desktopHost/actuatorClient.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "desktopHost/rtcTransport.ts",
+              "bundle": "desktopHost/rtcTransport.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "desktopHost/viewerHandler.ts",
+              "bundle": "desktopHost/viewerHandler.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/scriptSelftest.ts",
+              "bundle": "desktopHost/scriptSelftest.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/protocol.ts",
+              "bundle": "desktopHost/protocol.js",
+              "score": 620,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/host.ts",
+              "bundle": "desktopHost/host.js",
+              "score": 540,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/agentCursor.ts",
+              "bundle": "desktopHost/agentCursor.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/appLock.ts",
+              "bundle": "desktopHost/appLock.js",
+              "score": 300,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/config.ts",
+              "bundle": "desktopHost/config.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/localPreviewPort.ts",
+              "bundle": "desktopHost/localPreviewPort.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "desktopHost/activityThrottle.ts",
+              "bundle": "desktopHost/activityThrottle.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "browserStream/browserViewerTabSnapshot.ts",
+              "bundle": "browserStream/browserViewerTabSnapshot.js",
+              "score": 400,
+              "reason": "strong"
+            },
+            {
+              "source": "browserStream/captureWindow.ts",
+              "bundle": "browserStream/captureWindow.js",
+              "score": 480,
+              "reason": "strong"
+            },
+            {
+              "source": "browserStream/capturePreload.ts",
+              "bundle": "browserStream/capturePreload.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "browserStream/capturePage.ts",
+              "bundle": "browserStream/capturePage.js",
+              "score": 380,
+              "reason": "strong"
+            },
+            {
+              "source": "browserStream/browserViewerTabDriver.ts",
+              "bundle": "browserStream/browserViewerTabDriver.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "browserStream/browserViewerUrlPolicy.ts",
+              "bundle": "browserStream/browserViewerUrlPolicy.js",
+              "score": 780,
+              "reason": "strong"
+            },
+            {
+              "source": "browserStream/browserViewerHandler.ts",
+              "bundle": "browserStream/browserViewerHandler.js",
+              "score": 320,
+              "reason": "strong"
+            },
+            {
+              "source": "ideInstall/wizardHtml.ts",
+              "bundle": "ideInstall/wizardHtml.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "ideInstall/wizard.ts",
+              "bundle": "ideInstall/wizard.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "ideInstall/constants.ts",
+              "bundle": "ideInstall/constants.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "ideInstall/service.ts",
+              "bundle": "ideInstall/service.js",
+              "score": 160,
+              "reason": "strong"
+            },
+            {
+              "source": "actuator/rendererProxy.ts",
+              "bundle": "actuator/index.js",
+              "score": 120,
+              "reason": "strong"
+            },
+            {
+              "source": "actuator/nodeTransport.ts",
+              "bundle": "actuator/nodeTransport.js",
+              "score": 120,
+              "reason": "strong"
+            },
+            {
+              "source": "actuator/mainClient.ts",
+              "bundle": "actuator/mainClient.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/browserDeniedNotice.ts",
+              "bundle": "computer/browserDeniedNotice.js",
+              "score": 460,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/scriptJailRunner.ts",
+              "bundle": "computer/scriptJailRunner.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/appIconCache.ts",
+              "bundle": "computer/appIconCache.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/appConsent.ts",
+              "bundle": "computer/appConsent.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/appIdCodec.ts",
+              "bundle": "computer/appIdCodec.js",
+              "score": 460,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/permissions.ts",
+              "bundle": "computer/permissions.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/gate.ts",
+              "bundle": "computer/gate.js",
+              "score": 540,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/computerTray.ts",
+              "bundle": "computer/computerTray.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/previewIpc.ts",
+              "bundle": "computer/previewIpc.js",
+              "score": 420,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/actuatorGrants.ts",
+              "bundle": "computer/actuatorGrants.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "computer/previewViewers.ts",
+              "bundle": "computer/previewViewers.js",
+              "score": 720,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/screenLock.ts",
+              "bundle": "computer/screenLock.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "computer/desktopHelper.ts",
+              "bundle": "computer/desktopHelper.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/appIconFormat.ts",
+              "bundle": "computer/appIconFormat.js",
+              "score": 300,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/permissionGuide.ts",
+              "bundle": "computer/permissionGuide.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/desktopTrayController.ts",
+              "bundle": "computer/desktopTrayController.js",
+              "score": 340,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/fgStage.ts",
+              "bundle": "computer/fgStage.js",
+              "score": 900,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/desktopHelperDriver.ts",
+              "bundle": "computer/desktopHelperDriver.js",
+              "score": 1260,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/appTiers.ts",
+              "bundle": "computer/appTiers.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/permissionsIpc.ts",
+              "bundle": "computer/permissionsIpc.js",
+              "score": 380,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/index.ts",
+              "bundle": "computer/index.js",
+              "score": 1160,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/idleProbe.ts",
+              "bundle": "computer/idleProbe.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "computer/hubWindowSpace.ts",
+              "bundle": "computer/hubWindowSpace.js",
+              "score": 440,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/appPolicyHooks.ts",
+              "bundle": "computer/appPolicyHooks.js",
+              "score": 80,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/overlay.ts",
+              "bundle": "computer/overlay.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "computer/appPolicyStore.ts",
+              "bundle": "computer/appPolicyStore.js",
+              "score": 120,
+              "reason": "strong"
+            },
+            {
+              "source": "services/settingsService.ts",
+              "bundle": "services/settingsService.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "remote/remoteManager.ts",
+              "bundle": "remote/remoteManager.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/connectionInputs.ts",
+              "bundle": "remote/connectionInputs.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "remote/remoteIpcChannels.ts",
+              "bundle": "remote/remoteIpcChannels.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "remote/localNetwork.ts",
+              "bundle": "remote/localNetwork.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/remoteLsArgs.ts",
+              "bundle": "remote/remoteLsArgs.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "remote/privateDir.ts",
+              "bundle": "remote/privateDir.js",
+              "score": 100,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/remoteSidecars.ts",
+              "bundle": "remote/remoteSidecars.js",
+              "score": 300,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/signInReturn.ts",
+              "bundle": "remote/signInReturn.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshConfigHosts.ts",
+              "bundle": "remote/sshConfigHosts.js",
+              "score": 600,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/bootstrapScript.ts",
+              "bundle": "remote/bootstrapScript.js",
+              "score": 380,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshErrorText.ts",
+              "bundle": "remote/sshErrorText.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/hostQuestions.ts",
+              "bundle": "remote/hostQuestions.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/hostStores.ts",
+              "bundle": "remote/hostStores.js",
+              "score": 160,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshDestination.ts",
+              "bundle": "remote/sshDestination.js",
+              "score": 380,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/serverVersion.ts",
+              "bundle": "remote/serverVersion.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/pausableTimeout.ts",
+              "bundle": "remote/pausableTimeout.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "remote/bootstrapProtocol.ts",
+              "bundle": "remote/bootstrapProtocol.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/disconnectedPage.ts",
+              "bundle": "remote/disconnectedPage.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/signInUrls.ts",
+              "bundle": "remote/signInUrls.js",
+              "score": 340,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/types.ts",
+              "bundle": "remote/types.js",
+              "score": 140,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshRecentHosts.ts",
+              "bundle": "remote/sshRecentHosts.js",
+              "score": 60,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/signInCallback.ts",
+              "bundle": "remote/signInCallback.js",
+              "score": 280,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/windowBackends.ts",
+              "bundle": "remote/windowBackends.js",
+              "score": 200,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshWindowRestore.ts",
+              "bundle": "remote/sshWindowRestore.js",
+              "score": 280,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshConnection.ts",
+              "bundle": "remote/sshConnection.js",
+              "score": 360,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/transport.ts",
+              "bundle": "remote/transport.js",
+              "score": 240,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshArgs.ts",
+              "bundle": "remote/sshArgs.js",
+              "score": 460,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshPrompts.ts",
+              "bundle": "remote/sshPrompts.js",
+              "score": 380,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/serverArtifacts.ts",
+              "bundle": "remote/serverArtifacts.js",
+              "score": 120,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshAskpass.ts",
+              "bundle": "remote/sshAskpass.js",
+              "score": 180,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/remoteWindowSecurity.ts",
+              "bundle": "remote/remoteWindowSecurity.js",
+              "score": 420,
+              "reason": "strong"
+            },
+            {
+              "source": "remote/sshBridge.ts",
+              "bundle": "remote/sshBridge.js",
+              "score": 120,
+              "reason": "strong"
+            },
+            {
+              "source": "__mocks__/electron-log/main.ts",
+              "bundle": "__mocks__/electron-log/main.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "computerActuator/driver/errors.ts",
+              "bundle": "computerActuator/driver/index.js",
+              "score": 160,
+              "reason": "strong"
+            },
+            {
+              "source": "computerActuator/driver/backgroundDriver.ts",
+              "bundle": "computerActuator/driver/backgroundDriver.js",
+              "score": 40,
+              "reason": "medium"
+            },
+            {
+              "source": "computerActuator/driver/computerDriver.ts",
+              "bundle": "computerActuator/index.js",
+              "score": 20,
+              "reason": "weak"
+            },
+            {
+              "source": "vendor/actuator/actuatorClient.ts",
+              "bundle": "vendor/actuator/actuatorClient.js",
+              "score": 220,
+              "reason": "strong"
+            },
+            {
+              "source": "vendor/actuator/backoff.ts",
+              "bundle": "vendor/actuator/backoff.js",
+              "score": 300,
+              "reason": "strong"
+            },
+            {
+              "source": "vendor/actuator/limits.ts",
+              "bundle": "vendor/actuator/limits.js",
+              "score": 440,
+              "reason": "strong"
+            }
+          ],
+          "unmatched_sources": [
+            "computerActuator/index.ts",
+            "desktopHost/index.ts",
+            "ideInstall/wizardPreload.ts",
+            "ideInstall/index.ts",
+            "actuator/index.ts",
+            "computer/desktopHelperContract.ts",
+            "remote/sshPromptPreload.ts",
+            "computerActuator/driver/index.ts",
+            "vendor/actuator/actuatorHandler.ts",
+            "vendor/actuator/index.ts"
+          ],
+          "uncertain_sources": [],
+          "rows_capped": false,
+          "source_map_unreadable": false,
+          "source_map_external_sections": false,
+          "source_map_inventory_truncated": false,
+          "limitations": [],
+          "coverage": {
+            "status": "unknown"
+          }
+        }
+      }
+    }
+  }
+}

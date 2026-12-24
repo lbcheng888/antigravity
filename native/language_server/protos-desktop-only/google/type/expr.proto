@@ -1,0 +1,21 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43dd3e7 (va 0x1043dd3e7, __TEXT.__rodata), descriptor length 264 B, sha256 3d46b41f9cca92bc
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.type;
+
+option java_package = "com.google.type";
+option java_outer_classname = "ExprProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/type/expr;expr";
+option objc_class_prefix = "GTP";
+option (unresolved_option_28) = 0;
+
+message Expr {
+  string expression = 1;
+  string title = 2;
+  string description = 3;
+  string location = 4;
+}

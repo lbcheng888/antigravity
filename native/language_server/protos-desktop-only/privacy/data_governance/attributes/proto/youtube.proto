@@ -1,0 +1,34 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44ae1d8 (va 0x1044ae1d8, __TEXT.__rodata), descriptor length 2555 B, sha256 eef699f6798d17d3
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+enum YoutubeDataClassificationBitsetEnum {
+  YOUTUBE_DATA_CLASSIFICATION_WATCH_OR_SEARCH_HISTORY = 0;
+}
+
+message Youtube {
+
+  message Data {
+    DataCategory data_category = 1;
+
+    message DataCategory {
+      classification.Category.HasCategory creator_data = 1 [(unresolved_option_233938569) = "CreatorData", (unresolved_option_233938575) = "Data that contains YouTube creator data. See definition in go/yt-dma5-2-storage-guide#creator-data", (unresolved_option_321231810) = "go/dga-youtube-custom-extension#DataCategory.creator_data"];
+      classification.Category.HasCategory revenue = 2 [(unresolved_option_233938569) = "Revenue", (unresolved_option_233938575) = "Data that contains YouTube revenue numbers. See http://go/svod101#overview for more context."];
+      classification.Category.HasCategory partner_revenue = 3 [(unresolved_option_233938569) = "Partner Revenue", (unresolved_option_233938575) = "Data that contains YouTube partner revenue numbers. See http://go/yt-ad-dollar for more context."];
+      classification.Category.HasCategory viewer_data = 4 [(unresolved_option_233938569) = "ViewerData", (unresolved_option_233938575) = "Data that contains YouTube viewer data. See definition in go/yt-dma5-2-storage-guide#creator-data", (unresolved_option_321231810) = "go/dga-youtube-custom-extension#DataCategory.viewer_data"];
+      classification.Category.HasCategory platform_stats = 5 [deprecated = true, (unresolved_option_377079205) = "Platform_stats anntation is deprecated. Follow go/yt-dma5-2-storage-guide#what-annotation-to-use", (unresolved_option_377276026) = 1];
+      classification.Category.HasCategory global_revenue = 6 [(unresolved_option_233938569) = "Global Revenue", (unresolved_option_233938575) = "Data that contains YouTube minimum 95% of YT AVOD Revenue. See go/revaccess#policy-for-youtube-global-regional-revenue-tables"];
+      classification.Category.HasCategory regional_revenue = 7 [(unresolved_option_233938569) = "Regional Revenue", (unresolved_option_233938575) = "Data that contains YouTube global revenue and with a region filter. See go/revaccess#policy-for-youtube-global-regional-revenue-tables"];
+      classification.Category.HasCategory watch_or_search_history_data = 8 [(unresolved_option_233938569) = "Watch or Search History Data", (unresolved_option_233938575) = "Data that contains YouTube Watch or Search History Data."];
+    }
+  }
+}

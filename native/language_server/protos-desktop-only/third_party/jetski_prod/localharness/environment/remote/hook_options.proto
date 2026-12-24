@@ -1,0 +1,16 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43ecd48 (va 0x1043ecd48, __TEXT.__rodata), descriptor length 353 B, sha256 cadd68e6801df554
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package third_party.jetski_prod.localharness.environment.remote;
+
+option java_package = "com.google.learning.agents.agency.actors.jetskiprod.localharness.environment.remote";
+option go_package = "google3/third_party/jetski_prod/localharness/environment/remote/hook_options_go_proto";
+option features.field_presence = IMPLICIT;
+option features.enum_type = OPEN;
+
+message HookOptions {
+  extensions 100 to max;
+}

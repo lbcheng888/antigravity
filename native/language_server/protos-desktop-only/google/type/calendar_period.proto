@@ -1,0 +1,24 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43e50d7 (va 0x1043e50d7, __TEXT.__rodata), descriptor length 307 B, sha256 cddbf48de68fb7b6
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.type;
+
+option java_package = "com.google.type";
+option java_outer_classname = "CalendarPeriodProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/type/calendarperiod;calendarperiod";
+option objc_class_prefix = "GTP";
+
+enum CalendarPeriod {
+  CALENDAR_PERIOD_UNSPECIFIED = 0;
+  DAY = 1;
+  WEEK = 2;
+  FORTNIGHT = 3;
+  MONTH = 4;
+  QUARTER = 5;
+  HALF = 6;
+  YEAR = 7;
+}

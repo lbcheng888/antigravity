@@ -1,0 +1,25 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x441d017 (va 0x10441d017, __TEXT.__rodata), descriptor length 739 B, sha256 6ddfaf65de63c808
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/label.proto";
+import "google/api/policy.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "LogProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n?package:java/com/google/developers/console/testing/fakebackends";
+
+message LogDescriptor {
+  string name = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated LabelDescriptor labels = 2;
+  string description = 3 [(unresolved_option_158361448) = "\200\001\001"];
+  string display_name = 4 [(unresolved_option_158361448) = "\200\001\001"];
+}

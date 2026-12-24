@@ -1,0 +1,53 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x446b022 (va 0x10446b022, __TEXT.__rodata), descriptor length 1543 B, sha256 95e3752e31b91af0
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package learning.genai.beyond;
+
+import "google/protobuf/struct.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.learning.genai.beyond";
+option java_outer_classname = "OpenApiProto";
+option java_multiple_files = true;
+option features.utf8_validation = NONE;
+
+message Schema {
+  Type type = 1;
+  string format = 2;
+  string title = 15 [(unresolved_option_40075780) = 999];
+  string description = 3 [(unresolved_option_40075780) = 999];
+  bool nullable = 4;
+  google.protobuf.Value default = 18 [(unresolved_option_40075780) = 1900];
+  repeated string enum = 5 [(unresolved_option_40075780) = 1900];
+  Schema items = 6;
+  repeated Schema prefix_items = 17;
+  int64 min_items = 11;
+  int64 max_items = 9;
+  double minimum = 12;
+  double maximum = 13;
+  int64 min_length = 21 [(unresolved_option_40075780) = 1900];
+  int64 max_length = 22 [(unresolved_option_40075780) = 1900];
+  string pattern = 23 [(unresolved_option_40075780) = 1900];
+  repeated Schema any_of = 14;
+  map<string, Schema> properties = 7;
+  Schema additional_properties_schema = 16;
+  repeated string property_ordering = 10;
+  repeated string required = 8;
+  string ref = 19;
+  map<string, Schema> defs = 20;
+
+  enum Type {
+    option features.enum_type = CLOSED;
+    TYPE_UNSPECIFIED = 0;
+    STRING = 1;
+    NUMBER = 2;
+    INTEGER = 3;
+    BOOLEAN = 4;
+    ARRAY = 5;
+    OBJECT = 6;
+    NULL = 7;
+  }
+}

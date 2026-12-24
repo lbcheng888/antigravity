@@ -1,0 +1,165 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4607b5f (va 0x104607b5f, __TEXT.__rodata), descriptor length 11859 B, sha256 7bf9d5a0d3aa14d1
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/pgraph/proto/attributes/data_content.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Apps {
+
+  enum Product {
+    UNKNOWN_APP = 0;
+    OTHER_APP = 1 [(unresolved_option_204438976) = "Other App"];
+    GMAIL = 2 [(unresolved_option_204438976) = "Gmail"];
+    CALENDAR = 3 [(unresolved_option_204438976) = "Calendar"];
+    DRIVE = 4 [(unresolved_option_204438976) = "Drive"];
+    HANGOUTS_CHAT = 5 [(unresolved_option_204438976) = "Hangouts Chat"];
+    CLOUD_SEARCH = 6 [(unresolved_option_204438976) = "Cloud Search"];
+  }
+
+  message DataType {
+    extensions 100 to max;
+    optional AppsCommon apps_common = 1;
+    optional Gmail gmail = 2;
+  }
+
+  message Process {
+    optional DataLocationTransformation data_location_transformation = 1;
+
+    message DataLocationTransformation {
+      optional bool excludes_data_located_entities = 1 [(unresolved_option_233938569) = "Excludes Data Located Entities", (unresolved_option_233938575) = "Indicates whether or not the processing has excluded all Data Located entities."];
+      optional bool cross_region_move_allowed = 2 [(unresolved_option_233938569) = "Cross Region Move Allowed", (unresolved_option_233938575) = "Indicates that the processing is allowed to move Data Located entities across regions (for instance due to go/union-of-sharees)."];
+      repeated int64 approved_boundary_crossing_id = 3 [packed = true, (unresolved_option_233938569) = "Approved Boundary Crossing IDs", (unresolved_option_233938575) = "The Buganizer ID(s) of the Approved Boundary Crossing (go/cldr-abc-review) allowing this processing to read low-trust (T4) Workspace data."];
+    }
+  }
+
+  message Data {
+    repeated Product product = 1;
+    optional DataType data = 2;
+  }
+
+  message DataCollectedUnderSpecialTerms {
+    optional classification.Category.HasCategory consumer_labs = 1;
+    optional classification.Category.HasCategory enterprise_labs = 2;
+  }
+}
+
+message AppsCommon {
+  repeated ContentType content = 1;
+  repeated MetadataType metadata = 2;
+  repeated WorkspaceClass workspace_class = 3;
+  repeated ResourceLevelScope resource_level_scope = 4 [packed = true, (unresolved_option_233938569) = "Resource Property", (unresolved_option_233938575) = "Describes the various Olympus property of the resource."];
+  repeated ResourceStatus resource_status = 5 [packed = true, (unresolved_option_233938569) = "Resource Status", (unresolved_option_233938575) = "Describes the Olympus resource status."];
+  optional PolicyTest policy_test = 6;
+  optional DataRegionsDataClassScopeOverride data_regions_data_class_scope_override = 7 [(unresolved_option_233938569) = "Override of Workspace Data Regions Data Class scope.", (unresolved_option_233938575) = "Indicates whether the dataset contains one or more in-scope Data Classes (go/workspace-data-regions-data-class-taxonomy). This field allows for manual overrides of the automatically applied attribute which was calculated from go/semantic-types applied to upstream sources and transformations, see go/workspace-attributes#data.workspace_data_regions_data_class_scope for more details.", (unresolved_option_321231810) = "go/workspace-attributes#override-data.workspace_data_regions_data_class_scope"];
+  optional DataRegionsOverride data_regions_override = 8 [(unresolved_option_233938569) = "Override of Workspace Data Region attributes", (unresolved_option_233938575) = "Allows manual override of Workspace Data Regions attributes.", (unresolved_option_321231810) = "go/workspace-attributes#overrides"];
+
+  enum ContentType {
+    CONTENT_TYPE_UNKNOWN = 0;
+    CONTENT_TYPE_OTHER = 1 [(unresolved_option_204438976) = "Content Type Other"];
+    CONTENT_EMAIL = 2 [(unresolved_option_204438976) = "Content Email"];
+  }
+
+  enum MetadataType {
+    METADATA_TYPE_UNKNOWN = 0;
+    METADATA_TYPE_OTHER = 1 [(unresolved_option_204438976) = "Metadata Type Other"];
+    METADATA_EMAIL = 2 [(unresolved_option_204438976) = "Metadata Email"];
+    GAIA_ID = 3 [(unresolved_option_204438976) = "Gaia Id"];
+  }
+
+  enum DataClass {
+    option allow_alias = true;
+    DATA_CLASS_UNKNOWN = 0;
+    DATA_CLASS_PRIMARY_CONTENT = 1 [(unresolved_option_204438976) = "Primary Content", (unresolved_option_204438977) = "(go/olympus-data-class-primary-content) Main content of the platform, e.g. email body, attachment, document comments etc."];
+    DATA_CLASS_TRANSFORMED_PRIMARY_CONTENT = 2 [(unresolved_option_204438976) = "Transformed Primary Content", (unresolved_option_204438977) = "(go/olympus-data-class-transformed-primary-content) A lossy transformation (or identifiable derived version) of the primary copy that contains identifiable components of the original e.g. thumbnails, purchases data, video transcodes etc."];
+    DATA_CLASS_CONTENT_DESCRIPTORS = 3 [(unresolved_option_204438976) = "Content Descriptors", (unresolved_option_204438977) = "(go/olympus-data-class-content-descriptors) Text used by the user to navigate the primary content e.g. email subject, file title, meeting name etc."];
+    DATA_CLASS_SENSITIVE_EVENTS = 4 [(unresolved_option_204438976) = "Sensitive Events", (unresolved_option_204438977) = "(go/olympus-data-class-sensitive-events) Records which include 1) timestamp, 2) acting user or device, and 3) target user or target shareable object, e.g. a record of a chat message and its recipients."];
+    DATA_CLASS_TRAFFIC_DATA = 4 [deprecated = true, (unresolved_option_204438976) = "Sensitive Events (formerly Traffic Data)", (unresolved_option_204438977) = "deprecated, use 'Sensitive Events'"];
+    DATA_CLASS_USER_TO_USER_GRAPH = 5 [(unresolved_option_204438976) = "Entity Participants And Social Graph", (unresolved_option_204438977) = "(go/olympus-data-class-user-to-user-graph) Explicitly defined relationships between users, e.g. message contains both Gaia ID and email address of another user."];
+    DATA_CLASS_ENTITY_RELATIONSHIPS = 5 [deprecated = true, (unresolved_option_204438976) = "User to User Graph (formerly Entity Participants, Permissions, And Social Graph)", (unresolved_option_204438977) = "deprecated, use 'User-to-User Graph' and/or 'Permissions and Memberships'."];
+    DATA_CLASS_PERMISSIONS_AND_MEMBERSHIPS = 14 [(unresolved_option_204438976) = "Permissions And Memberships", (unresolved_option_204438977) = "(go/olympus-data-class-permissions-and-memberships) Explicit definitions of user/device permissions on objects, or user/device group memberships, e.g. file ACL, group roster, event invitees, etc."];
+    DATA_CLASS_COMPLEX_ADMIN_POLICIES = 6 [(unresolved_option_204438976) = "Complex Admin Policies", (unresolved_option_204438977) = "(go/olympus-data-class-complex-admin-policies) Any setting where a user enters a string, e.g. trusted domains, billing data."];
+    DATA_CLASS_COMPLEX_USER_SETTINGS = 7 [(unresolved_option_204438976) = "Complex User Settings", (unresolved_option_204438977) = "(go/olympus-data-class-complex-user-settings) Any setting where a user enters a string, e.g. email signature, group settings."];
+    DATA_CLASS_METADATA = 8 [(unresolved_option_204438976) = "Metadata", (unresolved_option_204438977) = "(go/olympus-data-class-metadata) Catchall for all other user-visible metadata and state, e.g. chat availability, abuse flag."];
+    DATA_CLASS_INTERACTION_EVENTS_AND_SUMMARIES = 9 [(unresolved_option_204438976) = "Interaction Events and Summaries", (unresolved_option_204438977) = "(go/olympus-data-class-interaction-events-and-summaries) Data which includes any of 1) records of individual user or device actions/requests, 2) per-user or per-device summaries of actions/requests, or 3) per-customer/domain or per-OU aggregated stats or metric."];
+    DATA_CLASS_INTERACTION_DATA = 9 [deprecated = true, (unresolved_option_204438976) = "Interaction Events and Summaries (formerly Interaction Data)", (unresolved_option_204438977) = "deprecated, use 'Interaction Events and Summaries'"];
+    DATA_CLASS_IDENTITIES = 10 [(unresolved_option_204438976) = "Identities", (unresolved_option_204438977) = "(go/olympus-data-class-identities) Identity information that encompasses GAIA IDs, Passwords, Account Recovery Information, Email Address."];
+    DATA_CLASS_NON_IDENTIFIABLE_DERIVED_DATA = 11 [(unresolved_option_204438976) = "Non-identifiable derived data", (unresolved_option_204438977) = "(go/olympus-data-class-non-identifiable-derived-data) A lossy transformation of the primary content that's no longer identifiable per PWG anonymization guidelines"];
+    DATA_CLASS_SIMPLE_SETTINGS = 12 [(unresolved_option_204438976) = "Simple Settings", (unresolved_option_204438977) = "(go/olympus-data-class-simple-settings) Settings that do not have user entered strings."];
+    DATA_CLASS_SYSTEM_DATA = 13 [(unresolved_option_204438976) = "System Data", (unresolved_option_204438977) = "(go/olympus-data-class-system-data) Information about systems used to provide the service to the user."];
+  }
+
+  enum ResourceLevelScope {
+    reserved 1, 2;
+    UNKNOWN_SCOPE = 0;
+    OLYMPUS_USERS_RESOURCE = 3 [(unresolved_option_204438976) = "Olympus Users Data Resource", (unresolved_option_204438977) = "Resource that contains/handles Olympus users data."];
+    NON_OLYMPUS_USERS_RESOURCE = 4 [(unresolved_option_204438976) = "Non Olympus Users Resource", (unresolved_option_204438977) = "Resource that stores/processes information for non-Olympus users only."];
+  }
+
+  enum ResourceStatus {
+    UNKNOWN_STATUS = 0;
+    OLYMPUS_EXEMPTED_RESOURCE = 1 [(unresolved_option_204438976) = "Olympus Exempted Resource", (unresolved_option_204438977) = "Resource that can contain data which would normally be in-scope for Olympus, but is exempted from all Olympus requirements. Privacy documentation (go/dg-classification:privacy_documentation#example-use), explaining the exemption, e.g., pointing to an exemption in go/olympus-exemptions or a carveout in go/workspace-dl, must be added. Details at http://shortn/_PI8QUZoQ1l"];
+    OLYMPUS_SQL_TRANSLATOR_COMPUTED = 2 [(unresolved_option_204438976) = "Olympus SQL Translator Computed", (unresolved_option_204438977) = "Resource whose coarse-grained annotations are being computed from fine-grained annotations by the Olympus SQL Translator (go/olympus-translator). See go/olympus-translator-cga-downgrade for more details."];
+    OLYMPUS_SQL_TRANSLATOR_DETERMINED_OUT_OF_SCOPE = 3 [(unresolved_option_204438976) = "Olympus SQL Translator Determined Out of Scope", (unresolved_option_204438977) = "Resource that has been determined to be out of scope for Olympus by the Olympus SQL Translator (go/olympus-translator). See go/olympus-sql-aaa-lite for more details."];
+  }
+
+  message WorkspaceClass {
+    optional DataClass data_class = 1 [(unresolved_option_233938569) = "Data Class", (unresolved_option_233938575) = "Describes the data classes applicable to the resource/field", (unresolved_option_321231810) = "go/olympus-data-class-taxonomy"];
+  }
+
+  message PolicyTest {
+    optional bool data_regions = 1 [(unresolved_option_233938569) = "Data Regions Policy Test", (unresolved_option_233938575) = "When set, marks this piece of test data as in-scope for Data Regions policies, regardless of its other (non-FGA) annotations.", (unresolved_option_321231810) = "go/olympus-annotations:cga-scheme#guidance-for-pre-production-testing"];
+  }
+
+  message DataRegionsDataClassScopeOverride {
+    optional pgraph.attributes.DataContent contains_phase1_in_scope_data_class = 1 [(unresolved_option_233938569) = "Override of Phase 1 Workspace Data Regions Data Class scope.", (unresolved_option_233938575) = "Override of contains_phase1_in_scope_data_class in go/pgraph:schema-reference#dataworkspace-data-regions-data-class-scope. Indicates whether the dataset contains one or more in-scope Data Classes (go/workspace-data-regions-data-class-taxonomy) for Phase 1 of Workspace Data Regions (go/olympus-batch-phase1). This field allows for manual overrides of the automatically-applied attribute, see go/olympus-annotations-attributes-goals for more details.", (unresolved_option_321231810) = "go/workspace-attributes#override-data.workspace_data_regions_data_class_scope"];
+  }
+
+  message DataRegionsOverride {
+    optional pgraph.attributes.DataContent contains_workspace_region_restricted_data = 1 [(unresolved_option_233938569) = "Override of Workspace Region Restricted Data", (unresolved_option_233938575) = "Manual override indicating whether the dataset contains region-restricted Olympus user data. go/pgraph:schema-reference#datacontains-workspace-region-restricted-data", (unresolved_option_321231810) = "go/workspace-attributes#override-data.contains_workspace_region_restricted_data"];
+  }
+
+  extend Apps.DataType {
+    optional AppsCommon data = 100 [deprecated = true, (unresolved_option_377276026) = 1];
+  }
+}
+
+message Gmail {
+  repeated ContentType content = 1;
+  repeated MetadataType metadata = 2;
+
+  enum ContentType {
+    CONTENT_TYPE_UNKNOWN = 0;
+    CONTENT_TYPE_OTHER = 1;
+    HISTORY_RECORD = 2 [(unresolved_option_204438976) = "History Record"];
+    LABEL = 3 [(unresolved_option_204438976) = "Label"];
+    MESSAGE = 4 [(unresolved_option_204438976) = "Message"];
+    FILTER = 5 [(unresolved_option_204438976) = "Filter"];
+    ATTACHMENT = 6 [(unresolved_option_204438976) = "Attachment"];
+    THREAD = 7 [(unresolved_option_204438976) = "Thread"];
+  }
+
+  enum MetadataType {
+    METADATA_TYPE_UNKNOWN = 0;
+    METADATA_TYPE_OTHER = 1;
+    HISTORY_ID = 2 [(unresolved_option_204438976) = "History Id"];
+    LABEL_ID = 3 [(unresolved_option_204438976) = "Label Id"];
+    MESSAGE_ID = 4 [(unresolved_option_204438976) = "Message Id"];
+    FILTER_ID = 5 [(unresolved_option_204438976) = "Filter Id"];
+    ATTACHMENT_ID = 6 [(unresolved_option_204438976) = "Attachment Id"];
+    THREAD_ID = 7 [(unresolved_option_204438976) = "Thread Id"];
+  }
+
+  extend Apps.DataType {
+    optional Gmail data = 101 [deprecated = true, (unresolved_option_377276026) = 1];
+  }
+}

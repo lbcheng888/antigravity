@@ -1,0 +1,152 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x452321d (va 0x10452321d, __TEXT.__rodata), descriptor length 4484 B, sha256 fe4a9d5f2dbac926
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "AuthProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto\nFpackage:java/com/google/firebase/console/testing/services/serviceusage";
+
+message Authentication {
+  reserved 2, 5;
+  string gaia_service = 1 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string environment = 6 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated AuthenticationRule rules = 3 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated AuthProvider providers = 4 [(unresolved_option_158361448) = "\200\001\001"];
+  PeerDelegationMode.Mode peer_delegation_mode = 8 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool enable_mtls = 7 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message AuthenticationRule {
+  reserved 6, 9;
+  string selector = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  OAuthRequirements oauth = 2 [(unresolved_option_158361448) = "\200\001\001"];
+  EndUserCredsRequirements end_user_creds = 3 [deprecated = true, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  BrowserFirstPartyAuthRequirements browser_first_party_auth = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  BasicAuthRequirements basic_auth = 12 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool allow_without_credential = 5 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated AuthRequirement requirements = 7 [(unresolved_option_158361448) = "\200\001\001"];
+  RpcSecurityPolicyMode use_rpc_security_policy = 8 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  UberMintRequirements uber_mint = 10 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  LoasRequirements loas = 11 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  UberProxyAuthRequirements uberproxy_auth = 13 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool allow_auth_server_fail_open = 14 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  UberMintPlatformConfig ubermint_platform_config = 15 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool allow_auth_key_in_bearer = 16 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum RpcSecurityPolicyMode {
+    reserved 1, 2;
+    DISABLED = 0 [deprecated = true];
+    DELEGATED = 3;
+    CLOUD_POLICY_ENFORCEMENT = 4;
+    LEGACY_DISABLED = 5 [deprecated = true];
+  }
+}
+
+message JwtLocation {
+  oneof in {
+    string header = 1 [(unresolved_option_158361448) = "\200\001\001"];
+    string query = 2 [(unresolved_option_158361448) = "\200\001\001"];
+    string cookie = 4 [(unresolved_option_158361448) = "\200\001\001"];
+  }
+  string value_prefix = 3 [(unresolved_option_158361448) = "\200\001\001"];
+}
+
+message AuthProvider {
+  string id = 1;
+  string issuer = 2 [(unresolved_option_158361448) = "\200\001\001"];
+  string jwks_uri = 3 [(unresolved_option_158361448) = "\200\001\001"];
+  string audiences = 4;
+  string authorization_url = 5 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated JwtLocation jwt_locations = 6 [(unresolved_option_158361448) = "\200\001\001"];
+}
+
+message BrowserFirstPartyAuthRequirements {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string scope_codes = 1;
+  bool allow_missing_active_session = 14;
+  bool ignore_invalid_credentials = 15;
+}
+
+message EndUserCredsRequirements {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string scope_codes = 1;
+}
+
+message OAuthRequirements {
+  string canonical_scopes = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  bool allow_any_scope = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message BasicAuthRequirements {
+  reserved 2;
+  string scope_codes = 1;
+  bool enable_programmatic_client_token = 3;
+}
+
+message AuthRequirement {
+  string provider_id = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  string audiences = 2 [(unresolved_option_158361448) = "\200\001\001"];
+}
+
+message UberMintRequirements {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  UberMintMode mode = 1;
+  optional double rollout_ratio = 2;
+  UberMintMode rollout_start_mode = 3;
+
+  enum UberMintMode {
+    DISABLED = 0;
+    ENABLED_LEGACY_MINT = 1;
+    ENABLED = 2;
+    ENABLED_ONLY_FOR_THIRD_PARTY = 3;
+  }
+}
+
+message LoasRequirements {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  bool allow_service_account = 1;
+}
+
+message UberProxyAuthRequirements {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  UberProxyAuthMode mode = 1;
+  string uptick_dat_policy = 2;
+  oneof uptick_dat_realmification {
+    InferDatRealmFromUpTick infer_dat_realm_from_up_tick = 3;
+  }
+
+  enum UberProxyAuthMode {
+    DISABLED = 0;
+    ENABLED = 1;
+    ENABLED_V2 = 2;
+  }
+
+  message InferDatRealmFromUpTick {
+  }
+}
+
+message PeerDelegationMode {
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    ENABLED = 1;
+    DISABLED = 2;
+  }
+}
+
+message UberMintPlatformConfig {
+  string address = 1;
+  repeated string required_http_headers = 2;
+  repeated string optional_http_headers = 3;
+}

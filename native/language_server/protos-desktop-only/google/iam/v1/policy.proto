@@ -1,0 +1,95 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44a0765 (va 0x1044a0765, __TEXT.__rodata), descriptor length 2353 B, sha256 a17a000d381fd963
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.iam.v1;
+
+import public "google/api/auditing.proto";
+import public "google/iam/v1/rule.proto";
+import public "google/type/expr.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/iam/v1/pam_binding_id.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+import "tech/iam/proto/logging.proto";
+
+option java_package = "com.google.iam.v1";
+option java_outer_classname = "PolicyProto";
+option java_multiple_files = true;
+option go_package = "cloud.google.com/go/iam/apiv1/iampb;iampb";
+option cc_enable_arenas = true;
+option csharp_namespace = "Google.Cloud.Iam.V1";
+option php_namespace = "Google\\Cloud\\Iam\\V1";
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n\003all";
+option (unresolved_option_28) = 0;
+
+message Policy {
+  reserved 5;
+  int32 version = 1;
+  repeated Binding bindings = 4 [(unresolved_option_112199341) = "\022\005AUDIT"];
+  repeated AuditConfig audit_configs = 6 [(unresolved_option_112199341) = "\022\005AUDIT"];
+  repeated Rule rules = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_139642647) = "\010\001"];
+  bytes etag = 3 [(unresolved_option_112199341) = "\022\005AUDIT"];
+}
+
+message Binding {
+  string role = 1 [(unresolved_option_112199341) = "\022\005AUDIT"];
+  repeated string members = 2 [(unresolved_option_40075780) = 1100, (unresolved_option_112199341) = "\022\005AUDIT"];
+  type.Expr condition = 3 [(unresolved_option_112199341) = "\022\tAUDIT_OPT"];
+  string binding_id = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  PamBindingId pam_binding_id = 5 [(unresolved_option_72295727) = "\022\020PAM_IAM_INTERNAL", (unresolved_option_139642647) = "\010\001"];
+}
+
+message AuditConfig {
+  reserved 2;
+  string service = 1 [(unresolved_option_112199341) = "\022\005AUDIT"];
+  repeated AuditLogConfig audit_log_configs = 3 [(unresolved_option_112199341) = "\022\005AUDIT", (unresolved_option_139642647) = "\010\001"];
+}
+
+message AuditLogConfig {
+  LogType log_type = 1 [(unresolved_option_112199341) = "\022\005AUDIT"];
+  repeated string exempted_members = 2 [(unresolved_option_40075780) = 1100, (unresolved_option_112199341) = "\022\005AUDIT"];
+  bool ignore_child_exemptions = 3 [(unresolved_option_72295727) = "\022&GOOGLE_INTERNAL,AUDIT_EXEMPTION_TESTER", (unresolved_option_112199341) = "\022\005AUDIT"];
+
+  enum LogType {
+    LOG_TYPE_UNSPECIFIED = 0;
+    ADMIN_READ = 1;
+    DATA_WRITE = 2;
+    DATA_READ = 3;
+  }
+}
+
+message PolicyDelta {
+  repeated BindingDelta binding_deltas = 1;
+  repeated AuditConfigDelta audit_config_deltas = 2;
+}
+
+message BindingDelta {
+  Action action = 1;
+  string role = 2;
+  string member = 3 [(unresolved_option_40075780) = 1100];
+  type.Expr condition = 4;
+
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    ADD = 1;
+    REMOVE = 2;
+  }
+}
+
+message AuditConfigDelta {
+  Action action = 1;
+  string service = 2;
+  string exempted_member = 3 [(unresolved_option_40075780) = 1100];
+  string log_type = 4 [(unresolved_option_139642647) = "\010\001"];
+  bool ignore_child_exemptions = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    ADD = 1;
+    REMOVE = 2;
+  }
+}

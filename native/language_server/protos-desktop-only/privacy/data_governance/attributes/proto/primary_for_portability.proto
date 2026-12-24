@@ -1,0 +1,26 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4437855 (va 0x104437855, __TEXT.__rodata), descriptor length 979 B, sha256 184eee715ae04b0a
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "net/proto2/proto/descriptor.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+enum IsPrimaryForPortability {
+  option (unresolved_option_306455367) = "Tristate of whether an object is a primary source for portability";
+  PRIMARY_FOR_PORTABILITY_UNDEFINED = 0;
+  PRIMARY_FOR_PORTABILITY_YES = 1 [(unresolved_option_204438976) = "Yes"];
+  PRIMARY_FOR_PORTABILITY_NO = 2 [(unresolved_option_204438976) = "No"];
+}
+
+message PrimaryForPortability {
+  map<int32, IsPrimaryForPortability> is_primary_for_tg_id = 1 [(unresolved_option_233938575) = "Map from Team Graph ID to whether a production object is primary for portability purposes"];
+}

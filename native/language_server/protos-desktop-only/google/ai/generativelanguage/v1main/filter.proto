@@ -1,0 +1,100 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44dd858 (va 0x1044dd858, __TEXT.__rodata), descriptor length 3158 B, sha256 d8e3b19922b2b247
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+import "third_party/dart/rpc_client/annotation.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "FilterProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_467767332) = "google.ai.generativelanguage";
+option (unresolved_option_5) = 2;
+
+message FilterMetadata {
+  optional FilterReason reason = 1;
+  optional FilterConfidence confidence = 2;
+  optional string text = 7 [(unresolved_option_40075780) = 1900];
+  optional bytes image_bytes = 8 [ctype = CORD, (unresolved_option_40075780) = 1900];
+  optional string name = 3 [(unresolved_option_40075780) = 9901];
+  optional string info = 4;
+  optional string fallback = 5;
+
+  enum FilterReason {
+    FILTER_REASON_UNKNOWN = 0;
+    FILTER_REASON_NOT_FILTERED = 1;
+    FILTER_REASON_SENSITIVE = 2;
+    FILTER_REASON_RECITATION = 3;
+    FILTER_REASON_LANGUAGE = 4;
+    FILTER_REASON_TAKEDOWN = 5;
+    FILTER_REASON_CLASSIFIER = 6;
+    FILTER_REASON_EMPTY_RESPONSE = 7;
+    FILTER_REASON_SIMILARITY_TAKEDOWN = 8;
+    FILTER_REASON_UNSAFE = 9;
+    FILTER_REASON_PAIRWISE_CLASSIFIER = 10;
+    FILTER_REASON_CODEY = 11;
+    FILTER_REASON_URL = 12;
+    FILTER_REASON_EMAIL = 13;
+    FILTER_REASON_SAFETY_CAT = 14;
+    FILTER_REASON_REQUEST_RESPONSE_TAKEDOWN = 15;
+    FILTER_REASON_RAI_PQC = 16;
+    FILTER_REASON_ATLAS = 17;
+    FILTER_REASON_RAI_CSAM = 18;
+    FILTER_REASON_RAI_FRINGE = 19;
+    FILTER_REASON_RAI_SPII = 21;
+    FILTER_REASON_RAI_IMAGE_VIOLENCE = 22;
+    FILTER_REASON_RAI_IMAGE_PORN = 23;
+    FILTER_REASON_RAI_IMAGE_CSAM = 24;
+    FILTER_REASON_RAI_IMAGE_PEDO = 31;
+    FILTER_REASON_RAI_IMAGE_CHILD = 39;
+    FILTER_REASON_RAI_VIDEO_FRAME_VIOLENCE = 33;
+    FILTER_REASON_RAI_VIDEO_FRAME_PORN = 34;
+    FILTER_REASON_RAI_VIDEO_FRAME_CSAM = 35;
+    FILTER_REASON_RAI_VIDEO_FRAME_PEDO = 36;
+    FILTER_REASON_RAI_VIDEO_FRAME_CHILD = 40;
+    FILTER_REASON_RAI_CONTEXTUAL_DANGEROUS = 32;
+    FILTER_REASON_RAI_GRAIL_TEXT = 37;
+    FILTER_REASON_RAI_GRAIL_IMAGE = 38;
+    FILTER_REASON_RAI_SAFETYCAT = 30;
+    FILTER_REASON_RAI_SUP_TEXT = 47;
+    FILTER_REASON_RAI_SUP_IMAGE = 48;
+    FILTER_REASON_RAI_SUP_VIDEO_FRAME = 49;
+    FILTER_REASON_TOXICITY = 20;
+    FILTER_REASON_ATLAS_PRICING = 25;
+    FILTER_REASON_ATLAS_BILLING = 26;
+    FILTER_REASON_ATLAS_NON_ENGLISH_QUESTION = 27;
+    FILTER_REASON_ATLAS_NOT_RELATED_TO_GCP = 28;
+    FILTER_REASON_ATLAS_AWS_AZURE_RELATED = 29;
+    FILTER_REASON_XAI = 41;
+    FILTER_REASON_RECITATION_BACKTRACKING_MAX_RETRIES = 42;
+    FILTER_REASON_CODEY_CLASSIFIER = 43;
+    FILTER_REASON_TRUST_RISK = 44;
+    FILTER_REASON_SPEAKER_VALIDATION = 45;
+    FILTER_REASON_AUDIO_TTS_VALIDATION = 46;
+    FILTER_REASON_ZERO_SHOT_PROMPT_CLASSIFIER = 50;
+    FILTER_REASON_PROMPT_SAFETY_CLASSIFIER = 51;
+    FILTER_REASON_RESPONSE_IMAGE_CLASSIFIER = 52;
+    FILTER_REASON_VNLI = 53;
+    FILTER_REASON_RESPONSE_MULTIMODALITY_CLASSIFIER = 54;
+    FILTER_REASON_RESPONSE_GRAIL_T2V_FILTER = 55;
+    FILTER_REASON_RESPONSE_VOICE_SET_MATCH = 56;
+    FILTER_REASON_GIBBERISH = 57;
+    FILTER_REASON_BEYOND_PROCESSOR = 58;
+    FILTER_REASON_RESPONSE_RAI_VIDEO_FILTER = 59;
+    FILTER_REASON_RAI_JAILBREAK = 60;
+  }
+
+  enum FilterConfidence {
+    FILTER_CONFIDENCE_UNKNOWN = 0;
+    FILTER_CONFIDENCE_VERY_LOW = 1;
+    FILTER_CONFIDENCE_LOW = 2;
+    FILTER_CONFIDENCE_MEDIUM = 3;
+    FILTER_CONFIDENCE_HIGH = 4;
+    FILTER_CONFIDENCE_VERY_HIGH = 5;
+  }
+}

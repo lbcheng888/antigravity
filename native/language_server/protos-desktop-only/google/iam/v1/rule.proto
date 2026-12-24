@@ -1,0 +1,138 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44d8ed8 (va 0x1044d8ed8, __TEXT.__rodata), descriptor length 3108 B, sha256 19a7420b34599939
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.iam.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/cloud/audit/audit_log.proto";
+import "google/cloud/audit/authorization_logging_options.proto";
+import "logs/proto/cloud_iam/agent_metadata.proto";
+import "tech/iam/proto/logging.proto";
+
+option java_package = "com.google.iam.v1";
+option java_outer_classname = "RuleProto";
+option java_multiple_files = true;
+option go_package = "cloud.google.com/go/iam/apiv1/iampb;iampb";
+option cc_enable_arenas = true;
+option csharp_namespace = "Google.Cloud.Iam.V1";
+option php_namespace = "Google\\Cloud\\Iam\\V1";
+option (unresolved_option_525000017) = "\n\003all";
+
+message Rule {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string description = 1;
+  repeated string permissions = 2;
+  Action action = 3;
+  repeated string in = 4;
+  repeated string not_in = 5;
+  repeated Condition conditions = 6;
+  repeated LogConfig log_config = 7;
+
+  enum Action {
+    NO_ACTION = 0;
+    ALLOW = 1;
+    ALLOW_WITH_LOG = 4;
+    DENY = 2;
+    DENY_WITH_LOG = 5;
+    LOG = 3;
+  }
+}
+
+message Condition {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  reserved 6;
+  oneof Subject {
+    AuthContext.Attr iam = 1;
+    SystemContext.Attr sys = 2;
+    string svc = 3;
+  }
+  Operator op = 5;
+  repeated string values = 7;
+
+  enum Operator {
+    NO_OP = 0;
+    EQUALS = 1;
+    NOT_EQUALS = 2;
+    IN = 3;
+    NOT_IN = 4;
+    DISCHARGED = 5;
+  }
+}
+
+message AuthContext {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+
+  enum Attr {
+    NO_ATTR = 0;
+    AUTHORITY = 1;
+    ATTRIBUTION = 2;
+    SECURITY_REALM = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    APPROVER = 4;
+    JUSTIFICATION_TYPE = 5;
+    CREDENTIALS_TYPE = 6;
+    CREDS_ASSERTION = 7;
+  }
+}
+
+message SystemContext {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+
+  enum Attr {
+    NO_ATTR = 0;
+    REGION = 1;
+    SERVICE = 2;
+    NAME = 3;
+    IP = 4;
+  }
+}
+
+message LogConfig {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  oneof type {
+    CounterOptions counter = 1 [(unresolved_option_139642647) = "\010\001"];
+    DataAccessOptions data_access = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    CloudAuditOptions cloud_audit = 3;
+  }
+
+  message CounterOptions {
+    string metric = 1;
+    string field = 2;
+    repeated CustomField custom_fields = 3;
+
+    message CustomField {
+      string name = 1;
+      string value = 2;
+    }
+  }
+
+  message DataAccessOptions {
+    LogMode log_mode = 1 [(unresolved_option_139642647) = "\010\001"];
+    optional bool is_direct_auth = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_139642647) = "\010\001"];
+
+    enum LogMode {
+      LOG_MODE_UNSPECIFIED = 0;
+      LOG_FAIL_CLOSED = 1;
+    }
+  }
+
+  message CloudAuditOptions {
+    reserved 2;
+    LogName log_name = 1 [(unresolved_option_139642647) = "\010\001"];
+    cloud.audit.AuthorizationLoggingOptions authorization_logging_options = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_139642647) = "\010\001"];
+    cloud.audit.AuthorizationInfo.PermissionType permission_type = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_139642647) = "\010\001"];
+    logs.proto.cloud_iam.AgentMetadata agent_metadata = 5 [(unresolved_option_139642647) = "\010\001"];
+    cloud.audit.AuthorizationInfo.PrivilegedAccessManagerMetadata pam_authorization_metadata = 6 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_139642647) = "\010\001"];
+    bool trace_context_logging_enabled = 7 [(unresolved_option_1052) = "\003", (unresolved_option_139642647) = "\010\001"];
+
+    enum LogName {
+      UNSPECIFIED_LOG_NAME = 0;
+      ADMIN_ACTIVITY = 1;
+      DATA_ACCESS = 2;
+    }
+  }
+}

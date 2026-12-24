@@ -1,0 +1,149 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4562368 (va 0x104562368, __TEXT.__rodata), descriptor length 5688 B, sha256 d166405989603b9e
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package deepmind.evergreen.v1;
+
+import "google/ai/generativelanguage/v1main/content.proto";
+import "google/api/inclusion.proto";
+import "google/protobuf/any.proto";
+import "learning/deepmind/evergreen/model_access/proto/content.proto";
+import "learning/deepmind/evergreen/model_access/proto/formatting_options.proto";
+import "learning/genai/beyond/proto/openapi_schema.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.learning.deepmind.evergreen.v1";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n&package:google/corp/youtube/genai/eval\n0package:google/corp/youtube/genai/evalplayground\n+package:google/internal/chrome/modelquality\n\033package:google/internal/cnc\n(package:google/internal/deepmind/goodall\n/package:google/internal/intelligence/dbw/server\n'package:google/internal/robotics/devops";
+
+message GenerationConfig {
+  option (unresolved_option_535801057) = "\010\001";
+  optional int32 seed = 1;
+  optional google.protobuf.Any model_specific_options = 2;
+  optional TokenGenerationConfig token_generation = 3;
+  optional bool write_cache = 4;
+  optional bool read_cache = 5;
+  optional FormattingOptions formatting_options = 6;
+  optional string lora_overlay = 7;
+  optional uint64 rpc_scheduling_hash = 8 [jstype = JS_STRING];
+  optional string accounting_user = 9 [(unresolved_option_40075780) = 999];
+  optional int32 num_samples = 10;
+  optional bool force_enable_slot_pinning = 11;
+  optional PostProcessingOptions post_processing_options = 12;
+  optional bool enable_attribution_scoring = 14;
+  optional SystemInstructionMode system_instruction_mode = 13;
+  optional bool disable_all_policy = 15;
+  optional bool uniserve_logging_allowed = 16 [(unresolved_option_40075780) = 2800];
+
+  enum SystemInstructionMode {
+    SYSTEM_INSTRUCTION_MODE_UNSPECIFIED = 0;
+    SYSTEM_INSTRUCTION_MODE_APPEND = 1;
+    SYSTEM_INSTRUCTION_MODE_REPLACE = 2;
+  }
+}
+
+message PostProcessingOptions {
+  optional bool disable_channel_post_processor = 1;
+  optional bool disable_tool_call_post_processor = 2;
+  optional bool disable_thought_channel_filtering = 3;
+}
+
+message PrebuiltVoiceConfig {
+  optional string voice_name = 1;
+}
+
+message ReplicatedVoiceConfig {
+  optional string mime_type = 1;
+  optional bytes voice_sample_audio = 2;
+  optional bytes consent_audio = 3;
+}
+
+message VoiceConfig {
+  oneof voice_config {
+    PrebuiltVoiceConfig prebuilt_voice_config = 1;
+    ReplicatedVoiceConfig replicated_voice_config = 2;
+  }
+}
+
+message SpeechConfig {
+  VoiceConfig voice_config = 1;
+  string language_code = 2;
+}
+
+message TokenGenerationConfig {
+  optional SamplingConfig sampling = 1;
+  optional int32 length = 2;
+  repeated ContentChunk early_stopping_suffixes = 3;
+  optional bool return_stopping_suffix = 4;
+  optional string constraint = 5;
+  optional bytes structured_output = 6;
+  repeated google.ai.generativelanguage.v1main.Modality response_modalities = 7;
+  optional SpeechConfig speech_config = 8;
+
+  message StructuredOutputConfig {
+    string response_mimetype = 1;
+    learning.genai.beyond.Schema response_schema = 2;
+  }
+}
+
+message SamplingConfig {
+  oneof config {
+    Greedy greedy = 1;
+    Nucleus nucleus = 2;
+    TopK top_k = 3;
+    Beam beam = 4;
+    Typical typical = 5;
+    CombinedTopPTopK combined_top_p_top_k = 6;
+    MinP min_p = 7;
+  }
+
+  message Greedy {
+  }
+
+  message Nucleus {
+    optional float top_p = 1;
+    optional float temperature = 2;
+  }
+
+  message TopK {
+    optional int32 kval = 1;
+    optional float temperature = 2;
+  }
+
+  message Beam {
+    optional int32 beam_size = 1;
+  }
+
+  message Typical {
+    optional float top_p = 1;
+    optional float temperature = 2;
+  }
+
+  message CombinedTopPTopK {
+    optional float top_p = 1;
+    optional int32 kval = 2;
+    optional float temperature = 3;
+  }
+
+  message MinP {
+    optional float min_p = 1;
+    optional float temperature = 2;
+  }
+}
+
+message HotSwapConfig {
+  string expected_checkpoint_path = 1;
+}
+
+message SupportedOutputModalitiesConfig {
+  repeated Modality modalities = 1;
+
+  enum Modality {
+    MODALITY_UNSPECIFIED = 0;
+    MODALITY_TEXT = 1;
+    MODALITY_IMAGE = 2;
+    MODALITY_AUDIO = 3;
+  }
+}

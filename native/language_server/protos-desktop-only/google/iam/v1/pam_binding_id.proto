@@ -1,0 +1,40 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4425127 (va 0x104425127, __TEXT.__rodata), descriptor length 805 B, sha256 f24f7f63a6915abd
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.iam.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.iam.v1";
+option java_outer_classname = "PamBindingIdProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n\003all";
+
+message PamBindingId {
+  option (unresolved_option_72295727) = "\022\020PAM_IAM_INTERNAL";
+  oneof container {
+    AttachmentProject project = 1;
+    AttachmentFolder folder = 2;
+    AttachmentOrganization organization = 3;
+  }
+  string grant_uuid = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+
+  message AttachmentProject {
+    int64 project = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1805];
+  }
+
+  message AttachmentFolder {
+    int64 folder = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+  }
+
+  message AttachmentOrganization {
+    int64 organization = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+  }
+}

@@ -1,0 +1,38 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44845b9 (va 0x1044845b9, __TEXT.__rodata), descriptor length 1950 B, sha256 b4d642d0271da66a
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/ai/generativelanguage/v1main/processing_options.proto";
+import "google/ai/generativelanguage/v1main/verbalization_options.proto";
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/any.proto";
+import "net/proto2/contrib/validator/annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "FileOptionsProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n\037package:google/cloud/aiplatform\n package:google/firebase/vertexai\n\036package:google/internal/alkali";
+option (unresolved_option_5) = 2;
+
+message FileOptions {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+  reserved 4;
+  ProcessingOptions processing_options = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  FileMetadata file_metadata = 2 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  VerbalizationOptions verbalization_options = 3 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message FileMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+  repeated protobuf.Any extended_metadata = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\032\200\005$.type_url == `type.googleapis.com/beyond.files.EncryptionMetadata` or $.type_url == `type.googleapis.com/beyond.files.CachingMetadata` or $.type_url == `type.googleapis.com/beyond.files.YouTubeVideoMetadata` or $.type_url == `type.googleapis.com/beyond.files.WorkspaceResourceMetadata` or $.type_url == `type.googleapis.com/beyond.files.CompressionMetadata` or $.type_url == `type.googleapis.com/beyond.files.PolicyMetadata` or $.type_url == `type.googleapis.com/beyond.files.RagMetadata` or $.type_url == `type.googleapis.com/beyond.files.GcsMetadata`?: extended_metadata must be a supported extension of beyond.files.ExtendedFileMetadata"];
+}

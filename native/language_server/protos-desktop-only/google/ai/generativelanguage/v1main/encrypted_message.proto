@@ -1,0 +1,39 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44413e3 (va 0x1044413e3, __TEXT.__rodata), descriptor length 1059 B, sha256 aa931c5d87c98bc8
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "EncryptedMessageProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAIGL";
+option (unresolved_option_5) = 2;
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+message BidiGenerateContentEncryptedClientMessage {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\006v1main";
+  bytes encrypted_message_data = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message BidiGenerateContentEncryptedServerMessage {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\006v1main";
+  bytes encrypted_message_data = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string encryption_server_address = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  ConversationReadyState conversation_ready = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum ConversationReadyState {
+    UNSPECIFIED = 0;
+    NEW = 1;
+    RESUMED = 2;
+  }
+}

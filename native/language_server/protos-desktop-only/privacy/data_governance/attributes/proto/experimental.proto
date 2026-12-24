@@ -1,0 +1,38 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4437c28 (va 0x104437c28, __TEXT.__rodata), descriptor length 980 B, sha256 f63322041f27a4eb
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Experimental {
+  Data data = 1;
+
+  message Data {
+    DataCopy data_copy = 1;
+    DatasetTag dataset_tag = 2 [deprecated = true, (unresolved_option_377079205) = "Use data.dataset_tags instead.", (unresolved_option_377276026) = 1];
+
+    enum DataCopy {
+      DATA_COPY_UNDEFINED = 0;
+      DATA_COPY_DISALLOWED = 1 [(unresolved_option_204438976) = "Copy Disallowed"];
+      DATA_COPY_DISALLOWED_ON_PII = 2 [(unresolved_option_204438976) = "Copy Disallowed on PII"];
+      DATA_COPY_DISALLOWED_ON_PII_WITHOUT_TTL = 3 [(unresolved_option_204438976) = "Copy Disallowed on PII without TTL"];
+    }
+
+    enum DatasetTag {
+      option deprecated = true;
+      UNKNOWN_DATASET = 0;
+      OTHER_DATASET = 1;
+      HULK = 2;
+      OOLONG = 3;
+    }
+  }
+}

@@ -1,0 +1,1266 @@
+{
+  "generated_at": "2026-12-24T23:01:14.099Z",
+  "desktop_binary": {
+    "version": "Antigravity Desktop 2.43.1",
+    "path": "/Applications/Antigravity.app/Contents/Resources/bin/language_server",
+    "size_bytes": 232557200,
+    "sha256": "fe6d2adcf92165d09ac06f29d162daf8e2155f562f061e4b79e10e82d5aa0669",
+    "pclntab_section": "__TEXT.__lrodata_gopcln",
+    "nfunc": 229525,
+    "nfiles": 7080,
+    "total_packages": 4491,
+    "jetski_packages": 439,
+    "jetski_funcs": 71687,
+    "jetski_code_bytes": 24197024,
+    "jetski_files": 2158
+  },
+  "cli_baseline_provenance": {
+    "source_file": "cli/metadata/jetski-packages.json",
+    "actual_version": "agy CLI 1.6.4",
+    "evidence": [
+      "header.nfunc=265637, header.nfiles=8215, header.offset=109546592",
+      "package_count=555, jetski_func_count=122442, jetski_file_count=3157",
+      "Matches cli/metadata/diff-1.5.10-to-1.6.4.json to_version=1.6.4 (to_sha256=13582618a5470511c1fdecfb77f725757076785defb807e6803a06413e43f926, metrics.jetski_packages.new=555, metrics.jetski_funcs.new=122442, metrics.jetski_files.new=3157)",
+      "NOTE: docs/desktop-native-binaries-2.43.1.md cited older agy 1.5.10 numbers (495 jetski packages, 189,648 total funcs / 73,099 jetski funcs) before cli/metadata/ was refreshed to 1.6.4.",
+      "NOTE: cli/metadata/jetski-packages.json includes non-third_party/jetski packages (e.g. connectrpc/connect, protobuf) in package_count=555; normalized third_party/jetski/-only count is 525 packages / 88530 funcs for apples-to-apples comparison with native-go-inspect."
+    ],
+    "raw_package_count": 555,
+    "raw_jetski_func_count": 122442,
+    "normalized_third_party_jetski_packages": 525,
+    "normalized_third_party_jetski_funcs": 88530,
+    "normalized_third_party_jetski_code_bytes": 33625216,
+    "previous_version_1_5_10_ref": {
+      "jetski_packages": 495,
+      "jetski_funcs": 73099,
+      "jetski_files": 2390,
+      "recovered_protos": 400,
+      "proto_services": 19
+    }
+  },
+  "package_diff_normalized_jetski": {
+    "ls_packages": 439,
+    "cli_packages": 525,
+    "ls_only_count": 14,
+    "cli_only_count": 100,
+    "changed_count": 99,
+    "unchanged_count": 326,
+    "ls_only_packages": [
+      {
+        "package": "google3/third_party/jetski/external_migration/externalmigration",
+        "ls_funcs": 145,
+        "ls_code_bytes": 154576
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/trajectory/trajectory..embed.1.0.google3/third_party/jetski/cortex/trajectory/trajectory",
+        "ls_funcs": 49,
+        "ls_code_bytes": 832
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/auth_client/authclient..embed.1.0.google3/third_party/jetski/language_server/auth_client/authclient",
+        "ls_funcs": 33,
+        "ls_code_bytes": 4800
+      },
+      {
+        "package": "google3/third_party/jetski/radix/radix..embed.1.0.google3/third_party/jetski/radix/radix",
+        "ls_funcs": 33,
+        "ls_code_bytes": 5008
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/core/native_swarm/board/board..embed.1.0.google3/third_party/jetski/cortex/core/native_swarm/board/board",
+        "ls_funcs": 9,
+        "ls_code_bytes": 928
+      },
+      {
+        "package": "google3/third_party/jetski/go_utils/nonfatallog/nonfatallog",
+        "ls_funcs": 9,
+        "ls_code_bytes": 1648
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/tools/notebook/notebook",
+        "ls_funcs": 8,
+        "ls_code_bytes": 2064
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/policyguardian/provenance/tkg/tkg..embed.1.0.google3/third_party/jetski/cortex/policyguardian/provenance/tkg/tkg",
+        "ls_funcs": 7,
+        "ls_code_bytes": 112
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/policyguardian/guardian/guardian..embed.1.0.google3/third_party/jetski/cortex/policyguardian/guardian/guardian",
+        "ls_funcs": 4,
+        "ls_code_bytes": 912
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/policyguardian/policyguardian_core/policyguardiancore..embed.1.0.google3/third_party/jetski/cortex/policyguardian/policyguardian_core/policyguardiancore",
+        "ls_funcs": 4,
+        "ls_code_bytes": 160
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/state/state..embed.1.0.google3/third_party/jetski/cortex/state/state",
+        "ls_funcs": 3,
+        "ls_code_bytes": 48
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/shared/shared..embed.1.16.google3/third_party/jetski/cortex/shared/shared",
+        "ls_funcs": 2,
+        "ls_code_bytes": 80
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/sidecars/sidecars.(*sidecarLogger).google3/third_party/golang/github_com/cilium/lumberjack/v/v2/lumberjack",
+        "ls_funcs": 1,
+        "ls_code_bytes": 16
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/sidecars/sidecars.sidecarLogger.google3/third_party/golang/github_com/cilium/lumberjack/v/v2/lumberjack",
+        "ls_funcs": 1,
+        "ls_code_bytes": 64
+      }
+    ],
+    "cli_only_packages": [
+      {
+        "package": "google3/third_party/jetski/cli/model/model",
+        "cli_funcs": 3570,
+        "cli_code_bytes": 2732752
+      },
+      {
+        "package": "google3/third_party/jetski/cli/store/store",
+        "cli_funcs": 2498,
+        "cli_code_bytes": 1370304
+      },
+      {
+        "package": "google3/third_party/jetski/cli/backend/backend",
+        "cli_funcs": 1337,
+        "cli_code_bytes": 635280
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/server/server",
+        "cli_funcs": 916,
+        "cli_code_bytes": 224960
+      },
+      {
+        "package": "google3/third_party/jetski/cli/render/render",
+        "cli_funcs": 626,
+        "cli_code_bytes": 554592
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/ext/plugins/computer/desktophelperbridge/desktophelperbridge",
+        "cli_funcs": 370,
+        "cli_code_bytes": 242992
+      },
+      {
+        "package": "google3/third_party/jetski/cli/commands/commands",
+        "cli_funcs": 362,
+        "cli_code_bytes": 115344
+      },
+      {
+        "package": "google3/third_party/jetski/cli/agentview/tui/tui",
+        "cli_funcs": 347,
+        "cli_code_bytes": 246816
+      },
+      {
+        "package": "google3/third_party/jetski/cli/types/types",
+        "cli_funcs": 317,
+        "cli_code_bytes": 139760
+      },
+      {
+        "package": "google3/third_party/jetski/cli/plugins/plugins",
+        "cli_funcs": 286,
+        "cli_code_bytes": 222544
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/session/session",
+        "cli_funcs": 271,
+        "cli_code_bytes": 70672
+      },
+      {
+        "package": "google3/third_party/jetski/cli/backend/auth/auth",
+        "cli_funcs": 237,
+        "cli_code_bytes": 93936
+      },
+      {
+        "package": "google3/third_party/jetski/cli/editing/editing",
+        "cli_funcs": 203,
+        "cli_code_bytes": 75600
+      },
+      {
+        "package": "google3/third_party/jetski/cli/agentview/source/source",
+        "cli_funcs": 177,
+        "cli_code_bytes": 137104
+      },
+      {
+        "package": "google3/third_party/jetski/cli/swarm/live/live",
+        "cli_funcs": 160,
+        "cli_code_bytes": 53280
+      },
+      {
+        "package": "google3/third_party/jetski/cli/printmode/printmode",
+        "cli_funcs": 133,
+        "cli_code_bytes": 94688
+      },
+      {
+        "package": "google3/third_party/jetski/cli/swarm/tui/tui",
+        "cli_funcs": 127,
+        "cli_code_bytes": 96960
+      },
+      {
+        "package": "google3/third_party/jetski/cli/agentview/domain/domain",
+        "cli_funcs": 125,
+        "cli_code_bytes": 96768
+      },
+      {
+        "package": "google3/third_party/jetski/cli/live/live",
+        "cli_funcs": 123,
+        "cli_code_bytes": 37680
+      },
+      {
+        "package": "google3/third_party/jetski/cli/variant/loader/loader",
+        "cli_funcs": 120,
+        "cli_code_bytes": 53088
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/auth/auth",
+        "cli_funcs": 115,
+        "cli_code_bytes": 62880
+      },
+      {
+        "package": "google3/third_party/jetski/cli/entrypoints/entrypoints",
+        "cli_funcs": 108,
+        "cli_code_bytes": 63088
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/activity/activity",
+        "cli_funcs": 105,
+        "cli_code_bytes": 66352
+      },
+      {
+        "package": "google3/third_party/jetski/cli/analytics/analytics",
+        "cli_funcs": 94,
+        "cli_code_bytes": 54528
+      },
+      {
+        "package": "google3/third_party/jetski/cli/steps/steps",
+        "cli_funcs": 91,
+        "cli_code_bytes": 56672
+      },
+      {
+        "package": "google3/third_party/jetski/cli/keybindings/keybindings",
+        "cli_funcs": 88,
+        "cli_code_bytes": 60320
+      },
+      {
+        "package": "google3/third_party/jetski/cli/mermaid/mermaid",
+        "cli_funcs": 88,
+        "cli_code_bytes": 72272
+      },
+      {
+        "package": "google3/third_party/jetski/cli/agentview/agentview",
+        "cli_funcs": 85,
+        "cli_code_bytes": 20816
+      },
+      {
+        "package": "google3/third_party/jetski/cli/audio/audio",
+        "cli_funcs": 83,
+        "cli_code_bytes": 23664
+      },
+      {
+        "package": "google3/third_party/jetski/cli/remotecontrol/remotecontrol",
+        "cli_funcs": 79,
+        "cli_code_bytes": 33664
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/messages/messages",
+        "cli_funcs": 74,
+        "cli_code_bytes": 10832
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/activity/activity_cache_go_proto",
+        "cli_funcs": 67,
+        "cli_code_bytes": 6768
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/actuatorclient/actuatorclient",
+        "cli_funcs": 66,
+        "cli_code_bytes": 33056
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/router/router",
+        "cli_funcs": 62,
+        "cli_code_bytes": 39296
+      },
+      {
+        "package": "google3/third_party/jetski/cli/editing/vim/vim",
+        "cli_funcs": 62,
+        "cli_code_bytes": 45600
+      },
+      {
+        "package": "google3/third_party/jetski/cli/theme/winter/winter",
+        "cli_funcs": 58,
+        "cli_code_bytes": 31152
+      },
+      {
+        "package": "google3/third_party/jetski/cli/computerperm/computerperm",
+        "cli_funcs": 56,
+        "cli_code_bytes": 18304
+      },
+      {
+        "package": "google3/third_party/jetski/cli/latex/latex",
+        "cli_funcs": 56,
+        "cli_code_bytes": 40448
+      },
+      {
+        "package": "google3/third_party/jetski/cli/theme/custom/custom",
+        "cli_funcs": 53,
+        "cli_code_bytes": 67696
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/legacyimport/legacyimport",
+        "cli_funcs": 46,
+        "cli_code_bytes": 30752
+      },
+      {
+        "package": "google3/third_party/jetski/cli/conversations/conversations",
+        "cli_funcs": 45,
+        "cli_code_bytes": 36400
+      },
+      {
+        "package": "google3/third_party/jetski/cli/layout/layout",
+        "cli_funcs": 43,
+        "cli_code_bytes": 16624
+      },
+      {
+        "package": "google3/third_party/jetski/cli/onboarding/onboarding",
+        "cli_funcs": 42,
+        "cli_code_bytes": 31888
+      },
+      {
+        "package": "google3/third_party/jetski/cli/signin/planpicker/planpicker",
+        "cli_funcs": 42,
+        "cli_code_bytes": 30208
+      },
+      {
+        "package": "google3/third_party/jetski/cli/enterprise/planpicker/planpicker",
+        "cli_funcs": 40,
+        "cli_code_bytes": 32784
+      },
+      {
+        "package": "google3/third_party/jetski/cli/viewport/viewport",
+        "cli_funcs": 40,
+        "cli_code_bytes": 7376
+      },
+      {
+        "package": "google3/third_party/jetski/cli/audio/miniaudio/miniaudio",
+        "cli_funcs": 37,
+        "cli_code_bytes": 8000
+      },
+      {
+        "package": "google3/third_party/jetski/cli/updater/updater",
+        "cli_funcs": 37,
+        "cli_code_bytes": 28048
+      },
+      {
+        "package": "google3/third_party/jetski/cli/sharedserver/sharedserver",
+        "cli_funcs": 36,
+        "cli_code_bytes": 19712
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/acp",
+        "cli_funcs": 32,
+        "cli_code_bytes": 17056
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/schema/schema",
+        "cli_funcs": 32,
+        "cli_code_bytes": 6176
+      },
+      {
+        "package": "google3/third_party/jetski/cli/audio/micserve/micserve",
+        "cli_funcs": 32,
+        "cli_code_bytes": 10640
+      },
+      {
+        "package": "google3/third_party/jetski/cli/async/async",
+        "cli_funcs": 31,
+        "cli_code_bytes": 5440
+      },
+      {
+        "package": "google3/third_party/jetski/cli/daemonsettings/daemonsettings",
+        "cli_funcs": 31,
+        "cli_code_bytes": 10032
+      },
+      {
+        "package": "google3/third_party/jetski/cli/perfrecorder/perfrecorder",
+        "cli_funcs": 31,
+        "cli_code_bytes": 19472
+      },
+      {
+        "package": "google3/third_party/jetski/cli/swarm/bee/bee",
+        "cli_funcs": 30,
+        "cli_code_bytes": 16704
+      },
+      {
+        "package": "google3/third_party/jetski/cli/swarm/swarm",
+        "cli_funcs": 30,
+        "cli_code_bytes": 20032
+      },
+      {
+        "package": "google3/third_party/jetski/cli/theme/theme",
+        "cli_funcs": 29,
+        "cli_code_bytes": 7296
+      },
+      {
+        "package": "google3/third_party/jetski/cli/graphic/graphic",
+        "cli_funcs": 28,
+        "cli_code_bytes": 9376
+      },
+      {
+        "package": "google3/third_party/jetski/cli/agentview/digest/digest",
+        "cli_funcs": 27,
+        "cli_code_bytes": 19904
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/jsonrpc/jsonrpc",
+        "cli_funcs": 25,
+        "cli_code_bytes": 9904
+      },
+      {
+        "package": "google3/third_party/jetski/cli/logo/logo",
+        "cli_funcs": 25,
+        "cli_code_bytes": 16944
+      },
+      {
+        "package": "google3/third_party/jetski/cli/mcp/mcp",
+        "cli_funcs": 25,
+        "cli_code_bytes": 10224
+      },
+      {
+        "package": "google3/third_party/jetski/cli/termprobe/termprobe",
+        "cli_funcs": 23,
+        "cli_code_bytes": 8400
+      },
+      {
+        "package": "google3/third_party/jetski/cli/theme/halloween/halloween",
+        "cli_funcs": 23,
+        "cli_code_bytes": 9120
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/actuatorconn/actuatorconn",
+        "cli_funcs": 23,
+        "cli_code_bytes": 3936
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/sessionconfig/sessionconfig",
+        "cli_funcs": 20,
+        "cli_code_bytes": 15808
+      },
+      {
+        "package": "google3/third_party/jetski/cli/agentview/tui/pane/pane",
+        "cli_funcs": 20,
+        "cli_code_bytes": 9616
+      },
+      {
+        "package": "google3/third_party/jetski/conversationtitle/conversationtitle",
+        "cli_funcs": 19,
+        "cli_code_bytes": 8720
+      },
+      {
+        "package": "google3/third_party/jetski/cli/agentview/search/search",
+        "cli_funcs": 18,
+        "cli_code_bytes": 5792
+      },
+      {
+        "package": "google3/third_party/jetski/cli/computerperm/darwinperm/darwinperm",
+        "cli_funcs": 18,
+        "cli_code_bytes": 2528
+      },
+      {
+        "package": "google3/third_party/jetski/cli/slashcmd/slashcmd",
+        "cli_funcs": 18,
+        "cli_code_bytes": 9040
+      },
+      {
+        "package": "google3/third_party/jetski/cli/headless/headless",
+        "cli_funcs": 17,
+        "cli_code_bytes": 5856
+      },
+      {
+        "package": "google3/third_party/jetski/cli/artifactreview/artifactreview",
+        "cli_funcs": 16,
+        "cli_code_bytes": 6352
+      },
+      {
+        "package": "google3/third_party/jetski/cli/embeddedhelper/embeddedhelper",
+        "cli_funcs": 16,
+        "cli_code_bytes": 8720
+      },
+      {
+        "package": "google3/third_party/jetski/cli/plugincmd/plugincmd",
+        "cli_funcs": 15,
+        "cli_code_bytes": 9920
+      },
+      {
+        "package": "google3/third_party/jetski/cli/termio/termio",
+        "cli_funcs": 13,
+        "cli_code_bytes": 3184
+      },
+      {
+        "package": "google3/third_party/jetski/cli/termstatus/termstatus",
+        "cli_funcs": 13,
+        "cli_code_bytes": 6256
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/stepview/stepview",
+        "cli_funcs": 12,
+        "cli_code_bytes": 12656
+      },
+      {
+        "package": "google3/third_party/jetski/cli/acp/mcp/mcp",
+        "cli_funcs": 11,
+        "cli_code_bytes": 4096
+      },
+      {
+        "package": "google3/third_party/jetski/cli/theme/themerender/themerender",
+        "cli_funcs": 11,
+        "cli_code_bytes": 5008
+      },
+      {
+        "package": "google3/third_party/jetski/cli/enterprise/auth/auth",
+        "cli_funcs": 10,
+        "cli_code_bytes": 2704
+      },
+      {
+        "package": "google3/third_party/jetski/cli/project/project",
+        "cli_funcs": 9,
+        "cli_code_bytes": 8160
+      },
+      {
+        "package": "google3/third_party/jetski/cli/audio/micwire/micwire",
+        "cli_funcs": 8,
+        "cli_code_bytes": 2784
+      },
+      {
+        "package": "google3/third_party/jetski/cli/changelog/changelog",
+        "cli_funcs": 7,
+        "cli_code_bytes": 3504
+      },
+      {
+        "package": "google3/third_party/jetski/cli/modelresolver/modelresolver",
+        "cli_funcs": 7,
+        "cli_code_bytes": 2016
+      },
+      {
+        "package": "google3/third_party/jetski/cli/editing/undo/undo",
+        "cli_funcs": 6,
+        "cli_code_bytes": 1280
+      },
+      {
+        "package": "google3/third_party/jetski/cli/env/env",
+        "cli_funcs": 6,
+        "cli_code_bytes": 3024
+      },
+      {
+        "package": "google3/third_party/jetski/cli/plugins/gemini/gemini",
+        "cli_funcs": 6,
+        "cli_code_bytes": 6288
+      },
+      {
+        "package": "google3/third_party/jetski/cli/installer/installer",
+        "cli_funcs": 5,
+        "cli_code_bytes": 6960
+      },
+      {
+        "package": "google3/third_party/jetski/cli/logfile/logfile",
+        "cli_funcs": 5,
+        "cli_code_bytes": 3136
+      },
+      {
+        "package": "google3/third_party/jetski/cli/messages/messages",
+        "cli_funcs": 4,
+        "cli_code_bytes": 912
+      },
+      {
+        "package": "go:struct { google3/third_party/jetski/cli/acp/schema/schema",
+        "cli_funcs": 3,
+        "cli_code_bytes": 192
+      },
+      {
+        "package": "google3/third_party/jetski/cli/audio/micperm/micperm",
+        "cli_funcs": 3,
+        "cli_code_bytes": 400
+      },
+      {
+        "package": "google3/third_party/jetski/cli/embeddedhelper/machoslot/machoslot",
+        "cli_funcs": 3,
+        "cli_code_bytes": 3360
+      },
+      {
+        "package": "google3/third_party/jetski/cli/plugins/marketplace/marketplace",
+        "cli_funcs": 3,
+        "cli_code_bytes": 576
+      },
+      {
+        "package": "google3/third_party/jetski/cli/editing/textedit/textedit",
+        "cli_funcs": 2,
+        "cli_code_bytes": 368
+      },
+      {
+        "package": "google3/third_party/jetski/cli/launchparams/launchparams",
+        "cli_funcs": 1,
+        "cli_code_bytes": 96
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/customizations/jsonconfig/jsonconfig",
+        "cli_funcs": 1,
+        "cli_code_bytes": 512
+      },
+      {
+        "package": "google3/third_party/jetski/go_utils/proctree/proctree",
+        "cli_funcs": 1,
+        "cli_code_bytes": 192
+      }
+    ],
+    "top_changed_packages": [
+      {
+        "package": "google3/third_party/jetski/language_server_pb/language_server_go_proto_connect",
+        "ls_funcs": 437,
+        "cli_funcs": 927,
+        "delta_funcs": -490,
+        "ls_code_bytes": 281472,
+        "cli_code_bytes": 519536
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/auth_client/authclient",
+        "ls_funcs": 761,
+        "cli_funcs": 974,
+        "delta_funcs": -213,
+        "ls_code_bytes": 239376,
+        "cli_code_bytes": 312912
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/language_server",
+        "ls_funcs": 3952,
+        "cli_funcs": 4138,
+        "delta_funcs": -186,
+        "ls_code_bytes": 1958352,
+        "cli_code_bytes": 2013376
+      },
+      {
+        "package": "google3/third_party/jetski/language_server_pb/language_server_go_proto",
+        "ls_funcs": 10741,
+        "cli_funcs": 10865,
+        "delta_funcs": -124,
+        "ls_code_bytes": 1430704,
+        "cli_code_bytes": 1442800
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient",
+        "ls_funcs": 1827,
+        "cli_funcs": 1928,
+        "delta_funcs": -101,
+        "ls_code_bytes": 791920,
+        "cli_code_bytes": 826000
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/trajectory/decorators/decorators",
+        "ls_funcs": 921,
+        "cli_funcs": 1012,
+        "delta_funcs": -91,
+        "ls_code_bytes": 85136,
+        "cli_code_bytes": 91120
+      },
+      {
+        "package": "google3/third_party/jetski/summarystore/summarystore",
+        "ls_funcs": 103,
+        "cli_funcs": 169,
+        "delta_funcs": -66,
+        "ls_code_bytes": 47216,
+        "cli_code_bytes": 97792
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/command/sandboxproxy/sandboxproxy",
+        "ls_funcs": 393,
+        "cli_funcs": 453,
+        "delta_funcs": -60,
+        "ls_code_bytes": 235840,
+        "cli_code_bytes": 278608
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/trajectory/trajectory",
+        "ls_funcs": 359,
+        "cli_funcs": 417,
+        "delta_funcs": -58,
+        "ls_code_bytes": 74912,
+        "cli_code_bytes": 77184
+      },
+      {
+        "package": "google3/third_party/jetski/cortex_pb/cortex_go_proto",
+        "ls_funcs": 6623,
+        "cli_funcs": 6673,
+        "delta_funcs": -50,
+        "ls_code_bytes": 555456,
+        "cli_code_bytes": 563216
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/cortex",
+        "ls_funcs": 936,
+        "cli_funcs": 985,
+        "delta_funcs": -49,
+        "ls_code_bytes": 449488,
+        "cli_code_bytes": 467504
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/utils/mcp/mcp",
+        "ls_funcs": 517,
+        "cli_funcs": 562,
+        "delta_funcs": -45,
+        "ls_code_bytes": 230608,
+        "cli_code_bytes": 265696
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/marketplace/marketplace",
+        "ls_funcs": 269,
+        "cli_funcs": 310,
+        "delta_funcs": -41,
+        "ls_code_bytes": 176496,
+        "cli_code_bytes": 204576
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/sidecars/sidecars",
+        "ls_funcs": 242,
+        "cli_funcs": 278,
+        "delta_funcs": -36,
+        "ls_code_bytes": 135504,
+        "cli_code_bytes": 154192
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/remote_plugin/remoteplugin",
+        "ls_funcs": 248,
+        "cli_funcs": 282,
+        "delta_funcs": -34,
+        "ls_code_bytes": 244032,
+        "cli_code_bytes": 267616
+      },
+      {
+        "package": "google3/third_party/jetski/radix/radix",
+        "ls_funcs": 261,
+        "cli_funcs": 294,
+        "delta_funcs": -33,
+        "ls_code_bytes": 47696,
+        "cli_code_bytes": 52704
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/utils/utils",
+        "ls_funcs": 606,
+        "cli_funcs": 637,
+        "delta_funcs": -31,
+        "ls_code_bytes": 335696,
+        "cli_code_bytes": 366976
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/ext/plugins/computer/computerpb/computer_payload_go_proto",
+        "ls_funcs": 507,
+        "cli_funcs": 535,
+        "delta_funcs": -28,
+        "ls_code_bytes": 40848,
+        "cli_code_bytes": 46272
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/customizations/builtin/search/hooks/hooks",
+        "ls_funcs": 3,
+        "cli_funcs": 26,
+        "delta_funcs": -23,
+        "ls_code_bytes": 1728,
+        "cli_code_bytes": 18688
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/backend/cloudproxy/cloudproxy",
+        "ls_funcs": 1067,
+        "cli_funcs": 1087,
+        "delta_funcs": -20,
+        "ls_code_bytes": 601088,
+        "cli_code_bytes": 612768
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/modelapiccpa/modelapiccpa",
+        "ls_funcs": 45,
+        "cli_funcs": 64,
+        "delta_funcs": -19,
+        "ls_code_bytes": 14544,
+        "cli_code_bytes": 17872
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/core/components/config/config",
+        "ls_funcs": 54,
+        "cli_funcs": 71,
+        "delta_funcs": -17,
+        "ls_code_bytes": 62384,
+        "cli_code_bytes": 80080
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/customizations/customizations",
+        "ls_funcs": 1091,
+        "cli_funcs": 1108,
+        "delta_funcs": -17,
+        "ls_code_bytes": 653328,
+        "cli_code_bytes": 665712
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/trajectory/dbtrajectory/dbtrajectory",
+        "ls_funcs": 293,
+        "cli_funcs": 310,
+        "delta_funcs": -17,
+        "ls_code_bytes": 101536,
+        "cli_code_bytes": 108656
+      },
+      {
+        "package": "google3/third_party/jetski/git_utils/git_utils",
+        "ls_funcs": 74,
+        "cli_funcs": 91,
+        "delta_funcs": -17,
+        "ls_code_bytes": 47408,
+        "cli_code_bytes": 54896
+      },
+      {
+        "package": "google3/third_party/jetski/go_utils/cache/cache",
+        "ls_funcs": 222,
+        "cli_funcs": 237,
+        "delta_funcs": -15,
+        "ls_code_bytes": 37712,
+        "cli_code_bytes": 41184
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/interceptor/mockdata/mockdata",
+        "ls_funcs": 915,
+        "cli_funcs": 930,
+        "delta_funcs": -15,
+        "ls_code_bytes": 675184,
+        "cli_code_bytes": 681952
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/portablesettings/portablesettings",
+        "ls_funcs": 71,
+        "cli_funcs": 86,
+        "delta_funcs": -15,
+        "ls_code_bytes": 50224,
+        "cli_code_bytes": 58096
+      },
+      {
+        "package": "google3/third_party/jetski/experiments/experiments",
+        "ls_funcs": 93,
+        "cli_funcs": 107,
+        "delta_funcs": -14,
+        "ls_code_bytes": 28864,
+        "cli_code_bytes": 31104
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/ext/plugins/computer/computer",
+        "ls_funcs": 1550,
+        "cli_funcs": 1562,
+        "delta_funcs": -12,
+        "ls_code_bytes": 1395488,
+        "cli_code_bytes": 1403440
+      },
+      {
+        "package": "google3/third_party/jetski/language_server_pb/language_server_go_grpc",
+        "ls_funcs": 2588,
+        "cli_funcs": 2600,
+        "delta_funcs": -12,
+        "ls_code_bytes": 950768,
+        "cli_code_bytes": 955152
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/builtinfixtures/builtinfixtures",
+        "ls_funcs": 64,
+        "cli_funcs": 75,
+        "delta_funcs": -11,
+        "ls_code_bytes": 39872,
+        "cli_code_bytes": 45728
+      },
+      {
+        "package": "google3/third_party/jetski/mediastore/mediastore",
+        "ls_funcs": 62,
+        "cli_funcs": 73,
+        "delta_funcs": -11,
+        "ls_code_bytes": 26976,
+        "cli_code_bytes": 35728
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/accumulator/accumulator",
+        "ls_funcs": 69,
+        "cli_funcs": 78,
+        "delta_funcs": -9,
+        "ls_code_bytes": 57408,
+        "cli_code_bytes": 63440
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/core/native_swarm/board/board",
+        "ls_funcs": 85,
+        "cli_funcs": 94,
+        "delta_funcs": -9,
+        "ls_code_bytes": 50464,
+        "cli_code_bytes": 51392
+      },
+      {
+        "package": "google3/third_party/jetski/admin_controls/admincontrols",
+        "ls_funcs": 196,
+        "cli_funcs": 204,
+        "delta_funcs": -8,
+        "ls_code_bytes": 102064,
+        "cli_code_bytes": 104992
+      },
+      {
+        "package": "google3/third_party/jetski/project_pb/netbox_config_go_proto",
+        "ls_funcs": 116,
+        "cli_funcs": 124,
+        "delta_funcs": -8,
+        "ls_code_bytes": 10912,
+        "cli_code_bytes": 11616
+      },
+      {
+        "package": "google3/third_party/jetski/cli/plugins/claude/claude",
+        "ls_funcs": 27,
+        "cli_funcs": 34,
+        "delta_funcs": -7,
+        "ls_code_bytes": 29440,
+        "cli_code_bytes": 33408
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/core/native_swarm/registry/registry",
+        "ls_funcs": 55,
+        "cli_funcs": 62,
+        "delta_funcs": -7,
+        "ls_code_bytes": 16048,
+        "cli_code_bytes": 19056
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/handlers/handlers",
+        "ls_funcs": 237,
+        "cli_funcs": 230,
+        "delta_funcs": 7,
+        "ls_code_bytes": 175920,
+        "cli_code_bytes": 170112
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/mixins/mixins",
+        "ls_funcs": 303,
+        "cli_funcs": 296,
+        "delta_funcs": 7,
+        "ls_code_bytes": 80112,
+        "cli_code_bytes": 86032
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/policyguardian/provenance/tkg/tkg",
+        "ls_funcs": 75,
+        "cli_funcs": 82,
+        "delta_funcs": -7,
+        "ls_code_bytes": 41536,
+        "cli_code_bytes": 41648
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/snapshot_recorder/gitclient/gitclient",
+        "ls_funcs": 75,
+        "cli_funcs": 82,
+        "delta_funcs": -7,
+        "ls_code_bytes": 29920,
+        "cli_code_bytes": 32784
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/remotecontrol/remotecontrol",
+        "ls_funcs": 589,
+        "cli_funcs": 596,
+        "delta_funcs": -7,
+        "ls_code_bytes": 309872,
+        "cli_code_bytes": 312064
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/utils/mcp/oauth/oauth",
+        "ls_funcs": 51,
+        "cli_funcs": 57,
+        "delta_funcs": -6,
+        "ls_code_bytes": 22128,
+        "cli_code_bytes": 25232
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/backend/local/local",
+        "ls_funcs": 271,
+        "cli_funcs": 277,
+        "delta_funcs": -6,
+        "ls_code_bytes": 144992,
+        "cli_code_bytes": 148400
+      },
+      {
+        "package": "google3/third_party/jetski/actuator_pb/actuator_go_proto_connect",
+        "ls_funcs": 6,
+        "cli_funcs": 11,
+        "delta_funcs": -5,
+        "ls_code_bytes": 2800,
+        "cli_code_bytes": 4992
+      },
+      {
+        "package": "google3/third_party/jetski/codeium_common_pb/codeium_common_go_proto",
+        "ls_funcs": 3695,
+        "cli_funcs": 3700,
+        "delta_funcs": -5,
+        "ls_code_bytes": 320336,
+        "cli_code_bytes": 323904
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/shared/shared",
+        "ls_funcs": 355,
+        "cli_funcs": 360,
+        "delta_funcs": -5,
+        "ls_code_bytes": 232208,
+        "cli_code_bytes": 231472
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/workspaces/workspaces",
+        "ls_funcs": 101,
+        "cli_funcs": 106,
+        "delta_funcs": -5,
+        "ls_code_bytes": 40432,
+        "cli_code_bytes": 42528
+      },
+      {
+        "package": "google3/third_party/jetski/fs/fs",
+        "ls_funcs": 6,
+        "cli_funcs": 11,
+        "delta_funcs": -5,
+        "ls_code_bytes": 1488,
+        "cli_code_bytes": 2768
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/telemetry/telemetry",
+        "ls_funcs": 128,
+        "cli_funcs": 133,
+        "delta_funcs": -5,
+        "ls_code_bytes": 39392,
+        "cli_code_bytes": 39952
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/voice/voice",
+        "ls_funcs": 286,
+        "cli_funcs": 291,
+        "delta_funcs": -5,
+        "ls_code_bytes": 179456,
+        "cli_code_bytes": 180352
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/chatconverters/chatconverters",
+        "ls_funcs": 197,
+        "cli_funcs": 201,
+        "delta_funcs": -4,
+        "ls_code_bytes": 89568,
+        "cli_code_bytes": 91936
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/core/tools/tools",
+        "ls_funcs": 129,
+        "cli_funcs": 133,
+        "delta_funcs": -4,
+        "ls_code_bytes": 71728,
+        "cli_code_bytes": 72976
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/policyguardian/guardian/guardian",
+        "ls_funcs": 107,
+        "cli_funcs": 111,
+        "delta_funcs": -4,
+        "ls_code_bytes": 15504,
+        "cli_code_bytes": 16416
+      },
+      {
+        "package": "google3/third_party/jetski/cortex/policyguardian/policyguardian_core/policyguardiancore",
+        "ls_funcs": 303,
+        "cli_funcs": 307,
+        "delta_funcs": -4,
+        "ls_code_bytes": 287952,
+        "cli_code_bytes": 288112
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/conversationsearch/conversationsearch",
+        "ls_funcs": 179,
+        "cli_funcs": 183,
+        "delta_funcs": -4,
+        "ls_code_bytes": 106080,
+        "cli_code_bytes": 108464
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/jetbox_state_store/jetbox_state_store",
+        "ls_funcs": 115,
+        "cli_funcs": 119,
+        "delta_funcs": -4,
+        "ls_code_bytes": 39136,
+        "cli_code_bytes": 40192
+      },
+      {
+        "package": "google3/third_party/jetski/language_server/jetbox_summaries_store/jetbox_summaries_store",
+        "ls_funcs": 140,
+        "cli_funcs": 144,
+        "delta_funcs": -4,
+        "ls_code_bytes": 89680,
+        "cli_code_bytes": 94432
+      }
+    ]
+  },
+  "proto_diff": {
+    "ls_protos": 646,
+    "cli_protos": 423,
+    "desktop_only_count": 225,
+    "cli_only_count": 2,
+    "common_count": 421,
+    "common_body_identical": 350,
+    "common_body_changed": 71,
+    "ls_services": 41,
+    "cli_services": 20,
+    "ls_rpcs": 1202,
+    "cli_rpcs": 741,
+    "ls_only_services": [
+      {
+        "full_name": "google.gca.aicode.v1main.JetskiRemoteAgentProxyService",
+        "proto": "google/gca/aicode/v1main/remote_agent_proxy.proto",
+        "method_count": 237
+      },
+      {
+        "full_name": "google.cloud.aiplatform.master.PredictionService",
+        "proto": "google/cloud/aiplatform/master/prediction_service.proto",
+        "method_count": 34
+      },
+      {
+        "full_name": "google.cloud.aiplatform.v1beta1.PredictionService",
+        "proto": "google/cloud/aiplatform/v1beta1/prediction_service.proto",
+        "method_count": 27
+      },
+      {
+        "full_name": "google.cloud.aiplatform.v1beta1.TaskService",
+        "proto": "google/cloud/aiplatform/v1beta1/task_service.proto",
+        "method_count": 24
+      },
+      {
+        "full_name": "google.internal.cloud.code.v1internal.CloudCode",
+        "proto": "google/internal/cloud/code/v1internal/cloudcode.proto",
+        "method_count": 23
+      },
+      {
+        "full_name": "google.ai.generativelanguage.v1main.GenerativeService",
+        "proto": "google/ai/generativelanguage/v1main/generative_service.proto",
+        "method_count": 22
+      },
+      {
+        "full_name": "google.internal.cloud.code.v1internal.JetskiService",
+        "proto": "google/internal/cloud/code/v1internal/jetski_service.proto",
+        "method_count": 21
+      },
+      {
+        "full_name": "devtools_jetski_boq_api_proto.ApiService",
+        "proto": "devtools/jetski/boq/api/proto/api.proto",
+        "method_count": 19
+      },
+      {
+        "full_name": "google.internal.cloud.code.v1internal.PredictionService",
+        "proto": "google/internal/cloud/code/v1internal/prediction_service.proto",
+        "method_count": 9
+      },
+      {
+        "full_name": "genai.InteractionService",
+        "proto": "learning/genai/api/interactions/proto/interaction_service.proto",
+        "method_count": 6
+      },
+      {
+        "full_name": "google.cloud.aiplatform.v1beta1.AgentService",
+        "proto": "google/cloud/aiplatform/v1beta1/agent_service.proto",
+        "method_count": 6
+      },
+      {
+        "full_name": "google.cloud.businessaicode.v1beta.ManagementService",
+        "proto": "google/cloud/businessaicode/v1beta/management_service.proto",
+        "method_count": 6
+      },
+      {
+        "full_name": "google.gca.aicode.v1main.ManagementService",
+        "proto": "google/gca/aicode/v1main/management_service.proto",
+        "method_count": 5
+      },
+      {
+        "full_name": "google.gca.aicode.v1main.PredictionService",
+        "proto": "google/gca/aicode/v1main/prediction_service.proto",
+        "method_count": 5
+      },
+      {
+        "full_name": "google.longrunning.Operations",
+        "proto": "google/longrunning/operations.proto",
+        "method_count": 5
+      },
+      {
+        "full_name": "jetski.product.v1.ConversationService",
+        "proto": "third_party/jetski/product_api_pb/v1/conversation_service.proto",
+        "method_count": 5
+      },
+      {
+        "full_name": "google.cloud.businessaicode.v1beta.PredictionService",
+        "proto": "google/cloud/businessaicode/v1beta/prediction_service.proto",
+        "method_count": 4
+      },
+      {
+        "full_name": "google.cloud.businessaicode.v1main.PredictionService",
+        "proto": "google/cloud/businessaicode/v1main/prediction_service.proto",
+        "method_count": 4
+      },
+      {
+        "full_name": "google.cloud.speech.v1p1beta1.Speech",
+        "proto": "google/cloud/speech/v1p1beta1/cloud_speech.proto",
+        "method_count": 3
+      },
+      {
+        "full_name": "exa.api_server_pb.EvalApiServerService",
+        "proto": "third_party/jetski/api_server_pb/api_server.proto",
+        "method_count": 1
+      },
+      {
+        "full_name": "exa.chat_client_server_pb.ChatClientServerService",
+        "proto": "third_party/jetski/chat_client_server_pb/chat_client_server.proto",
+        "method_count": 1
+      },
+      {
+        "full_name": "google.cloud.businessaicode.v1beta.TelemetryService",
+        "proto": "google/cloud/businessaicode/v1beta/telemetry_service.proto",
+        "method_count": 1
+      },
+      {
+        "full_name": "s2a.proto.S2AService",
+        "proto": "security/zatar/s2a/proto/s2a.proto",
+        "method_count": 1
+      },
+      {
+        "full_name": "s2a.proto.v2.S2AService",
+        "proto": "third_party/s2a_proto/s2a/proto/v2/s2a.proto",
+        "method_count": 1
+      }
+    ],
+    "cli_only_services": [
+      {
+        "full_name": "product.v1.ConversationService",
+        "method_count": 5
+      },
+      {
+        "full_name": "google3/third_party/jetski/api_server_pb.EvalApiServerService",
+        "method_count": 1
+      },
+      {
+        "full_name": "google3/third_party/jetski/chat_client_server_pb.ChatClientServerService",
+        "method_count": 1
+      }
+    ],
+    "common_services_changed": [
+      {
+        "full_name": "exa.language_server_pb.LanguageServerService",
+        "ls_methods": 435,
+        "cli_methods": 437,
+        "delta": -2,
+        "added_methods": [],
+        "removed_methods": [
+          "GetActivityStats",
+          "UpdateCustomMarketplace"
+        ]
+      }
+    ]
+  }
+}

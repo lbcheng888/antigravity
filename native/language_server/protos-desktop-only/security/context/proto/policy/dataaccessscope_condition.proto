@@ -1,0 +1,34 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x446ed38 (va 0x10446ed38, __TEXT.__rodata), descriptor length 1606 B, sha256 b67f2ae100dd683d
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package security.context;
+
+import "google/api/inclusion.proto";
+import "identity/accesscontrol/proto/data_access_scopes.proto";
+import "security/context/proto/policy/usage_restriction.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.security.context.credentialcondition";
+option java_outer_classname = "DataAccessScopeConditionProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n<package:google/corp/production/resources/frontend/graphql/v1\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n'package:google/internal/cloud/clientapi\n:package:java/com/google/prod/resources/frontend/boq/server\n?package:java/com/google/developers/console/testing/fakebackends";
+
+message DataAccessScopeCondition {
+  repeated identity_accesscontrol.DataAccessScope accepted_authorized_scopes = 1;
+  LegacyAllowMissingVerdictCondition legacy_allow_missing_verdict = 2 [(unresolved_option_401461094) = "\010\000\010\002\010\004\010\007\010\005\010\006\022$Not implemented yet; see b/458024546"];
+
+  message LegacyAllowMissingVerdictCondition {
+    OriginalRequesters original_requesters = 2;
+    bool loas_and_uptick = 3;
+    bool all_impersonation = 4;
+    bool all_non_oauth = 5;
+
+    message OriginalRequesters {
+      repeated string prod_users = 1 [(unresolved_option_40075780) = 1106, (unresolved_option_40270992) = "\020\001"];
+      repeated string prod_groups = 2;
+    }
+  }
+}

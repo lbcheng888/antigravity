@@ -1,0 +1,30 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4441806 (va 0x104441806, __TEXT.__rodata), descriptor length 1065 B, sha256 4e220ecec388b3ec
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Cloud {
+  option (unresolved_option_306457841) = "Annotations associated with Cloud production objects.";
+
+  message Data {
+    repeated Commitment commitments = 1;
+
+    enum Commitment {
+      COMMITMENT_UNSPECIFIED = 0;
+      SECRET = 1 [(unresolved_option_204438976) = "secret", (unresolved_option_204438977) = "A Secret is defined as a piece of data, where one may overcome a protection layer controlled by the Secret, simply by gaining read access to the Secret itself."];
+    }
+  }
+
+  message Process {
+    optional bool is_gcp_infra = 1 [(unresolved_option_233938569) = "Is GCP Infrastructure", (unresolved_option_233938575) = "This flag is configured automatically for applicable requests flowing through GCP infrastructure. Data is processed through Cloud infrastructure that exclusively acts on user instruction. This infrastructure only serves Business Users."];
+  }
+}

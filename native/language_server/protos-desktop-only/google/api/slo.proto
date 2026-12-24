@@ -1,0 +1,134 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44fccb6 (va 0x1044fccb6, __TEXT.__rodata), descriptor length 3751 B, sha256 091e925785fd0f9e
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "google/type/calendar_period.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "SloProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto\n\031package:google/monitoring";
+
+message Slo {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  oneof period_type {
+    protobuf.Duration rolling_period = 1;
+    type.CalendarPeriod calendar_period = 2;
+  }
+  repeated SloObjective objectives = 3;
+  repeated SloRule rules = 4;
+  SloRepoMetadata metadata = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool report_resource_location = 6;
+}
+
+message SloBadMinute {
+  string minimum_bad_to_total_ratio = 1;
+}
+
+message SloObjective {
+  string name = 1;
+  oneof sli {
+    AvailabilityCriteria availability = 2;
+    LatencyCriteria latency = 3;
+    OperationAvailabilityCriteria operation_availability = 5;
+    OperationLatencyCriteria operation_latency = 6;
+  }
+  double goal = 4;
+  string locations = 7;
+  SloObjectiveMetadata slo_objective_metadata = 8;
+  oneof model {
+    SloBadMinute bad_minute = 9;
+  }
+  string display_name = 10;
+
+  enum LatencyExperience {
+    LATENCY_EXPERIENCE_UNSPECIFIED = 0;
+    DELIGHTING = 1;
+    SATISFYING = 2;
+    ANNOYING = 3;
+  }
+
+  message AvailabilityCriteria {
+  }
+
+  message LatencyCriteria {
+    protobuf.Duration threshold = 3;
+    LatencyExperience latency_experience = 4;
+  }
+
+  message OperationAvailabilityCriteria {
+  }
+
+  message OperationLatencyCriteria {
+    protobuf.Duration threshold = 1;
+    LatencyExperience latency_experience = 2;
+  }
+
+  message SloObjectiveMetadata {
+    LifecycleStage lifecycle_stage = 1;
+    repeated CustomMetadataPair custom_metadata_pairs = 2;
+
+    enum LifecycleStage {
+      LIFECYCLE_STAGE_UNSPECIFIED = 0;
+      EXPERIMENTAL = 1;
+      CURRENT = 2;
+      TARGET = 3;
+      RETIRED = 4;
+    }
+  }
+}
+
+message SloRule {
+  string selector = 1;
+  repeated string objectives = 2;
+  string name = 3;
+  SloRuleMetadata slo_rule_metadata = 4;
+
+  message SloRuleMetadata {
+    repeated CustomMetadataPair custom_metadata_pairs = 1;
+    repeated SloObjectiveMetadataOverride slo_objective_metadata_overrides = 2;
+
+    message SloObjectiveMetadataOverride {
+      string objective = 1;
+      SloObjective.SloObjectiveMetadata slo_objective_metadata = 2;
+    }
+  }
+}
+
+message SloRepoMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  reserved 10;
+  repeated string teams = 1;
+  repeated string emails = 2;
+  string learnmore_url = 3;
+  protobuf.Timestamp approve_time = 4;
+  repeated string approvers = 5;
+  string taxonomy_id = 6 [deprecated = true];
+  bool enable_per_consumer_sli = 7;
+  bool enable_slomatic = 8;
+  string owning_group = 9;
+  SloAccessControl slo_access_control = 11;
+}
+
+message SloAccessControl {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  repeated string reader_groups = 1 [(unresolved_option_40075780) = 999];
+  repeated string annotations_writer_groups = 2 [(unresolved_option_40075780) = 999];
+}
+
+message CustomMetadataPair {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string key = 1 [(unresolved_option_40075780) = 999];
+  repeated string value = 2 [(unresolved_option_40075780) = 9904];
+}

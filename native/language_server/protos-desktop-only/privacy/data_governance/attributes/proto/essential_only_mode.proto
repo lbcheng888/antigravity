@@ -1,0 +1,39 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44dbfb6 (va 0x1044dbfb6, __TEXT.__rodata), descriptor length 3148 B, sha256 8f192819fcf052fe
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message EssentialOnlyMode {
+
+  enum UsagePurpose {
+    USAGE_PURPOSE_UNSPECIFIED = 0;
+    USAGE_PURPOSE_PRODUCT_SERVICE_IMPROVEMENT = 1 [(unresolved_option_204438976) = "USAGE_PURPOSE_PRODUCT_SERVICE_IMPROVEMENT", (unresolved_option_204438977) = "Data used to maintain and/or analyze products and services for improvement purposes."];
+    USAGE_PURPOSE_PROVISION_OF_SERVICE = 2 [(unresolved_option_204438976) = "USAGE_PURPOSE_PROVISION_OF_SERVICE", (unresolved_option_204438977) = "Data used for normal provision of service, which generally refers to anything done with user consent that is visible to or impacts the user. This should not be used for personalization."];
+    USAGE_PURPOSE_PREVENT_FRAUD_AND_ABUSE = 3 [(unresolved_option_204438976) = "USAGE_PURPOSE_PREVENT_FRAUD_AND_ABUSE", (unresolved_option_204438977) = "Data used to prevent issues with fraudulent / abusive behavior."];
+    USAGE_PURPOSE_ADDRESS_SECURITY_ISSUES = 4 [(unresolved_option_204438976) = "USAGE_PURPOSE_ADDRESS_SECURITY_ISSUES", (unresolved_option_204438977) = "Data used for combating security issues."];
+    USAGE_PURPOSE_PROTECT_AGAINST_HARM = 5 [(unresolved_option_204438976) = "USAGE_PURPOSE_PROTECT_AGAINST_HARM", (unresolved_option_204438977) = "Data used for protecting users against harmful actors."];
+    USAGE_PURPOSE_LEGAL_AND_ETHICAL_OBLIGATION = 6 [(unresolved_option_204438976) = "USAGE_PURPOSE_LEGAL_AND_ETHICAL_OBLIGATION", (unresolved_option_204438977) = "Data needing to be stored for legal or ethical related obligations."];
+    USAGE_PURPOSE_PERSONALIZE_RECOMMENDATIONS_OR_CONTENT = 7 [(unresolved_option_204438976) = "USAGE_PURPOSE_PERSONALIZE_RECOMMENDATIONS_OR_CONTENT", (unresolved_option_204438977) = "Data used for personalization purposes such as recommendations or richer content features."];
+    USAGE_PURPOSE_PERSONALIZE_DIRECT_MARKETING = 8 [(unresolved_option_204438976) = "USAGE_PURPOSE_PERSONALIZE_DIRECT_MARKETING", (unresolved_option_204438977) = "Data used for direct marketing-related personalization purposes."];
+    USAGE_PURPOSE_ADVERTISING = 9 [(unresolved_option_204438976) = "USAGE_PURPOSE_ADVERTISING", (unresolved_option_204438977) = "Data used for advertising purposes."];
+  }
+
+  message Data {
+    repeated UsagePurpose usage_purposes = 1 [(unresolved_option_233938569) = "UsagePurposes", (unresolved_option_233938575) = "Describes the intended usages of the annotated dataset.", (unresolved_option_321231810) = "go/dg-classification:custom-essential-only-mode#usagepurpose"];
+    classification.Category.HasCategory logged_out_user_id = 2 [deprecated = true, (unresolved_option_233938569) = "Logged-out User Id", (unresolved_option_233938575) = "Data that contains logged-out user id data.", (unresolved_option_321231810) = "go/dg-classification:custom-essential-only-mode#logged-out-user-id"];
+    classification.Category.HasCategory eea_uk_ch_logged_out_user_id = 3 [(unresolved_option_233938569) = "Logged-out User Id from any of the EEA, UK and CH regions", (unresolved_option_233938575) = "Data that contains logged-out user id data from any of the EEA, UK and CH regions.", (unresolved_option_321231810) = "go/dg-classification:custom-essential-only-mode#eea-uk-ch-logged-out-user-id"];
+  }
+
+  message Process {
+    repeated UsagePurpose usage_purposes = 1 [(unresolved_option_233938569) = "UsagePurposes", (unresolved_option_233938575) = "Describes the intended usages of the annotated dataset to a process", (unresolved_option_321231810) = "go/dg-classification:custom-essential-only-mode#usagepurpose"];
+  }
+}

@@ -1,0 +1,27 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43f8659 (va 0x1043f8659, __TEXT.__rodata), descriptor length 435 B, sha256 74f15fca6691cc46
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "OperationProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/operation;operation";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+option (unresolved_option_46) = "OPAQUE_V0";
+
+message Operations {
+  repeated OperationRule rules = 1;
+}
+
+message OperationRule {
+  string selector = 1;
+  string lro_response_type = 2;
+  string lro_metadata_type = 3;
+}

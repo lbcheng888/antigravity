@@ -1,0 +1,51 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44809be (va 0x1044809be, __TEXT.__rodata), descriptor length 1891 B, sha256 c5068071cf7858e1
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/resource.proto";
+import "google/api/visibility.proto";
+import "learning/deepmind/evergreen/model_access/proto/system_info.proto";
+import "net/proto2/contrib/validator/annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "ModelProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+option (unresolved_option_5) = 2;
+
+enum ModelStage {
+  MODEL_STAGE_UNSPECIFIED = 0;
+  UNSTABLE_EXPERIMENTAL = 1 [deprecated = true];
+  EXPERIMENTAL = 2;
+  PREVIEW = 3;
+  STABLE = 4;
+  LEGACY = 5;
+  DEPRECATED = 6 [deprecated = true];
+  RETIRED = 7;
+}
+
+message Model {
+  option (unresolved_option_1053) = "\n'generativelanguage.googleapis.com/Model\022\016models/{model}";
+  string name = 1 [(unresolved_option_1052) = "\002"];
+  string base_model_id = 2 [(unresolved_option_1052) = "\002"];
+  string version = 3 [(unresolved_option_1052) = "\002"];
+  string display_name = 4;
+  string description = 5 [(unresolved_option_127878962) = "\022\016len($) <= 1000"];
+  int32 input_token_limit = 6;
+  int32 output_token_limit = 7;
+  repeated string supported_generation_methods = 8;
+  optional ModelStage model_stage = 12 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional float temperature = 9;
+  optional float max_temperature = 13;
+  optional float top_p = 10;
+  optional int32 top_k = 11;
+  optional deepmind.evergreen.v1.SystemInfo system_info = 14 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool thinking = 15;
+  bool frontier_model = 16 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}

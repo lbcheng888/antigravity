@@ -23,8 +23,17 @@
 │   └── v2.43.1-and-v1.6.4-diff-report.md # 桌面 2.43.1 与 agy 1.6.4 总差分报告（含 CraftAnything 0.8.0 缺口）
 ├── scripts/
 │   ├── unpack-asar.js        # 纯 Node ASAR 解包与 SHA-256 差分脚本
+│   ├── extract-web-bundle.js # 纯 Node language_server 内嵌 agy_hub_web_bundle ZIP 提取与 CRC-32 校验脚本
 │   ├── check-project.js      # 离线完整性、语法、模块覆盖与导出一致性校验脚本
 │   └── native-go-inspect/    # 纯 Go stdlib gopclntab 辅助检查工具
+├── native/                   # 6 个 Desktop 2.43.1 原生二进制重建、协议与内嵌 Web UI 资源
+│   ├── hub_window_space/     # C/N-API + SkyLight（15 函数、6 导出，`clang` 实编 & Node 加载通过）
+│   ├── cable_ble_scanner/    # Swift + CoreBluetooth（`FFF9/FDE2/FDDE`，`swiftc -O` 通过）
+│   ├── agy-desktop-script/   # 原文 `bootstrap.js` (93,780 B) + Swift Seatbelt `Runner`（`selftest` 通过）
+│   ├── agy-desktop-rtc/      # Go + 真实 `pion/webrtc/v4 v4.1.2`（`AGYF` 帧 + 信令，`go test` 6/6 通过）
+│   ├── agy-desktop-helper/   # 原文 `EnergyGlow.metal` (8,811 B) + 9 模块 Swift 架构 (234/234 类型) + 符号目录
+│   └── language_server/      # 225 个 Desktop-only `.proto`、366 KB 一方 Web 资源、差分元数据与架构报告
+├── web-bundle-2.43.1/        # gitignored：由 `scripts/extract-web-bundle.js` 解包的 570 个 Web 文件 (51.1 MB)
 ├── cli/                      # agy 1.6.4 离线逆向工程（纯 Go agy-analyzer、423 Protos、456 Go 类型包、go-sdk）
 ├── src/                      # 还原后的 TypeScript 源码（212 个模块 + types/vitest.d.ts）
 │   ├── main.ts               # Electron 主进程入口
@@ -87,6 +96,26 @@ npm run check
    - [`src/wsl.ts`](src/wsl.ts) 与 [`src/provisionSplash.ts`](src/provisionSplash.ts) 负责 Windows WSL 环境下的服务端部署与引导。
 
 详细模块列表见 [`docs/modules.md`](docs/modules.md)（其所列模块路径均同时对应 `src/` 下的同名 `.ts` 文件与 `dist/` 下的同名 `.js` 文件）；关于账号 OAuth 授权、进程间鉴权与网络请求代理的详细分析见 [`docs/auth-and-requests.md`](docs/auth-and-requests.md)。
+
+---
+
+## 原生二进制重建与 `language_server` 内嵌 Web UI
+
+| 组件 | 语言 / 技术栈 | 产物体积 | 重建目录 | 验证状态 |
+| --- | --- | ---: | --- | --- |
+| `hub_window_space.node` | C / N-API + SkyLight | `71,392 B` | [`native/hub_window_space/`](native/hub_window_space/) | `clang` 编译 & Node v24 加载通过 |
+| `cable_ble_scanner` | Swift + CoreBluetooth | `114,624 B` | [`native/cable_ble_scanner/`](native/cable_ble_scanner/) | `swiftc -O` 编译通过 |
+| `agy-desktop-script` | Swift + JSC + Seatbelt | `212,944 B` | [`native/agy-desktop-script/`](native/agy-desktop-script/) | 原文 `bootstrap.js` + `swiftc -O` + `selftest` 通过 |
+| `agy-desktop-rtc` | Go + Pion WebRTC v4 | `14.96 MB` | [`native/agy-desktop-rtc/`](native/agy-desktop-rtc/) | `go build/vet` & `go test` 6/6 通过 |
+| `agy-desktop-helper` | Swift + SCK + VT + Metal | `11.86 MB` | [`native/agy-desktop-helper/`](native/agy-desktop-helper/) | 原文 `EnergyGlow.metal` + `swiftc -parse` 0 错误 (`234/234` 类型) |
+| `language_server` | Go + `agy_hub_web_bundle` | `232.56 MB` | [`native/language_server/`](native/language_server/) | `225` Desktop-only `.proto` + `570/570` ZIP CRC 校验通过 |
+
+Wave 10 Pure-Cheng CraftAnything 验证回执见 [`metadata/craft-anything/wave10-verified-2.43.1.json`](metadata/craft-anything/wave10-verified-2.43.1.json)；内嵌 Web UI 架构报告见 [`native/language_server/docs/web-ui-architecture-2.43.1.md`](native/language_server/docs/web-ui-architecture-2.43.1.md)。
+
+```bash
+# 重新提取 language_server 内嵌的 agy_hub_web_bundle 到 web-bundle-2.43.1/ (gitignored)
+node scripts/extract-web-bundle.js
+```
 
 ---
 

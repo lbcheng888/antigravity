@@ -1,0 +1,98 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44cdd78 (va 0x1044cdd78, __TEXT.__rodata), descriptor length 2956 B, sha256 83fe0fe6c22ae770
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package jetski_memory;
+
+import "google/protobuf/duration.proto";
+import "learning/gemini/agents/projects/memory/fuse/proto/config.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.jetski.memory";
+option java_outer_classname = "MemoryConfigProto";
+option features.field_presence = IMPLICIT;
+
+enum ReleaseTrack {
+  RELEASE_TRACK_UNSPECIFIED = 0;
+  RELEASE_TRACK_STABLE = 1;
+  RELEASE_TRACK_TESTING = 2;
+  RELEASE_TRACK_UNSTABLE = 3;
+  RELEASE_TRACK_OTTO = 4;
+  RELEASE_TRACK_STABLE_CANARY = 5;
+  RELEASE_TRACK_OTTO_CANARY = 6;
+}
+
+message GroupSet {
+  repeated string groups = 1;
+  bool all = 2;
+}
+
+message DreamingConfig {
+  reserved 2 to 4;
+  bool disable = 1;
+  GroupSet write = 5;
+  GroupSet read = 6;
+  string profile = 7 [deprecated = true];
+  google.protobuf.Duration lookback = 8;
+  string instructions = 9 [deprecated = true];
+  bool archive_conversations = 10 [deprecated = true];
+  string schedule = 11;
+  bool keep_conversations = 12;
+}
+
+export message DocumentarianConfig {
+  WatchConfig watch = 1;
+  CascadeConfig cascade = 2;
+  int32 min_steps = 3 [default = 2, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+  int32 prior_context_max_chars = 4 [default = 400, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+  DreamLockConfig dream_lock = 5;
+  RetryConfig failure_retry = 6;
+  int32 log_vlevel = 7 [(unresolved_option_40075780) = 12028];
+
+  message WatchConfig {
+    double idle_debounce_seconds = 1 [default = 30, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+    double poll_fallback_seconds = 2 [default = 60, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+    double disabled_sleep_seconds = 3 [default = 60, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+    double lock_contention_retry_seconds = 4 [default = 5, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+    double connect_initial_backoff_seconds = 5 [default = 1, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+    double connect_max_backoff_seconds = 6 [default = 30, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+  }
+
+  message CascadeConfig {
+    reserved 1 to 3;
+    reserved rotation_turn_limit, max_context_tokens, idle_ttl_seconds;
+    bool hide_from_conversation_list = 4 [default = true, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+  }
+
+  message DreamLockConfig {
+    double poll_seconds = 1 [default = 2, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+    double timeout_seconds = 2 [default = 120, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+  }
+
+  message RetryConfig {
+    double initial_backoff_seconds = 1 [default = 60, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+    double max_backoff_seconds = 2 [default = 3600, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+    int32 max_attempts = 3 [default = 3, features.field_presence = EXPLICIT, (unresolved_option_40075780) = 12028];
+  }
+}
+
+message AmbientInjectionConfig {
+  reserved 2;
+  reserved bin;
+  bool disable = 1;
+  string retrieval_query = 3;
+}
+
+export message MemoryConfig {
+  reserved 2;
+  reserved reflection;
+  AmbientInjectionConfig ambient_memory = 1;
+  DreamingConfig dreaming = 4;
+  FuseConfig fuse = 3;
+  bool disable_skills = 5;
+  string profile = 6;
+  ReleaseTrack release_track = 7;
+  repeated string force_experiments = 8;
+}

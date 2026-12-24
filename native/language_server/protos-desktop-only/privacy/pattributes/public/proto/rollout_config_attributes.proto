@@ -1,0 +1,25 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44219ec (va 0x1044219ec, __TEXT.__rodata), descriptor length 772 B, sha256 ba94f7285594b783
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package pgraph.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/rollouts/proto/rollout_config.proto";
+
+option java_package = "com.google.privacy.pgraph.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message ScopedRolloutConfig {
+  ptoken.policy_rollouts.PerPolicyRolloutConfig per_policy_rollout_configs = 1;
+  bool allow_enforcement_mode_downgrade = 2;
+}
+
+message EntityRolloutConfig {
+  reserved 2, 4, 5, 6;
+  repeated ptoken.policy_rollouts.PerPolicyRolloutConfig per_policy_rollout_configs = 1;
+  ptoken.policy_rollouts.AttributesDarkLaunchConfig attributes_dark_launch_config = 3;
+}

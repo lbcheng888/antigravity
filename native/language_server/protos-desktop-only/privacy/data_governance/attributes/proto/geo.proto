@@ -1,0 +1,24 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4416925 (va 0x104416925, __TEXT.__rodata), descriptor length 682 B, sha256 2d5bfc9742bd0aaa
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Geo {
+
+  message Data {
+    DataCategory data_category = 1;
+
+    message DataCategory {
+      classification.Category.HasCategory user_query = 1 [(unresolved_option_233938569) = "UserQuery", (unresolved_option_233938575) = "Query that is issued by end users or customers against Geo APIs.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-geo-custom-extension#DataCategory.user_query"];
+    }
+  }
+}

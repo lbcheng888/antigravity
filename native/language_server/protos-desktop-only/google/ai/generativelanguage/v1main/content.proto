@@ -1,0 +1,1100 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x489895a (va 0x10489895a, __TEXT.__rodata), descriptor length 55089 B, sha256 1649ec0fd12bcad3
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import public "google/ai/generativelanguage/v1main/execution_mode.proto";
+import public "google/ai/generativelanguage/v1main/resolution.proto";
+import public "google/ai/generativelanguage/v1main/tool_type.proto";
+import "frameworks/debug/sherlog/proto/annotations.proto";
+import "google/ai/generativelanguage/v1main/captions.proto";
+import "google/ai/generativelanguage/v1main/file_options.proto";
+import "google/ai/generativelanguage/v1main/grounding.proto";
+import "google/ai/generativelanguage/v1main/tool_annotations.proto";
+import "google/ai/generativelanguage/v1main/verbalization_options.proto";
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/type/interval.proto";
+import "google/type/latlng.proto";
+import "net/proto2/contrib/validator/annotations.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "ContentProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAIGL";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n7package:google/internal/android/pixel/testing/aibridger\n package:google/internal/car/trip\n/package:google/internal/cloud/titanexampletools\n)package:google/internal/corelabs/delaware\n'package:google/internal/education/bloom\n/package:google/internal/intelligence/dbw/server\n(package:google/internal/labs/astrohelper\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n,package:google/research/researchpartnerships\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server";
+option (unresolved_option_5) = 2;
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+enum Type {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  TYPE_UNSPECIFIED = 0;
+  STRING = 1;
+  NUMBER = 2;
+  INTEGER = 3;
+  BOOLEAN = 4;
+  ARRAY = 5;
+  OBJECT = 6;
+  NULL = 7;
+}
+
+enum Modality {
+  MODALITY_UNSPECIFIED = 0;
+  TEXT = 1;
+  IMAGE = 2;
+  VIDEO = 3;
+  AUDIO = 4;
+  DOCUMENT = 5;
+}
+
+enum BilledTool {
+  BILLED_TOOL_UNSPECIFIED = 0;
+  GOOGLE_SEARCH_RETRIEVAL = 1;
+  BROWSING = 2;
+  GOOGLE_IMAGE_SEARCH_RETRIEVAL = 3;
+}
+
+message Content {
+  option (unresolved_option_143069646) = "\022\021v1beta,v1alpha,v1";
+  repeated Part parts = 1;
+  string role = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  bool signature_validation_boundary = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+}
+
+message Notification {
+  Type type = 1 [(unresolved_option_127878962) = "\022)$ > TYPE_UNSPECIFIED and $ <= MUTED_AUDIO"];
+
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    UPCOMING_IMAGE = 1;
+    MUTED_AUDIO = 2;
+  }
+}
+
+message AudioTranscription {
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string text = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  string speaker_label = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  repeated WordInfo words = 3 [(unresolved_option_1052) = "\001"];
+  string language_name = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2902, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+  string language_code = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2902];
+
+  message WordInfo {
+    string word = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+    protobuf.Duration start_offset = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    protobuf.Duration end_offset = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    optional SpeechIntensity speech_intensity = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2902, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+
+    enum SpeechIntensity {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_143069646) = "\022\006v1main";
+      SPEECH_INTENSITY_UNSPECIFIED = 0;
+      LOW = 1;
+      MEDIUM = 2;
+      HIGH = 3;
+    }
+  }
+}
+
+message AttributionReference {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  reserved 2;
+  repeated AttributionScore attribution_scores = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+  int32 output_token_offset_bytes = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+  int32 output_token_length_bytes = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+  string field_path = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  int32 token_index = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12017, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  message AttributionScore {
+    reserved 2;
+    float attribution_score = 1 [(unresolved_option_40075780) = 999];
+    oneof part_reference {
+      InputPartReference input_part_reference = 3 [(unresolved_option_40075780) = 999];
+      OutputPartReference output_part_reference = 4 [(unresolved_option_40075780) = 999];
+      UnknownPartReference unknown_input_part_reference = 5 [(unresolved_option_40075780) = 999];
+    }
+  }
+
+  message InputPartReference {
+    string id = 1 [(unresolved_option_40075780) = 1900];
+    int32 text_offset_bytes = 2 [(unresolved_option_40075780) = 999];
+    int32 text_length_bytes = 3 [(unresolved_option_40075780) = 999];
+    int32 token_index = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string field_path = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+
+  message OutputPartReference {
+    string id = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    int32 text_offset_bytes = 1 [(unresolved_option_40075780) = 999];
+    int32 text_length_bytes = 2 [(unresolved_option_40075780) = 999];
+    int32 token_index = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+
+  message UnknownPartReference {
+    int32 token_index = 1 [(unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    Reason reason = 2 [(unresolved_option_40075780) = 999];
+
+    enum Reason {
+      REASON_UNSPECIFIED = 0;
+      UNRESOLVABLE = 1;
+      CHUNK_NOT_FOUND = 2;
+      PART_SOURCE_MISSING = 3;
+      PART_ID_MISSING = 4;
+    }
+  }
+}
+
+message FieldPath {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  repeated Step steps = 1 [(unresolved_option_1052) = "\001"];
+
+  message Step {
+    oneof kind {
+      string field_name = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+      int32 index = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    }
+  }
+}
+
+message RecitationMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  FieldPath field_path = 1 [(unresolved_option_1052) = "\001"];
+  string recitation_dataset_id = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message TextCompression {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  FieldPath field_path = 1 [(unresolved_option_1052) = "\001"];
+  Scheme scheme = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+
+  enum Scheme {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    SCHEME_UNSPECIFIED = 0;
+    NONE = 1;
+    SPECTER_X2 = 2;
+    SPECTER_X4 = 3;
+  }
+}
+
+message Part {
+  option (unresolved_option_143069646) = "\022\021v1beta,v1alpha,v1";
+  reserved 12, 16, 22, 31;
+  reserved "kv_block_info", "kv_group";
+  oneof data {
+    option (unresolved_option_127878962) = "\nLempty($thought_signature) and not $thought and not has($audio_transcription)";
+    string text = 2 [(unresolved_option_40075780) = 1900];
+    Blob inline_data = 3;
+    FunctionCall function_call = 4 [(unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    FunctionResponse function_response = 5 [(unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    FileData file_data = 6 [(unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    protobuf.Struct structured_data = 7 [deprecated = true, (unresolved_option_72295727) = "\022\rBARD_EXTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+    ExecutableCode executable_code = 9 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    CodeExecutionResult code_execution_result = 10 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    PreprocessedInputs preprocess_inputs = 15 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\007v1alpha"];
+    Pivot pivot = 17 [(unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\007v1alpha"];
+    Notification notification = 18 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+    CacheBlockRef cache_block_ref = 50 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+    GroundingSupport grounding_support = 24 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+    FunctionDeclaration function_declaration = 25 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+    ToolCall tool_call = 26 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    ToolResponse tool_response = 27 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    DecodedVideo decoded_video = 34 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1alpha,v1beta"];
+    CompactionData compaction_data = 37 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+    FunctionRemoval function_removal = 48 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,MCDI_EAP", (unresolved_option_143069646) = "\022\006v1main"];
+  }
+  bool thought = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  bool raw_thought = 19 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\007v1alpha"];
+  bytes thought_signature = 13 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  protobuf.Struct part_metadata = 8 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  string recitation_dataset_id = 39 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+  AssetMetadata asset_metadata = 35 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  oneof metadata {
+    VideoMetadata video_metadata = 14 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022\231\002not has($inline_data.file_options.processing_options) and not has($inline_data.file_options.verbalization_options) and not has($file_data.file_options.processing_options) and not has($file_data.file_options.verbalization_options) ?: Cannot set both video_metadata and file_options."];
+    DocumentMetadata document_metadata = 45 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022\234\002not has($inline_data.file_options.processing_options) and not has($inline_data.file_options.verbalization_options) and not has($file_data.file_options.processing_options) and not has($file_data.file_options.verbalization_options) ?: Cannot set both document_metadata and file_options.", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    SpreadsheetMetadata spreadsheet_metadata = 46 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022\237\002not has($inline_data.file_options.processing_options) and not has($inline_data.file_options.verbalization_options) and not has($file_data.file_options.processing_options) and not has($file_data.file_options.verbalization_options) ?: Cannot set both spreadsheet_metadata and file_options.", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    AudioMetadata audio_metadata = 47 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022\231\002not has($inline_data.file_options.processing_options) and not has($inline_data.file_options.verbalization_options) and not has($file_data.file_options.processing_options) and not has($file_data.file_options.verbalization_options) ?: Cannot set both audio_metadata and file_options.", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  }
+  MediaResolution media_resolution = 20 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  MediaProcessing media_processing = 40 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  optional string id = 21 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1main,v1alpha"];
+  AudioTranscription audio_transcription = 23 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  Captions captions = 38 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\007v1alpha"];
+  optional bool enable_attribution_scoring = 28 [(unresolved_option_1052) = "\004", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+  repeated AttributionReference attribution_references = 29 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\007v1alpha"];
+  protobuf.Duration playback_offset = 30 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\007v1alpha"];
+  repeated string prompt_metadata_categories = 32 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+  repeated GroundingChunk source_annotations = 33 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+  bytes ptoken = 36 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  MediaGenerationCacheContext media_generation_cache_context = 41 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  SpeechMetadata speech_metadata = 42 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  CacheControl cache_control = 43 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\037GOOGLE_INTERNAL,BLOCK_CACHE_EAP", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  repeated RecitationMetadata recitation_metadata = 44 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+  ImageMetadata image_metadata = 49 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  repeated TextCompression text_compressions = 52 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+  enum MediaProcessing {
+    option (unresolved_option_72295727) = "";
+    MEDIA_PROCESSING_UNSPECIFIED = 0;
+    STATIC = 1;
+    AGENTIC = 2;
+    AUTO = 3;
+  }
+}
+
+message RequestCacheControl {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  optional Mode mode = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 12027];
+  optional string ttl = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional bool disable_cache = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+
+  enum Mode {
+    option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+    MODE_UNSPECIFIED = 0;
+    AUTO = 1 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    EXPLICIT = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    OFF = 3;
+  }
+}
+
+message CacheControl {
+  option (unresolved_option_72295727) = "\022\037GOOGLE_INTERNAL,BLOCK_CACHE_EAP";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  Mode mode = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\037GOOGLE_INTERNAL,BLOCK_CACHE_EAP", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  bool checkpoint = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  CacheBlock cache_block = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  optional string ttl = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+
+  enum Mode {
+    option (unresolved_option_72295727) = "\022\037GOOGLE_INTERNAL,BLOCK_CACHE_EAP";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    MODE_UNSPECIFIED = 0;
+    BLOCK = 4;
+  }
+}
+
+message CompactionData {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\006v1main";
+  bytes signature = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+}
+
+message AssetMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  bool consented = 1 [(unresolved_option_1052) = "\002", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string label = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022\303\002empty($) or matches($, `^(reference_image|reference_audio|reference_video|edit_video|previous_video|first_frame|last_frame|frozen_audio|gev_envelope)$`)?: [FIELD_INVALID] label must be one of: reference_image, reference_audio, reference_video, edit_video, previous_video, first_frame, last_frame, frozen_audio, gev_envelope"];
+  string group = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022Lmatches($, `^[^ ]*$`) ?: [FIELD_INVALID] group must not contain empty spaces"];
+}
+
+message MediaGenerationCacheContext {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string cache_key = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+}
+
+message SpeechMetadata {
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string speaker = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  string style = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  Blob prosody_reference_audio = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional float speed = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022A$ >= 0.25 and $ <= 4.0 ?: speed must be in the range [0.25, 4.0]."];
+  repeated PronunciationReference pronunciation_references = 5 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  message PronunciationReference {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    string text = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+    Blob audio = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  }
+}
+
+message ImageMetadata {
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  ReferenceType reference_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+  enum ReferenceType {
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    REFERENCE_TYPE_UNSPECIFIED = 0;
+    BASE_IMAGE = 1;
+    MASK = 2;
+  }
+}
+
+message FunctionResponsePart {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  reserved 3, 6;
+  reserved "kv_block_info";
+  oneof data {
+    FunctionResponseBlob inline_data = 1;
+    FunctionResponseFileData file_data = 2 [(unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    FunctionResponsePreprocessedInputs function_response_preprocessed_inputs = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\007v1alpha"];
+    FunctionResponseCacheBlockRef cache_block_ref = 12 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  }
+  Part.MediaProcessing media_processing = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  MediaResolution media_resolution = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  oneof metadata {
+    VideoMetadata video_metadata = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022\231\002not has($inline_data.file_options.processing_options) and not has($inline_data.file_options.verbalization_options) and not has($file_data.file_options.processing_options) and not has($file_data.file_options.verbalization_options) ?: Cannot set both video_metadata and file_options.", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    DocumentMetadata document_metadata = 9 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022\234\002not has($inline_data.file_options.processing_options) and not has($inline_data.file_options.verbalization_options) and not has($file_data.file_options.processing_options) and not has($file_data.file_options.verbalization_options) ?: Cannot set both document_metadata and file_options.", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    SpreadsheetMetadata spreadsheet_metadata = 10 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022\237\002not has($inline_data.file_options.processing_options) and not has($inline_data.file_options.verbalization_options) and not has($file_data.file_options.processing_options) and not has($file_data.file_options.verbalization_options) ?: Cannot set both spreadsheet_metadata and file_options.", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    AudioMetadata audio_metadata = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022\231\002not has($inline_data.file_options.processing_options) and not has($inline_data.file_options.verbalization_options) and not has($file_data.file_options.processing_options) and not has($file_data.file_options.verbalization_options) ?: Cannot set both audio_metadata and file_options.", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  }
+  string reference_id_boston_migration_only = 13 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+}
+
+message FunctionResponseCacheBlockRef {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  CacheBlockRef cache_block_ref = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+}
+
+message FunctionCallPart {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  oneof data {
+    FunctionCallBlob inline_data = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    FunctionCallFileData file_data = 2 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+}
+
+message Blob {
+  option (unresolved_option_143069646) = "\022\021v1beta,v1alpha,v1";
+  reserved 3;
+  string mime_type = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022:len($) < 256?: mime_type must be less than 256 characters."];
+  bytes data = 2 [ctype = CORD, (unresolved_option_40075780) = 1900];
+  bool tool_input_only = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\010internal"];
+  FileOptions file_options = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1alpha,v1beta"];
+  string display_name = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\016v1beta,v1alpha"];
+}
+
+message FunctionResponseBlob {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  reserved 5;
+  reserved "kv_group";
+  string mime_type = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022:len($) < 256?: mime_type must be less than 256 characters."];
+  bytes data = 2 [ctype = CORD, (unresolved_option_40075780) = 1900];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+  FileOptions file_options = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1alpha,v1beta"];
+  CacheControl cache_control = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\037GOOGLE_INTERNAL,BLOCK_CACHE_EAP", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+}
+
+message FunctionCallBlob {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string mime_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022:len($) < 256?: mime_type must be less than 256 characters."];
+  bytes data = 2 [ctype = CORD, (unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional FileOptions file_options = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message FileData {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  reserved 3;
+  string mime_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022:len($) < 256?: mime_type must be less than 256 characters."];
+  string file_uri = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  bool tool_input_only = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\010internal"];
+  FileOptions file_options = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1alpha,v1beta"];
+  string display_name = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\016v1beta,v1alpha"];
+}
+
+message FunctionResponseFileData {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string mime_type = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022:len($) < 256?: mime_type must be less than 256 characters."];
+  string file_uri = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+  FileOptions file_options = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1alpha,v1beta"];
+}
+
+message FunctionCallFileData {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string mime_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022:len($) < 256?: mime_type must be less than 256 characters."];
+  string file_uri = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional FileOptions file_options = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message FunctionResponsePreprocessedInputs {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  reserved 3;
+  reserved "kv_group";
+  PreprocessedInputs preprocessed_inputs = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  string display_name = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  string mime_type = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  CacheControl cache_control = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+}
+
+message VideoMetadata {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\021v1beta,v1alpha,v1";
+  protobuf.Duration start_offset = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022kisValidDuration($) and $.seconds >= 0 and $.nanos >= 0 ?: [FIELD_INVALID] start_offset must be non-negative"];
+  protobuf.Duration end_offset = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022UisValidDuration($) and toMicros($) > 0 ?: [FIELD_INVALID] end_offset must be positive\022\277\001not has($start_offset) or not isValidDuration($) or not isValidDuration($start_offset) or toMicros($) > toMicros($start_offset) ?: [FIELD_INVALID] end_offset must be greater than start_offset"];
+  double fps = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\0222$ >= 0 ?: [FIELD_INVALID] fps must be non-negative\022?$ <= 24 ?: [FIELD_INVALID] fps must be less than or equal to 24"];
+  int32 max_number_of_frames = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated ContentLayer content_layers = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  repeated EditRegion edit_regions = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+
+  enum ContentLayer {
+    option (unresolved_option_72295727) = "";
+    option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    FRAMES = 1;
+    AUDIO = 2;
+    TRANSCRIPT = 3;
+  }
+}
+
+message EditRegion {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\006v1main";
+  protobuf.Duration edit_start_offset = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+  protobuf.Duration edit_end_offset = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+  Track track = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+  oneof area {
+    Box box = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+  }
+  FreezeMode freeze_mode = 5 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+
+  enum Track {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\006v1main";
+    TRACK_UNSPECIFIED = 0;
+    TRACK_VISUAL = 1;
+    TRACK_AUDIO = 2;
+  }
+
+  enum FreezeMode {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\006v1main";
+    FREEZE_MODE_UNSPECIFIED = 0;
+    FULL_FREEZE = 1;
+  }
+
+  message Box {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\006v1main";
+    int32 x = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+    int32 y = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+    int32 width = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+    int32 height = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+  }
+}
+
+message DocumentMetadata {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  optional int32 start_page = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\0221$ >= 1 ?: [FIELD_INVALID] start_page must be >= 1"];
+  optional int32 end_page = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022/$ >= 1 ?: [FIELD_INVALID] end_page must be >= 1\022Znot has($start_page) or $ >= $start_page ?: [FIELD_INVALID] end_page must be >= start_page"];
+  repeated ContentLayer content_layers = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+
+  enum ContentLayer {
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    PAGE_IMAGE = 1;
+    PAGE_TEXT = 2;
+  }
+}
+
+message SpreadsheetMetadata {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  optional string visible_cells = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  optional int32 sheet_index = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\0222$ >= 1 ?: [FIELD_INVALID] sheet_index must be >= 1"];
+  repeated ContentLayer content_layers = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+
+  enum ContentLayer {
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    DATA = 1;
+    FORMULAS = 2;
+    VISUAL = 3;
+  }
+}
+
+message AudioMetadata {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  protobuf.Duration start_offset = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022\\isValidDuration($) and toMicros($) >= 0 ?: [FIELD_INVALID] start_offset must be non-negative"];
+  protobuf.Duration end_offset = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022UisValidDuration($) and toMicros($) > 0 ?: [FIELD_INVALID] end_offset must be positive\022\177not has($start_offset) or toMicros($) > toMicros($start_offset) ?: [FIELD_INVALID] end_offset must be greater than start_offset"];
+}
+
+message OutputVideoMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  optional string mime_type = 1 [(unresolved_option_1052) = "\003"];
+  optional bool has_audio_track = 2 [(unresolved_option_1052) = "\003"];
+}
+
+message VideoFrameSequence {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+  repeated Frame frames = 1 [(unresolved_option_1052) = "\003"];
+  optional string mime_type = 2 [(unresolved_option_1052) = "\003"];
+
+  message Frame {
+    bytes data = 1 [ctype = CORD, (unresolved_option_40075780) = 1900, (unresolved_option_196542800) = 1];
+    optional protobuf.Duration timestamp = 2;
+  }
+}
+
+message AudioTrack {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+  bytes data = 1 [ctype = CORD, (unresolved_option_40075780) = 1900];
+  optional string mime_type = 2 [(unresolved_option_1052) = "\003"];
+}
+
+message ExecutableCode {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string id = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = ""];
+  Language language = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  string code = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+
+  enum Language {
+    LANGUAGE_UNSPECIFIED = 0;
+    PYTHON = 1;
+    BASH = 2 [(unresolved_option_72295727) = "\022\033GOOGLE_INTERNAL,V4_BASH_EAP", (unresolved_option_143069646) = "\022\007v1alpha"];
+  }
+}
+
+message CodeExecutionResult {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string id = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = ""];
+  Outcome outcome = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  string output = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+
+  enum Outcome {
+    OUTCOME_UNSPECIFIED = 0;
+    OUTCOME_OK = 1;
+    OUTCOME_FAILED = 2;
+    OUTCOME_DEADLINE_EXCEEDED = 3;
+  }
+}
+
+message Tool {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  reserved 5, 7;
+  repeated FunctionDeclaration function_declarations = 1 [(unresolved_option_1052) = "\001"];
+  optional ToolGroup tool_group = 14 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  GoogleSearchRetrieval google_search_retrieval = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = ""];
+  CodeExecution code_execution = 3 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  GoogleSearch google_search = 4 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = ""];
+  ComputerUse computer_use = 6 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  UrlContext url_context = 8 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  FileSearch file_search = 9 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  repeated McpServer mcp_servers = 10 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  GoogleMaps google_maps = 11 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  ImageSearch image_search = 13 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  Bash bash = 12 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\033GOOGLE_INTERNAL,V4_BASH_EAP", (unresolved_option_143069646) = "\022\007v1alpha"];
+  VideoUnderstanding video_understanding = 15 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  ToolSearch tool_search = 16 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\"GOOGLE_INTERNAL,TOOL_RETRIEVAL_EAP", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  FrameLoading frame_loading = 17 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+
+  message ToolGroup {
+    string group_namespace = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    string description = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    repeated FunctionDeclaration function_declarations = 3 [(unresolved_option_1052) = "\001"];
+  }
+
+  message GoogleSearch {
+    ExecutionMode mode = 3 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    EnhancedContent enhanced_content = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    type.Interval time_range_filter = 2 [(unresolved_option_1052) = "\001", (unresolved_option_127878962) = "\022chas($.start_time) and has($.end_time) ?: [FIELD_INVALID] Both start time and end time must be given\022i$.start_time.nanos == 0 and $.end_time.nanos == 0 ?: [FIELD_INVALID] Granularity of nano is not supported\022\204\001$.end_time.seconds > $.start_time.seconds + 86400 ?: [FIELD_INVALID] Invalid time range: end_time must be 24 hours after start_time."];
+    string tool_backend_route_identifier = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    SearchTypes search_types = 6 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1alpha,v1beta,v1main,v1"];
+    optional int32 max_queries = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+
+    message WebSearch {
+      option (unresolved_option_72295727) = "";
+      option (unresolved_option_143069646) = "\022\030v1alpha,v1beta,v1main,v1";
+      ExecutionMode mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    }
+
+    message ImageSearch {
+      option (unresolved_option_72295727) = "";
+      option (unresolved_option_143069646) = "\022\030v1alpha,v1beta,v1main,v1";
+      ExecutionMode mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+      string tool_backend_route_identifier = 2 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    }
+
+    message VisualSearch {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_143069646) = "\022\030v1alpha,v1beta,v1main,v1";
+      ExecutionMode mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    }
+
+    message SearchTypes {
+      option (unresolved_option_72295727) = "";
+      option (unresolved_option_143069646) = "\022\030v1alpha,v1beta,v1main,v1";
+      WebSearch web_search = 1 [(unresolved_option_1052) = "\001"];
+      ImageSearch image_search = 2 [(unresolved_option_1052) = "\001"];
+      VisualSearch visual_search = 3 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    }
+  }
+
+  message ComputerUse {
+    option (unresolved_option_72295727) = "";
+    option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+    reserved 1, 2, 4;
+    Environment environment = 3 [(unresolved_option_1052) = "\002"];
+    repeated string excluded_predefined_functions = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    bool enable_prompt_injection_detection = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    repeated SafetyPolicy disabled_safety_policies = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+
+    enum Environment {
+      ENVIRONMENT_UNSPECIFIED = 0;
+      ENVIRONMENT_BROWSER = 1;
+      ENVIRONMENT_MOBILE = 2;
+      ENVIRONMENT_DESKTOP = 3;
+    }
+
+    enum SafetyPolicy {
+      SAFETY_POLICY_UNSPECIFIED = 0;
+      FINANCIAL_TRANSACTIONS = 1;
+      SENSITIVE_DATA_MODIFICATION = 2;
+      COMMUNICATION_TOOL = 3;
+      ACCOUNT_CREATION = 4;
+      DATA_MODIFICATION = 5;
+      USER_CONSENT_MANAGEMENT = 6;
+      LEGAL_TERMS_AND_AGREEMENTS = 7;
+    }
+  }
+
+  message McpServer {
+    string name = 1 [(unresolved_option_40075780) = 1900];
+    oneof transport {
+      StreamableHttpTransport streamable_http_transport = 2;
+    }
+    repeated AllowedTools allowed_tools = 3 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\035GOOGLE_INTERNAL,GENAI_MCP_EAP", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+    bool defer_loading = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\"GOOGLE_INTERNAL,TOOL_RETRIEVAL_EAP", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+    string credential = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1100, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+    message StreamableHttpTransport {
+      string uri = 1 [json_name = "url", (unresolved_option_40075780) = 1900];
+      map<string, string> headers = 2 [(unresolved_option_40075780) = 1900];
+      protobuf.Duration timeout = 3;
+      protobuf.Duration sse_read_timeout = 4;
+      bool terminate_on_close = 5;
+    }
+  }
+}
+
+message ImageSearch {
+  option deprecated = true;
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  ExecutionMode mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+}
+
+message Bash {
+  option (unresolved_option_72295727) = "\022\033GOOGLE_INTERNAL,V4_BASH_EAP";
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+}
+
+message VideoUnderstanding {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  ExecutionMode mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+}
+
+message ToolSearch {
+  option (unresolved_option_72295727) = "\022\"GOOGLE_INTERNAL,TOOL_RETRIEVAL_EAP";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string name = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022\211\002empty($) or matches($, `^(default_api:)?[a-zA-Z_][a-zA-Z0-9_\\-\\.:]{0,127}$`) ?: Invalid function name. Must start with a letter or an underscore. Must be alphameric (a-z, A-Z, 0-9), underscores (_), dots (.), colons (:), or dashes (-), with a maximum length of 128."];
+  string description = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  optional Schema parameters = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  ExecutionMode execution = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+}
+
+message FrameLoading {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  ExecutionMode mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+}
+
+message GoogleMaps {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  bool enable_widget = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  string tool_backend_route_identifier = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool subtool_enabled = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool search_along_route_enabled = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool migration_review_guardrail_enabled = 5 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool migration_route_cost_guardrail_enabled = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2800, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message AllowedTools {
+  reserved 2;
+  repeated string tools = 1 [(unresolved_option_40075780) = 1900];
+}
+
+message UrlContext {
+  ExecutionMode mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  FetchOptions fetch_options = 2 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  string tool_backend_route_identifier = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message FetchOptions {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  FetchMode fetch_mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+
+  enum FetchMode {
+    FETCH_MODE_UNSPECIFIED = 0;
+    FETCH_MODE_INDEX_FIRST = 1;
+    FETCH_MODE_LIVE_FIRST = 2;
+    FETCH_MODE_LIVE_ONLY = 3;
+  }
+}
+
+message FileSearch {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  reserved 1, 2, 3;
+  repeated string file_search_store_names = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022=len($) <= 5 ?: [FIELD_INVALID] Max 5 corpora can be specified\032\207\001matches($, `fileSearchStores/[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?`)?: FileSearchStore name does not match expected format or is too long."];
+  repeated string file_ids = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\032mmatches($, `[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?`)?: Document ID does not match expected format or is too long."];
+  optional int32 top_k = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1901, (unresolved_option_127878962) = "\0228$ >= 1 and $ <= 50 ?: top-k must be in [1,50] inclusive."];
+  string metadata_filter = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1901];
+  string tool_backend_route_identifier = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message GoogleSearchRetrieval {
+  DynamicRetrievalConfig dynamic_retrieval_config = 1;
+}
+
+message EnhancedContent {
+  reserved 1;
+}
+
+message DynamicRetrievalConfig {
+  Mode mode = 1;
+  optional float dynamic_threshold = 2 [(unresolved_option_127878962) = "\022=$ >= 0 ?: [FIELD_INVALID] threshold must be a positive number\022C$ <= 1 ?: [FIELD_INVALID] threshold must be less than or equal to 1"];
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MODE_DYNAMIC = 1;
+  }
+}
+
+message CodeExecution {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  repeated ExecutableCode.Language languages = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\033GOOGLE_INTERNAL,V4_BASH_EAP", (unresolved_option_143069646) = "\022\007v1alpha"];
+  ExecutionMode mode = 2 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  string tool_backend_route_identifier = 3 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message ToolConfig {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  FunctionCallingConfig function_calling_config = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  RetrievalConfig retrieval_config = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  bool include_server_side_tool_invocations = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  bool skip_tool_context_encryption = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  protobuf.Any execute_tool_auxiliary_inputs = 14 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional bool flatten_search_result = 15 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2800, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  optional bool flatten_browse_result = 16 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2800, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  optional bool preserve_search_result_field_order = 17 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2800, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+}
+
+message RetrievalConfig {
+  type.LatLng lat_lng = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1700];
+  string language_code = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  optional string time_zone = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1700, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message FunctionCallingConfig {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  Mode mode = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  repeated string allowed_function_names = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  bool all_function_declarations_allowed = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1901, (unresolved_option_72295727) = "\022\014ALLOW_ALL_FD"];
+  bool stream_function_call_arguments = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1901, (unresolved_option_72295727) = "\022\014FC_STREAMING", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    AUTO = 1;
+    ANY = 2;
+    NONE = 3;
+    VALIDATED = 4;
+  }
+}
+
+message FunctionDeclaration {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022\375\001matches($, `^(default_api:)?[a-zA-Z_][a-zA-Z0-9_\\-\\.:]{0,127}$`) ?: Invalid function name. Must start with a letter or an underscore. Must be alphameric (a-z, A-Z, 0-9), underscores (_), dots (.), colons (:), or dashes (-), with a maximum length of 128."];
+  string description = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  optional Schema parameters = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  optional protobuf.Value parameters_json_schema = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022Vnot has($parameters) ?: parameters_json_schema must not be set when parameters is set.", (unresolved_option_143069646) = "\022\030v1main,v1alpha,v1beta,v1"];
+  optional Schema response = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  optional protobuf.Value response_json_schema = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_127878962) = "\022Pnot has($response) ?: response_json_schema must not be set when response is set.", (unresolved_option_143069646) = "\022\030v1main,v1alpha,v1beta,v1"];
+  Behavior behavior = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+  string tool_backend_route_identifier = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated string prompt_metadata_categories = 10 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool defer_loading = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\"GOOGLE_INTERNAL,TOOL_RETRIEVAL_EAP", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  ToolAnnotations tool_annotations = 12 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  string short_description = 13 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022Xempty($) or $defer_loading ?: short_description can only be set if defer_loading is true", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  SecurityAnnotations security_annotations = 14 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  InterimResponse interim_response = 15 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  CacheControl cache_control = 16 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+
+  enum Behavior {
+    option (unresolved_option_72295727) = "";
+    option (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta";
+    UNSPECIFIED = 0;
+    BLOCKING = 1;
+    NON_BLOCKING = 2;
+  }
+
+  enum InterimResponse {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+    INTERIM_RESPONSE_UNSPECIFIED = 0;
+    AUTO = 1;
+    ENABLED = 2;
+    DISABLED = 3;
+  }
+}
+
+message FunctionRemoval {
+  option (unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,MCDI_EAP";
+  option (unresolved_option_143069646) = "\022\006v1main";
+  oneof target {
+    string name = 1 [(unresolved_option_40075780) = 1900];
+    bool all = 2 [(unresolved_option_40075780) = 999];
+  }
+}
+
+message ToolCall {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string id = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  string tool_name = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  ToolType tool_type = 1 [(unresolved_option_1052) = "\002"];
+  protobuf.Struct args = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+}
+
+message ToolResponse {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string id = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  ToolType tool_type = 1 [(unresolved_option_1052) = "\002"];
+  protobuf.Struct response = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  repeated FunctionResponsePart parts = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message FunctionCall {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string id = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = ""];
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  optional protobuf.Struct args = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  map<string, protobuf.Any> additional_arguments = 4 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated PartialArg partial_args = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\014FC_STREAMING", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  bool will_continue = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\014FC_STREAMING", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+  ToolType type = 7 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated string prompt_metadata_categories = 10 [(unresolved_option_1052) = "\001\004", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated FunctionCallPart parts = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+}
+
+message PartialArg {
+  option (unresolved_option_72295727) = "\022\014FC_STREAMING";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string json_path = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022(not empty($) ?: [REQUIRED_FIELD_MISSING]"];
+  oneof delta {
+    protobuf.NullValue null_value = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    double number_value = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    string string_value = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    bool bool_value = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  }
+  bool will_continue = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\014FC_STREAMING", (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha"];
+}
+
+message FunctionResponse {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  reserved 6, 7;
+  string id = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = ""];
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022%not empty($) ?: Name cannot be empty."];
+  protobuf.Struct response = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  protobuf.Any tool_results = 9 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022\271\003$.type_url == `type.googleapis.com/beyond.GoogleSearchResults` or $.type_url == `type.googleapis.com/beyond.ImageSearchResults` or $.type_url == `type.googleapis.com/beyond.VisualSearchResults` or $.type_url == `type.googleapis.com/learning.genai.beyond.tool_use.BrowseResult` ?: tool_results must be of type beyond.GoogleSearchResults or beyond.ImageSearchResults or beyond.VisualSearchResults or learning.genai.beyond.tool_use.BrowseResult"];
+  repeated FunctionResponsePart parts = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+  bool will_continue = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+  optional Scheduling scheduling = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+  repeated string prompt_metadata_categories = 10 [(unresolved_option_1052) = "\001\004", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  ExecutionOrigin execution_origin = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+
+  enum Scheduling {
+    option (unresolved_option_72295727) = "";
+    option (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta";
+    SCHEDULING_UNSPECIFIED = 0;
+    SILENT = 1;
+    WHEN_IDLE = 2;
+    INTERRUPT = 3;
+  }
+
+  enum ExecutionOrigin {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta";
+    EXECUTION_ORIGIN_UNSPECIFIED = 0;
+    SERVER_SIDE = 1;
+    CLIENT_SIDE = 2;
+  }
+}
+
+message Schema {
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  Type type = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  string format = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  string title = 24 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  string description = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  bool nullable = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  repeated string enum = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_127878962) = "\022tif($type == Type.STRING and $format == `enum`, not empty($)) ?: should be non-empty for STRING type with enum format\032\037not empty($) ?: cannot be empty"];
+  optional Schema items = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "*\023$type == Type.ARRAY"];
+  int64 max_items = 21 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  int64 min_items = 22 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  map<string, Schema> properties = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022Fif(not empty($), $type == Type.OBJECT) ?: only allowed for OBJECT type\032'not empty($.key) ?: key cannot be empty"];
+  repeated string required = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_127878962) = "\022Fif(not empty($), $type == Type.OBJECT) ?: only allowed for OBJECT type\0326containsKey($properties, $) ?: property is not defined"];
+  int64 min_properties = 9 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+  int64 max_properties = 10 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+  optional double minimum = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  optional double maximum = 12 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  int64 min_length = 13 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+  int64 max_length = 14 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+  string pattern = 15 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+  protobuf.Value example = 16 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+  repeated Schema one_of = 17 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated Schema any_of = 18 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  repeated Schema all_of = 19 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  Schema not = 20 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated string property_ordering = 23 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  protobuf.Value default = 25 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+}
+
+message GroundingPassage {
+  option (unresolved_option_143069646) = "\022\016v1beta,v1alpha";
+  string id = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022+not empty($) ?: passage id is not specified\022Lmatches($, `[a-zA-Z0-9]+`)?: passage id must be only alphanumeric characters"];
+  Content content = 2 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\n(true ?: passage content is not specified"];
+}
+
+message GroundingPassages {
+  option (unresolved_option_143069646) = "\022\016v1beta,v1alpha";
+  repeated GroundingPassage passages = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022(not empty($) ?: passages cannot be empty"];
+}
+
+message ModalityTokenCount {
+  Modality modality = 1;
+  int32 token_count = 2;
+}
+
+message CacheWriteModalityTokenCount {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  string ttl = 1 [(unresolved_option_40075780) = 12017];
+  Modality modality = 2 [(unresolved_option_40075780) = 12017];
+  int32 token_count = 3 [(unresolved_option_40075780) = 3100];
+}
+
+message ModalityMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  oneof metadata {
+    ModalityVideoMetadata video_metadata = 1;
+    ModalityAudioMetadata audio_metadata = 2;
+    ModalityDocumentMetadata document_metadata = 3;
+    ModalityImageMetadata image_metadata = 4;
+  }
+
+  message ModalityVideoMetadata {
+    protobuf.Duration duration = 1;
+    double fps = 2;
+    bool has_audio = 3;
+    ModalityAudioMetadata audio_metadata = 4;
+    optional int32 width_px = 5;
+    optional int32 height_px = 6;
+  }
+
+  message ModalityAudioMetadata {
+    protobuf.Duration duration = 1;
+  }
+
+  message ModalityDocumentMetadata {
+    int32 page_count = 1;
+    int32 image_count = 2;
+    optional int32 token_count = 3;
+  }
+
+  message ModalityImageMetadata {
+    optional int32 width_px = 1;
+    optional int32 height_px = 2;
+  }
+}
+
+message PreprocessedInput {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  oneof preprocessed_data {
+    bytes data = 1 [ctype = CORD, (unresolved_option_40075780) = 1900];
+    string guri = 2 [(unresolved_option_40075780) = 1900];
+  }
+  string mime_type = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 3000];
+  VerbalizationOptions verbalization_options = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 3000];
+  ModalityMetadata modality_metadata = 5 [(unresolved_option_1052) = "\001\003", (unresolved_option_40075780) = 3000];
+  ModalityTokenCount token_count = 6 [(unresolved_option_1052) = "\001\003", (unresolved_option_40075780) = 3000];
+}
+
+message PreprocessedInputs {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  repeated PreprocessedInput inputs = 1;
+  string display_name = 2 [(unresolved_option_1052) = "\001\004", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message Pivot {
+  PivotDecision decision = 1 [(unresolved_option_40075780) = 999];
+
+  enum PivotDecision {
+    PIVOT_DECISION_UNSPECIFIED = 0;
+    FULL_REWRITE = 1;
+    PUNT = 2;
+    SOFT_PUNT = 3;
+  }
+}
+
+message CacheBlock {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string id = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bytes internal_state = 2 [ctype = CORD, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  protobuf.Struct metadata = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bool continued = 5 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  protobuf.Struct metadata_link = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message CacheBlockRef {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  string id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  bytes internal_state = 2 [ctype = CORD, (unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  protobuf.Struct metadata_link = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message DecodedVideo {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
+  VideoFrameSequence video_frame_sequence = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  AudioTrack audio = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}

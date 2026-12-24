@@ -1,0 +1,21 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43e16bf (va 0x1043e16bf, __TEXT.__rodata), descriptor length 288 B, sha256 07515289652eb8c1
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package logs.proto.cloud_iam;
+
+import "google/api/inclusion.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_outer_classname = "AgentMetadataOuterClass";
+option java_multiple_files = true;
+option features.utf8_validation = NONE;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n\003all";
+
+message AgentMetadata {
+  reserved 1;
+  string agent_name = 2 [(unresolved_option_40075780) = 2800];
+}

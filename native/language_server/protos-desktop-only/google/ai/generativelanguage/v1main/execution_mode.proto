@@ -1,0 +1,29 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x443e6a7 (va 0x10443e6a7, __TEXT.__rodata), descriptor length 1046 B, sha256 93e3350139e65c02
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "ExecutionModeProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAIGL";
+option (unresolved_option_21596320) = 1;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n7package:google/internal/android/pixel/testing/aibridger\n package:google/internal/car/trip\n/package:google/internal/cloud/titanexampletools\n)package:google/internal/corelabs/delaware\n'package:google/internal/education/bloom\n/package:google/internal/intelligence/dbw/server\n(package:google/internal/labs/astrohelper\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server";
+option (unresolved_option_5) = 2;
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+enum ExecutionMode {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  UNSPECIFIED = 0;
+  SERVER_SIDE = 1;
+  CLIENT_SIDE = 2;
+}

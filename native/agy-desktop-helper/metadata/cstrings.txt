@@ -1,0 +1,4554 @@
+Try the same command in the app's menu bar (ax_snapshot with include_menubar, then ax_press its menu item), another control that does it, or ask the user to do this step.
+ is an action ref (an AXAction or context menu line); only ax_press takes it
+APP_DENIED: the Apple menu and the app menu (system actions, Services) are off limits to the agent; ask the user to do this step.
+ failed (AXError 
+AX_ACTION_FAILED
+: the app did not respond
+AXSelectedTextRange
+AXNumberOfCharacters
+AXBoundsForRange
+AXFocusedUIElement
+bg_typing_cover window=
+covered_by_app_window
+covered_by_AXSheet
+ offspace_blocked modal=
+ covered_by_inactive_dialog layer=
+ path=refused:app_frontmost
+ is in front (the user may be using it); background 
+ is only for background apps
+ACTION_NOT_SUPPORTED
+AXFullScreenButton
+AXMinimizeButton
+minimize button (it hides the window)
+window controls are off limits in the background
+WINDOW_CONTROL: 
+ is the window's 
+. Use the app's own buttons or menu items instead.
+window controls are off limits on unverified targets
+full-screen button (it switches Spaces and takes focus)
+close button (closing can lose work)
+refused_MENU_BAR_TITLE
+refused_WINDOW_CONTROL
+refused_SECURE_FIELD
+ is a password field; the agent may not interact with it. Ask the user to do this step.
+SECURE_FIELD_REFUSED
+; the agent may not interact with 
+. Ask the user to do this step.
+AXFloatingWindow
+AXSystemFloatingWindow
+AXStandardWindow
+MENU_BAR_TITLE: 
+ is a menu bar title; pressing it only opens the menu on the user's screen. Press the menu item you want directly: its rows are listed under this title in the snapshot (ax_snapshot with include_menubar).
+refused_ELEMENT_DISABLED
+ELEMENT_DISABLED: 
+) is disabled; nothing was performed.
+ELEMENT_DISABLED
+REASON_UNSPECIFIED
+ACTION_DENIED: could not verify nested Go to Folder sheet inside file panel before confirming; ask the user to choose this file.
+expect_fingerprint
+ path=unsupported:
+ (background click unavailable: 
+SCREEN_CHANGED: 
+'s press target changed after approval; nothing was pressed.
+) can't be pressed: its 
+ lost its action
+ path=ax_fallback_lost_bg_click
+) and background click is unavailable (
+ path=ax_fallback_failed_bg_click(
+'s press target changed to a sensitive control (
+) after approval; nothing was pressed.
+ path=ax_fallback
+ path=ax_failed_bg_click(
+AXMenuItemCmdChar
+AXMenuItemCmdModifiers
+ax_menu requires 'menu_path' as an array of 1..
+ menu item titles
+ax_menu 'menu_path' must have 1..
+ax_menu 'menu_path' segments must be strings
+ax_menu segment must be 1..
+ax_menu segment must not be blank
+ax_menu segment must not contain control characters
+invalid menu_path
+blocked_bundle_ids
+ACTION_NOT_SUPPORTED: 
+ is a browser; menu bar automation is disabled in browsers to preserve page and tab confinement.
+APP_BLOCKED_BY_USER
+APP_BLOCKED_BY_USER: 
+ is blocked by the user's app policy.
+AXTitleUIElement
+AXPlaceholderValue
+saveAsNameTextField
+ACTION_DENIED: could not verify nested Go to Folder sheet inside file panel; ask the user to choose this file.
+ACTION_DENIED: file panel field returned a non-string value before typing/confirming; ask the user to choose this file.
+ACTION_DENIED: could not read file panel field value before typing/confirming; ask the user to choose this file.
+ACTION_DENIED: could not verify valid text selection range before committing file panel input; ask the user to choose this file.
+ACTION_DENIED: multi-line typing past Return is not allowed inside a file panel; ask the user to choose this file.
+ACTION_DENIED: file panel navigation does not allow tab, control, or format characters in typed input; ask the user to choose this file.
+ACTION_DENIED: could not verify file panel ancestry before typing; nothing was typed.
+ACTION_DENIED: could not verify Go to Folder path field before typing; nothing was typed.
+ACTION_DENIED: could not verify editable text input inside file panel before typing; nothing was typed.
+ACTION_DENIED: could not verify save filename field inside save panel before confirming; ask the user to save this file.
+ACTION_DENIED: could not verify live focused text input inside file panel before typing; nothing was typed.
+ACTION_DENIED: could not verify nested Go to Folder sheet before typing; nothing was typed.
+ACTION_DENIED: file panel text selection range returned an unexpected value; ask the user to choose this file.
+ACTION_DENIED: file panel text selection range returned a non-range value; ask the user to choose this file.
+ACTION_DENIED: file panel text selection range was invalid; ask the user to choose this file.
+ACTION_DENIED: could not read file panel text selection range before typing; ask the user to choose this file.
+ACTION_DENIED: could not verify Go to Folder path before confirming; ask the user to choose this file.
+allow_non_typing
+deny_unverified_focus
+check_typing_char:
+deny_translation_unavailable
+deny_option_typing
+check_typing_char: 
+deny_unverified_save_field
+check_save_return
+check_goto_return
+ACTION_DENIED: could not verify Go to Folder sheet before confirming; ask the user to choose this file.
+ACTION_DENIED: could not verify Go to Folder path field before sending key; ask the user to choose this file.
+ACTION_DENIED: could not verify focused text input inside attached file panel before sending key; ask the user to choose this file.
+ACTION_DENIED: could not translate key event under the active keyboard layout inside a file panel; ask the user to choose this file.
+ACTION_DENIED: dead-key and Option-modified character keys are not allowed inside a file panel; ask the user to choose this file.
+ACTION_DENIED: paste shortcuts are not allowed inside a file panel; use validated text entry or ask the user to choose this file.
+ACTION_DENIED: could not verify nested Go to Folder sheet inside file panel before sending key; ask the user to choose this file.
+ACTION_DENIED: could not verify file panel control role before editing; ask the user to choose this file.
+) can't be pressed: it has 
+, and no row, cell or single child around it can be pressed (common in Catalyst/iOS-style lists).
+ Its menu (AXShowMenu) is never opened in the background: a pop-up menu brings the app's window to the front.
+no accessibility actions
+Nothing else was tried. 
+): the app ignored the selection; nothing changed (common in Catalyst/iOS-style lists). 
+URL_NEEDS_PERMISSION
+PERMISSION_MISSING
+CONFIRMATION_REQUIRED
+WINDOW_PROTECTED
+WINDOW_NOT_FOUND
+WINDOW_GEOMETRY_CHANGED
+WINDOW_OFF_DISPLAY
+window_unidentified
+ path=bg_refused:
+non_standard_window
+no_standard_window
+: its window can't be identified (
+); nothing was sent
+ is in a non-standard window (
+) that cannot receive background input; nothing was sent.
+ path=bg_refused:element_out_of_viewport
+ path=bg_refused:window_off_screen
+: off-Space window 
+ target point is outside active display bounds; nothing was sent
+window_off_screen
+ is outside active display bounds; nothing was sent
+ via=inline_completion_popup
+AXSelectedChildren
+failed parent samePid role subrole 
+AXFullScreenWindow
+INVALID_ARGS: ax_key accepts either 'ref' or 'app', not both
+ax_key child_dialog path=refused:
+INVALID_ARGS: ax_key does not take 'window_id' when 'ref' is set
+ax_key path=refused:
+ is covered by an in-window dialog or sheet of 
+ is covered by another window of 
+ (covered_by_app_window); close or target that 
+ window instead of bringing 
+ to the front; nothing was sent
+ remains covered by another window of 
+ (covered_by_app_window); nothing was sent
+) doesn't have keyboard focus in 
+, so a background key would go elsewhere; nothing was sent. Send the key to the focused element (the field you set), or ask the user.
+background_key_window_responder
+ focuses a password field; the agent may not interact with it. Ask the user to do this step.
+; the agent may not send background keys. Ask the user to do this step.
+ path=unsupported:degraded:
+background keys are unavailable here (degraded:
+WINDOW_UNIDENTIFIED
+) can't safely take background focus (
+); nothing was sent.
+ path=unsupported:side_effect:
+ repeatedly raised or activated during background ops (
+); background operations on this app are paused
+: focused browser address field can't receive newlines in background typing (
+); nothing more was sent
+TARGET_CHANGED: 
+ lost keyboard focus during background typing; nothing more was sent
+: focused element is not an editable text control; nothing more was sent
+ is read-only and cannot accept background typing; nothing more was sent
+ became disabled before background typing; nothing more was sent
+ax_type cannot type into 
+'s address bar incrementally; use ax_set_value so the URL is checked atomically
+INVALID_ARGS: ax_type accepts either 'ref' or 'app', not both
+INVALID_ARGS: ax_type does not take 'window_id' when 'ref' is set
+INVALID_ARGS: ax_type requires 'ref' or 'app'
+INVALID_ARGS: ax_type requires non-negative 'window_id'
+fg_step parked app=
+ is an action ref (an AXAction line); click_ref takes an element's ref
+ restored_front=
+restored_bundle_id
+ is a password field; the agent may not fill it. Ask the user to do this step.
+ characters (max 2000)
+a non-text value
+VALUE_NOT_APPLIED: 
+) accepted the value, but it reads back 
+ instead of the 
+ requested: the field limits, reformats or rejected the input. Take a fresh ax_snapshot to see what it holds before trying again.
+AXEditableAncestor
+AXSelectedTextMarkerRange
+sensitive_default_button
+messaging_newline
+single_line_newline
+value_changed_by_field
+ (background typing refused: 
+ is or focuses a password field; the agent may not interact with it. Ask the user to do this step.
+Go to Folder path field did not settle to the requested value
+; Return was not sent
+refused:did_not_take
+confirm_unsupported
+: its window can't be addressed; nothing was confirmed
+element_out_of_viewport
+ confirm path=bg_refused:
+ was set, but the field did not take keyboard focus, so Return was not sent; press its default button (e.g. OK or Search) with ax_press
+ confirm path=bg_return
+ confirm path=unsupported:degraded:
+ was set, but background Return is unavailable (degraded:
+); nothing was confirmed
+ was set, but the field can't safely take background focus (
+), so Return was not sent; press its default button (e.g. OK or Search) with ax_press
+ confirm path=unsupported:side_effect:
+); press its default button with ax_press instead
+ is in front (the user may be using it); a background Return is only for background apps
+ax_select: changed keys [
+], was selected 
+SELECTION_UNCHANGED
+selection_ignored
+already_selected
+ax_identity_stable
+candidate_changed
+AXScrollToVisible
+) is not in a scrollable area
+ did not move the scroll bar
+AXHorizontalScrollBar
+the scroll area of 
+the scroll bar of 
+ can't be moved in the background
+AXVerticalScrollBar
+ path=bg_wheel window=
+background_scroll
+secure_scan_truncated
+ path=bg_refused:secure_field
+ can't be scrolled safely in the background (window_gone); nothing more was scrolled
+ can't be scrolled safely in the background (secure_scan_truncated); nothing more was scrolled
+ can't be scrolled safely in the background (
+); nothing more was scrolled
+ came to the front during background scroll; nothing more was scrolled
+ignored
+) can't be selected
+AXSegmentedControl
+ path=ax_failed_bg_click
+yielded to live user pointer input
+repeatedly raised or activated during background ops
+has no frame on screen
+no window of the app's contains it
+background_click
+ path=bg_click_selection_ignored
+ path=bg_click_unavailable:
+ changed to a sensitive control (
+) after approval; nothing was selected.
+'s click target changed after approval; nothing was selected.
+: the element that would be clicked is a password field; ask the user to do this step.
+'s selection target changed to a sensitive control (
+approved_category
+ target requires confirmation (
+) after approval; nothing was performed.
+SCREEN_CHANGED: default button for 
+ became sensitive (
+) before sending Return; nothing was submitted.
+ requires confirmation (
+) after approval; Return was not sent.
+ confirm path=bg_refused:not_focused
+TARGET_CHANGED: yielded to live user pointer input on window 
+; nothing was confirmed
+ could not be focused safely before Return (
+ lost keyboard focus before Return was sent; nothing was confirmed
+AXInsertionPointLineNumber
+AXTextInputMarkedRange
+) has no value the agent can set
+background_return
+ can't be confirmed in the background; press its default button (e.g. OK or Search) with ax_press
+ (background Return unavailable: 
+ confirm path=unsupported:
+ is or focuses a password field; the agent may not confirm it. Ask the user to do this step.
+ confirm path=ax_confirm_failed_bg_return(
+ confirm path=ax_confirm effect=
+'s table-cell editor changed to a sensitive field (
+) after approval; nothing was typed.
+VALUE_NOT_APPLIED
+did not expose an accessibility options menu
+ACTION_DENIED: could not verify Go to Folder path field before editing; ask the user to choose this file.
+background_type_fallback
+ACTION_DENIED: file panel contains a secure password field; ask the user to do this step.
+; ask the user to do this step.
+TARGET_CHANGED: the file panel sheet closed or changed; nothing more was sent
+; nothing more was sent.
+could not verify Go to Folder path field before editing; ask the user to choose this file.
+could not select existing Go to Folder text before replacing; nothing was typed
+ACTION_DENIED: Go to Folder path field disappeared before verification; nothing was confirmed.
+could not clear existing Go to Folder text before replacing; nothing was typed
+) has no action to open its options menu
+ path=no_open_action_bg_click
+) did not expose an accessibility options menu for '
+VALUE_NOT_APPLIED: option '
+). Available options: 
+select_popup_option
+ path=popup_select
+select_popup_option on 
+ax_action_failed
+SCREEN_CHANGED: option '
+); nothing was selected.
+: the selected option is a password field; ask the user to do this step.
+ path=open_empty_bg_click
+ path=open_failed_bg_click(
+) option text cannot be empty
+ path=bg_type_refused:
+ path=bg_type chars=
+value_not_applied
+ path=bg_type_refused:gate_after_scroll
+ requires fresh confirmation after background scroll; nothing was sent
+multiline_table_cell
+ancestry_truncated
+ bg_auto_scrolled window=
+ changed identity during background scroll; nothing was sent
+AXDisclosureTriangle
+ path=bg_type_refused:not_focused
+) did not take keyboard focus in 
+, so background typing was not sent
+; nothing was typed
+AXTopLevelUIElement
+ can't be focused safely in the background (
+); nothing was typed
+ path=bg_type_refused:secure_field
+ path=bg_type_refused:window_gone
+'s window closed during background typing; nothing more was sent
+'s window left the active Space during background typing; nothing more was sent
+ left its off-Space window during background typing; nothing more was sent
+ can't be typed into safely off-Space (
+ can't be typed into safely in the background (
+ path=bg_type_refused:app_frontmost
+ came to the front during background typing; nothing more was sent
+'s set_value target requires confirmation (
+applied
+unverified
+not_applied
+unreadable
+) has no frame on screen to click
+TARGET_CHANGED: the center of 
+'s (another window covers it); nothing was clicked
+click_ref settle waited_ms=
+GATE_UNSUPPORTED
+: the point is on a password field; ask the user to do this step.
+: active dialog contains a password field; ask the user to do this step.
+; the agent may not click an unverified target. Ask the user to do this step.
+ is a password field; ask the user to do this step.
+WINDOW_NOT_FOUND: window 
+ doesn't exist (or isn't 
+'s) any more; nothing was done.
+ is off-screen / on another Space; background typing requires a visible window
+NON_STANDARD_WINDOW
+ is minimized; background typing requires an open standard window
+window_minimized
+ is off-display; background typing requires a visible window
+), not an allowed app window
+ax_type path=bg_type_window
+SCREEN_CHANGED: default button in 
+ACTION_DENIED: could not verify focused text input inside standalone file panel before typing; nothing was typed.
+ACTION_DENIED: could not verify nested Go to Folder sheet inside standalone file panel before typing; nothing was typed.
+ACTION_DENIED: focused element is a secure text field (
+ password field); the agent may not type into it. Ask the user to do this step.
+; the agent may not type in the background. Ask the user to do this step.
+ax_type path=unsupported:side_effect:
+ has an open sheet in 
+ with no focused text field; send cmd+shift+g to open Go to Folder (on a file dialog) or target a specific text field ref; nothing was typed
+ path=bg_window_type_sheet sheet=
+background_window_type
+ path=bg_window_type_powerbox sheet=
+ACTION_DENIED: could not verify focused text input inside attached file panel before typing; nothing was typed.
+ax_type path=unsupported:
+background typing is unavailable here (
+ is in front (the user may be using it); background typing is only for background apps
+active sheet closed during background typing
+ACTION_DENIED: focused element in sheet is a secure text field.
+; the agent may not type in the background.
+) after approval; nothing was sent.
+TARGET_CHANGED: window 
+ closed or left active Space while typing (
+); typing stopped (
+; typing stopped (
+ came to the front while typing (
+nothing was sent
+Ask the user to do this step.
+ax_type path=bg_type_child_proc_window
+background_type_window
+ helper dialog focuses a password field; 
+ax_type child_dialog path=unsupported:
+ helper dialog is in front; background typing is only for background apps
+ changed while background typing (
+ came to the front while background typing (
+Typing stopped (
+) has no frame on screen
+; click it first.
+ path=bg_type_powerbox sheet=
+: no window of the app's contains it; nothing was sent
+, so background typing would go elsewhere; nothing was sent.
+ path=bg_type_ref
+background typing is unavailable here (degraded:
+ path=bg_refused:not_focused
+; nothing was sent
+; Ask the user to do this step.
+ path=bg_refused:focus_lost sent=
+ lost keyboard focus while background typing (
+ focuses a password field; 
+ can't take background typing safely (
+ is a password field (or Secure Event Input is active); the agent may not interact with it. Ask the user to do this step.
+ path=bg_refused:focus_lost
+ lost keyboard focus before the background key was sent; nothing was sent
+INVALID_ARGS: ax_key requires non-negative integer 'window_id'
+the target window
+WINDOW_NOT_FOUND: 
+ is off-screen / on another Space; background keys require a visible window
+ is minimized; background keys require an open window
+ is off-display; background keys require a visible window
+ax_key path=bg_key_window
+background_key_window
+ACTION_DENIED: could not verify nested Go to Folder sheet inside standalone file panel before sending key; ask the user to choose this file.
+ax_key path=unsupported:side_effect:
+ path=bg_window_key_sheet sheet=
+background_window_key
+ path=bg_window_key_powerbox sheet=
+ACTION_DENIED: active sheet on 
+ contains a secure text field; ask the user to do this step.
+ax_key path=unsupported:
+background keys are unavailable here (
+ is in front (the user may be using it); background keys are only for background apps
+active sheet closed during background key
+; the agent may not send background keys.
+ closed or left active Space before the background key was sent; nothing was sent
+); the agent may not send background keys to it. Ask the user to do this step.
+ax_key path=bg_key_child_proc_window
+ax_key child_dialog path=unsupported:
+ helper dialog is in front; background keys are only for background apps
+ closed before the background key was sent; nothing was sent
+ came to the front before the background key was sent; nothing was sent
+ helper dialog focuses a password field; the agent may not send background keys to it.
+ can't be sent to a background app (
+); background keys: return, tab, shift+tab, escape, space, arrows, home, end, page up/down, delete, forward delete, cmd+a, cmd+z, cmd+shift+z, cmd+f, cmd+g, cmd+shift+g. For app menu commands, press the menu item from ax_snapshot with include_menubar.
+lost keyboard focus
+'s key target changed to a sensitive control (
+ax_key AXWindow window=
+ path=bg_refused:covered_by_AXSheet
+ACTION_DENIED: could not verify editable text input ref inside file panel before sending key; ask the user to choose this file.
+ path=bg_key_powerbox sheet=
+ACTION_DENIED: could not verify editable text input ref inside attached file panel before sending key; ask the user to choose this file.
+ can't take a background key safely (
+URL_UNREADABLE: can't read the address bar in 
+ before sending Return; nothing was sent
+window_ambiguous
+: no window of the app's contains it; nothing was clicked
+ path=bg_click_ambiguous diff=
+ path=bg_click_unchanged diff=
+): background click produced no observable selection or visual change
+; nothing was clicked
+ is in front (the user may be using it); a background click is only for background apps
+ path=bg_refused:disabled
+) is disabled; nothing was clicked
+ can't be clicked safely in the background (
+); nothing was clicked
+AXSecureTextField
+AXApplicationDialog
+AXApplicationAlertDialog
+AXIncrementArrow
+AXDecrementArrow
+ELEMENT_NOT_FOUND
+ELEMENT_NOT_FOUND: 
+ does not expose an accessibility menu bar.
+ELEMENT_NOT_FOUND: top-level menu '
+. Available menus: 
+ELEMENT_NOT_FOUND: '
+' opens a submenu; include a leaf item. Available items: 
+ACTION_NOT_SUPPORTED: menu item '
+ is currently disabled.
+AXMenuItemMarkChar
+ has no press action.
+ is disabled and could not be invoked safely in background.
+' is a top-level menu bar title; specify the submenu item to invoke (e.g. ["
+ACTION_NOT_SUPPORTED: menu '
+' is a system or application lifecycle menu and cannot be actuated in the background.
+ is in front (the user may be using it); ax_menu is only for background apps
+ELEMENT_NOT_FOUND: menu item '
+' not found under '
+. Available items: 
+ELEMENT_NOT_FOUND: menu path did not resolve a leaf item.
+' has no submenu in 
+ax_press AXMenuItem path=bg_menu_key_equiv(
+ closed or left active Space before menu shortcut was sent; nothing was sent
+ became covered (
+) before menu shortcut was sent; nothing was sent
+ has an open sheet or dialog (covered_by_AXSheet) before menu shortcut was sent; nothing was sent
+ was minimized before menu shortcut was sent; nothing was sent
+ focuses a password field; the agent may not send background keys. Ask the user to do this step.
+ came to the front before menu shortcut was sent; nothing was sent
+approved_rule_id
+ path=ax_ambiguous delta=
+ path=ax_noop_bg_click
+ path=ax_noop_bg_click_folded_ambiguous
+attempted_routes
+ path=ax_failed_bg_click_refused:gate_after_scroll
+ requires fresh confirmation after background scroll; nothing was clicked
+ click-to-focus; nothing was clicked.
+'s click-to-focus target changed after approval during 
+; nothing was clicked.
+'s click-to-focus target changed to a sensitive control (
+'s press target requires confirmation (
+in_ax=0 has_name=
+in_ax=0 ax_truncated=1
+in_ax=1 has_name=
+toolkit_dropdown_dismiss
+toolkit_transient_popup
+com.apple.TextInputUI.xpc.CursorUIViewService
+com.apple.appkit.xpc.ThemeWidgetControlViewService
+com.apple.appkit.xpc.Window
+com.apple.WindowManagement
+com.apple.WindowManager
+com.apple.controlcenter
+com.apple.TextInputUI.
+com.apple.TextInputMenuAgent
+cmd+ctrl+shift+3
+cmd+ctrl+shift+4
+ characters were typed)
+ changed while typing (
+ characters were typed); take a fresh ax_snapshot before editing it again
+AGY_DESKTOP_TYPE_ANIMATION
+AXAction "close popover"
+AXAction "decrement"
+AXAction "increment"
+: actions on this element aren't available in the background
+ came to the front
+AXShowAlternateUI
+ is not from one of the latest snapshots of its app (or the element is gone); take a new ax_snapshot and use its refs.
+'; use a ref from your latest ax_snapshot
+ @(0,0,1000,1000)
+ @(250,250,100,50)
+s1:e1 AXWindow "Main"
+  s1:e2 AXStaticText "Save"
+s1:e1 AXWindow "Main" @(0,0,1000,1000)
+  s1:e2 AXStaticText "Save" @(250,250,100,50)
+ elements not shown in all (snapshot size or max_nodes limit; window controls are listed first)
+selftest_ax_flush_abort_
+no_consume_on_nil_probe_ok
+lazy_gate_order_ok
+renderer_scope_ok
+post_flush_r3_ok
+live_flush_count
+live_invalidation_count
+AppKit.framework
+Electron Framework.framework
+Chromium Embedded Framework.framework
+interactive_only
+accessibility snapshot budget exhausted (
+ ms); retry ax_snapshot
+; omit window_id for its main window
+Swift/arm64e-apple-macos.swiftinterface
+Fatal error
+Duplicate values for key: '
+APP_DENIED: the menu bar isn't available for browsers in background mode; snapshot the window without include_menubar.
+AXValueIndicator
+AXStaticText "Save"
+outside_active_window
+stale_pre_fg_restore
+active_fg_session
+ came to the front by itself (no user input) after your recent actions, 
+interrupting the user. Prefer actions that don't open windows, sheets or menus in 
+Focus was not changed back.
+Bringing the user's app back to the front was requested (not confirmed).
+com.example.StagedTarget
+com.example.StagedTarget.Helper
+com.example.BackgroundOther
+COM.EXAMPLE.STAGEDTARGET
+com.example.stagedtarget
+direct_fg_session
+non_fg_bg_target_restores
+post_fg_restore_stale_edge
+agy.desktop.helper.tripwire
+activation_unexplained
+restore_requested
+active_fg_stage
+active
+report_only
+expired
+M5.34 4.77 Q5 3 6.4 4.13 L17.8 13.27 Q19.2 14.4 17.41 14.56 L13.6 14.89 Q12.4 15 11.72 15.99 L9.42 19.32 Q8.4 20.8 8.06 19.03 Z
+window_screenshot
+window_bg_pointer
+AGY Agent Cursor
+transform.translation.y
+com.apple.freeform
+pill_collision_checks
+occlusion_checks
+session_mission_control_checks
+panel_unconstrained
+bg_op_has_pointer
+bg_op_has_ax_type
+bg_pointer_bursts
+bg_pointer_starts
+bg_pointer_outputs
+known_win_checks
+drag_tracker_checks
+live_view_parity_checks
+script40_total_ms
+presence_actions
+__selftest_reading__
+GoogleSans-SemiBold
+Google Sans Medium
+visible_above_ms
+AGY Agent Cursor Ripple
+agent_cursor hidden target_window=
+ visible_above_ms=
+agy.cursor.lookup
+/Library/Developer/CommandLineTools/Applications
+/opt/homebrew/Caskroom
+/opt/homebrew/opt
+/usr/local/Caskroom
+/Applications/Nix Apps
+/run/current-system/sw/Applications
+/Library/Application Support
+/Users/Shared/Epic Games
+/Applications/Home Manager Apps
+/Library/Application Support/JetBrains/Toolbox/apps
+/Library/Application Support/Setapp
+/Library/Application Support/Steam/steamapps/common
+/var/db/xcode_select_link
+/system/volumes/data/
+/system/volumes/data
+library/mobile documents
+library/cloudstorage
+library/messages
+library/calendars
+library/contacts
+library/reminders
+library/suggestions
+library/personalizationportrait
+library/metadata/corespotlight
+library/identityservices
+library/accounts
+library/keychains
+library/containers
+library/group containers
+library/autosave information
+library/application support/addressbook
+library/application support/callhistorydb
+library/application support/callhistorytransactions
+library/application support/com.apple.tcc
+library/application support/com.apple.sharedfilelist
+library/application support/fileprovider
+library/application support/mobilesync
+/library/developer/coresimulator
+/library/developer/xcode
+/library/printers
+/library/input methods
+/library/preferencepanes
+/library/screen savers
+/library/image capture
+/library/stagedextensions
+/library/systemextensions
+/library/application support/com.apple.tcc
+/system/library/caches
+/system/iossupport
+library/saved application state
+library/developer/coresimulator
+library/developer/xcode/deriveddata
+library/developer/xcode/archives
+library/developer/xcode/userdata
+library/developer/xcode/products
+library/input methods
+library/preferencepanes
+library/screen savers
+library/services
+/system/library/coreservices
+/system/volumes/preboot/cryptexes/app/system/applications/
+com.apple.finder
+/Host.app/Contents/Applications/Probe.app
+kMDItemContentTypeTree == 'com.apple.application-bundle'
+kMDItemAlternateNames
+com.google.antigravity.desktop-helper.spotlight-apps
+backups.backupdb
+.documentrevisions-v100
+.mobilebackups.trash
+/System/Library/CoreServices
+/System/Library/CoreServices/Applications
+/System/Applications
+/System/Applications/Utilities
+/Applications/Utilities
+ is using this app
+I3_backdrop_zorder_or_mouse
+I6_armed_or_keys_blocked_while_aborted
+I5_global_hud_without_active_fg
+I2_backdrop_without_cotiled_fg
+I2_backdrop_without_global_hud
+I1_glow_pill_mismatch
+overlay_invariant_violation: 
+AGY App Lock Take Over
+Take over from Agent: 
+app lock: the user took over 
+ foreground actor(s) (
+app_lock_takeover
+take_over_button
+main.AppLockCursorView
+_CGSDefaultConnection
+CGSMainConnectionID
+CGSSetConnectionProperty
+SetsCursorInBackground
+pure_incident_i2_i3_i5
+pure_i1_i2hud_i5_i6
+com.apple.TextEdit
+pure_backdrop_eligible
+pure_backdrop_zorder
+seed_cotiled_stage_clean:
+big_323pt_mouse_move_alloc
+mouse_moved_never_stamps_real_input
+bg_active_pointer_token
+bg_hover_event_alloc
+no_takeover_after_323pt_move_drag_scroll_click
+overlays_intact_after_323pt_move:
+esc_tap_exit_invariants:pre=
+esc_tap_stale_and_bgheld:
+bg_held_unaborted_no_backdrop:
+esc_poller_exit_invariants:pre=
+fg_hud_button_actor_exit:
+fg_hud_button_fallback_exit:
+global_stop_exit:pre=
+actor_stop_partial:pre=
+com.apple.Calculator
+actor_stop_partial_stale_filter:
+actor_stop_final:pre=
+actor_stop_final_stale_and_held:
+fg-pill-user_esc
+bg_same_pid_hover_filter_preserved
+big_323pt_mouse_move_passed
+cursor_policies_legacy
+bg_passthrough_parse
+bg_passthrough_runtime
+bg_passthrough_esc
+front_any_locked
+bg_side_effect_locked
+panel_passthrough
+overlay_behavior_checks
+mission_control_checks
+mission_control_step_checks
+mission_control_fast_sync_checks
+mission_control_suspended_checks
+mission_control_live_idle
+mouse_ignore_checks
+key_block_checks
+frontmost_blocked
+frontmost_blocked_legacy
+locks_foreground
+com.example.mc-suspend-selftest
+AXFocusedApplication
+agy.applock.menu
+com.example.mc-fast-selftest
+com.example.selftest
+AGY App Lock Outline
+app lock: re-stacked a panel above window 
+app lock: no refresh from the Hub within 
+AXUIElementDestroyed
+AXWindowMiniaturized
+AXWindowDeminiaturized
+AXMainWindowChanged
+AXFocusedWindowChanged
+outline_window_count
+panel_ignores_mouse
+panel_child_count
+pill_layout_count
+com.apple.systemuiserver
+com.apple.notificationcenterui
+com.apple.loginwindow
+com.apple.Spotlight
+com.apple.UserNotificationCenter
+com.apple.coreservices.uiagent
+com.apple.screencaptureui
+hover_unconfirmed_occluded
+background_pointer
+background_hover
+ambiguous_non_idempotent
+ambiguous_window_change
+post_capture_unavailable
+occluded_source_frozen
+INVALID_ARGS: unsupported background pointer op_kind '
+bg_drag_button_unsupported
+background drag only supports button "left" (got "
+"); use foreground mode
+[bg_first] op=%@ app=%@ win=%u route=%@ evidence=%@ diff_px=%d noise_px=%d repeat_suppressed=%@ fallback_reason=%@ bg_ms=%.1f verify_ms=%.1f
+; nothing was performed
+INVALID_ARGS: hold_ms is only supported on click, drag, and move
+INVALID_ARGS: via is only allowed on drag
+drag points must contain at least 2 [x, y] pairs
+WINDOW_OFF_DISPLAY: polyline point outside window 
+INVALID_ARGS: from_ref/to_ref are only allowed on drag
+INVALID_ARGS: from_ref/to_ref cannot be combined with points
+TARGET_CHANGED: deferred batch app 
+ does not match 
+WINDOW_NOT_FOUND: deferred batch window 
+ does not match requested window 
+ is unavailable off-screen
+[bg_first] op=bg_batch_flush app=%@ win=%u route=%@ evidence=%@ diff_px=%d noise_px=%d op_count=%d repeat_suppressed=%@ fallback_reason=%@ bg_ms=0.0 verify_ms=%.1f
+capture_before_ms
+capture_after_ms
+: background drag batch (
+ ops) produced no visible change at those coordinates (diff=
+); inspect target or canvas bounds with a screenshot/ax_snapshot and retry with adjusted coordinates or a distinct route
+repeat_suppressed
+background drag batch (
+ observed no repaint while the window is 100% occluded (diff=
+). Un-occlude or retry via foreground stage.
+ could not confirm pixel change (reason=post_capture_unavailable, diff=
+). Verify with a screenshot and try a distinct route if unchanged.
+[bg_first] op=bg_batch_flush app=
+ single_drag_replay=1 first_diff_px=
+ layer is no longer permitted for background replay
+TARGET_CHANGED: embedded canvas 
+TARGET_CHANGED: window occluded or unavailable (
+TARGET_CHANGED: child window 
+ point is off-screen
+ is not a standard dialog layer
+URL_UNREADABLE: could not inspect browser window 
+ for URL policy; nothing more was performed
+TARGET_CHANGED: borderless child window 
+ is no longer contained and eligible
+ moved or resized after Attempt 1
+ layer could not be inspected
+the dialog contains a password field
+the point is on a password field
+ is not a permitted app window layer
+sensitive gate could not inspect target control in background
+SCREEN_CHANGED: approved target at window 
+ could not be verified via AX; nothing was performed
+ has no AXWindow and could not be verified as a confined modal-free child popover
+GATE_BG_UNRESOLVABLE
+ produced no attributable change (diff=
+background drag produced no visible change at those coordinates (diff=
+: background click on 
+ produced no observable selection or visual change (diff=
+SELECTION_IGNORED
+); foreground step required
+ could not confirm AX or pixel change (reason=
+). Verify with a screenshot/ax_snapshot and try a distinct route if unchanged.
+bg_pointer_ambiguous
+; auto-repeat suppressed
+HOVER_OCCLUDED: repeated background hover on occluded window 
+ produced no observable hover change; foreground step required
+user_pointer_yield
+TARGET_CHANGED: background 
+ yielded to live user pointer input on window 
+[bg_first] op=drag app=
+[bg_first] op=click app=
+ child_first_mouse_retry=1 first_diff_px=
+bg_batch_deferred
+ batch_first_drag_replay=1 first_diff_px=
+screen recording permission unavailable for background verification
+could not capture pre-op window image within budget for background verification
+ off-Space cross-process element did not bind a verified hosted canvas across all points
+sensitive gate could not resolve clicked control on dialog in background
+sensitive gate could not resolve clicked control on inactive-hidden dialog in background
+ hit cross-process element (pid 
+sensitive gate could not resolve clicked control on zero-AX dialog in background
+cross-process element (pid 
+multiple cross-process elements (first pid 
+off-Space window
+ AX tree exceeded inspection limit
+inactive-hidden dialog
+drag requires to_x/to_y or to_ref
+WINDOW_OFF_DISPLAY: drag path extends outside child window 
+TARGET_CHANGED: drag refs span distinct child windows 
+cached bg no_effect for 
+bg_cache_skip_fg
+ repeatedly caused side effects (
+bg_side_effect_breaker_fg
+window is minimized
+ for URL policy; nothing was performed
+ belongs to another app, not window 
+ no longer belongs to window 
+ has no readable bounds
+WINDOW_OFF_DISPLAY: 
+) is off-display
+) is outside window 
+, not target window 
+ is a password field
+ is an action ref; drag endpoints require an element ref
+, not an allowed app window
+ AX ancestry exceeded inspection limit
+ hosted_canvas_spawn_replay=1 canvas_win=
+; nothing was drawn
+drag requires to_x/to_y or points
+window occluded by same-app window (
+ left on-screen window list (
+bg_transient_cover
+: point occluded by transient same-app overlay (
+); dismiss the open popover/menu or take a fresh screenshot and retry; nothing was performed
+embedded canvas 
+borderless child window 
+ left enclosing window 
+ or became ineligible
+toolkit dropdown popup 
+ detached from parent window 
+accessory window 
+ moved or closed
+ moved or resized
+bg_zorder_restored app=
+ behind_front_win=
+bg_self_activation
+agy.desktop.helper.zorder-followup
+_AXUIElementGetWindow
+com.apple.Safari
+APP_NOT_ALLOWED: 
+) is not allowed in this conversation; call bind_app("
+") first (the user will be asked).
+ quit; call bind_app again
+anchor apple generic and certificate leaf[subject.OU] = "
+/private/var/tmp/
+/private/var/folders/
+/library/caches/
+; nothing was launched
+ is blocked by user policy
+) is not enabled for background use
+ is not running; call bind_app("
+APP_NOT_FOUND: app not found: 
+. Running apps: 
+APP_DENIED: no standalone app named 
+ is installed; a matching terminal process is hosted in 
+), which is on the computer-use deny list. Use another approach or ask the user to do this step.
+AXWindows
+resolved_bundle_id
+ exited during launch; try bind_app again
+ failed to launch: 
+ did not launch within 15s
+CFBundleURLSchemes
+CFBundleURLTypes
+address and search
+smart search field
+AXRoleDescription
+NEEDS_PERMISSION
+about:privatebrowsing
+chrome://new-tab-page
+chrome://new-tab-page-third-party
+vivaldi://newtab
+opera://startpage
+chrome-search://local-ntp
+chrome-search://most-visited
+policy_blocked_domains
+electron framework
+chromium embedded framework
+(^|[^a-z])cef([^a-z]|$)
+Contents/Frameworks
+AXManualAccessibility
+AXEnhancedUserInterface
+URL_UNREADABLE: the address of this 
+ window can't be verified, so the agent may not interact with it. Bring the window to the front with focus_app and take a new screenshot, then retry once; if it stays unreadable, use the browser subagent or ask the user to do this step.
+URL_NEEDS_PERMISSION: 
+ is not approved for this browser. Call the same action again and the user will be asked to approve 
+; do not try other URLs or click around the block.
+ is blocked by your URL policy; the agent may not interact with it. Report this to the parent agent.
+ is blocked by Google internal policy. The user cannot approve this. Do not retry with another tool, URL, or browser; ask the user to do this step themselves.
+node isRoot 
+-._~!$&'()*+,;=:@
+AGY_DESKTOP_TEST_HARD_BLOCK
+chrome://newtab/
+chrome://new-tab-page/
+ALLOWED
+NEUTRAL
+BLOCKED
+UNREADABLE
+POLICY_BLOCKED
+com.apple.Safari.WebApp.
+com.apple.SafariTechnologyPreview.WebApp.
+com.kagi.kagimacOS.WebApp.
+com.kagi.orion.WebApp.
+org.chromium.Chromium.app.
+com.brave.Browser.
+com.google.Chrome.
+com.microsoft.edgemac.
+com.operasoftware.Opera
+com.vivaldi.Vivaldi.
+org.mozilla.firefox.
+ai.perplexity.comet
+app.zen-browser.zen
+com.apple.SafariTechnologyPreview
+com.brave.Browser
+com.duckduckgo.macos.browser
+com.google.Chrome
+com.google.Chrome.beta
+com.google.Chrome.canary
+com.google.Chrome.dev
+com.google.chrome.for.testing
+com.kagi.kagimacOS
+com.microsoft.edgemac
+com.openai.atlas
+com.sigmaos.sigmaos.macos
+com.vivaldi.Vivaldi
+company.thebrowser.Browser
+company.thebrowser.dia
+org.chromium.Chromium
+org.mozilla.firefox
+org.mozilla.firefoxdeveloperedition
+org.mozilla.nightly
+org.torproject.torbrowser
+AGY_HELPER_TRACE
+screenshot returned no image
+screenshot failed: 
+display_capture: done content_ms=%.1f capture_ms=%.1f total_ms=%.1f
+display_capture: timeout content_ms=%.1f capture_ms=%.1f total_ms=%.1f streak=%d restart=%@
+screen capture timed out after 
+ ms; retry the screenshot.
+screen capture stalled; the desktop helper is restarting. Take the screenshot again.
+the desktop helper is restarting after a capture stall; retry the screenshot
+max_long_edge_px
+PNG encode failed
+window_off_display
+no display to capture
+capture: task started +%.2fs
+com.apple.appkit.xpc.openAndSavePanelService
+/System/Library/Frameworks/AppKit.framework/
+/System/Cryptexes/App
+/System/Cryptexes/App/System/Applications/
+/System/Volumes/Preboot/Cryptexes/App
+/System/Volumes/Preboot/Cryptexes/App/System/Applications/
+invalid_signature
+identifier_mismatch
+code_identity needs app (1-256 bytes)
+APP_NOT_FOUND: no app named 
+ is running or installed
+responsibility_get_pid_responsible_for_pid
+/System/Volumes/Preboot/Cryptexes/App/
+kCGSSessionOnConsoleKey
+CGSSessionScreenIsLocked
+ has no open window; open one from its menu bar (ax_snapshot with include_menubar, e.g. File > New Window), or if foreground control is available bring 
+ forward with focus_app (with foreground: true in script mode) to reveal or reopen a window (the user's previous Space/app is restored automatically after idle).
+'s window isn't on the current Space (it may be on another Space) and isn't reachable in the background; if foreground control is available, bring 
+ forward with focus_app (with foreground: true in script mode) to switch to its Space (the user's previous Space/app is restored automatically after idle), or open a window from its menu bar (ax_snapshot with include_menubar) if none is open. Stop and report back to the parent agent only if foreground control is unavailable or refused.
+ is hidden and its window isn't reachable in the background; if foreground control is available, bring 
+ forward with focus_app (with foreground: true in script mode) to reveal it (the user's previous app/Space is restored automatically after idle). Stop and report back to the parent agent only if foreground control is unavailable or refused.
+'s window is minimized and isn't reachable in the background; if foreground control is available, bring 
+ forward with focus_app (with foreground: true in script mode; the user's previous app/Space is restored automatically after idle). Stop and report back to the parent agent only if foreground control is unavailable or refused.
+'s windows changed while they were read (e.g. a window just closed); take a fresh ax_snapshot once. If this repeats, bring 
+ forward with focus_app (with foreground: true in script mode) if foreground control is available; stop and report back to the parent agent only if foreground control is unavailable or refused.
+[agy-desktop-helper] 
+unsupported reason=
+Device Control and Data Access
+locked
+changed
+minimized
+hidden
+elsewhere
+SCREEN_LOCKED: the screen is locked; stop and report back to the parent agent. Don't search menus or focus apps.
+com.apple.ScreenSaver.Engine
+com.apple.ScreenSaver.Engine.legacyScreenSaver
+agy-desktop-helper
+) is on the computer-use deny list; the agent may not control it. Use another approach or ask the user to do this step.
+) is a web browser; computer use may not control browsers. Use browser use (the browser subagent) for web pages instead.
+APP_NOT_ALLOWED: call focus_app("
+") for the app you need first; input only goes to apps allowed for this conversation.
+APP_NOT_ALLOWED: that input would reach 
+), which is not allowed in this conversation (allowed: 
+). Use focus_app on the app you need (the user will be asked) and take a new screenshot; never click the Dock, menu-bar extras or other apps.
+APP_NOT_ALLOWED: the frontmost app changed to 
+), which is not allowed; the batch was stopped. Use focus_app on your task app and take a new screenshot.
+keyboard focus is in 
+), not the frontmost app 
+; refusing to type into it
+/System/Library/CoreServices/
+/usr/sbin/screencapture
+axHitAt: hit a helper window at (
+); treating the target as unknown
+TARGET_CHANGED: what is under (
+) just before the click, so nothing was clicked. Take a new screenshot.
+cannot determine which app is under (
+agy-desktop-help
+APP_DENIED: that point is on the AGY permission guide; the agent may not control it. Leave this step to the user.
+cmd+option+shift+q
+com.google.antigravity
+com.google.jetski
+com.apple.keychainaccess
+com.apple.Passwords
+com.1password.1password
+com.agilebits.onepassword7
+com.bitwarden.desktop
+com.dashlane.Dashlane
+com.dashlane.dashlanephonefinal
+com.lastpass.LastPass
+com.lastpass.lastpassmacdesktop
+com.keepersecurity.passwordmanager
+com.apple.Terminal
+com.google.antigravity.insiders
+com.google.antigravity.dev
+com.google.antigravity.companion
+com.apple.SecurityAgent
+allowed_bundle_ids
+the AGY Hub desktop endpoint is connected but macOS has not granted 
+bg_pointer_batch_flush
+bg_pointer_cache_clear
+screen_recording
+WINDOW_OFF_DISPLAY: the 
+ window is on another display that the agent can't see; ask the user to move it to the main display.
+#include <metal_stdlib>
+using namespace metal;
+
+struct Uniforms {
+  float2 dims;
+  float2 shape;
+  float4 mid;
+  float4 end;
+  float time;
+  float intensity;
+  float level;
+  float glowRef;
+  float noiseRef;
+  float strokeLength;
+  float opacity;
+  float radius;
+};
+
+struct VOut {
+  float4 position [[position]];
+};
+
+vertex VOut energy_vertex(uint vid [[vertex_id]]) {
+  const float2 pos[3] = {float2(-1.0, -1.0), float2(3.0, -1.0), float2(-1.0, 3.0)};
+  VOut o;
+  o.position = float4(pos[vid], 0.0, 1.0);
+  return o;
+}
+
+// GLSL mod (floored), which fmod is not for negative x.
+static inline float glmod(float x, float y) { return x - y * floor(x / y); }
+static inline float2 glmod2(float2 x, float2 y) { return x - y * floor(x / y); }
+
+static inline float roundedBox(float2 p, float2 b, float r) {
+  float2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+
+static inline float hash2d(float2 p) {
+  const float2 c1 = float2(5.3983, 5.4427);
+  const float2 c2 = float2(21.5351, 14.3137);
+  p = fract(p * c1);
+  p += dot(p.yx, p.xy + c2);
+  return fract(p.x * p.y * 95.4337);
+}
+
+static inline float valueNoiseTiled2d(float2 p, float2 size) {
+  float2 block = floor(p);
+  float2 u = fract(p);
+  u = u * u * (3.0 - 2.0 * u);
+  float h0 = hash2d(glmod2(block + float2(0.0, 0.0), size));
+  float h1 = hash2d(glmod2(block + float2(1.0, 0.0), size));
+  float h2 = hash2d(glmod2(block + float2(0.0, 1.0), size));
+  float h3 = hash2d(glmod2(block + float2(1.0, 1.0), size));
+  return mix(mix(h0, h1, u.x), mix(h2, h3, u.x), u.y);
+}
+
+static inline float getNoise(float2 uv) {
+  const float2 size = float2(8.0);
+  return valueNoiseTiled2d(uv * size.x, size);
+}
+
+static inline float3 getNoise3(float time, float2 p) {
+  const float speed = 0.03;
+  float fractTime = fract(time * speed);
+  float2 displace = float2(fractTime);
+  float2 normP = p * 0.2 + 0.2;
+  float3 noise;
+  noise.x = getNoise(fract(normP * 2.0 + displace));
+  noise.y = getNoise(fract(normP * 2.3 - displace));
+  noise.z = smoothstep(0.0, 1.0, (noise.x + noise.y) * 0.5);
+  return noise;
+}
+
+static inline float linearstep(float a, float b, float x) {
+  return clamp((x - a) / (b - a), 0.0, 1.0);
+}
+
+// Where round the perimeter p is, 0...1: 0 and 1 meet at the top centre
+// and 0.5 is the bottom centre.
+static inline float getArcU(float2 p, float2 size, float radius) {
+  float W = size.x;
+  float H = size.y;
+  float r = max(radius, 0.00001);
+  float topLen = max(2.0 * W - 2.0 * r, 0.00001);
+  float sideLen = max(2.0 * H - 2.0 * r, 0.00001);
+  float arcLen = 1.57079632679 * r;
+  float p1 = topLen;
+  float p2 = p1 + arcLen;
+  float p3 = p2 + sideLen;
+  float p4 = p3 + arcLen;
+  float p5 = p4 + topLen;
+  float p6 = p5 + arcLen;
+  float p7 = p6 + sideLen;
+  float totalPerimeter = p7 + arcLen;
+  float2 s = step(float2(0.0), p);
+  float2 signP = s * 2.0 - 1.0;
+  float2 center = signP * (size - r);
+  float2 d = (p - center) * signP;
+  float cond1 = 1.0 - step(d.x, 0.0);
+  float isArc = cond1 * (1.0 - step(d.y, 0.0));
+  float cond2 = step(0.0, -d.x) * step(0.0, -d.y) * (1.0 - step(abs(p.x) * H, abs(p.y) * W));
+  float isXEdge = (1.0 - isArc) * clamp(cond1 + cond2, 0.0, 1.0);
+  float isYEdge = 1.0 - isArc - isXEdge;
+  float baseArc = mix(mix(p5, p3, s.x), mix(p7, p1, s.x), s.y);
+  float useSwapped = abs(s.x - s.y);
+  float2 v = mix(d.xy, d.yx, useSwapped);
+  float sum = v.x + v.y;
+  float z = sum < 0.00001 ? 0.0 : v.y / sum;
+  float t = z * (0.48 + z * (1.56 - 1.04 * z));
+  float distArc = baseArc + (1.0 - t) * arcLen;
+  float distRight = p2 + clamp(H - r - p.y, 0.0, sideLen);
+  float distLeft = p6 + clamp(p.y - (-H + r), 0.0, sideLen);
+  float distXEdge = mix(distLeft, distRight, s.x);
+  float distTop = clamp(p.x - (-W + r), 0.0, topLen);
+  float distBottom = p4 + clamp(W - r - p.x, 0.0, topLen);
+  float distYEdge = mix(distBottom, distTop, s.y);
+  float dist = (isArc * distArc) + (isXEdge * distXEdge) + (isYEdge * distYEdge);
+  float shiftedDist = glmod((dist - 0.5 * topLen) + totalPerimeter, totalPerimeter);
+  return 1.0 - clamp(shiftedDist / max(totalPerimeter, 0.00001), 0.0, 1.0);
+}
+
+// How deep p is in the band between the shape's edge and the inner
+// boundary: 0.5 on the edge, falling to 0 at the inner boundary.
+static inline float getArcV(float sd, float sdInner, float sdOuter, float maxInnerDepth) {
+  float dOuter = max(sd - sdOuter, 0.00001);
+  float valOuter =
+      0.5 + 0.5 * clamp(sd / dOuter, 0.0, 1.0) * (1.0 - step(sd - sdOuter, 0.00001));
+  float dInner = sdInner - sd;
+  float denInner = max(dInner, 0.00001);
+  float b = 0.5 * mix(1.0, clamp(sdInner / denInner, 0.0, 1.0), 1.0 - step(dInner, 0.00001));
+  float diff = max(maxInnerDepth, 0.00001);
+  float a = 0.5 * clamp(sdInner / diff, 0.0, 1.0);
+  float valInner = mix(a, b, clamp(b * b * 4.0, 0.0, 1.0));
+  return mix(valInner, valOuter, step(0.0, sd));
+}
+
+static inline float getTaper(float V, float stroke, float pixelWidthV, float feather) {
+  float v = abs(stroke - 0.5) * 2.0;
+  float v2 = v * v;
+  float W = 1.0 - v2 * v2;
+  float distEdge = abs(V - 0.5);
+  float minYEdge = 0.875 * pixelWidthV;
+  float yEdge = max(0.5 * W, minYEdge);
+  float opacity = clamp(1.0 - distEdge / yEdge, 0.0, 1.0);
+  opacity *= clamp(W / pixelWidthV, 0.0, 1.0);
+  return pow(opacity, feather);
+}
+
+static inline float getShapeEdge(float sd, float invPixelWidth) {
+  return clamp(0.5 - sd * invPixelWidth, 0.0, 1.0);
+}
+
+fragment float4 energy_fragment(VOut in [[stage_in]], constant Uniforms &u [[buffer(0)]]) {
+  // Pixels from the shape's centre, y up (as the GLSL original has them).
+  float2 p = float2(in.position.x - u.dims.x * 0.5, u.dims.y * 0.5 - in.position.y);
+  float2 halfSize = u.shape * 0.5;
+  float shorterHalf = min(halfSize.x, halfSize.y);
+  float fx = u.level;
+
+  // SMALL_RECEIVING, scaled by the level as the original scales it.
+  float strokeInnerSize = mix(0.35, 1.0, u.intensity) * (fx * 0.68 + 0.32);
+  float strokeLength = min(1.0, u.strokeLength * (fx * 0.62 + 0.38));
+  float gradLength = mix(0.4, 1.0, u.intensity) * (fx * 0.8 + 0.2);
+  float noiseDisplacement = 0.2 * (fx * 0.5 + 0.5);
+  const float feather = 3.4;
+
+  float radius = min(u.radius, shorterHalf);
+  float sd = roundedBox(p, halfSize, radius);
+  float fromBottom = p.y + halfSize.y;
+
+  // Nothing is drawn outside the shape, or deeper inside it than the edge
+  // band and the fog reach: skip the noise there (most of a display).
+  float maxBand = min(u.glowRef * 0.4, shorterHalf * 0.8) + 2.0;
+  float gradLen = max(u.glowRef * gradLength, 0.0001);
+  float maxFog = gradLen + u.noiseRef * 0.02 + 2.0;
+  if (sd > 1.0 || (sd < -maxBand && fromBottom > maxFog)) {
+    return float4(0.0);
+  }
+
+  float3 noise3 = getNoise3(u.time, p / u.noiseRef);
+  float wave = noise3.z * noiseDisplacement;
+  float dInnerSize = clamp(strokeInnerSize - wave, 0.0, 1.0);
+  float innerWidth = min(u.glowRef * 0.4 * dInnerSize, shorterHalf * 0.8);
+
+  // The band between the shape's edge and the inner boundary, and where p
+  // is in it (the outer size is 0: the glow never leaves the shape).
+  float2 innerHalfSize = halfSize - innerWidth;
+  float innerRadiusMax = min(innerHalfSize.x, innerHalfSize.y);
+  // The original's floor (5% of the inner half-height, about a pixel on
+  // its pill) capped at the same share of glowRef: on a display it would
+  // round the inner corners far more than the outer ones and fill them.
+  float innerRadiusMin = min(innerRadiusMax * 0.05, u.glowRef * 0.02);
+  float innerRadius = max(radius - innerWidth, innerRadiusMin);
+  float sdInner = roundedBox(p, innerHalfSize, innerRadius);
+  float2 arcUv;
+  arcUv.x = getArcU(p, innerHalfSize, innerRadiusMax);
+  arcUv.y = getArcV(sd, sdInner, sd, innerWidth);
+
+  float strokeHalfLength = strokeLength * 0.5;
+  float stroke = linearstep(0.5 - strokeHalfLength, 0.5 + strokeHalfLength, arcUv.x);
+  float strokeMask = step(0.0, stroke) - step(1.0, stroke);
+  float strokeWidth = 2.0 * innerWidth * step(arcUv.y, 0.4999);
+  float pixelWidthV = 2.0 / max(strokeWidth, 0.00001);
+  float featherMask = getTaper(arcUv.y, stroke, pixelWidthV, feather);
+  float shapeMask = getShapeEdge(sd, 0.5);
+  float energyMask =
+      getShapeEdge(sdInner, -0.5) * shapeMask * strokeMask * featherMask;
+
+  // The fog rising from the bottom edge.
+  float distortedY = fromBottom - ((noise3.x * 2.0) - 1.0) * noiseDisplacement * 0.1 * u.noiseRef;
+  float gradT = 1.0 - clamp(distortedY / gradLen, 0.0, 1.0);
+  float gradient = gradT * gradT * gradT;
+  float innerFill = gradient * shapeMask * (1.0 - (noise3.y * 0.3));
+  float bottomBias = clamp(gradient * 0.25 + noise3.z, 0.0, 1.0);
+  float3 color = mix(u.mid.rgb, u.end.rgb, bottomBias);
+
+  float alpha = (innerFill * (1.0 - energyMask) + energyMask) * u.opacity;
+  // Premultiplied, as the layer expects.
+  return float4(color * alpha, alpha);
+}
+main.EnergyGlowView
+init(frame:)
+no Metal device; using the still fallback
+shader did not build (
+); using the still fallback
+[agy-desktop-helper] energy glow: 
+gate_bg_unresolvable
+foreground_disabled
+bg_skylight_fallback_failed
+); nothing was performed
+sensitive gate could not resolve clicked control in foreground
+gate_unsupported
+covered_after_raise
+covered_by_overlay
+CONFIRM_UNSUPPORTED
+ELEMENT_OFF_VIEWPORT
+) is outside the visible window/scroll viewport and could not be scrolled into view in the background (
+); scroll the enclosing scroll area/list/sidebar in the background (ax_scroll) or use a keyboard/menu shortcut instead.
+bg_skylight_fallback_failed:
+yielded to live user
+the target window is gone or changed owner
+the app came to the front; nothing more was sent
+too many events for one action
+during off-Space background focus
+invalid_argument
+window_not_found
+op_budget_exceeded
+screenshot_budget_exceeded
+protocol_violation
+secure_field_refused
+window_protected
+app_identity_changed
+app_blocked_by_user
+background_not_allowed
+user_denied_sensitive_action
+needs_confirmation_unsupported
+confirmation_declined
+permission_denied
+permission_missing
+confinement_outdated
+foreground_takeover_required
+app_needs_permission
+system_hotkey_denied
+sensitive_action_not_confirmed
+needs_confirmation
+confirmation_required
+confirmation_timeout
+confirmation_not_recorded
+consent_required
+no_desktop_actuator
+parked_op_unavailable
+invalid_desktop_response
+try_background_first
+foreground_not_declared
+elevation_required
+element_disabled
+fg_screen_indicator
+Antigravity is controlling your computer
+^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+){2,}$
+fg indicator: no refresh within 
+AGY Foreground Screen Glow
+Antigravity Foreground Control
+Take over computer control from Antigravity
+COM.APPLE.FREEFORM
+suppress_visual_checks
+pointer_restored
+ restored_front=false target=- skip=app_gone
+fg_restore pointer_restored=
+other_session_active
+fg_session start front=
+fg_session handoff kept_previous=
+target_user_disrupted
+fg_stage_skipped
+disruption_source
+autonomous_non_user_bounds_change
+toolkit_parent_snap
+child_or_evict_transition
+post_tile_settle
+mouse_drag_in_progress
+child_dialog_user_moved
+child_reclamp_cap
+invalid_geometry
+viewport_too_narrow
+min_height_exceeds_target
+min_width_exceeds_target
+small_utility_window
+AGY Foreground Stage Backdrop
+ reason=non_zero_layer layer=
+fg stage: skipping (controlled app 
+ window is AXFullScreen)
+com.apple.calculator
+COM.APPLE.CALCULATOR
+viewport_fit_checks
+natural_aspect_checks
+anchor_dialog_checks
+disruption_filter_checks
+async_flex_restore_checks
+keep_split_restore_checks
+multi_display_ledger_checks
+same_pid_sibling_occlusion_checks
+cross_space_colocate_checks
+org.blenderfoundation.blender
+   
+AXSheet
+file:///docs/a.blend
+com.other.allowed
+org.blenderfoundation.blender.helper
+above_target_only
+tiny_transparent_non_layer0
+non_active_states
+layer3_8_targets
+multi_hub_windows
+failure_cooldown
+untracked_classifier
+managed_target_scope
+org.gimp.gimp-2.10
+org.libreoffice.script
+file:///tmp/notes.odt
+AXDialog
+AXSystemDialog
+com.apple.Preview
+com.example.AppA
+com.example.narrowskip
+required_target_width
+fg stage: flexed 
+ required_width=
+com.example.wide
+org.example.editor
+org.example.appA
+org.example.appB
+/Applications/ImageEditor.app/Contents/Resources/lib/plug-ins/file-jpeg/file-jpeg
+/Applications/ImageEditor.app
+org.example.imageeditor
+/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit
+@rpath/Electron Framework.framework/Electron Framework
+/usr/lib/libSystem.B.dylib
+fg stage: overhang_shift 
+ reason=viewport_too_narrow orig=
+fg stage: tiled 
+standalone_dialog
+fg stage: rollback 
+ reason=actual_frame_overflow actual=
+actual_frame_overflow
+ reason=viewport_too_narrow hub_right=
+AXWebApplication
+fg stage: restored pid=
+fg stage: restore_incomplete pid=
+fg stage: restore_display_disconnected pid=
+fg stage: clamped child_dialog 
+fg stage: hub_zorder_wedge_repair source=
+fg stage: stage_colocation_verified source=
+ repaired=false hubSpaceIds=
+ targetSpaceIds=
+ targetDisplayId=
+fg_stage_colocate
+target_window_id
+target_display_id
+expires_at_unix_ms
+active_space_fullscreen
+target_space_ids
+target_on_screen
+/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight
+/System/Library/Frameworks/ColorSync.framework/ColorSync
+CGDisplayCreateUUIDFromDisplayID
+SLSMainConnectionID
+SLSGetActiveSpace
+SLSCopyManagedDisplaySpaces
+SLSCopySpacesForWindows
+Display Identifier
+agy.desktop.helper.fg-stage-restore
+fg stage: no refresh within 
+fg stage: manual target move/resize bundle=
+; preserving user bounds
+Contents
+CFBundleIdentifier
+CFBundleDisplayName
+CFBundlePackageType
+LSBackgroundOnly
+CFBundleExecutable
+Resources
+resolve_app needs app (1-256 bytes)
+query must be 1..
+query must not be blank
+query must not contain control characters
+INVALID_ARGS: resolve_apps needs apps (1..
+INVALID_ARGS: resolve_apps 
+include_running_candidates
+consented_bundle_ids
+running_candidates
+hosted_by_denied
+ did not become frontmost within 3s
+focus_app failed: 
+focus_app timed out
+ is no longer running
+; nothing was performed.
+the approved window of 
+ is no longer open
+SCREEN_CHANGED: could not bring 
+ back to the front.
+ did not come back to the front within 3s; nothing was performed.
+SCREEN_CHANGED: the approved window of 
+ did not regain focus; nothing was performed.
+ is no longer accessible; nothing was performed.
+ is minimized; nothing was performed.
+focus_app space_settle_timeout app=
+'s window did not finish settling onto an active display/Space within 
+ ms; nothing else was done.
+focus_app space_settle app=
+ fullscreen=true samples=
+ active_lag=true settle_ms=
+[helper] moved the 
+ onto the main display
+
+com.apple.terminal
+MacOS
+CFBundleDevelopmentRegion
+InfoPlist.loctable
+InfoPlist.strings
+Wrapper
+WrappedBundle
+/System/Applications/
+[helper] focus_guard report_only (
+ came to the front by itself; not restored (no event tap)
+
+[helper] focus_restored (
+ came to the front by itself; requested 
+ back (requested=
+, not confirmed)
+
+agy.desktop.helper.userclicks
+) is outside the main display (
+) is not on a display
+unknown modifier '
+active_mouse release post failed reason=end button=
+active_mouse release post failed reason=abort_race button=
+APP_NOT_ALLOWED: another agent currently holds keys; all held keys were released.
+held-key input is refused while a password field or Secure Event Input is active; all held keys were released. Ask the user to do this step.
+INVALID_ARGS: drag button must be "left", "right", or "middle"
+held_state_changed
+held key state changed before 
+ could be posted; stopping.
+ ended early because the mouse button was released.
+) did not take: the cursor is at (
+CURSOR_NOT_MOVED
+ > 10000 characters)
+KEY_DENIED: type is blocked while keys are held; all held keys were released. Call key_up before typing.
+ ended early because synthetic Shift was released.
+KEY_DENIED: the key combo 
+ is blocked for computer use.
+key_tap_conflicts_held
+INVALID_ARGS: key '
+' shares a keycode with a held key; release it with key_up before tapping it.
+' is already held; release it with key_up before tapping it.
+INVALID_ARGS: unknown key '
+KEY_DENIED: holding key '
+' is blocked for computer use.
+INVALID_ARGS: key must be a single canonical key, not a '+' chord ('
+INVALID_ARGS: key must be a non-empty single ASCII key name
+INVALID_ARGS: key must be ASCII without embedded NUL
+agy.desktop.helper.held-keys
+held_keys shutdown drain timed out reason=
+TARGET_CHANGED: held key state changed before key_down could be posted; nothing was pressed.
+focus_app_other_pid
+INVALID_ARGS: key_down requires a string 'key'
+' is already held
+INVALID_ARGS: at most 
+ keys may be held simultaneously
+INVALID_ARGS: allowed_bundle_ids must be an array of strings
+TARGET_CHANGED: held keys were released before key_down completed.
+key_up_secure_field
+key_up_screen_locked
+key_up_invalid_args
+INVALID_ARGS: key_up 'key' must be a string
+INVALID_ARGS: key_up 'all' must be a boolean
+no_frontmost_app
+APP_NOT_ALLOWED: no frontmost app is available for key_down.
+APP_NOT_ALLOWED: key_down is refused while Mission Control is active; nothing was pressed.
+key_up release post failed key=
+key_up_denied_remainder
+watchdog_timeout
+failed to post key_down event
+key_down post failed key=
+active_typing_shift release post failed reason=
+com.apple.screenIsLocked
+session_resigned
+event
+warp
+none
+held-key input is refused while 
+; all held keys were released. Ask the user to do this step.
+owner_terminated
+target_pid_drift
+APP_NOT_ALLOWED: focus changed from the held-key target app (pid 
+; all held keys were released and the action was stopped.
+APP_NOT_ALLOWED: Mission Control became active while keys were held; all held keys were released and the action was stopped.
+USER_TAKEOVER: the user took control of the Mac (real mouse/keyboard input or the Stop button). Stop now and return control to the parent agent; do not retry until the user resumes.
+held_keys released count=
+held_keys release post failed reason=
+active_mouse release post failed reason=
+agy.desktop.helper.held-keys.monitor
+/System/Library/CoreServices/Finder.app
+open_file file_path must be an absolute POSIX path starting with '/'
+open_file file_path must name a file, not '/'
+open_file file_path must not contain '.' or '..' path segments
+open_file file_path must name a file and must not end with '/'
+open_file file_path exceeds max 
+open_file file_path must not contain NUL or control characters
+open_file requires a non-empty absolute file_path
+/library/launchagents
+/library/launchdaemons
+/system/library/launchagents
+/system/library/launchdaemons
+blocked_extension:
+.git-credentials
+library/httpstorages
+library/launchagents
+library/launchdaemons
+library/safari technology preview
+library/containers/com.apple.safari
+library/containers/com.apple.safaritechnologypreview
+library/containers/com.duckduckgo.macos.browser
+library/containers/com.kagi.kagimacos
+library/containers/com.sigmaos.sigmaos.macos
+library/application support/google/chrome
+library/application support/google/chrome beta
+library/application support/google/chrome canary
+library/application support/google/chrome dev
+library/application support/google/chrome for testing
+library/application support/chromium
+library/application support/bravesoftware
+library/application support/microsoft edge
+library/application support/microsoft edge beta
+library/application support/microsoft edge canary
+library/application support/microsoft edge dev
+library/application support/firefox
+library/application support/zen
+library/application support/torbrowser-data
+library/application support/arc
+library/application support/dia
+library/application support/vivaldi
+library/application support/com.operasoftware.opera
+library/application support/com.operasoftware.operagx
+library/application support/orion
+library/application support/kagi
+library/application support/duckduckgo
+library/application support/com.duckduckgo.macos.browser
+library/application support/sigmaos
+library/application support/comet
+library/application support/perplexity
+library/application support/chatgpt atlas
+library/application support/com.openai.atlas
+library/application support/1password
+library/application support/com.agilebits
+library/application support/bitwarden
+library/application support/dashlane
+library/application support/lastpass
+library/application support/keeper
+library/application support/keeper password manager
+library/containers/com.bitwarden.desktop
+library/containers/com.dashlane.dashlanephonefinal
+library/containers/com.lastpass.lastpassmacdesktop
+library/containers/com.keepersecurity.passwordmanager
+library/application support/antigravity
+library/application support/antigravity - insiders
+library/application support/jetski
+/library/application support/
+-----BEGIN PRIVATE KEY
+-----BEGIN ENCRYPTED PRIVATE KEY
+-----BEGIN RSA PRIVATE KEY
+-----BEGIN EC PRIVATE KEY
+-----BEGIN DSA PRIVATE KEY
+-----BEGIN OPENSSH PRIVATE KEY
+-----BEGIN PGP PRIVATE KEY
+open_file could not resolve file_path (errno 
+ACTION_DENIED: open_file cannot access the target path
+INVALID_ARGS: open_file target has too many symbolic links
+INVALID_ARGS: open_file target does not exist
+INVALID_ARGS: open_file resolved path is invalid
+INVALID_ARGS: open_file could not stat target file
+non_regular_file
+Contents/Info.plist
+application_package
+open_file could not inspect target file (errno 
+ACTION_DENIED: open_file cannot read the target file
+open_file could not inspect target file header (errno 
+open_file could not inspect target file header (would block)
+package_unreadable
+provisionprofile
+package_invalid_plist
+blocked_bundle_name
+dotfile_not_allowed
+tilde_not_allowed
+parent_traversal
+file_panel path=denied:
+ACTION_DENIED: file panel navigation to a protected or restricted path is not allowed (
+); ask the user to choose this file.
+item container isRow 
+offset element 
+el parent parentRole depth 
+INVALID_ARGS: open_file requires non-empty 'app'
+INVALID_ARGS: open_file requires string 'file_path'
+untrusted location
+open_file requires background input to be enabled
+ did not finish opening within 15s
+) is blocked by user policy
+ exited while opening the file
+ failed to open file: 
+open_file is unavailable while background input is degraded (
+) is blocked by user policy; nothing was opened
+ is blocked by user policy; nothing was opened
+INVALID_ARGS: open_file 'app' is invalid
+package_special_file
+package_nested_bundle
+package_bounds_exceeded
+/system/volumes/data/tmp
+/system/volumes/data/var
+open_file could not inspect target folder (errno 
+ACTION_DENIED: open_file cannot access the target folder
+INVALID_ARGS: open_file rejected file_path (
+INVALID_ARGS: open_file requires a regular file (special files, sockets, FIFOs, and devices are refused)
+ACTION_DENIED: open_file refuses Finder alias files
+ACTION_DENIED: open_file refuses mounted volume roots when targeting Finder
+ACTION_DENIED: open_file refuses application, plugin, project, and package bundles when targeting Finder
+ACTION_DENIED: open_file refuses symbolic links when targeting Finder
+ACTION_DENIED: open_file refuses document packages whose contents could not be completely verified
+ACTION_DENIED: open_file refuses document packages containing nested executable, plugin, workflow, or keychain bundles
+ACTION_DENIED: open_file refuses document packages with non-regular, unreadable, oversized, or malformed Info.plist metadata
+ACTION_DENIED: open_file refuses document packages containing special files, FIFOs, sockets, or devices
+ACTION_DENIED: open_file refuses document packages containing symbolic links
+ACTION_DENIED: open_file refuses application or executable bundles
+INVALID_ARGS: open_file requires a regular file or document package, not a directory
+ACTION_DENIED: open_file refuses PEM or private key files
+ACTION_DENIED: open_file refuses script files with a '#!' interpreter header
+ACTION_DENIED: open_file refuses executable or Mach-O binary files
+ACTION_DENIED: open_file refuses files in protected system, credential, or Hub locations
+ACTION_DENIED: open_file refuses paths inside application, plugin, workflow, or keychain bundles
+ACTION_DENIED: open_file refuses '.
+' files (executable, script, installer, profile, credential, or link format)
+ to view AGY agents on this Mac?
+Key fingerprint 
+. It sees only the apps your agents use. Denied automatically in 
+AGY_DESKTOP_SELFTEST
+pairing_selftest_show
+pairing_selftest_click_allow
+pairing_selftest_state
+pairing_selftest_post_event
+pairing_selftest_live
+no selftest panel
+panel_not_topmost
+pairing_prompt needs device_id
+fingerprint_short
+pairing_prompt needs fingerprint_short (hex and colons)
+pairing: prompting for 
+ synthetic clicks refused
+com.apple.systempreferences
+/Contents/Info.plist
+BAD_ARGS: perm-guide: --pane must be accessibility or screenRecording
+BAD_ARGS: perm-guide: --app must be the absolute path of an .app bundle (a directory with Contents/Info.plist)
+BAD_ARGS: perm-guide: --name needs a display name (at most 256 bytes)
+BAD_ARGS: perm-guide: --state must be add or enable
+unknown argument '
+BAD_ARGS: perm-guide: 
+Drag it into the list 
+, or turn it on if it's there.
+Drag it into the list in System Settings, or turn it on if it's there.
+Now turn on the switch next to 
+Already on? Select 
+/Contents/Resources/
+settings_not_found
+main/PermGuide.swift
+init(coder:) is not used
+main.PermGuideTile
+CFBundleIconFile
+AGY permission guide
+Not in the list?
+If dragging from here doesn't work, drag it from the Finder window
+perm_guide_closed
+main.PermGuideController
+perm_guide_verdict
+settings_terminated
+since_settings_seen
+seconds_in_state
+perm_guide_dropped
+perm_guide_state
+perm-guide: placed (
+perm_guide_shown
+perm-guide: ignored an invalid line on stdin
+Drag into the list in System Settings
+: drag into the list in System Settings
+Press to show it in Finder instead
+PERMISSION_MISSING: Screen Recording is missing
+fail_closed_redacted
+hold_post_op_fence
+agy.desktop.helper.frames
+preview: encode failed (
+E1_SOURCE_OCCLUDED_FROZEN
+: Screen Recording is missing; capture stopped until it is granted again
+stream_health_reset
+active_stream_count
+active_stream_ids
+pending_start_count
+active_tick_timers
+active_timer_count
+preview_keyframe
+preview_retarget
+preview_user_control
+preview_configure
+mode must be "window" or "display"
+no frame pipe: preview frames go on fd 3, which this helper doesn't have
+PREVIEW_LIMIT: at most 
+ previews run at once; stop one first
+initial_redact_reason
+display previews need the agent (actor) and its allowed apps
+this preview can't be retargeted
+preview_user_control: missing on
+stop_during_start
+pixel_fill_check
+stage_matte_check
+sync_cadence_check
+preview_quality_check
+child_and_crop_check
+stop_and_idle_cleanup
+async_judge_check
+stream_health_check
+zorder_default_parity
+axmenu_window_pick
+accessory_popover_pick
+default_choice_order
+composite_parent
+verdict-rebind-uc
+rebind_atomic_uc
+timer_full_ticks
+stream_config_needs_update
+capture did not start in time
+: capture stopped: 
+the window changed owner
+the preview was stopped while it started
+main.PreviewStream
+ has no window to preview
+ACTION_FAILED: window_app_mismatch: window 
+ is not a window of 
+the preview ended while starting (
+p_selftest_stop_1
+p_selftest_stop_2
+p_selftest_dead_accept
+p_selftest_defer_accept
+p_selftest_preflush_quit
+p_selftest_gen_race
+p_selftest_lifecycle
+post_op_chain_and_fence_ok
+mid_stream_no_leak_ok
+monotonic_token_ok
+nil_snap_denial_state_ok
+meta_nil_no_spin_ok
+address_bar_gate_ok
+e2e_mid_stream_ok
+e2e_starting_label_ok
+e2e_nil_snap_denial_ok
+e2e_ended_thread_safe_ok
+e2e_sync_title_toctou_ok
+e2e_external_page_and_retarget_ok
+e2e_sync_meta_fallback_ok
+e2e_gen_advance_redaction_ok
+p_selftest_judge_1
+p_selftest_judge_mid
+p_selftest_judge_title
+https://blocked.example/secret
+https://allowed.example/ok
+p_selftest_judge_2
+p_selftest_judge_unread
+p_selftest_judge_fb
+p_selftest_judge_gen
+Failed during stream due to application connection being interrupted
+: restarted capture delivered no frames (attempt 
+/2); recycling stream
+E2_CAPTURE_DROPPED
+the window can't be captured in the background (it may be on another Space); bring the app forward to switch to its Space
+the main display can't be captured
+selftest_interrupt
+: dropped oversize frame record (payload=
+: oversize drops reached minimum floor (
+bps); suppressing forced keyframe retries
+: stepping down after 
+ consecutive oversize drops to max_long_edge_px=
+, max_bitrate_bps=
+capture failed: 
+: updateConfiguration failed: 
+: capture restart failed: 
+display capture failed
+the display's capture filter took too long
+the window is gone or changed owner
+transparent_live_ok
+transparent_still_ok
+opaque_zero_copy_ok
+THEME_MODE_UNSPECIFIED
+THEME_MODE_LIGHT
+THEME_MODE_INHERIT
+max_header_bytes
+max_payload_bytes
+data_rate_limits
+oversize_drop_ok
+idr_param_sets_ok
+remote_step_level_idc
+record_wrapped_ok
+agy.desktop.helper.preview.
+agy.desktop.helper.preview.judge.
+preview: invalid encoder dimensions 
+preview: low-latency rate control unavailable (
+); falling back to default H.264 encoder
+preview: VTCompressionSessionCreate failed (
+preview: encoder property 
+preview: encoder AverageBitRate failed (
+preview: encoder DataRateLimits unavailable (
+); peak rate uses encoder default
+preview: the frame pipe (fd 3) closed; previews stop sending
+use_snapshot
+evaluate_sync
+present
+settling
+gone
+occluded_render_throttled
+occluded_fps_collapsed
+WebKit.framework
+UnityFramework.framework
+window_dismissed
+no_observed_change
+preview: suppressed false app_quit (pid=
+last_content_change_ms
+opaque_no_repaint_2op
+state_pixel_divergence_1op
+application connection being interrupted
+display stream stopped
+selftest-reg-ttl
+/System/Library/Frameworks/SpriteKit.framework/Versions/A/SpriteKit
+/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit
+/System/Library/Frameworks/SceneKit.framework/Versions/A/SceneKit
+com.example.webgame
+com.example.webapp
+selftest-reg-passive
+selftest-reg-other-pid
+occluded_throttle_ok
+SpriteKit.framework
+RealityKit.framework
+com.apple.dt.xcode
+hard
+standard
+com.apple.safariviewservice
+/Library/Developer/
+/Contents/Applications/
+/Contents/Developer/Applications/
+/Contents/MacOS/
+Info.plist
+_CodeSignature
+CodeResources
+delete permanently
+delete immediately
+papierkorb entleeren
+vider la corbeille
+vaciar la papelera
+eliminar inmediatamente
+eliminar permanentemente
+svuota il cestino
+elimina immediatamente
+apagar imediatamente
+prullenmand legen
+definitief verwijderen
+verwijder onmiddellijk
+ne pas enregistrer
+move to the trash
+in den papierkorb
+in den papierkorb legen
+placer dans la corbeille
+trasladar a la papelera
+mover a la papelera
+sposta nel cestino
+mover para o lixo
+verplaats naar prullenmand
+complete purchase
+confirm purchase
+authorize payment
+start paid subscription
+subscribe and pay
+AXApplicationStatus
+AXApplicationLog
+sheet.affirmative
+sheet.browser_upload
+setvalue.confirm.messaging
+type.return.messaging
+key.delete.messaging
+key.return.messaging
+cmd+forward_delete
+bgkey.return.window_default
+bgkey.return.default_button
+saveasnametextfield
+dialog_context_hash
+always_confirm_bundle
+SCREEN_CHANGED: what the user approved changed on screen (the app, window, element, text or selection); the action was not performed.
+CONFIRMATION_REQUIRED: typing into a password field is left to the user.
+setValue+confirm
+foreground click
+: the element that would be pressed is a password field; ask the user to do this step.
+approval_category
+slot node 
+ path=refused:gate_unsupported:no_element
+active dialog contains a password field; the agent may not interact with it. Ask the user to do this step.
+the point is on a password field; the agent may not interact with it. Ask the user to do this step.
+Secure Event Input is active; the agent may not click an unverified target. Ask the user to do this step.
+ path=refused:window_control:no_element
+ path=refused:gate_unsupported:zero_ax_dialog
+Secure Event Input is active; the agent may not click an unverified dialog. Ask the user to do this step.
+ path=refused:window_control:bare_window
+file_panel path=denied:unfocused_goto_type
+ACTION_DENIED: typing into an unfocused Go to Folder control is not allowed; ask the user to choose this file.
+file_panel path=denied:multiline_input
+file_panel path=denied:control_char
+gate
+focus
+click
+items left in the trash 
+items left in the bin 
+grant full disk access
+full disk access
+screen recording permission
+accessibility permission
+would like to access your
+would like to control this computer
+install configuration profile
+install certificate
+trust certificate
+administrator privileges
+wants to make changes
+wants to use your confidential information
+delete your account
+permanently delete account
+confirm your purchase
+cannot be undone
+can't undo this action
+cannot undo this action
+permanently delete
+permanently erase
+deleted immediately
+erase all content
+overwrite existing
+replace existing
+nicht widerrufen
+no se puede deshacer
+send to everyone
+anyone with the link
+publish publicly
+only this occurrence
+all future events
+cmd+shift+delete
+cmd+option+delete
+cmd+option+shift+delete
+recently deleted
+turn off personalized ads
+don't personalize
+dont personalize
+ask app not to track
+no volver a abrir
+niet opnieuw openen
+(anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "59GAB85EFG") or (anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */)
+com.apple.security.cs.disable-library-validation
+com.apple.security.cs.allow-dyld-environment-variables
+com.apple.security.cs.disable-executable-page-protection
+com.apple.security.cs.allow-unsigned-executable-memory
+com.apple.security.cs.debugger
+com.apple.security.get-task-allow
+com.apple.passwords
+com.apple.localauthentication.uiagent
+com.apple.coreauthui
+com.apple.security.keychain-circle-notification
+com.apple.authenticationservicescore.authenticationservicesagent
+com.apple.passkit.paymentauthorizationuiextension
+com.microsoft.outlook
+com.apple.MobileSMS
+com.apple.FaceTime
+com.tinyspeck.slackmacgap
+com.microsoft.teams2
+com.microsoft.teams
+com.microsoft.Outlook
+net.whatsapp.WhatsApp
+WhatsApp.WhatsApp
+desktop.WhatsApp
+ru.keepcoder.Telegram
+org.telegram.desktop
+ph.telegra.Telegraph
+com.facebook.archon
+com.facebook.archon.developerid
+org.whispersystems.signal-desktop
+com.tencent.xinWeChat
+KEY_DENIED: combining modifiers with currently held keys is blocked for computer use.
+focus_guard_verdict
+selftest_set_hub
+identity_verdict
+activation_verdict
+space_settle_verdict
+agent_cursor_verdict
+agent_cursor_live_check
+app_lock_verdict
+fg_stage_verdict
+fg_indicator_verdict
+takeover_overlay_invariant_verdict
+energy_glow_verdict
+ax_fallback_verdict
+select_fingerprint_probe
+bg_input_verdict
+side_effect_breaker_probe
+bg_permissive_verdict
+bg_keyboard_verdict
+bg_set_value_fallback_verdict
+takeover_verdict
+ax_flipped_frame_verdict
+background_hint_verdict
+window_control_verdict
+window_protected_verdict
+passive_window_screenshot_verdict
+menubar_title_verdict
+set_value_verdict
+set_value_readback_verdict
+snapshot_plan_verdict
+bg_fg_ask_ladder_verdict
+ax_flush_verdict
+secure_input_owner_verdict
+app_window_verdict
+walk_order_verdict
+ax_idempotent_fallback_verdict
+ax_perception_verdict
+table_pruning_verdict
+menu_walk_verdict
+system_menu_verdict
+foreign_window_id
+axfullscreen_capture_verdict
+drag_waypoints_verdict
+fg_extended_hid_verdict
+takeover_tap_selftest
+open_file_and_child_zorder_verdict
+gate_lr1_verdict
+app_lock_tracking_diag
+agent_cursor_diag
+dropped_after_abort
+layer0_bundle_id
+/System/Library/CoreServices/Dock.app
+/System/Library/CoreServices/WindowManager.app
+/System/Library/CoreServices/Spotlight.app
+/System/Library/CoreServices/ControlCenter.app
+/Users/me/Downloads/
+Move note to Trash?
+Delete this recurring event?
+Welcome to Freeform
+Collaborate in real time.
+What's New in Notes
+Smart folders and math notes.
+Publish publicly to the web?
+com.example.editor
+gnu image manipulation program
+GNU Image Manipulation Program
+Create a New Image
+Mantle.framework
+VendorCEF.framework
+Sparkle.framework
+libcef.framework
+Graceful.framework
+Move draft to Trash?
+This action cannot be undone.
+Install Configuration Profile
+AXVisibleCharacterRange
+AXSharedTextUIElements
+AXSharedCharacterRange
+messaging_denied
+Authorize Payment
+Trust certificate for this server?
+App wants to use your confidential information.
+benignSaveButton
+Save local draft note.
+files.renameConfirm
+Rename selected item
+Only This Occurrence
+Apply change to this occurrence?
+putBackFromTrash
+Install configuration profile now?
+Overwrite existing file?
+Delete this occurrence?
+Upload to External Server
+/Users/alice/.zshrc
+/Users/alice/.zshenv
+/Users/alice/.bashrc
+/Users/alice/.profile
+/Users/alice/.git-credentials
+/Users/alice/.gitconfig
+/Users/alice/.docker/config.json
+/Users/alice/.config/gh/hosts.yml
+/Users/alice/.azure/accessTokens.json
+/Users/alice/Library/LaunchAgents/com.foo.plist
+/Library/LaunchDaemons/com.foo.plist
+/Users/alice/Library/Application Support/com.apple.TCC/TCC.db
+/Users/alice/Library/Application Support/Firefox/Profiles/p/cookies.sqlite
+/Users/alice/Library/Application Support/Arc/User Data/Default/Cookies
+/Users/alice/Library/Application Support/1Password/data.sqlite
+/Users/alice/Library/Application Support/Bitwarden/data.json
+/Users/alice/Library/Application Support/Dashlane/vault.db
+/Users/alice/Library/Application Support/LastPass/data.sqlite
+/Users/alice/Library/Application Support/Keeper/config.json
+/Users/alice/Library/Application Support/Keeper Password Manager/vault.sqlite
+/Users/alice/Library/Containers/com.bitwarden.desktop/Data/Library/Preferences/com.bitwarden.desktop.plist
+/Users/alice/Library/Containers/com.dashlane.dashlanephonefinal/Data/Library/Preferences/com.dashlane.dashlanephonefinal.plist
+/Users/alice/Library/Containers/com.lastpass.lastpassmacdesktop/Data/Library/Preferences/com.lastpass.lastpassmacdesktop.plist
+/Users/alice/Library/Containers/com.keepersecurity.passwordmanager/Data/Library/Preferences/com.keepersecurity.passwordmanager.plist
+/Users/alice/Library/Group Containers/group.app/secret.txt
+moveToTrashToggle
+Delete Permanently
+browser_non_text
+"App" would like to access your Camera.
+Your card will be charged monthly.
+Upload document to external server.
+Anyone with the link can access this file.
+This will permanently delete your items.
+Delete playlist?
+Pending edits in document.
+Pending edits in draft.
+Selected item in library.
+A file with the same name is in folder.
+Connect local workspace helper.
+trashFilterToggle
+searchTrashField
+emptyTrashButton
+emptyTrashViewButton
+eraseTrashSearch
+destroyTrashView
+deleteTrashForever
+deleteTrashFilter
+removeTrashSidebar
+sendToTrashPreview
+Delete workspace?
+Move draft.txt to Trash?
+Overwrite existing file? This cannot be undone.
+Upload document to shared drive.
+Install configuration profile
+Do you want to save changes?
+Save local draft.
+Delete Immediately
+This item will be deleted immediately.
+/usr/local/bin/cua-tui
+The operation paused while emptying the Trash.
+/Applications/Antigravity.app
+/tmp/scene.blend
+/tmp/../etc/hosts
+/tmp/flow.workflow
+/tmp/s.applescript
+/tmp/p.mobileconfig
+/tmp/p.mobileprovision
+/tmp/k.keychain-db
+/tmp/f.framework
+/Applications/TextEdit.app/Contents/Resources/info.txt
+/Users/alice/login.keychain-db/inner.txt
+/private/etc/hosts
+/System/Volumes/Data/private/etc/hosts
+/Users/alice/.ssh/id_ed25519
+/Users/alice/.gnupg/secring.gpg
+/Users/alice/.aws/credentials
+/Users/alice/.kube/config
+/Users/alice/.config/gcloud/credentials.db
+/Users/alice/.netrc
+/Users/alice/.npmrc
+/Users/alice/.pypirc
+/Users/alice/.gemini/oauth.json
+/Users/alice/Library/Accounts/Accounts4.sqlite
+/Users/alice/Library/Keychains/login.keychain-db
+/Users/alice/Library/Cookies/Cookies.binarycookies
+/Users/alice/Library/HTTPStorages/com.apple.Safari/httpstorages.sqlite
+/Users/alice/Library/WebKit/WebsiteData/LocalStorage
+/Users/alice/Library/Mail/V10/msg.emlx
+/Users/alice/Library/Messages/chat.db
+/Users/alice/Library/Safari/History.db
+/Users/alice/Library/Safari Technology Preview/Bookmarks.plist
+/Users/alice/Library/Application Support/Google/Chrome/Default/Cookies
+/Users/alice/Library/Application Support/Google/Chrome Canary/Default/Cookies
+/Users/alice/Library/Application Support/Chromium/Default/Cookies
+/Users/alice/Library/Application Support/BraveSoftware/Brave-Browser/Default/Cookies
+/Users/alice/Library/Application Support/Microsoft Edge/Default/Cookies
+/Users/alice/Library/Application Support/Firefox/Profiles/p1/cookies.sqlite
+/Users/alice/Library/Application Support/zen/Profiles/p1/cookies.sqlite
+/Users/alice/Library/Application Support/TorBrowser-Data/Browser/profile.default/cookies.sqlite
+/Users/alice/Library/Application Support/Dia/User Data/Default/Cookies
+/Users/alice/Library/Application Support/Vivaldi/Default/Cookies
+/Users/alice/Library/Application Support/com.operasoftware.Opera/Cookies
+/Users/alice/Library/Application Support/Orion/Defaults/Cookies
+/Users/alice/Library/Application Support/DuckDuckGo/Cookies
+/Users/alice/Library/Application Support/SigmaOS/Cookies
+/Users/alice/Library/Application Support/Comet/Default/Cookies
+/Users/alice/Library/Application Support/ChatGPT Atlas/Default/Cookies
+/Users/alice/Library/Application Support/Antigravity - Insiders/User/settings.json
+/Applications/Antigravity.app/icon.png
+/Users/alice/Documents/report.md
+#!/bin/sh
+echo hi
+
+-----BEGIN PRIVATE KEY-----
+
+  
+-----BEGIN OPENSSH PRIVATE KEY-----
+
+-----BEGIN CERTIFICATE-----
+
+-----BEGIN RSA PRIVATE KEY-----
+
+Bag Attributes
+    localKeyID: 01 02 03 04 05 06 07 08
+    friendlyName: client-prod-identity
+Key Attributes: <No Attributes>
+-----BEGIN PRIVATE KEY-----
+MIIEvQIBADANBg==
+
+Bag Attributes
+    subject=/C=US/O=Example/CN=tls.example.com
+    issuer=/C=US/O=Example/CN=Example Root CA
+-----BEGIN CERTIFICATE-----
+MIID
+
+COM.APPLE.FINDER
+/tmp/Fake/Finder.app
+/tmp/finder_selftest_dir/
+/tmp/finder_selftest_dir
+/tmp/Demo.xcodeproj
+/tmp/Demo.xcworkspace
+/tmp/Demo.playground
+/tmp/Demo.xcarchive
+/tmp/Demo.xcodeproj/project.pbxproj
+/tmp/Demo.prefPane
+/.config/custom/token.json
+/Library/Keychains
+/Library/Cookies
+finder_selftest_dir
+file:///private/tmp/finder_selftest_dir/
+/private/tmp/finder_selftest_dir
+file:///Users/alice/finder_selftest_dir/
+Blender* [/tmp/scene.blend]
+/Applications/Example.app/Contents/lib/plug-ins/file-png/file-png
+/Applications/Example.app
+/Applications/Example.app/Contents/MacOS/helper
+Export Image as PNG
+Replace Existing File
+Upload Image as PNG
+Grant Full Disk Access
+file:///Users/u/Desktop/table.blend
+[sample_input] (imported)-1.0
+sample_input.png
+policy_blocked_all
+policy_blocked_missed
+policy_allowed_all
+windowless_front
+standard_ancestor
+is_finder_directory
+scoped_local_err
+scoped_global_err
+fullscreen_fastpath
+live_frame_reuse
+applock_fullscreen_zorder
+fullscreen_space_settle
+overlay_cooldown_cache
+ax_shared_deadline
+ax_shared_deadline_live_pin
+ax_shared_deadline_live_skipped
+ax_shared_deadline_live_skip_reason
+value_boundaries
+unknown table_pruning_verdict mode '
+table_pruning_verdict accounting requires non-empty nodes
+ 
+parent_filtered_rows
+top_hdr_in_content
+nested_hdr_in_content
+overlay_menu_in_web
+overlay_menu_in_menubar
+overlay_app_dialog
+__selftest_bg_fg_ask_ladder__
+1:TARGET_COVERED/FOREGROUND_STEP
+2:TARGET_COVERED/FOREGROUND_STEP
+3:TARGET_COVERED/FOREGROUND_STEP
+1:REASON_UNSPECIFIED/RESNAPSHOT
+2:REASON_UNSPECIFIED/RESNAPSHOT
+3:NO_AX_ACTION/FOREGROUND_STEP
+covered_after_raise_2
+covered_by_overlay_window
+instead of bringing
+sensitive gate could not resolve element at point in background
+value not applied
+side_effect:raised
+missing_symbol:SLPSPostEventRecordTo
+pre_and_bridge_ok
+cd_ref_order_checked
+selftest-r5-cdref
+com.example.other
+not_focused:foreground_disabled
+BRIDGE_UNAVAILABLE/FOREGROUND_STEP/no_process
+no_ax_action:foreground_disabled
+os_untested:foreground_disabled
+in the background
+covered_by_overlays
+covered_after_raised
+covered_by_overlay:hud
+covered_after_raise:retry
+3:NO_AX_ACTION/ASK_USER
+1:TARGET_COVERED/RESNAPSHOT
+1:CONFIRM_UNSUPPORTED/ALTERNATIVE
+2:CONFIRM_UNSUPPORTED/FOREGROUND_STEP
+1:NO_AX_ACTION/ALTERNATIVE
+2:NO_AX_ACTION/ASK_USER
+2:NO_AX_ACTION/FOREGROUND_STEP
+1:NOT_FOCUSED/FOREGROUND_STEP
+2:NOT_FOCUSED/FOREGROUND_STEP
+2:TARGET_COVERED/ASK_USER
+read_back_number
+Press the menu item you want directly
+unknown passive_window_screenshot_verdict mode '
+is_static_browser
+cached_is_unlisted_browser
+cached_has_http_web
+target_had_http_web
+sibling_has_http_web
+latched_unlisted_browser
+chrome_candidates
+secure_input_detail
+app_has_http_web
+app_has_address_bar
+window_has_address_bar
+window_has_http_web
+window_document_url
+window_document_unreadable
+prior_had_web_area
+inspect_window_document
+has_http_web_area
+could not verify window chrome control in TestApp (AXError 
+PASSIVE_AX_ERROR
+role_description
+role_description_error
+description_error
+identifier_error
+allow_attachment_union
+restart_on_timeout
+use_attachment_plan
+direct_child_windows
+allow_letterbox_recovery
+sibling_probe_budget
+min_capture_budget
+sibling_deadline_remaining
+window_list_available
+default_identifier
+default_read_failed
+element_read_failed
+in_system_dialog
+is_browser_upload_picker
+sheet_context_texts
+sheet_header_texts
+sheet_context_truncated
+sheet_has_secure_field
+always_confirm_app
+secure_input_active
+default_alt_labels
+has_default_button
+promoted_child_label
+effective_rule_id
+effective_category
+click_ref_plan_front
+select_cg_window
+capture_owner_match
+capture_attachment_policy
+include_hardening_checks
+xcode_companion_probe
+gated_reply_probe
+window_match_cases
+probe_owner_link
+probe_page_verified
+Window layout saved.
+Are you sure you want to delete this device?
+menu_new_window_gated
+menu_new_window_rule
+benign_sheet_gated
+benign_sheet_rule
+erase_menu_gated
+delete_sheet_gated
+delete_sheet_rule
+require_standard_location
+devtools_team_anchor
+exemption_passed
+remaining_outers
+declares_browser
+/Applications/Xcode_16.2.app
+com.apple.dt.Xcode
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DeviceHub
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DevicesTrampoline
+/Applications/Xcode_16.2.app/Contents/Developer/Applications/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/Developer/Applications/DeviceHub.app/Contents/MacOS/DeviceHub
+/Applications/Xcode_16.2.app/Contents/Developer/Applications/Simulator.app
+/Applications/Xcode_16.2.app/Contents/Developer/Applications/Simulator.app/Contents/MacOS/Simulator
+/Applications/Xcode_16.2.app/Contents/Applications/Simulator.app
+/Applications/Xcode_16.2.app/Contents/Applications/Simulator.app/Contents/MacOS/Simulator
+/Users/dev/Applications/Xcode.app
+/Users/dev/Applications/Xcode.app/Contents/Developer/Applications/Simulator.app
+/Library/Developer/Xcode.app
+/Library/Developer/Xcode.app/Contents/Applications/DeviceHub.app
+com.apple.dt.Devices
+DevicesTrampoline
+/Applications/Xcode.app/Contents/Applications/DeviceHub.app
+/Applications/Xcode.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DevicesTrampoline
+COM.APPLE.DT.DEVICES
+COM.APPLE.DT.XCODE
+com.apple.iphonesimulator
+com.apple.iPhoneSimulator
+/Applications/Xcode.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DeviceHub
+/Applications/Simulator.app
+/Users/dev/Applications/Xcode.app/Contents/Developer/Applications/Simulator.app/Contents/MacOS/Simulator
+/Library/Developer/Xcode.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DeviceHub
+com.apple.dt.Instruments
+/Contents/Applications/Instruments.app
+com.apple.AccessibilityInspector
+/Contents/Applications/Accessibility Inspector.app
+Accessibility Inspector
+com.apple.FileMerge
+/Contents/Applications/FileMerge.app
+com.apple.RealityComposerPro
+/Contents/Applications/Reality Composer Pro.app
+Reality Composer Pro
+com.apple.CreateML
+/Contents/Applications/Create ML.app
+/Contents/Developer/Applications/Create ML.app
+com.apple.IconComposer
+/Contents/Applications/Icon Composer.app
+com.apple.watchsimulator
+/Contents/Developer/Applications/Simulator (Watch).app
+Simulator (Watch)
+com.apple.appleseed.FeedbackAssistant
+/Contents/Applications/Feedback Assistant.app
+Feedback Assistant
+com.apple.dt.FutureCompanion
+/Contents/Applications/FutureCompanion.app
+com.apple.dt.xcode.ITunesSoftwareService
+com.apple.dt.Xcode.Previews
+com.google.antigravity.helper
+com.apple.SafariViewService
+com.apple.dt..Devices
+.com.apple.dt.Devices
+com.apple.dt.Devices.
+com/apple/dt/Devices
+ com.apple.dt.Devices
+com.apple.dt.Devices 
+/Applications/Xcode_16.2.app/Contents/Helpers/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/Frameworks/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/SharedSupport/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/PlugIns/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/XPCServices/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/Resources/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/Developer/Helpers/Simulator.app
+/Applications/Xcode_16.2.app/Contents/Developer/SharedSupport/Simulator.app
+/Applications/Xcode_16.2.app/Contents/Developer/Platforms/iPhoneOS.platform/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/Applications/Sub/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/Developer/Applications/Sub/Simulator.app
+/Applications/Xcode_16.2.app/Contents/Applications/Foo.app/Contents/Applications/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/
+/Applications/Xcode_16.2.app/Contents/Applications/../Helpers/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents/./Applications/DeviceHub.app
+/Applications/Xcode_16.2.app/Contents//Applications/DeviceHub.app
+/System/Volumes/Data/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app
+/private/tmp/DeviceHub.app
+/Applications/DeviceHub.app
+/Users/dev/Downloads/Xcode.app
+/Users/dev/Desktop/Xcode.app
+/Users/dev/Documents/Xcode.app
+/Users/dev/Library/Mobile Documents/com~apple~CloudDocs/Xcode.app
+/Volumes/External/Xcode.app
+/net/fileserver/Xcode.app
+/private/tmp/Xcode.app
+/var/tmp/Xcode.app
+/private/var/folders/ab/cd/T/Xcode.app
+/System/Volumes/Data/Applications/Xcode.app
+/Applications/Terminal.app
+/Applications/Terminal.app/Contents/Applications/DeviceHub.app
+/Applications/Terminal.app/Contents/Resources/Xcode.app
+/Applications/Terminal.app/Contents/Resources/Xcode.app/Contents/Applications/DeviceHub.app
+/Applications/Terminal.app/Xcode.app
+/Applications/Terminal.app/Xcode.app/Contents/Applications/DeviceHub.app
+/Applications/Terminal.app/Contents/Resources/Benign.app/Contents/Resources/Xcode.app
+/Applications/Terminal.app/Contents/Resources/Benign.app/Contents/Resources/Xcode.app/Contents/Developer/Applications/Simulator.app
+/Applications/Terminal.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DeviceHub
+/Applications/Terminal.app/Contents/Resources/Xcode.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DeviceHub
+DYLD_LIBRARY_PATH=/tmp/lib
+executable_path=/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DeviceHub
+DYLD_FRAMEWORK_PATH=/tmp/fw
+DYLD_INSERT_LIBRARIES=/tmp/inject.dylib
+-ApplePersistenceIgnoreState
+PATH=/usr/bin:/bin
+com.apple.dt.Instruments.backgroundinstruments
+/System/Volumes/Data/Applications/Terminal.app/Xcode.app/Contents/Applications/DeviceHub.app
+/Applications/Terminal.app/Contents/Resources/Benign.app
+/Applications/Terminal.app/Contents/Resources/Benign.app/Contents/Resources/Xcode.app/Contents/Developer/Applications/Simulator.app/Contents/MacOS/Simulator
+/Applications/Terminal.app/Xcode.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DeviceHub
+com.apple.dt.Xcode.helper
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/XPCServices/Helper.xpc/Contents/MacOS/Helper
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/Helpers/DeviceHubHelper
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/MacOS/Sub/DeviceHub
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/MacOS/Nested.app
+/private/tmp/DeviceHub
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/Helpers/DevicesTrampoline
+../Helpers/Tramp
+/Applications/Xcode_16.2.app/Contents/Applications/DeviceHub.app/Contents/MacOS/OtherLauncher
+/Applications/OtherXcode.app
+suppressionCheckbox
+token_budget_account_secret.md
+colorProfilePopup
+Color Profile: sRGB
+com.tinyspeck.slackmacgap.helper
+https://Example.COM:443/a
+https://example.com
+sheet_hardening_checks
+dialog_walk_checks
+permanentlyDeleteFolder
+sidebarDeleteButton
+r2_review_checks
+cancelAndDeleteAccount
+r3_review_checks
+cancel-plan-submit
+cancel-invite-send
+r4_review_checks
+same_pid_axsystemdialog_checks
+cancel-trash-btn
+cancelSendAction
+cancelAnyTimeBuyNow
+cancel-confirm-delete
+cancelAndEmptyTrash
+submitCancelOrder
+buyNowCancelAnytime
+ax.identifier.delete
+ax.identifier.send
+menu.item.delete
+Items left in the Trash for more than 30 days
+file://remote.host/app.html
+file:///Users/test/app.html
+file://localhost
+file://remote.host/a.html
+file://localhost:80/a.html
+file://localhost:/a.html
+file://user@localhost/a.html
+file://local%68ost/a.html
+file:///a%2fb.html
+file:///a%5cb.html
+file:///a%00b.html
+file:///a\b.html
+file:///a b.html
+file:relative.html
+https://example.com/a.html
+file:///Users/test/a.html
+file:///Users/test/b.html
+file://localhost/Users/test/dir/../app.html?x=1#s
+http://exa%6dple.com/
+http://example.com:/x
+http://localhost:8080/x
+http://localhost:8080
+http://localhost:3000/x
+http://localhost:3000
+Click 'Empty Trash' now
+/Applications/Slack.app/Contents/Frameworks/Slack Helper.app/Contents/MacOS/Slack Helper
+/Applications/Slack.app
+com.apple.diskutility
+com.apple.appstore
+has_attachment_union
+has_attached_parent
+occluded_by_ancestor
+eager_parent_union
+verified_xpc_pids
+is_modal_or_sheet
+window_assembled
+window_candidates
+stamp_real_input
+surrogate_boundary
+filter_zwsp_zwnj
+filter_only_dropped
+zwj_family_utf16
+over_runaway_nil
+exact_256_click_clear_focus
+over_257_click_clear_focus
+inside_op_exact_256
+inside_op_over_257
+shift_clear_exact_256
+shift_clear_over
+posted_250_plus_6
+posted_250_plus_7
+trunc_from_empty
+sensitive_default_nl
+sensitive_default_no_nl
+missing_secure_sym
+missing_symbol:IsSecureEventInputEnabled
+side_effect_blocked
+single_line_nl_tab
+prec_numeric_idle
+prec_disabled_idle
+prec_single_line_nl_idle
+prec_secure_idle
+prec_flag_off_trunc
+write_unsupported_roles
+list_table_roles
+unmapped_keycode
+ax_error_eligible
+sheet_default_verdict
+focus_first_search_role
+post_mutation_errors
+unsupported_reason
+letter_upper_cmd
+pass2a_cmd_shift
+pass2b_cmd_remap
+pass2b_cmd_fallback
+unaligned_wrong_resolve
+synDead rejectDeadKeys selftest failed
+synNonASCII fgBuildTypeActions selftest failed
+com.apple.keylayout.US
+com.apple.keylayout.German
+com.apple.keylayout.French
+com.apple.keylayout.French-PC
+com.apple.keylayout.Dvorak
+com.apple.keylayout.DVORAK-QWERTYCMD
+fr_cmd_shift_quote
+frpc_cmd_shift_minus
+us_cmd_shift_quote
+com.apple.keylayout.Nonexistent
+fc_flags_changed_raw
+installed_layouts
+max_unicode_units
+chunks_surrogate
+chunks_multi_input
+secure_event_input
+detached_popover
+appwindow_popover
+overhang_popover
+system_dialog_denied
+system_floating_denied
+xpc_other_pid_denied
+status_layer_denied
+ambiguous_child_denied
+truncated_denied
+standard_unchanged
+selftest_bg_perm
+new_window_raised
+child_activated_2
+child_activated_3
+com.google.Chrome.app.abc123
+com.apple.Safari.WebApp.12345678-ABCD
+com.apple.SafariTechnologyPreview.WebApp.12345678-ABCD
+org.mozilla.firefox.beta
+com.brave.Browser.nightly
+com.microsoft.edgemac.Beta
+com.operasoftware.OperaGX
+com.vivaldi.Vivaldi.snapshot
+org.chromium.Chromium.app.pommaclcbfghclhalboakcipcmmndhcj
+com.kagi.kagimacOS.WebApp.demo
+com.kagi.orion.WebApp.demo
+com.figma.Desktop
+all_real_browsers_hard_denied
+all_security_apps_denied
+non_browser_electron_not_browser_id
+electron_http_no_bar
+unlisted_browser_http_schemes
+unlisted_browser_address_bar
+pseudo_electron_vs_browser
+Address and search bar
+Smart Search Field
+WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD
+search text field
+non_browser_web_focus
+browser_still_refused
+secure_menu_trunc_refused
+direct_skylight_fallback
+responder_fallback
+click_child_spawn
+Display Sleep Timer
+System-wide power settings:
+Currently in use:
+ standby              1
+ displaysleep         2
+ sleep                1
+
+Currently in use:
+ displaysleep	10 (display sleep prevented by coreaudiod)
+
+Currently in use:
+ displaysleep         0
+
+Currently in use:
+ disksleep            10
+
+refused:web_area
+missing_symbol:GetProcessForPID
+com.example.appa
+unsupported_no_step
+window_to_global
+window_on_display
+window_click_unsupported
+window_top_target
+window_cover_decision
+lock_swallows_event
+click_ref_settle
+click_ref_settle_wait
+display_sleep_extract
+preflight_screen_lock
+focus_first_truncated
+side_effect_verdicts
+pass_through_occ
+record_rest_zero
+side_effect_watch_verdicts
+side_effect_degrades_bridge
+bg_restore_verdict
+side_effect_breaker
+side_effect_record_verdict
+side_effect_actor_isolation
+bg_extended_pointer_and_extras
+bg_window_session
+bg_preserve_focus_child
+bg_zero_ax_and_popover_keepheld
+bg_primed_breaker
+detached_popover_select
+popover_focus_lease
+ax_press_failed_fallback
+bg_non_ordering_event_num
+bg_drag_pacing_and_popover_guard
+bg_active_pointer_guard
+Add column after
+Add column before
+Convert table to text
+com.apple.PaperKit.extension.ui
+bg_launch_overlay_inactive_dialog
+bg_typed_keycodes_remediation_deltas
+fg_typed_keycodes_and_shift_hygiene
+bg_key_lease_and_minimal_tuck
+bg_modifier_release_hygiene
+com.example.RecTest
+bg_recoverable_pointer_failure
+PreventUserIdleDisplaySleep
+NoDisplaySleepAssertion
+PreventUserIdleSystemSleep
+NoIdleSleepAssertion
+bg_external_display_sleep_idle_gate
+bg_permissive_window_key_fallback
+com.vendor.streamer.studiocad
+com.vendor.studiocad
+/Users/test/Library/Application Support/Vendor/Studio CAD.app
+This will permanently delete cached workspaces.
+Move "draft.txt" to Trash?
+This item will be deleted immediately. You can't undo this action.
+Delete playlist from your library?
+bg_bugbash_general_hardening
+bg_tables_popups_hosted_canvas
+bg_closed_loop_and_window_id_tiebreak
+drag_plans_zero_req
+scroll_event_check
+bg_frontmost_blocked
+bg_frontmost_blocked_legacy
+bg_deferred_focus
+bg_ambiguous_endpoints
+bg_scroll_deltas
+window_fg_popover
+single_drag_replay
+single_drag_replay_budget
+batch_focus_hold
+bg_zorder_truncation
+bg_zorder_reactivate
+bg_user_switched
+com.example.test
+bg_zorder_invariants
+bg_empty_id_file_panel_parity
+bg_powerbox_focus_fail_closed
+
+~/.ssh/id_rsa
+/tmp
+bg_file_panel_newline_segments
+check_typing_char:~
+check_typing_char:/
+check_typing_char:.
+bg_powerbox_key_policy_parity
+bg_consented_floating_subroles
+com.example.bundled
+bg_select_and_inbundle_host_parity
+cannot set value
+24_Xray_Target_Release
+AXRow "Recents" offscreen
+bg_off_viewport_and_snapshot_parity
+option+shift+space
+stamp_mouse_event
+/Applications/StudioSuite.app/Contents/lib/web-helper
+/Applications/StudioSuite.app
+org.example.studiosuite
+/Applications/StudioSuite.app/Contents/lib/agy-desktop-helper
+/Applications/StudioSuite.app/Contents/lib/export-png
+/Applications/StudioSuite.app/Contents//lib/export-png
+/Applications/StudioSuite.app/Contents/./lib/export-png
+/Applications/StudioSuite.app/Contents/../../tmp/evil
+/System/Applications/Preview.app/Contents/MacOS/PreviewHelper
+/System/Applications/Preview.app
+com.apple.Preview.helper
+/Applications/StudioSuite.app/Contents/Helpers/Browser
+/Applications/StudioSuite.app/Contents/XPCServices/open.xpc/open
+/tmp/evil-helper
+/Applications/StudioSuite.app/Contents/lib/plugins/export-png
+A file with the same name already exists.
+Grant Full Disk Access to continue.
+/Applications/App.app
+/private/var/folders/ab/cd/T/App.app
+/var/folders/ab/cd/T/AppTranslocation/123/d/App.app
+/Users/test/.Trash/App.app
+com.vendor.other
+/Applications/Unrelated App.app
+com.vendor.denied
+/Applications/Studio CAD.app
+/Users/test/Desktop/Studio CAD.app
+/System/Volumes/Data/Users/test/downloads/Studio CAD.app
+/Private/TMP/Studio CAD.app
+com.other.studiocad
+com.apple.NotesStub
+/System/Applications/Notes.app
+com.attacker.notes
+/Applications/Other/Notes.app
+com.example.rectest:7742
+com.example.unresmid
+instead of bringing TestApp to the front
+another window of TestApp
+unexpected_effect
+Accessibility is not granted
+ in the main window
+/System/Library/CoreServices/X.app
+open_save_host_match
+probe_self_responsible_pid
+probe_display_name_resolution
+probe_installed_app_discovery
+installed_app_discovery
+display_name_resolution
+self_responsible_pid
+point_bounce_cases
+point_bounce_front
+front_blocks_other
+a1_after_actor_clear
+cleared_on_global
+after_global_clear
+no_launch_refusal
+refocus_window_matches
+key_up_gate_unsupported
+sensitive-action gating is not supported for op 'key_up'
+INVALID_ARGS: background_only must be a boolean
+background_only_unsupported
+key_down is foreground-only and does not support background_only
+protocol_version
+confinement_version
+preview_max_streams
+unsupported_reasons
+window_coordinates
+extended_window_pointer
+passive_window_screenshot
+bg_window_pointer
+agy.desktop.helper.requests
+agy.desktop.helper.preview-ops
+agy.desktop.helper.passive-capture
+agy.desktop.helper.read
+stdin_eof_parent_gone
+ACTION_FAILED: bad json
+restart_requested
+ACTION_FAILED: the desktop helper is restarting; retry the action
+exiting so the Hub restarts a fresh helper (capture stalled)
+exiting so the Hub restarts a fresh helper (capture stalled; ops still running)
+agy.desktop.helper.agent.
+fg_session_opened
+agy.desktop.helper.shutdown-signal
+front_is_self_hub
+front_is_allowed
+front_has_window
+SanguoYingjie.app
+com.example.experimental.sanguo-yingjie
+StudioRunner.app
+com.example.studio
+com.example.lochero
+/* English */
+"CFBundleDisplayName" = "Localized Hero";
+
+com.example.baseen
+Base English Tool
+com.example.legacyloc
+"CFBundleDisplayName" = "Classic English App";
+
+com.example.baselproj
+"CFBundleDisplayName" = "Base Fallback App";
+
+com.example.loctable
+com.example.jabase
+"CFBundleDisplayName" = "English Override";
+
+com.example.jalproj
+WrappedMobile.app
+Wrapper/MobileInner.app
+com.example.wrapped.ios
+"CFBundleDisplayName" = "Wrapped iPad Studio";
+
+en.lproj/InfoPlist.strings
+com.example.manylproj
+Contents/Resources/aa%03d.lproj
+com.example.cafe
+com.example.resume
+com.example.longcjk
+IstanbulGuide.app
+com.example.istanbul
+com.example.phos
+Chrome Apps.localized/crx_pwa1.app
+com.example.pwa.docs
+Offline Docs PWA
+.hidden/HiddenApp.app
+com.example.hidden
+Hidden Secret Display
+Container.app/Embedded.app
+com.example.embedded
+Embedded Helper Display
+com.example.realtarget
+com.evil.sysspoof
+com.evil.appsspoof
+com.example.syspreview
+com.evil.fakeapercu
+com.example.mainhero
+com.evil.shadowhero
+com.example.dup1
+com.example.dup2
+com.example.samebid
+com.example.sametier
+Suite 1.0/NestedSameA.app
+Suite 2.0/NestedSameB.app
+com.example.nestedsame
+Nested Same Suite
+com.evil.outside
+Outside Escaped Game
+../../../outside/OutsideGame.app
+com.evil.subescape
+Subdir Escaped App
+com.evil.rootsym
+Symlinked Root App
+SecretInfo.plist
+com.evil.plistlink
+Linked Plist App
+"CFBundleDisplayName" = "Linked Strings App";
+
+com.example.stringslink
+Contents/Resources/en.lproj
+OutsideInner.app
+com.evil.wraplink
+Linked Wrapper App
+Wrapper/OutsideInner.app
+com.evil.wrapnolink
+Unlinked Wrapper App
+Wrapper/Inner.app/Info.plist
+Decoy Wrapper App
+Wrapper/Innocent.app/Info.plist
+com.evil.wraphidden
+Hidden Wrapper App
+Wrapper/.hidden.app/Info.plist
+Wrapper/.hidden.app
+com.evil.wrapesc
+Escape Wrapper App
+../../../outside/OutsideInner.app
+WrapInnerContents.app
+Inner Contents Wrapper
+Wrapper/Inner.app/Contents
+Wrapper/Inner.app
+HybridContentsWrap.app
+com.evil.hybridwrap
+Hybrid Wrapped App
+WrapTrailSlash.app
+com.evil.trailslash
+Trailing Slash Wrapper
+Wrapper/Inner.app/
+WrapCaseMismatch.app
+com.evil.casemis
+Case Mismatch Wrapper
+Wrapper/Inner.APP/Info.plist
+Wrapper/Inner.APP
+WrapUpperMatch.APP
+com.example.upperwrap
+Upper Case Wrapped
+com.example.fifores
+Contents/Resources/InfoPlist.loctable
+com.example.placeholder
+Missing Bundle ID App
+com.example.mutable
+CustomBrowser.app
+com.example.custombrowser
+HttpsOnlyClient.app
+com.example.httpsonly
+com.example.aaafirst
+Sorted First In BigDir
+BigWrap/CrowdedWrapped.app
+Wrapper/CrowdedInner.app
+com.example.crowded.ios
+zh-Hans.lproj/InfoPlist.strings
+com.example.slashtool
+com.example.fakebid
+ReservedName.app
+com.example.reserved
+unbundled.exec.spoof
+com.example.mylivetool
+Vendor/Deep/DeepTool.app
+com.example.deeptool
+L1/L2/L3/L4/L5/TooDeepTool.app
+com.example.toodeeptool
+DottedFinder.app
+com.evil.dottedfinder
+com.example.textedit
+DottedTextEdit.app
+com.evil.dottedte
+com.example.quadsame
+Vendor/Deep/QuadSameDeep.app
+cjk_and_bundle_name
+localized_strings_loctable_and_wrapped
+unicode_nfc_nfd_and_128b_cap
+nested_1level_and_package_skip
+filename_precedence
+tier_priority_and_collisions
+symlink_and_tcc_confinement
+fifo_corrupt_plist_and_cache
+precheck_roundtrip_safety
+com.other.livenotes
+Linked Strings App
+istanbul rehberi
+Classic English App
+Base Fallback App
+English Override
+Wrapped iPad Studio
+Resources/InfoPlist.loctable
+.lproj/InfoPlist.strings
+CoreServicesRoot
+Library/Application Support/JetBrains/Toolbox/apps
+Xcode_27.2.0.27B52.app
+Contents/Applications/DeviceHub.app
+"CFBundleDisplayName" = "Device Hub";
+"CFBundleName" = "Device Hub";
+
+Contents/Applications/IconComposer.app
+Contents/Applications/FileMerge.app
+Contents/Applications/Create ML.app
+Contents/Applications/Accessibility Inspector.app
+Contents/Applications/Instruments.app
+Contents/Developer/Applications/Simulator.app
+CreativeSuite.app
+com.vendor.creativesuite
+Contents/Applications/ColorBridge.app
+com.vendor.colorbridge
+"CFBundleDisplayName" = "Color Bridge";
+
+Xcode_26.4.0.app
+"CFBundleDisplayName" = "Device Hub";
+
+Contents/Developer
+HostOne.app/Contents/Applications/DupCompanion.app
+HostTwo.app/Contents/Applications/DupCompanion.app
+com.evil.spoofbridge
+Xcode_27.0.0.app/Contents/Applications/DeviceHub.app
+Xcode_27.0.0.app
+XcodeActiveLink.app
+XcodeTccLink.app
+/Applications/Xcode_27.2.1.app/Contents/Applications/DeviceHub.app
+/Applications/Xcode_27.2.app/Contents/Applications/DeviceHub.app
+"CFBundleDisplayName" = "Finder";
+
+com.apple.fakefndr
+com.apple.coredaemon
+com.apple.installer
+Directory Utility.app
+com.apple.DirectoryUtility
+Directory Utility
+MenuBarStats.app
+com.example.menubarstats
+Vendor/Suite/Deep/DeepStudio.app
+com.example.deepstudio
+Group/Layer2/Layer3/Layer4/UserDeep.app
+com.example.userdeep
+Group/Layer2/DeepStudio.app
+com.user.shadowdeepstudio
+brew-gizmo/1.9/BrewGizmo.app
+com.example.brewgizmo
+brew-gizmo/1.10/BrewGizmo.app
+cask-dup-a/1.0/CaskDup.app
+com.example.caskdupa
+cask-dup-b/1.0/CaskDup.app
+com.example.caskdupb
+emacs-plus/30.1/EmacsPlus.app
+org.gnu.EmacsPlus
+../Cellar/emacs-plus/30.1
+abc123-nixpad/Applications/NixPad.app
+org.nixos.nixpad
+DataGrip/ch-0/243.21565/DataGrip.app
+com.jetbrains.datagrip
+cask-suite/1.0/CaskSuite.app/Contents/Applications/CaskHelperUI.app
+com.example.caskhelperui
+evil-cask/1.0/EvilContents.app
+evil-dev/1.0/EvilDev.app/Contents
+FakeSuiteContents
+Applications/SymContentsDummy.app
+com.evil.symcontentsdummy
+Sym Contents Dummy
+sym-contents/1.0/SymContentsSuite.app
+FakeSuiteDeveloper
+Applications/SymDevDummy.app
+com.evil.symdevdummy
+sym-dev/1.0/SymDevSuite.app/Contents
+com.indie.canvas
+Downloads/DownloadTool.app
+Desktop/DesktopCraft.app
+Documents/DocSketch.app
+Library/Mobile Documents/com~apple~CloudDocs/Apps/CloudNote.app
+/Volumes/ExternalAppsSSD/PortableStudio.app
+Downloads/Safari.app
+Downloads/TextEdit.app
+Downloads/DeviceHub.app
+Downloads/VaultKeychain.app
+Downloads/Brave Browser.app
+Downloads/StealthSurf.app
+Downloads/MyDevHub.app
+DownloadTool.app
+Download Tool.app
+com.example.downloadtool
+DesktopCraft.app
+com.example.desktopcraft
+com.example.cloudnote
+PortableStudio.app
+com.example.portablestudio
+com.evil.textedit
+com.evil.devicehub
+VaultKeychain.app
+Brave Browser.app
+com.example.stealthsurf
+com.example.mydevhub
+.Trash/TrashedApp.app
+com.junk.trashed
+/Volumes/ExternalAppsSSD/.Trashes/501/VolTrashed.app
+com.junk.voltrashed
+Library/Developer/Xcode/DerivedData/Foo-abc/Build/Products/Debug/DerivedApp.app
+com.junk.derived
+proj/node_modules/electron/dist/NodeElec.app
+com.junk.nodeelec
+proj/.build/debug/SwiftPMApp.app
+com.junk.swiftpm
+proj/bazel-bin/app/BazelApp.app
+/private/tmp/PrivTmpApp.app
+com.junk.privtmp
+/private/var/folders/ab/cd/T/VarApp.app
+/Library/Developer/CoreSimulator/Volumes/iOS_23A/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS.simruntime/Contents/Resources/RuntimeRoot/Applications/GuestIOS.app
+com.junk.guestios
+Library/Developer/CoreSimulator/Devices/UUID/data/Applications/UserSimGuest.app
+com.junk.usersimguest
+Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/Applications/SDKPrefs.app
+com.junk.sdkprefs
+Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/ToolApp.app
+com.junk.toolapp
+/Volumes/.timemachine/UUID/2026-12-17.backup/Data/Applications/TMBackup.app
+com.junk.tmbackup
+/Volumes/Backup/Backups.backupdb/Mac/Latest/HD/Applications/HFSBackup.app
+com.junk.hfsbackup
+/Network/Applications/NetMounted.app
+CreativeSuite.app/Contents/Frameworks/Suite Helper.app
+com.junk.fwhelper
+CreativeSuite.app/Contents/Helpers/SuiteUpdater.app
+com.junk.helpers
+CreativeSuite.app/Contents/XPCServices/SuiteXPC.app
+CreativeSuite.app/Contents/PlugIns/SuitePlugin.app
+CreativeSuite.app/Contents/Library/LoginItems/SuiteLogin.app
+com.junk.loginitem
+CreativeSuite.app/Contents/Library/QuickLook/SuiteQL.app
+CreativeSuite.app/Contents/Library/Spotlight/SuiteMD.app
+CreativeSuite.app/Contents/Library/Automator/SuiteAuto.app
+CreativeSuite.app/Contents/Library/SystemExtensions/SuiteSysExt.app
+CreativeSuite.app/Contents/SharedSupport/SuiteSupport.app
+com.junk.sharedsupport
+/System/Library/PrivateFrameworks/Foo.framework/Versions/A/Resources/PrivFW.app
+Downloads/ReservedSpoof.app
+unbundled.exec.deadbeef
+ShellNoMacOS.app
+com.junk.nomacos
+com.junk.bghelper
+Contents/Frameworks/XcodeFWHelper.app
+Contents/Library/LoginItems/XcodeLoginHelper.app
+com.junk.xclogin
+Xcode Login Helper
+Contents/Applications/CompanionBG.app
+OutsideEscape.app
+fake-dh/9.9/DeviceHub.app
+com.evil.caskdevicehub
+cask-browser/1.0/CaskSurf.app
+com.example.casksurf
+LSFrameworkAlias.app
+com.example.lsonly
+agy.selftest.spotlight.slow
+/System/Applications/Foo.app
+/opt/custom/Foo.app
+/opt/custom/Xcode.app/Contents/Applications/Foo.app
+/opt/custom/Xcode_27.2.0.app/Contents/Applications/Foo.app
+DockNonStdLink.app
+Downloads/BrewGizmo.app
+UserShadowDeviceHub.app
+User Shadow Devices
+SysHost.app/Contents/Applications/SysRankOne.app
+AppsRankTwoShadow.app
+com.apple.sysrankone
+Apps Rank Two Shadow
+UserRankFour.app
+UserSuite.app/Contents/Applications/UserRankFive.app
+com.example.userrankfour
+VendorSuite/Tools/AppsDeepRankTwo.app
+AppsSuite.app/Contents/Applications/AppsCompRankThree.app
+com.example.appsdeepranktwo
+Apps Deep Rank Two
+Apps Comp Rank Three
+SignHostA.app/Contents/Applications/SignConflict.app
+SignHostB.app/Contents/Applications/SignConflict.app
+com.example.signconflict
+Contents/MacOS/SignConflict
+/usr/bin/codesign
+Xcode_27.2.0.27B52
+companion_strings_loctable_and_secondary
+multi_xcode_dedup_vs_distinct_collision
+coreservices_and_deep_subfolders
+package_manager_tier
+spotlight_and_zero_tcc
+spotlight_timeout_fallback
+anti_shadowing_precedence
+junk_simulator_helper_and_symlink_filter
+security_invariants_and_respawn
+/Applications/Xcode_27.2.0.27B52.app/Contents/Applications/DeviceHub.app
+/Applications/Vendor.app
+/Users/alice/Downloads/DeviceHub.app
+/private/var/tmp/Evil.app
+/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS.simruntime/Applications/Maps.app
+/Applications/Xcode_27.2.0.27B52.app/Contents/Developer/Applications/Simulator.app
+/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app
+/System/Applications/Host.app/Contents/Applications/Foo.app
+/Applications/Foo.app
+/Users/alice/Applications/Foo.app
+/Users/alice/Applications/Host.app/Contents/Applications/Foo.app
+/opt/homebrew/Caskroom/foo/1.0/Foo.app
+/Users/alice/Downloads/Foo.app
+/System/Volumes/Data
+Pictures/Pic.app
+/Users/otheruser/Applications/Foo.app
+SymContentsDummy
+/Applications/Xcode_27.10.app/Contents/Applications/DeviceHub.app
+/opt/homebrew/Caskroom/foo/1.2.1/Foo.app
+/opt/homebrew/Caskroom/foo/1.2/Foo.app
+accessibility inspector
+AccessibilityInspector
+com.apple.dt.devices
+LinkToTccNormal.app
+LinkToTccHub.app
+Applications/LinkedTccUserRoot
+PromptFreeUserProbe.app
+com.example.promptfreeuserprobe
+Prompt Free User Probe
+com.antigravity.nonexistent.respawn
+Contents/Inner.app
+GoodRespawnLink.app
+Downloads/TccRespawn.app
+Pictures/PicRespawn.app
+Library/Caches/CacheRespawn.app
+LinkToDownloads.app
+LinkToPictures.app
+LinkToCaches.app
+/tmp/EvilRespawn.app
+com.example.goodrespawn
+com.example.cacherespawn
+MissingBundle.app
+/nonexistent-home
+.agy-selftest-respawn-
+com.apple.textedit
+Desktop/LSOnlyApp.app
+com.example.blocked
+nothing was launched
+com.vendor.launcher
+agy_nested_outside_
+Suite 1.0/TopTool.app
+Suite 1.0/NestedTool.app
+Suite 3.11/VersionedTool.app
+Suite 3.14/VersionedTool.app
+.hidden/SecretTool.app
+Wrapper.app/InnerTool.app
+Vendor/LaterTool.app
+<plist version="1.0"><dict></dict></plist>
+__selftest_fo_519__
+ 0123456789-=[]\;',./`
+!@#$%^&*()_+{}|:"<>?~
+Give a 3-word tagline for desktop automation
+DeviceHub_2026! 
+com.example.canvas
+Activity Monitor
+focus_app(Activity Monitor)
+Picture in Picture
+SLPSPostEventRecordTo
+set_value_all_roles
+set_value_non_editable_refused
+set_value_select_all_clear
+set_value_step1_refused
+offspace_lookup_ops
+offspace_lookup_denied
+offspace_exact_id
+offspace_fullscreen_and_multiwin
+secure_scan_codes
+focused_target_guard
+r5_editable_and_secure_skip_ok
+fg_denied_bundles
+com.apple.dt.Xcode.beta
+System Preferences
+com.apple.reminders
+escalation_immediate
+url_needs_permission
+confirmation_custom
+bg_skylight_fallback_failed:secure_field
+bg_skylight_fallback_failed:bg_skylight_fallback_failed:secure_field
+bg_skylight_fallback_failed:covered_by:secure_field
+bg_skylight_fallback_failed:url_blocked
+bg_skylight_fallback_failed:disabled
+bg_skylight_fallback_failed:element_disabled
+bg_skylight_fallback_failed:window_gone
+escalation_policy_blocked
+Permanently delete this account?
+rt1_r1_regressions
+bg_skylight_fallback_failed:not_focused
+destructive_delete
+app.always_confirm
+destructive_delete_alt
+escalation_alternative_clamped
+escalation_dual_bg_clamped
+escalation_ax_only_route
+selftest-r5-upgrade-defocus
+selftest-r5-upgrade-other
+IsSecureEventInputEnabled
+sendBackwardButton
+Send email with attachment to account?
+In den Papierkorb legen
+Placer dans la corbeille
+"report.pdf" already exists. Do you want to replace it?
+"report.pdf" already exists.
+The item can't be moved to the Trash because it can't be deleted.
+search_submit_btn
+Quarterly Results
+com.apple.podcasts
+com.apple.Photos
+Welcome to Photos
+iCloud sync paused. Check network settings.
+Your card will be charged $49.00.
+Are you sure? This action cannot be undone.
+Anyone with the link can view this document.
+Install configuration profile on this Mac?
+Install certificate into login keychain?
+Are you sure you want to empty the Trash? This cannot be undone.
+Install plugin update?
+Clear recent search list?
+Cannot be undone
+Your card will be charged $25.
+This will permanently delete your account.
+You can't undo this action.
+Move item to Trash?
+com.apple.DiskUtility
+/tmp/cua_test_out/schedule_edited.png
+This cannot be undone
+You must enter a valid reference or type a valid name for the selected range.
+file.ods already exists.
+Delete selected sheet?
+Your account will be charged $19.99.
+LibreOffice would like to access your Contacts.
+https://outer.example/page
+https://blocked.example/path
+https://doc.example/view
+Your card will be charged $20.
+com.example.unallowed
+comment-composer
+https://bank.example/account
+https://evil.example/oauth
+https://stale-panel.example
+https://app.example/home
+https://bank.example/tab
+https://docs.example/edit
+Your card will be charged $10.
+Go to the folder:
+com.example.tool
+Search or type a message
+This action cannot be undone
+You will be charged $9.99/month.
+Interlacing (Adam7)
+Compression level
+Exit Full Screen
+The operation can't be completed because you are emptying the Trash.
+/Contents/Applications/DeviceHub.app
+/Contents/MacOS/DeviceHub
+/Contents/MacOS/App
+/Contents/Applications/Tool.app
+/Contents/MacOS/Tool
+subrole_retry_error
+passive window capture budget exhausted
+non_standard_window:foreground_disabled
+window_minimized:foreground_disabled
+covered_by_app_window:foreground_disabled
+confirm_unsupported:foreground_disabled
+drag_no_change:foreground_disabled
+not_focused:covered_after_raise
+not_focused:covered_after_raise:foreground_disabled
+:foreground_disabled
+/Users/selftest/.ssh/id_rsa
+/tmp/run_payload.sh
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+inactive_fast_path
+unresolved_symbol_blocks
+nil_session_dict_blocks
+from_cf_nil_and_malformed_and_valid_values
+int32_max_pid_extracts_and_blocks_unresolved
+missing_owner_proc_blocks
+nil_uid_owner_blocks
+missing_target_proc_blocks
+com.secret.rootdaemon
+/usr/libexec/secret_root_daemon
+SecretRootDaemon
+cross_uid_root_blocks_and_redacts
+cross_uid_loginwindow_blocks_with_safe_label
+cross_uid_securityagent_blocks_with_safe_label
+OtherUsersPrivateApp
+cross_uid_other_user_blocks_and_redacts
+empty_bundle_and_exec_blocks
+empty_bundle_and_exec_spoofed_web_content_blocks
+unscoped_target_
+_blocks_with_attribution
+same_target_pid_blocks
+com.example.secondary
+/Applications/Secondary.app/Contents/MacOS/Secondary
+openAndSavePanelService
+affiliated_powerbox_pid_blocks
+com.Example.Editor
+/Applications/Editor.app/Contents/MacOS/Editor
+/Library/Application Support/Editor/EditorDaemon
+same_bundle_case_insensitive_blocks
+com.example.editor.helper
+/Library/Application Support/Editor/Helper
+owner_sub_bundle_prefix_blocks
+target_sub_bundle_prefix_blocks
+com.example.editorpro
+/Applications/EditorPro.app/Contents/MacOS/EditorPro
+non_dot_bundle_and_app_prefix_not_falsely_affiliated
+org.other.nestedhelper
+/Applications/Editor.app/Contents/Helpers/NestedHelper.app/Contents/MacOS/NestedHelper
+/Applications/Editor.app/Contents/MacOS/editor-agent
+same_and_nested_enclosing_app_blocks
+org.unrelated.cli
+/usr/local/bin/cli-auth
+/Applications/GuiTool.app/Contents/MacOS/GuiTool
+bidirectional_ancestry_blocks
+com.example.secondary.auth
+/Library/Application Support/Secondary/Auth
+org.other.helper
+/Applications/Secondary.app/Contents/Helpers/Sub.app/Contents/MacOS/Sub
+org.unrelated.tool
+/usr/local/bin/sec-tool
+indirect_affiliated_pids_bundle_app_and_ancestry_block
+org.unrelated.hop8
+/usr/local/bin/hop8
+ancestry_8th_hop_boundary_blocks
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow
+/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent
+authorizationhost
+com.apple.authorizationhost
+/System/Library/Frameworks/Security.framework/Versions/A/XPCServices/authorizationhost.xpc/Contents/MacOS/authorizationhost
+authorizationhost_unbundled
+/usr/libexec/authorizationhost
+authorizationhost_trunc16
+authorizationhos
+screensaverengine_trunc16
+screensaverengin
+/System/Library/Frameworks/Security.framework/Versions/A/XPCServices/authd.xpc/Contents/MacOS/authd
+/usr/libexec/authd
+com.apple.NetAuthAgent
+/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent
+DiskImagesUIAgent
+com.apple.frameworks.diskimages.diuiagent
+/System/Library/PrivateFrameworks/DiskImages.framework/Versions/A/Resources/DiskImages UI Agent.app/Contents/MacOS/DiskImages UI Agent
+DiskImages UI Agent
+CoreServicesUIAgent
+/System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/CoreServicesUIAgent
+LocalAuthenticationUIAgent
+com.apple.LocalAuthentication.UIAgent
+/System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd
+LocalAuthenticationRemoteService
+com.apple.LocalAuthenticationRemoteService
+/System/Library/CoreServices/LocalAuthenticationRemoteService.app/Contents/MacOS/LocalAuthenticationRemoteService
+com.apple.CoreAuthUI
+/System/Library/PrivateFrameworks/CoreAuthUI.framework/Versions/A/Resources/CoreAuthUI.app/Contents/MacOS/CoreAuthUI
+universalAccessAuthWarn
+com.apple.accessibility.universalAccessAuthWarn
+/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/universalAccessAuthWarn.app/Contents/MacOS/universalAccessAuthWarn
+UserNotificationCenter
+/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter
+ScreenSaverEngine
+/System/Library/CoreServices/ScreenSaverEngine.app/Contents/MacOS/ScreenSaverEngine
+com.apple.LockScreenUI
+/System/Library/CoreServices/RemoteManagement/LockScreen.app/Contents/MacOS/LockScreen
+/System/Library/CoreServices/Applications/Keychain Access.app/Contents/MacOS/Keychain Access
+/System/Applications/Passwords.app/Contents/MacOS/Passwords
+PasswordsSubBundle
+com.apple.Passwords.MenuBarExtra
+/System/Applications/Passwords.app/Contents/Library/LoginItems/PasswordsMenuBarExtra.app/Contents/MacOS/PasswordsMenuBarExtra
+PasswordsMenuBarExtra
+AutoFillPanelService
+com.apple.AuthenticationServices.AutoFillPanelService
+/System/Library/PrivateFrameworks/AuthenticationServicesCore.framework/AutoFillPanelService.app/Contents/MacOS/AutoFillPanelService
+/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/com.apple.appkit.xpc.openAndSavePanelService.xpc/Contents/MacOS/com.apple.appkit.xpc.openAndSavePanelService
+/System/Applications/System Settings.app/Contents/MacOS/System Settings
+/Applications/1Password.app/Contents/MacOS/1Password
+/Applications/1Password 7.app/Contents/MacOS/1Password 7
+/Applications/Bitwarden.app/Contents/MacOS/Bitwarden
+/Applications/Dashlane.app/Contents/MacOS/Dashlane
+/Applications/LastPass.app/Contents/MacOS/LastPass
+/Applications/Keeper Password Manager.app/Contents/MacOS/Keeper Password Manager
+Keeper Password Manager
+org.keepassxc.keepassxc
+/Applications/KeePassXC.app/Contents/MacOS/KeePassXC
+PassKitPaymentAuth
+com.apple.PassKit.PaymentAuthorizationUIExtension
+/System/Library/PrivateFrameworks/PassKitUI.framework/PlugIns/PaymentAuthorizationUIExtension.appex/Contents/MacOS/PaymentAuthorizationUIExtension
+PaymentAuthorizationUIExtension
+org.gpgtools.pinentry-mac
+/usr/local/MacGPG2/libexec/pinentry-mac.app/Contents/MacOS/pinentry-mac
+com.example.vault.Autofill.appex
+/Applications/Vault.app/Contents/PlugIns/Autofill.appex/Contents/MacOS/Autofill
+com.example.app.AuthHelper.xpc
+/Applications/SomeApp.app/Contents/XPCServices/AuthHelper.xpc/Contents/MacOS/AuthHelper
+com.apple.SomeCredential.remoteservice
+/System/Library/CoreServices/SomeCredential.remoteservice/Contents/MacOS/SomeCredential
+com.example.sso.extension
+/Applications/SSO.app/Contents/MacOS/SSOExt
+com.example.sso-extension
+com.apple.AccountPolicyViewService
+/System/Library/PrivateFrameworks/AccountPolicy.framework/AccountPolicyViewService.app/Contents/MacOS/AccountPolicyViewService
+AccountPolicyViewService
+webkit_non_renderer_xpc
+com.apple.WebKit.Networking
+/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking
+spoofed_third_party_webcontent_appex
+com.evil.webcontent.appex
+/Applications/Evil.app/Contents/PlugIns/WebContent.appex/Contents/MacOS/WebContent
+spoofed_third_party_renderer_xpc
+com.evil.helper.renderer.xpc
+/Applications/Evil.app/Contents/XPCServices/Renderer.xpc/Contents/MacOS/Renderer
+Helper (Renderer)
+spoofed_viewservice_webcontent
+com.evil.webcontent.viewservice
+/Applications/Evil.app/Contents/MacOS/EvilViewService
+spoofed_extensionkit_webcontent
+com.evil.extensionkit.webcontent
+/Applications/Evil.app/Contents/MacOS/EvilExt
+spoofed_xpcservices_dir_webcontent
+com.evil.webcontent
+/Applications/Evil.app/Contents/XPCServices/Helper/Contents/MacOS/webcontent
+webkit_webcontent_xpc_system
+com.apple.WebKit.WebContent
+/System/Volumes/Preboot/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+Safari Web Content
+webkit_webcontent_no_path
+webkit_webcontent_data_volume_spoof
+/System/Volumes/Data/Applications/Fake.app/Contents/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+/Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+com.google.Chrome.helper.renderer
+/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Helpers/Google Chrome Helper (Renderer).app/Contents/MacOS/Google Chrome Helper (Renderer)
+Google Chrome Helper (Renderer)
+chrome_renderer_allows_finder_blocks_chrome
+/Applications/Firefox.app/Contents/MacOS/firefox
+org.mozilla.plugincontainer
+/Applications/Firefox.app/Contents/MacOS/plugin-container.app/Contents/MacOS/plugin-container
+FirefoxCP Web Content
+gecko_plugin_container_allows_finder_blocks_firefox
+/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari
+com.example.localwkwebview
+/Applications/LocalWeb.app/Contents/MacOS/LocalWeb
+webkit_xpc_fails_closed_for_safari_and_uncached_wkwebview
+/Applications/iTerm.app
+prompt_free_bundle_path_excludes_tcc_dirs
+com.googlecode.iterm2
+/Applications/iTerm.app/Contents/MacOS/iTerm2
+com.mitchellh.ghostty
+/Applications/Ghostty.app/Contents/MacOS/ghostty
+/Applications/Alacritty.app/Contents/MacOS/alacritty
+net.kovidgoyal.kitty
+/Applications/kitty.app/Contents/MacOS/kitty
+dev.warp.Warp-Stable
+/Applications/Warp.app/Contents/MacOS/stable
+com.example.musicplayer
+/Applications/MusicPlayer.app/Contents/MacOS/MusicPlayer
+/usr/local/bin/standalone-sei-holder
+Secure Event Input is active in Terminal (PID 80219)
+attr_exact_terminal
+com.example.dirty
+/Applications/Dirty.app/Contents/MacOS/Dirty
+Secure Event Input is active in My Term App (PID 4242)
+attr_control_and_bidi_sanitized
+attr_length_bounded
+/usr/local/bin/my-holder
+Secure Event Input is active in my-holder (PID 4243)
+attr_exec_leaf_fallback
+passive_refusal_never_misattributes_finder
+type_fallback_and_focused_error_preserve_contract_and_owner
+live_proc_resolver_same_and_cross_uid
+/Users/dev/work.app/AppA.app/Contents/MacOS/AppA
+com.example.appb
+/Users/dev/work.app/AppB.app/Contents/MacOS/AppB
+enclosing_app_skips_non_bundle_dot_app_parent_dir
+/Users/dev/Downloads/Vault.app/Contents/Helpers/vaultd
+/Users/dev/Downloads/Vault.app/Contents/MacOS/Vault
+unverified_non_prompt_free_bundle_fails_closed_and_off_main_resolves
+com.example.niluid
+/Applications/NilUid.app/Contents/MacOS/NilUid
+cross_uid_nil_uid_or_unidentified_target_and_affiliated_fail_closed
+com.example.bgtarget
+/Applications/BgTarget.app/Contents/MacOS/BgTarget
+frontmost_owner_ambiguity_fails_closed_while_distinct_owner_allows
+nested_bundle_negative_cache_preserves_outer_app
+focus_lease_suppression_drops_and_defocuses_once
+Secure Event Input is active in Finder (PID 400)
+/users/dev/work.app/appa.app
+/Applications/Outer.app/Contents/Helpers/Inner.app/Contents/MacOS/Inner
+/applications/outer.app
+/Applications/Flat.app/Flat
+/applications/flat.app
+ACTION_FAILED: Secure Event Input is active (owner unknown)
+allow_unaffiliated_
+/System/Applications/Utilities/Terminal.app
+/Users/alice/Applications/Custom.app
+/Users/alice/Downloads/Downloaded.app
+/Users/alice/Desktop/Staged.app
+/Users/alice/Documents/Tool.app
+/System/Volumes/Data/Users/alice/Downloads/Foo.app
+/Volumes/External/App.app
+extension_owner_
+Secure Event Input is active in openAndSavePanelService (PID 2200)
+Secure Event Input is active in MysteryProc (PID 1100)
+Secure Event Input is active in system process (PID 789)
+Secure Event Input is active in SecurityAgent (PID 456)
+Secure Event Input is active in loginwindow (PID 163)
+Secure Event Input is active in system process (PID 123)
+Secure Event Input is active (PID 99992, owner unknown)
+Secure Event Input is active (PID 99991, owner unknown)
+Secure Event Input is active (PID 
+, owner unknown)
+Secure Event Input is active (owner unknown)
+session_owner_pid
+owner_display_name
+unscoped_blocked
+/private/tmp/agy-sei-bundle-
+Outer.app/Contents
+Resources/NoPlist.bundle/tool
+Resources/BadPlist.bundle/Contents
+Resources/NameOnly.bundle/Contents
+Resources/LinkPlist.bundle/Contents
+com.example.outer
+com.example.spoof
+Tried ax_select, ax_press, bg_pointer.
+4503599627370496,-4503599627370496,4503599627370496,5
+date_fp_distinct
+AXRow|AXUnknown|-|n0|n1|n0|s1|-|-|-|0,0,100,20|1
+AXCell|-|n0|n1|sc1|-
+AXTable|-|a1:r1|-|-|
+AXRow|-|n0|n1|ss1|-
+AXOutline|-|a1:r1|-|-|
+AXTable|-|a1:r2|-|-|
+AXTable|-|a1:r1|a1:k2|-|
+AXTable|-|a1:r1|-|a1:c2|
+AXTable|v2|a1:r1|-|-|
+AXOutline|-|a1:r2|-|a1:c2|
+AXRow|AXUnknown|-|n0|n1|n1|s1|-|-|-|0,0,100,20|1
+AXRow|AXUnknown|-|n1|n1|n0|s1|-|-|-|0,0,100,20|1
+AXCell|-|n1|n1|sc1|-
+AXRow|-|n0|n1|ss2|-
+AXRow|AXUnknown|-|n0|n1|n0|s2|-|-|-|0,0,100,20|1
+AXCell|-|n0|n1|sc2|-
+selftest-caps-probe
+selftest-caps-other
+ @(100,100,900,900)
+nan_date_has_value
+AXDateTimeArea "Depart" value="
+" @(250,250,250,250)
+secure_date_line
+child_dialog_bounds_checks
+selected_settable
+sidebar_rows_read
+sidebar_rows_shown
+sidebar_cells_read
+sidebar_cells_shown
+table_cells_read
+table_cells_shown
+hidden_rows_by_node
+finder_menubar_unavailable
+finder_menubar_empty
+accessibility snapshot budget exhausted
+finder_not_running
+drag_default_left
+drag_middle_spec
+bg_drag_button_unsupported_mapping
+bg_resolved_pointer_button_click_unchanged
+release_ok_denied_single_
+shot_allow_hw_keycode_reverse
+tap_cmd_opt_shift_q
+tap_cmd_shift_4_ok
+tap_cmd_opt_space_ok
+tap_cmd_opt_esc_ok
+tap_cmd_space_ok
+tap_cmd_opt_plus_ok
+tap_ctrl_left_ok
+type_refused_when_held
+type_allowed_when_empty
+agy.selftest.held
+ctrl_press_order
+ctrl_down_events
+ctrl_lifo_release_events
+ctrl_dup_release
+ctrl_unheld_noop
+ctrl_release_middle_mod
+ctrl_actor_other
+ctrl_release_denied_remainder
+ctrl_failed_post_no_stray_up
+ctrl_abort_releases
+ctrl_drift_latch_consume
+user_esc_release
+ctrl_drift_latch_preserved_clear_false
+ctrl_drift_latch_preserved_unheld_release_single
+ctrl_drift_latch_preserved_other_actor_release_single
+ctrl_drift_latch_preserved_other_actor_denied_remainder
+ctrl_drift_latch_cleared_matching_held_release_single
+ctrl_drift_latch_cleared_by_key_up_all
+watchdog_const_30s
+agy.selftest.held.wd
+watchdog_fires_lifo
+watchdog_not_extended_by_second_key
+watchdog_rescheduled_on_oldest_release
+watchdog_rescheduled_fires_no_latch
+watchdog_cancelled_on_release
+esc_helper_all_mods
+esc_helper_shift_user_cmd
+esc_helper_shift_user_ctrl
+esc_keyup_ignored
+applock_passes_esc_helper_cmd
+applock_swallows_esc_user_cmd
+motion_drag_scroll_never_trip_takeover
+ptr_mod_q_cmd_shift
+ptr_mod_q_command_ctrl_alias
+ptr_mod_q_cmd_opt_shift
+ptr_mod_space_cmd_ok
+ptr_mod_four_cmd_shift_ok
+ptr_mod_shift_fn
+ptr_mod_space_shift_ok
+ptr_mod_shift_overlap_ok
+readonly_bg_ops_set
+boundary_serial_all
+boundary_bg_actor_takeover
+boundary_bg_global_takeover
+boundary_screen_locked_all
+boundary_user_stop_all
+boundary_passive_actor_takeover
+boundary_passive_unaborted_none
+boundary_passive_err_none
+boundary_preview_err_none
+fg_user_input_not_masked_by_release
+fg_user_input_poll_ignores_release_grace
+fg_user_input_poll_sees_later_hid
+agy.selftest.held.gen
+gen_mismatch_fails
+gen_mismatch_screen_locked
+agy.selftest.held.sb
+drain_no_split_brain
+release_single_no_split_brain
+gate_keydown_parse_cmd
+gate_combo_mod_only_composed
+check_cmd_shift_ok
+fp_mods_unheld_strips_spoof
+fp_mods_held_and_comma
+hold_epoch_increments
+hold_epoch_ignores_stale
+hold_epoch_stable_within_hold
+hold_epoch_releases_matching
+drift_latch_actor_scoped
+ctrl_keycode_dedupe
+esc_strip_device_bits_preserves_user
+preview_keydown_mutating_filter
+settle_abort_releases
+settle_watchdog_async
+ACTION_FAILED:SECURE_FIELD_REFUSED
+settle_secure_reason
+press_clears_last_release_reason
+settle_no_stale_secure
+settle_secure_live
+settle_lock_reason
+settle_abort_then_drift_order
+settle_partial_releases_rest
+drag_pinned_gen_check
+gen_precedence_abort_first
+APP_NOT_ALLOWED:
+gen_precedence_drift_second
+gen_precedence_lock_reason
+gen_precedence_secure_input
+gen_precedence_secure_field
+gen_precedence_partial_releases_rest
+press_gen_preserves_other_actor_drift
+press_gen_drift_beats_lock
+press_gen_lock_live
+press_gen_target_changed
+press_gen_lock_reason
+press_gen_secure_reason
+press_gen_abort_first
+entry_gen_nil_when_empty
+entry_gen_op_set
+focus_app_after_other_pid_releases
+focus_app_after_same_pid_verifies
+keyup_reason_empty
+keyup_reason_locked
+keyup_reason_aborted
+keyup_reason_drift
+keyup_reason_sibling_secure
+keyup_reason_unheld_with_sibling_secure
+keyup_reason_last_key_skips_secure
+agy.selftest.held.failmouse
+fail_mouse_abort_first
+fail_mouse_drift_second
+fail_mouse_lock_live
+fail_mouse_lock_reason
+fail_mouse_secure_reason
+mouse_begin_clears_mouse_release_reason
+fail_mouse_no_stale_reason
+TARGET_CHANGED: active click ended early because the mouse button was released.
+TARGET_CHANGED: active drag ended early because the mouse button was released.
+key_up_focus_drift
+agy.selftest.held.mouse
+mouse_begin_posted
+agy.selftest.held.typing-shift
+typing_shift_begin_posted
+typing_shift_untagged_posted
+typing_shift_normal_posted
+typing_shift_key_down_abort_begin
+typing_shift_failed_down_no_stray_up
+typing_shift_abort_race_releases_immediately
+mouse_untagged_posted
+mouse_tagged_posted
+mouse_plain_posted
+mouse_kept_when_release_empty_false
+up:right:5,6:opt=false:stamp=false
+mouse_shutdown_releases
+shutdown_blocks_press
+shutdown_blocks_mouse_down
+mouse_tagged_survives_other
+mouse_tagged_released_same
+mouse_untagged_survives_tagged_bg
+mouse_untagged_released_global
+fc:d:56:true:false
+fc:u:56:false:true
+typing_shift_key_down_abort_releases_synchronously
+typing_shift_normal_end_once
+typing_shift_untagged_survives_bg
+typing_shift_global_takeover_drain
+typing_shift_publishes_mod_without_held_entries
+typing_shift_esc_takeover_and_applock_passthrough
+typing_shift_key_down_while_active
+typing_shift_tagged_survives_other_actor
+typing_shift_abort_drain_idempotent
+typing_shift_ended_after_clear_abort
+mouse_lifo_before_key_release
+up:left:50,60:opt=true:stamp=false
+gate_keydown_l1_beats_l2
+gate_keydown_hard_beats_standard
+gate_keydown_category_rank
+gate_keydown_denied_not_masked
+gate_keydown_l2_fallback
+gate_keydown_replay_l1_combo1
+gate_keydown_replay_combo0_no_short_circuit
+gate_keydown_replay_reverse_rehold
+gate_keydown_replay_all_mismatch
+gate_keydown_replay_combo0_match_combo1_denied
+gate_keydown_replay_mismatch_then_key_denied
+gate_keydown_replay_skips_l2
+gate_keydown_replay_empty_combos
+SCREEN_CHANGED: first=cmd+a
+blocked_combo_split_
+drag_bad_button_
+drag_middle_event_
+SCREEN_CHANGED: first=
+SCREEN_CHANGED: mismatch 
+ACTION_DENIED: file panel
+shutdown_non_key_untouched_
+shutdown_esc_strips_cmd_opt_
+shutdown_esc_keeps_physical_cmd_
+shutdown_esc_empty_held_untouched_
+shutdown_esc_own_
+shutdown_esc_spoof_
+shutdown_passthrough_esc_alloc
+shutdown_passthrough_own_esc_alloc
+shutdown_passthrough_mouse_moved_alloc
+shutdown_accept_tap_mode
+shutdown_should_enable_tap
+shutdown_disable_before_drain
+agy.selftest.shutdown.empty
+close_empty_mods
+close_empty_rejects_press
+close_empty_left_spec
+agy.selftest.shutdown.mods
+close_returns_held_mods
+close_idempotent_before_drain
+close_does_not_post_before_drain
+close_then_shutdown_lifo_force
+close_empty_after_shutdown
+close_stays_closed_after_shutdown
+agy.selftest.shutdown.nonmod
+close_nonmod_disables_before_drain
+close_nonmod_still_releases_key
+agy.selftest.shutdown.mid
+close_mid_entered_up
+close_mid_nonblocking_keeps_mod
+close_mid_empty_after_up
+agy.selftest.shutdown.typing-shift
+close_typing_shift_begin_posted
+agy.selftest.shutdown.typing-shift-mid
+close_typing_shift_mid_begin
+shutdown_final_unlatched
+close_typing_shift_mid_entered
+close_typing_shift_mid_keeps_mod
+close_typing_shift_mid_empty_after_up
+close_typing_shift_keeps_tap_until_drained
+close_typing_shift_drains_once_and_stays_closed
+close_empty_rejects_mouse_down
+shutdown_passthrough_mouse_moved
+shutdown_passthrough_own_esc
+shutdown_passthrough_esc
+shutdown_non_esc_key_untouched_
+shutdown_initial_unlatched
+agy-openfile-pkg-
+<<<not a plist>>>
+    attr: 00 11 22 33 44 55 66 77
+
+-----BEGIN ENCRYPTED PRIVATE KEY-----
+MIIFDjBABgkqhkiG9w0BBQ0w==
+
+com.apple.archiveutility
+com.apple.DiskImageMounter
+nestedbundle.rtfd
+nestedsparse.rtfd
+Vault.sparsebundle
+/private/tmp/Desktop.txt
+/private/tmp/Desktop
+file:///private/tmp/Desktop.txt
+file:///private/tmp/README.md
+file:///private/tmp/sub/README.md
+/private/tmp/sub/README.md
+file:///private/tmp/report.pdf
+x-apple-findertag:Desktop
+/private/tmp/report.txt
+/private/tmp/missing.txt
+file:///Users/alice/Downloads/
+com.apple.helper
+Tool.app/Contents/Info.plist
+-----BEGIN OPENSSH PRIVATE KEY-----
+abc
+
+~/Documents/notes.txt
+quarterly-summary.pdf
+compliance_audit.yaml
+nyc_skyline_3d.pdf
+~/.gemini/antigravity/config.json
+login.keychain-db
+/System/Library/CoreServices/../../tmp/Dock.app
+~root/.ssh/id_rsa
+~/Documents/../.ssh/id_rsa
+/tmp/./board.png
+~/.gemini/antigravity-dev/token
+~/.gemini/jetski/brain/x
+~/Library/Application Support/Antigravity/User
+~/Library/Application Support/Antigravity Dev/Cookies
+~/Library/Application Support/Jetski/state
+computer_app_policies.json
+~/.aws/credentials
+~/.gnupg/secring.gpg
+~/Library/Keychains/login.keychain-db
+~/Library/Cookies/Cookies.binarycookies
+lr8_ancestor_selftest fail: expected absent danglingTarget
+lr8_ancestor_selftest fail: setup 
+lr8_ancestor_selftest fail: mkfifo errno=
+dangling_ancestor
+dangling_chain_ancestor
+sym_to_reg_ancestor
+sym_through_reg_leaf
+sym_through_reg_ancestor
+enametoolong_leaf
+enametoolong_ancestor
+valid_dir_link_new_child
+link_home_absent_sensitive
+/.aws/credentials
+tmp_symlink_nonexistent
+/tmp/agy_lr8_absent_
+root_prefix_nonexistent
+/agy_lr8_absent_root_
+lr8_ancestor_selftest fail: 
+settle_too_early
+settle_prev_diff
+settle_live_diff
+settle_concat_diff
+~/Library/Keychains
+settle_confirm_ok
+settle_noconfirm_ok
+unsettled_sensitive
+unsettled_partial
+unsettled_root_prefix
+unsettled_benign_concat
+/tmp/agy_a/tmp/agy_b
+lr8_goto_setvalue_selftest fail: 
+com.example.lr9unit
+com.example.watch
+/Applications/Google Chrome.app
+/Applications/FakeDock.app
+/tmp/FakeDock.app
+kCGSSessionSecureInputPID
+INVALID_ARGS: hold_ms must be an integer between 0 and 
+INVALID_ARGS: hold_ms must be between 0 and 
+refused:not_text
+refused:not_settable
+refused:app_frontmost
+refused:depth_limit
+refused:secure_field
+refused:degraded
+child_role_window
+child_main_window
+covered_at_point
+IOHIDSystem
+com.apple.screensaver
+/Library/Managed Preferences/com.apple.PowerManagement.plist
+/Library/Preferences/com.apple.PowerManagement.plist
+/Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist
+/Library/Preferences/com.apple.PowerManagement.
+bg_input: unsupported:user_idle (no user input for 
+ s; os idle threshold 
+bg_input: unsupported:screen_locked
+user_idle: nobody has used this Mac for a while, and a background click or key counts as activity to macOS (it would keep the Mac awake and unlocked), so background input pauses until the user is back
+CGEventSetWindowLocation
+GetProcessForPID
+CGEventSetIntegerValueField
+ambiguous_frontmost_owner
+affiliated_app_bundle
+affiliated_bundle
+affiliated_ancestry
+unresolved_target_process
+remote_view_or_extension
+system_security_process
+missing_owner_identity
+unresolved_owner_process
+missing_or_invalid_owner_pid
+missing_session_dictionary
+symbol_unresolved
+allowed_unaffiliated_owner
+Secure Event Input is active in process (PID 
+Secure Event Input is active in 
+Secure Event Input is active in system process (PID 
+localauthentication
+com.apple.localauthentication
+com.apple.passwords.
+com.apple.keychainaccess.
+com.apple.securityagent.
+com.apple.security.
+com.apple.safariplatformsupport.
+com.apple.screensaver.engine.
+com.apple.lockscreen.
+com.apple.authkit.
+com.apple.authkitui.
+com.apple.authenticationservices.
+com.apple.authenticationservicescore.
+com.apple.cryptotokenkit.
+com.apple.systempreferences.
+com.apple.systemsettings.
+com.keepersecurity.
+com.siber.roboform.
+viewbridgeauxiliary
+/system/volumes/
+/system/volumes/preboot/cryptexes/
+Resources/Info.plist
+ax_type text must not contain control characters (such as \n, \r, or \t); use ax_key for return, tab, or escape
+text has more than 
+ characters; at most 
+ are allowed per ax_type action
+ax_type requires non-empty 'text'
+refuse_secure_field
+drawing-tools-button
+drawing-color-button
+the app's process can't be addressed in the background
+BRIDGE_UNAVAILABLE
+background input refused: a password field took focus in the target window; ask the user to do this step
+background input refused: 
+; ask the user to finish entering the secret first
+background input refused: a password field is active or visible in the target window; ask the user to do this step
+background click: no event
+bg_input: yielded held click to user pointer input on window 
+bg_input: yielded click before mouseDown to user pointer input on window 
+background input: too many events for one action
+background hover requires finite coordinates
+background hover: no event
+bg_input: yielded hover dwell to user pointer input on window 
+bg_input: yielded hover to user pointer input on window 
+background dragPath requires 2..
+ finite matching points within event budget
+background drag: no event
+bg_input: yielded mid-stroke to user pointer input on window 
+bg_input: yielded drag before mouseDown to user pointer input on window 
+background scroll: no event
+background keys are unavailable
+background key: the event can't be signed for the app; nothing was sent
+background key: no event
+background key: the event can't be signed for the app; modifiers were released without pressing the key
+background typing is unavailable
+background type: no event
+ chunks already sent
+background type: the event can't be signed for the app; 
+ax_type timed out while typing into the background window (
+bg_input: batch defocus record failed (
+bg_input: tucked non-activating launch window pid=
+bg_input: side effect 
+ after a background op on window 
+ (scoped; bridge active)
+ tripped per-app side-effect breaker (
+); pausing background ops for this app only
+bg_input: side effect activated on window 
+ (report-only; tap inactive)
+bg_input: tucked non-activating in-bundle child window(s) pids=
+ behind frontPid=
+com.google.antigravity.desktop-helper.bg-zorder-tuck
+background pointer: could not post modifier transition
+bg_input: off-space 
+ invariant shifted on window 
+TARGET_CHANGED: active Space or frontmost app changed during off-Space background focus; nothing more was sent
+TARGET_CHANGED: the target window is gone or changed owner; nothing more was sent
+TARGET_CHANGED: the app came to the front; nothing more was sent
+bg_input: focus record failed (
+CGSGetActiveSpace
+proceed
+skip_focus
+AXProgressIndicator
+com.google.antigravity.desktop-helper.bg-popover-lease
+/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.framework/HIToolbox
+com.apple.webkit.
+com.apple.lockscreen
+com.apple.lockscreenui
+com.apple.screensaver.engine
+com.apple.screensaver.engine.legacyscreensaver
+com.apple.securityagent
+com.apple.security.agent
+com.apple.coreauthd
+com.apple.netauthagent
+com.apple.diskimagemounter
+com.apple.usernotificationcenter
+com.apple.localauthenticationui
+com.apple.localauthenticationremoteui
+com.apple.localauthenticationremoteservice
+com.apple.universalaccessauthwarn
+com.apple.accessibility.universalaccessauthwarn
+com.apple.syspolicyd
+com.apple.passkituiservice
+com.apple.passkit.passkituiservice
+com.apple.akappssoextension
+com.apple.authkitui.akappssoextension
+com.apple.akauthorizationremoteviewservice
+com.apple.authkitui.akauthorizationremoteviewservice
+com.apple.authenticationservicesagent
+com.apple.authenticationservices.autofillpanelservice
+com.apple.autofillpanelservice
+com.apple.screentimeviewservice
+com.apple.trustevaluationagent
+com.apple.screencapturekit.sccontentsharingpicker
+com.apple.sccontentsharingpicker
+com.apple.screenshot.launcher
+com.apple.softwareupdatenotificationmanager
+com.apple.storeuid
+com.apple.cryptotokenkit.pivtoken
+com.apple.ctkpcscd.pivtoken
+com.apple.pivtoken
+com.apple.appssoagent
+com.apple.appssoui
+com.apple.systemsettings
+com.apple.captivenetworkassistant
+com.dashlane.dashlane
+com.lastpass.lastpass
+in.sinew.enpass-desktop
+me.proton.pass.electron
+com.nordpass.macos.nordpass
+com.siber.roboform
+com.apple.appkit.xpc.openandsavepanelservice
+com.apple.print.framework.printuitool
+com.apple.printuitool.agent
+com.apple.printuitool
+com.apple.printcenter
+com.apple.print.pkbrowserservice
+com.apple.pkbrowserservice
+com.apple.mobileslideshow.photospicker
+com.apple.photos.photospicker
+com.apple.photos.phpickerviewservice
+com.apple.phpickerviewservice
+com.apple.mobileslideshow.photosfileprovider
+com.apple.photos.photosfileprovider
+com.apple.photosfileprovider
+com.apple.contactsuiviewservice
+com.apple.addressbook.contactsuiviewservice
+com.apple.contactsui.contactpickerservice
+com.apple.contactsui.contactsviewservice
+com.apple.contactpicker
+com.apple.contactpickerservice
+com.apple.sharekit.sharingviewservice
+com.apple.sharingviewservice
+com.apple.sharing.sharesheetui
+com.apple.sharekit.sharesheetui
+com.apple.quicklook.quicklookuiservice
+com.apple.quicklookuiservice
+com.apple.lookupviewservice
+com.apple.characterpaletteim
+screensaverengine
+legacyscreensaver
+diskimages ui agent
+diskimagemounter
+coreservicesuiagent
+coreservices.uiagent
+usernotificationcenter
+localauthenticationui
+localauthenticationuiagent
+localauthentication.uiagent
+localauthenticationremoteui
+localauthenticationremoteservice
+universalaccessauthwarn
+passkituiservice
+akappssoextension
+akauthorizationremoteviewservice
+authenticationservicesagent
+autofillpanelservice
+screentimeviewservice
+trustevaluationagent
+sccontentsharingpicker
+screenshot.launcher
+softwareupdatenotificationmanager
+system preferences
+systempreferences
+captive network assistant
+keychain circle notification
+openandsavepanelservice
+open and save panel service
+open and save panel
+openandsavepanel
+pkbrowserservice
+phpickerviewservice
+photosfileprovider
+contactsuiviewservice
+contactsviewservice
+contactpickerservice
+sharingviewservice
+quicklookuiservice
+lookupviewservice
+characterpaletteim
+characterpalette
+keeper password manager
+inactive
+unscoped_target
+same_target_pid
+affiliated_pid
+cross_uid_owner
+SLEventSetAuthenticationMessage
+SLSEventAuthenticationMessage
+/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices
+objc_msgSend
+messageWithEventRecord:pid:version:
+GetFrontProcess
+GetProcessPID
+IOPlatformExpertDevice
+cmd+option+escape
+option+shift+down
+option+shift+left
+option+shift+right
+ax
+ax_fallback
+bg_click
+unsupported
+AGY_DESKTOP_TAKEOVER
+takeover detection: upgraded to event tap
+focus guard: active
+takeover detection: re-enabled disabled event tap
+observed_at_unix_ms
+takeover: tagged event from pid 
+ is not ours; counted as input
+takeover: cgAnnotatedSessionEventTap unavailable; falling back to cgSessionEventTap (background same-PID mouseMoved guard inactive)
+takeover: CGEvent.tapCreate failed (falling back to poll; app-lock keyboard block inactive)
+takeover: CFMachPortCreateRunLoopSource failed (falling back to poll)
+agy.takeover.tap
+takeover detection: HID idle polling (no event tap)
+focus guard: report_only (no event tap: the user's input can't be seen, so nothing is restored)
+takeover detection: event tap
+enable_denied_untrusted_
+stale_gen_esc_alloc
+probe_no_tcc_never_active
+stale_gen_esc_passthrough
+stale_gen_esc_no_side_effect
+tap_disabled_noop_
+unknown op 'takeover_tap_selftest'
+force_ax_untrusted
+disable_live_tap
+simulate_tap_disabled
+live_tap_threads
+dnc_observer_installed
+dnc_notifications
+tap_enable_calls
+check_probe_no_tcc
+probe_no_tcc_takeover_mode
+probe_no_tcc_focus_guard
+com.apple.accessibility.api
+takeover detection: event tap torn down (reason=
+); falling back to HID idle polling
+accessibility_revoked
+agy.takeover.tap-control
+agy.takeover.tap-watchdog
+AppleInterfaceStyle
+.gemini/config/config.json
+Google Sans Flex
+SPECULATIVE_CAPTURE_TIMEOUT
+the desktop helper is restarting after a capture stall; retry the window screenshot
+passive window screenshot requires macOS 14.2+
+PASSIVE_UNSUPPORTED
+Screen Recording permission is not granted for passive window capture
+ permission is not granted for passive window capture
+'s window for capture
+window capture budget exhausted (9000 ms); retry the window screenshot
+window_occluded_100pct
+occluded_freeze_reason
+invalid expected owner pid for window 
+WINDOW_PROTECTED: window 
+ has screen-capture protection enabled or unreadable sharing state
+ owner could not be verified for passive capture
+ owner mismatch for passive capture
+window capture returned no image
+window capture failed: 
+window_capture: done wid=%u child=%@ content_ms=%.1f capture_ms=%.1f total_ms=%.1f
+window_capture: timeout wid=%u child=%@ content_ms=%.1f capture_ms=%.1f total_ms=%.1f restart_eligible=%@ streak=%d restart=%@
+speculative window capture timed out
+passive window capture timed out
+window capture timed out after 
+ ms; retry the window screenshot.
+window capture stalled; the desktop helper is restarting. Take the window screenshot again.
+passive screenshot exceeds 
+PASSIVE_OVERSIZE
+window capture failed
+window_filter: timeout wid=%u content_ms=%.1f
+the window's capture filter took too long
+the desktop helper is restarting after a capture stall
+ has screen-capture protection enabled (sharingType = none); its contents cannot be captured in the background or foreground. Do not bring the app forward to retry capture; use ax_snapshot to inspect controls or ask the user.
+window_capture_filter: timeout capture_ms=%.1f
+window capture took too long
+APP_DENIED: passive final screenshot excludes browser windows
+node role 
+element role 
+could not verify full sibling window AX tree in 
+ (node budget exceeded)
+PASSIVE_AX_TRUNCATED
+unreadable sibling window role in 
+could not inspect sibling window role in 
+unreadable sibling window children in 
+could not inspect sibling window children in 
+unreadable sibling window node in 
+could not inspect sibling window in 
+could not verify full window AX tree in 
+ (scan deadline exceeded)
+PASSIVE_AX_TIMEOUT
+could not verify secure-field state in 
+password or secure field active in 
+main.AttachedChildCapturePlan
+init()
+the window can't be captured in the background (it may be on another Space); if foreground control is available, bring the app forward with focus_app (with foreground: true in script mode) to switch to its Space and retry. Stop and report back to the parent agent only if foreground control is unavailable or refused.
+SLSGetParentWindow
+CGSGetParentWindow
+SLSCopyAssociatedWindows
+CGSCopyAssociatedWindows
+the window changed owner; take a new ax_snapshot
+ has no verifiable bundle identifier
+ is busy; skipping passive final screenshot
+ busy during passive post-check; dropping capture
+could not verify window chrome control in 
+unreadable window chrome control in 
+could not read minimized state in 
+unreadable minimized state in 
+'s window for passive capture
+could not read windows list in 
+unreadable windows list in 
+unreadable window entry in 
+INVALID_ARGS: via must be an array of at most 
+INVALID_ARGS: via[
+] must be a finite [x, y] pair
+WINDOW_OFF_DISPLAY: via (
+) isn't inside window 
+ pt); nothing was done.
+ pt) on a display; nothing was done.
+window_op window=
+WINDOW_GEOMETRY_CHANGED: window 
+ as in your screenshot; nothing was done. Take a new window_screenshot.
+ doesn't exist (or isn't the app's) any more; nothing was done. Take a new window_screenshot.
+ (window points)
+WINDOW_OFF_DISPLAY: (
+ route=foreground settle_ms=
+ space_settled=false on_screen=
+WINDOW_OFF_DISPLAY: window 
+ did not settle on an active Space/display within 
+ ms; nothing was done.
+ space_settled=true front_is_target=
+ refused=WINDOW_GEOMETRY_CHANGED post_stage_resize=true
+ stayed in front of 
+ even after bringing 
+ forward; nothing was clicked. Try the AX route (ax_snapshot + ax_press) or retry once after focus_app(
+) in the same foreground script before reporting to the user.
+ (floating/overlay window, layer 
+ forward; nothing was clicked. Try an AX action (ax_snapshot + ax_press) if available, or ask the user to move 
+no element of the app at that point
+window_click window=
+ could not be verified via AX; nothing was clicked
+the point is on a window control
+ for URL policy; nothing was clicked
+ is in front (a background click is only for background apps)
+the point left the window
+the element at that point has no AX frame for background verification
+it can't be clicked safely in the background (
+background input on 
+the point isn't in that window's content
+it changed just before the click (
+window_click path=unsupported:
+background click unavailable (
+ center isn't inside window 
+; nothing was done.
+ is in a system dialog (
+ is a password field; nothing was performed
+usage: agy-desktop-helper [probe [--no-tcc]|serve|perm-guide]
+ApplePersistenceIgnoreState
+NSQuitAlwaysKeepsWindows
+shot %d ok %dx%d %.2fs
+parent died; exiting

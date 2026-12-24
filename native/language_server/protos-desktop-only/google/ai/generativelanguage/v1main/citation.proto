@@ -1,0 +1,28 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4436ce2 (va 0x104436ce2, __TEXT.__rodata), descriptor length 975 B, sha256 17cb3e76f2bff5ba
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "CitationProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+option (unresolved_option_5) = 2;
+
+message CitationMetadata {
+  repeated CitationSource citation_sources = 1;
+}
+
+message CitationSource {
+  optional int32 start_index = 1 [(unresolved_option_1052) = "\001"];
+  optional int32 end_index = 2 [(unresolved_option_1052) = "\001"];
+  optional string uri = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  optional string license = 4 [(unresolved_option_1052) = "\001"];
+}

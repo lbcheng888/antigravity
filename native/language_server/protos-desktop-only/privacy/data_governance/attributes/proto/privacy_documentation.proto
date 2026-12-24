@@ -1,0 +1,39 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x446f37e (va 0x10446f37e, __TEXT.__rodata), descriptor length 1608 B, sha256 05dc390462be38e7
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message PrivacyDocument {
+  oneof documentation {
+    Eldar eldar = 1 [(unresolved_option_233938569) = "Eldar Assessment", (unresolved_option_233938575) = "An Eldar Privacy Design Document is a Privacy Assessment which describes the privacy features and privacy implications of a project.", (unresolved_option_321231810) = "go/eldar"];
+    Buganizer buganizer = 2 [(unresolved_option_233938569) = "Buganizer bug", (unresolved_option_233938575) = "A privacy-relevant bug. For example one that documents your compliance with the requirements to use certain kinds of data."];
+    Ariane ariane = 3 [(unresolved_option_233938569) = "Ariane launch", (unresolved_option_233938575) = "Ariane launch documentation", (unresolved_option_321231810) = "go/ariane"];
+  }
+
+  message Eldar {
+    optional int64 id = 1 [(unresolved_option_233938569) = "Eldar Assessment id", (unresolved_option_233938575) = "ID of the Eldar Assessment"];
+    optional int64 revision = 2 [(unresolved_option_233938569) = "Eldar Assessment revision", (unresolved_option_233938575) = "Revision of the Eldar Assessment"];
+  }
+
+  message Buganizer {
+    optional int64 id = 1 [(unresolved_option_233938569) = "Bug number", (unresolved_option_233938575) = "Buganizer ID"];
+  }
+
+  message Ariane {
+    optional int64 id = 1 [(unresolved_option_233938569) = "Ariane id", (unresolved_option_233938575) = "Ariane Launch ID"];
+  }
+}
+
+message PrivacyDocumentation {
+  repeated PrivacyDocument document = 1 [(unresolved_option_233938569) = "Privacy documentation", (unresolved_option_233938575) = "Link to Eldar Assessments, bugs or Ariane launches that represent your privacy documentation.", (unresolved_option_321231810) = "go/da-privacy-documentation"];
+}

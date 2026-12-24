@@ -1,0 +1,35 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x442fda7 (va 0x10442fda7, __TEXT.__rodata), descriptor length 922 B, sha256 232fc61846a4ca00
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package agency;
+
+import "google/api/inclusion.proto";
+import "third_party/jetski_prod/actor/proto/actor_resources.proto";
+import "third_party/jetski_prod/actor/proto/custom_extensions.proto";
+
+option java_package = "com.google.learning.agents.agency.protocol";
+option features.field_presence = IMPLICIT;
+option features.enum_type = OPEN;
+option features.utf8_validation = NONE;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform";
+
+message ActorConfig {
+  extensions 100 to max;
+  string actor_config_name = 3 [features.field_presence = EXPLICIT];
+  string actor_type = 1 [features.field_presence = EXPLICIT];
+  ActorResources resources = 4;
+  CustomExtensions actor_config = 5;
+  string version = 2 [deprecated = true, features.field_presence = EXPLICIT];
+}
+
+message ActorConfigs {
+  repeated ActorConfig configs = 1;
+}
+
+extend CustomExtensions {
+  ActorConfig merge_actor_config = 107 [deprecated = true];
+  ActorConfig overwrite_actor_config = 108 [deprecated = true];
+}

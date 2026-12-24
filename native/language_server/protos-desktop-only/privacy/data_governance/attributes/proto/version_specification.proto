@@ -1,0 +1,45 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x444e7c0 (va 0x10444e7c0, __TEXT.__rodata), descriptor length 1209 B, sha256 a2d9df3cfb79a5ee
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message VersionSpecification {
+  repeated string new_mandatory_field = 1;
+  repeated string new_optional_field = 2;
+  repeated string field_becomes_mandatory = 3;
+  repeated RenamedField renamed_field = 4;
+  repeated RenamedValue renamed_value = 5;
+  repeated NewValue new_value = 6;
+  repeated DeprecatedValue deprecated_value = 7;
+  repeated string misc_change = 8;
+
+  message RenamedField {
+    string old_name = 1;
+    string new_name = 2;
+  }
+
+  message RenamedValue {
+    string field = 1;
+    string old_value_name = 2;
+    string new_value_name = 3;
+  }
+
+  message NewValue {
+    string field = 1;
+    string value = 2;
+  }
+
+  message DeprecatedValue {
+    string field = 1;
+    string value = 2;
+  }
+}

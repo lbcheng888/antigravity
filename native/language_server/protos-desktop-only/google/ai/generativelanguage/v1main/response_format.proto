@@ -1,0 +1,105 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44e0a3f (va 0x1044e0a3f, __TEXT.__rodata), descriptor length 3224 B, sha256 1ecc43a71a32e679
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/struct.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "ResponseFormatProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\nHpackage:google/internal/labs/producer/proto/producergenerativeservice/v1\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+
+message AudioResponseFormat {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  optional MimeType mime_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional Delivery delivery = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional int32 sample_rate = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional int32 bit_rate = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+
+  enum MimeType {
+    MIME_TYPE_UNSPECIFIED = 0;
+    AUDIO_MP3 = 1;
+    AUDIO_OGG_OPUS = 2;
+    AUDIO_L16 = 3;
+    AUDIO_WAV = 4;
+    AUDIO_ALAW = 5;
+    AUDIO_MULAW = 6;
+  }
+
+  enum Delivery {
+    DELIVERY_UNSPECIFIED = 0;
+    INLINE = 1;
+    URI = 2;
+  }
+}
+
+message TextResponseFormat {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  optional MimeType mime_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional protobuf.Value schema = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+
+  enum MimeType {
+    MIME_TYPE_UNSPECIFIED = 0;
+    APPLICATION_JSON = 1;
+    TEXT_PLAIN = 2;
+  }
+}
+
+message ImageResponseFormat {
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  optional MimeType mime_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional Delivery delivery = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional AspectRatio aspect_ratio = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional ImageSize image_size = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+
+  enum MimeType {
+    MIME_TYPE_UNSPECIFIED = 0;
+    IMAGE_JPEG = 1;
+    IMAGE_PNG = 2 [(unresolved_option_143069646) = "\022\025v1main,v1alpha,v1beta"];
+  }
+
+  enum Delivery {
+    DELIVERY_UNSPECIFIED = 0;
+    INLINE = 1;
+    URI = 2;
+  }
+
+  enum AspectRatio {
+    ASPECT_RATIO_UNSPECIFIED = 0;
+    ASPECT_RATIO_ONE_BY_ONE = 1;
+    ASPECT_RATIO_TWO_BY_THREE = 2;
+    ASPECT_RATIO_THREE_BY_TWO = 3;
+    ASPECT_RATIO_THREE_BY_FOUR = 4;
+    ASPECT_RATIO_FOUR_BY_THREE = 5;
+    ASPECT_RATIO_FOUR_BY_FIVE = 6;
+    ASPECT_RATIO_FIVE_BY_FOUR = 7;
+    ASPECT_RATIO_NINE_BY_SIXTEEN = 8;
+    ASPECT_RATIO_SIXTEEN_BY_NINE = 9;
+    ASPECT_RATIO_TWENTY_ONE_BY_NINE = 10;
+    ASPECT_RATIO_ONE_BY_EIGHT = 11;
+    ASPECT_RATIO_EIGHT_BY_ONE = 12;
+    ASPECT_RATIO_ONE_BY_FOUR = 13;
+    ASPECT_RATIO_FOUR_BY_ONE = 14;
+  }
+
+  enum ImageSize {
+    IMAGE_SIZE_UNSPECIFIED = 0;
+    IMAGE_SIZE_FIVE_TWELVE = 1;
+    IMAGE_SIZE_ONE_K = 2;
+    IMAGE_SIZE_TWO_K = 3;
+    IMAGE_SIZE_FOUR_K = 4;
+  }
+}

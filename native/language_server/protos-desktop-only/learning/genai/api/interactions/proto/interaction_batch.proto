@@ -1,0 +1,86 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44c3389 (va 0x1044c3389, __TEXT.__rodata), descriptor length 2845 B, sha256 7ce828491bae0ff1
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package genai;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/protobuf/struct.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "learning/genai/api/interactions/proto/error.proto";
+import "learning/genai/api/interactions/proto/interaction.proto";
+import "learning/genai/api/parsing/genai_json_annotations.proto";
+import "learning/genai/api/webhooks/proto/webhook_messages.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.genai";
+option java_outer_classname = "InteractionBatchProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform";
+
+message InteractionBatch {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  option (unresolved_option_535801962) = "\n\006object\022\021interaction.batch";
+  string id = 1 [(unresolved_option_1052) = "\003\002", (unresolved_option_40075780) = 12031];
+  string model = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100];
+  Status status = 3 [(unresolved_option_1052) = "\003\002", (unresolved_option_40075780) = 3000];
+  string display_name = 4 [(unresolved_option_40075780) = 1900];
+  string created = 5 [(unresolved_option_1052) = "\003\002", (unresolved_option_40075780) = 2100];
+  string updated = 6 [(unresolved_option_1052) = "\003\002", (unresolved_option_40075780) = 2100];
+  string expires = 7 [(unresolved_option_1052) = "\003\002", (unresolved_option_40075780) = 2100];
+  RequestCounts request_counts = 8 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+  oneof requests {
+    option (unresolved_option_525000029) = 1;
+    string input_file = 9 [(unresolved_option_40075780) = 1900];
+    InteractionBatchRequestItemList inline_requests = 10 [(unresolved_option_40075780) = 1900];
+  }
+  string responses = 11 [(unresolved_option_40075780) = 1900];
+  WebhookConfig webhook_config = 12 [(unresolved_option_40075780) = 12004, (unresolved_option_525000211) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void", (unresolved_option_525000226) = "JETSKI_EXTERNAL"];
+  Error error = 13 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12017];
+
+  enum Status {
+    UNSPECIFIED = 0;
+    QUEUED = 1;
+    IN_PROGRESS = 2;
+    COMPLETED = 3;
+    FAILED = 4;
+    CANCELLED = 5;
+    EXPIRED = 6;
+  }
+
+  message RequestCounts {
+    int32 total = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+    int32 completed = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+    int32 failed = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+  }
+}
+
+message InteractionBatchRequestItemList {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  option (unresolved_option_535801963) = 2;
+  repeated InteractionBatchRequestItem items = 1 [(unresolved_option_40075780) = 1900];
+}
+
+message InteractionBatchRequestItem {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  string request_id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100];
+  google.protobuf.Struct metadata = 2 [(unresolved_option_40075780) = 1900];
+  Interaction request = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+}
+
+message InteractionBatchOutputItem {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  string request_id = 1 [(unresolved_option_40075780) = 1100];
+  google.protobuf.Struct metadata = 2 [(unresolved_option_40075780) = 1900];
+  Interaction response = 3 [(unresolved_option_40075780) = 1900];
+  Error error = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12017];
+  int32 status_code = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12017];
+}

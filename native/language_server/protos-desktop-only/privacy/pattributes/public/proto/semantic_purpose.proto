@@ -1,0 +1,47 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45064b8 (va 0x1045064b8, __TEXT.__rodata), descriptor length 3990 B, sha256 849a2dcadaa3b9dd
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package pattributes;
+
+import "google/api/inclusion.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.pattributes.proto";
+option java_multiple_files = true;
+option (unresolved_option_21596320) = 1;
+option (unresolved_option_525000017) = "\n\003all";
+
+enum SemanticPurpose {
+  option allow_alias = true;
+  SEMANTIC_PURPOSE_UNSPECIFIED = 0;
+  SEMANTIC_PURPOSE_SERVICE_DELIVERY = 1 [deprecated = true, (unresolved_option_204438976) = "Semantic Purpose Service Delivery", (unresolved_option_204438977) = "To provide and maintain Google services, products and features. This enum is deprecated (see go/ppv2-service-delivery-deprecation); do not add new usages.", (unresolved_option_321358229) = "go/ppv2#heading=h.h58hlo828z7d", (unresolved_option_377074388) = "SEMANTIC_PURPOSE_SERVICE_DELIVERY is deprecated (see go/ppv2-service-delivery-deprecation). Remove redundant Service Delivery defaults and calls, or specify another Semantic Purpose instead."];
+  SEMANTIC_PURPOSE_LEGAL_OBLIGATION = 2 [deprecated = true, (unresolved_option_204438976) = "Semantic Purpose Legal Delivery", (unresolved_option_204438977) = "To protect Google, our users, and the public.", (unresolved_option_321358229) = "go/ppv2#heading=h.1lg4tgajxo7s"];
+  SEMANTIC_PURPOSE_PRODUCT_IMPROVEMENTS_MODELS = 3 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.9amjox2xbwbw"];
+  SEMANTIC_PURPOSE_PRODUCT_IMPROVEMENTS_NON_MODELS = 4 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.9amjox2xbwbw"];
+  SEMANTIC_PURPOSE_NEW_PRODUCT_DEVELOPMENT_MODELS = 5 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.vz5yl4kdaw7a"];
+  SEMANTIC_PURPOSE_NEW_PRODUCT_DEVELOPMENT_NON_MODELS = 6 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.vz5yl4kdaw7a"];
+  SEMANTIC_PURPOSE_ORGANIC_PERSONALIZATION = 7 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.nn804r69n11h"];
+  SEMANTIC_PURPOSE_ORGANIC_CONTEXTUALIZATION = 8 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.nn804r69n11h"];
+  SEMANTIC_PURPOSE_CUSTOMIZATION_USER_EXPERIENCE = 9 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.nn804r69n11h"];
+  SEMANTIC_PURPOSE_CUSTOMIZATION_CONTENT = 10 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.nn804r69n11h"];
+  SEMANTIC_PURPOSE_ADS_PERSONALIZATION = 11 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.a752ym7kww6q"];
+  SEMANTIC_PURPOSE_ADS_CONTEXTUALIZATION = 12 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.a752ym7kww6q"];
+  SEMANTIC_PURPOSE_ADS_CUSTOMIZATION = 13 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.a752ym7kww6q"];
+  SEMANTIC_PURPOSE_CUSTOMIZATION_ADS = 13 [deprecated = true, (unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.a752ym7kww6q"];
+  SEMANTIC_PURPOSE_FIRST_PARTY_ANALYTICS = 14 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.ud2jk5dk4caa"];
+  SEMANTIC_PURPOSE_FIRST_PARTY_MARKETING_AND_ADVERTISING = 15 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.ud2jk5dk4caa"];
+  SEMANTIC_PURPOSE_THIRD_PARTY_ANALYTICS = 16 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.ud2jk5dk4caa"];
+  SEMANTIC_PURPOSE_MARKETING_COMMUNICATIONS = 17 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.mtu41h267h9g"];
+  SEMANTIC_PURPOSE_MANDATORY_SERVICES_AND_TRANSACTION_COMMUNICATIONS = 18 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.mtu41h267h9g"];
+  SEMANTIC_PURPOSE_FRAUD_ABUSE_SECURITY_DETECTION_AND_PREVENTION = 19 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.1lg4tgajxo7s"];
+  SEMANTIC_PURPOSE_SATISFACTION_OF_LEGAL_OBLIGATIONS = 20 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.1lg4tgajxo7s"];
+  SEMANTIC_PURPOSE_PROVISION_OF_INFRASTRUCTURE = 21 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.o5r3u8dlxygj"];
+  SEMANTIC_PURPOSE_OFFLINE_PROCESSING_WITH_DEFERRED_ENFORCEMENT = 22 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.o5r3u8dlxygj"];
+  SEMANTIC_PURPOSE_ONLINE_PROCESSING_WITH_CUSTOM_ENFORCEMENT = 23 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#heading=h.o5r3u8dlxygj"];
+  SEMANTIC_PURPOSE_USER_SUPPORT = 24 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#bookmark=id.smlwsd7z8hpb"];
+  SEMANTIC_PURPOSE_SYSTEM_MAINTENANCE = 25 [(unresolved_option_204438976) = "Semantic Purpose", (unresolved_option_204438977) = "redacted", (unresolved_option_321358229) = "go/ppv2#bookmark=id.6umrw8acsndx"];
+}

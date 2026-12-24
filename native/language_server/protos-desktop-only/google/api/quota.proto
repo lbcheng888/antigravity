@@ -1,0 +1,111 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4528a19 (va 0x104528a19, __TEXT.__rodata), descriptor length 4562 B, sha256 4440ef1bd7c7ef8b
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/launch_stage.proto";
+import "google/api/policy.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "QuotaProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto\nFpackage:java/com/google/firebase/console/testing/services/serviceusage\n$package:google/cloud/networkservices";
+
+message Quota {
+  repeated QuotaGroup groups = 1 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  repeated QuotaRule rules = 2 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  repeated QuotaLimit limits = 3 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated MetricRule metric_rules = 4 [(unresolved_option_158361448) = "\200\001\001"];
+  string supported_regions = 5 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  string supported_locations = 6 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+}
+
+message MetricRule {
+  string selector = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  map<string, int64> metric_costs = 2 [(unresolved_option_158361448) = "\200\001\001"];
+  map<string, DynamicCostType> dynamic_metric_costs = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  map<string, int64> agentic_metric_costs = 4 [(unresolved_option_1052) = "\001", (unresolved_option_158361448) = "\200\001\001"];
+  map<string, int64> nonagentic_metric_costs = 5 [(unresolved_option_1052) = "\001", (unresolved_option_158361448) = "\200\001\001"];
+  bool enable_quota_user_override_without_ip_fallback = 6 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum DynamicCostType {
+    DYNAMIC_COST_TYPE_UNSPECIFIED = 0;
+    REQUEST_BODY_BYTES = 1;
+    REQUEST_BODY_AND_HEADER_BYTES = 2;
+    RESPONSE_BODY_BYTES = 3;
+    RESPONSE_BODY_AND_HEADER_BYTES = 4;
+  }
+}
+
+message QuotaRule {
+  string selector = 1;
+  repeated QuotaGroupMapping groups = 2;
+  bool disable_quota = 3 [deprecated = true];
+}
+
+message QuotaGroupMapping {
+  string group = 1;
+  int32 cost = 2;
+}
+
+message QuotaGroup {
+  string name = 1;
+  string description = 2;
+  repeated QuotaLimit limits = 3;
+  bool billable = 4;
+}
+
+message QuotaLimit {
+  string name = 6 [(unresolved_option_158361448) = "\200\001\001"];
+  LimitType limit_by = 1 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  string description = 2 [(unresolved_option_158361448) = "\200\001\001"];
+  int64 default_limit = 3 [(unresolved_option_158361448) = "\200\001\001"];
+  int64 max_limit = 4 [(unresolved_option_158361448) = "\200\001\001"];
+  int64 free_tier = 7 [(unresolved_option_158361448) = "\200\001\001"];
+  string duration = 5 [(unresolved_option_158361448) = "\200\001\001"];
+  string metric = 8 [(unresolved_option_158361448) = "\200\001\001"];
+  string unit = 9 [(unresolved_option_158361448) = "\200\001\001"];
+  map<string, int64> values = 10 [(unresolved_option_158361448) = "\200\001\001"];
+  bool is_precise = 11 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  string display_name = 12 [(unresolved_option_158361448) = "\200\001\001"];
+  bool is_fixed = 13 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  string visibility_restriction = 14 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  bool enable_per_cell_rate_limiting = 15 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string supported_regions = 16 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  string supported_locations = 17 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  LaunchStage launch_stage = 18 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  bool is_concurrent = 19 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  int64 max_project_cardinality = 20 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional int64 max_org_cardinality = 21 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  QuotaType quota_type = 22 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  TrafficSource traffic_source = 23 [(unresolved_option_1052) = "\001", (unresolved_option_158361448) = "\200\001\001"];
+  map<string, string> value_visibility_restrictions = 24 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum LimitType {
+    CLIENT_PROJECT = 0;
+    USER = 1;
+  }
+
+  enum QuotaType {
+    QUOTA_TYPE_UNSPECIFIED = 0;
+    PRECISE_ALLOCATION = 1;
+    IMPRECISE_ORIGINAL_RATE = 2;
+    IMPRECISE_CONCURRENT = 3;
+    IMPRECISE_FLEX_RATE_FIXED = 4;
+    IMPRECISE_FLEX_RATE_FLOATING = 5;
+  }
+
+  enum TrafficSource {
+    TRAFFIC_SOURCE_UNSPECIFIED = 0;
+    TRAFFIC_SOURCE_NONAGENTIC = 1;
+    TRAFFIC_SOURCE_AGENTIC = 2;
+  }
+}

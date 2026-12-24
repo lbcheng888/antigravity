@@ -1,0 +1,19 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43df15c (va 0x1043df15c, __TEXT.__rodata), descriptor length 274 B, sha256 b8a42c54ea866d84
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "net/proto2/proto/descriptor.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "TypeOverrideProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/annotations;annotations";
+option objc_class_prefix = "GAPI";
+
+extend proto2.FieldOptions {
+  string field_type_override = 535801625;
+}

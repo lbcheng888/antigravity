@@ -1,0 +1,30 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4430141 (va 0x104430141, __TEXT.__rodata), descriptor length 926 B, sha256 5590a0734db9bea8
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+import "storage/datapol/annotations/proto/workspace_annotations.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message DatapolAnnotations {
+  reserved 5;
+  repeated datapol.SemanticType semantic_types = 1 [packed = true];
+  optional datapol.Qualifier qualifier = 2;
+  optional datapol.LocationQualifier location_qualifier = 3;
+  repeated apps_annotations.SemanticType apps_semantic_types = 4 [packed = true];
+  optional UnannotatedFieldState unannotated_field = 6;
+
+  enum UnannotatedFieldState {
+    UNANNOTATED_FIELD_STATE_UNSPECIFIED = 0;
+    UNANNOTATED_FIELD = 1;
+    UNANNOTATED_FIELD_IN_VETTED_FILE = 2;
+  }
+}

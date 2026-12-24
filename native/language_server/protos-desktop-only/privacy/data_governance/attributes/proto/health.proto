@@ -1,0 +1,29 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44d1799 (va 0x1044d1799, __TEXT.__rodata), descriptor length 2995 B, sha256 4131761a3af44dfb
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Health {
+  option (unresolved_option_306457841) = "Health specific attributes";
+
+  message Process {
+    optional bool p18e_health_read_approval = 1 [(unresolved_option_233938569) = "P18e Health Read Approval", (unresolved_option_233938575) = "Indicates whether the process is authorized to read Gemini Health Search data.", (unresolved_option_321231810) = "go/qpjae"];
+  }
+
+  message Storage {
+    optional bool p18e_approved_to_contain_health = 1 [(unresolved_option_233938569) = "Approved to contain health data", (unresolved_option_233938575) = "Indicates whether the storage dataset is approved to contain health data. See go/ghs-policy-modeling.", (unresolved_option_321231810) = "http://go/dga-health-custom-extension#p18e_approved_to_contain_health"];
+    optional bool p18e_health_read_enforcement_optin = 2 [(unresolved_option_233938569) = "Opt In To P18e Health Read Enforcement", (unresolved_option_233938575) = "Indicates whether the dataset explicitly opts in to read-time enforcement of the p18e health data proliferation policy. Opt-out (p18e_health_read_enforcement_optout) takes precedence over opt-in if both are set.", (unresolved_option_321231810) = "go/p18e-health-v0-dp-strategy"];
+    optional bool p18e_health_write_enforcement_optin = 3 [(unresolved_option_233938569) = "Opt In To P18e Health Write Enforcement", (unresolved_option_233938575) = "Indicates whether the dataset explicitly opts in to write-time enforcement of the p18e health data proliferation policy. Opt-out (p18e_health_write_enforcement_optout) takes precedence over opt-in if both are set.", (unresolved_option_321231810) = "go/p18e-health-v0-dp-strategy"];
+    optional bool p18e_health_read_enforcement_optout = 4 [(unresolved_option_233938569) = "Opt Out Of P18e Health Read Enforcement", (unresolved_option_233938575) = "Indicates whether the dataset explicitly opts out of read-time enforcement of the p18e health data proliferation policy. Opt-out takes precedence over opt-in (p18e_health_read_enforcement_optin) if both are set. Standard data.source and data.semantic_context DG Annotations are strongly preferred over this opt-out annotation; this explicit opt-out should only be used in special circumstances.", (unresolved_option_321231810) = "go/ghs-scope-optout"];
+    optional bool p18e_health_write_enforcement_optout = 5 [(unresolved_option_233938569) = "Opt Out Of P18e Health Write Enforcement", (unresolved_option_233938575) = "Indicates whether the dataset explicitly opts out of write-time enforcement of the p18e health data proliferation policy. Opt-out takes precedence over opt-in (p18e_health_write_enforcement_optin) if both are set. Standard data.source and data.semantic_context DG Annotations are strongly preferred over this opt-out annotation; this explicit opt-out should only be used in special circumstances.", (unresolved_option_321231810) = "go/ghs-scope-optout"];
+  }
+}

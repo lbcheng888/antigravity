@@ -1,0 +1,31 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x441de8e (va 0x10441de8e, __TEXT.__rodata), descriptor length 745 B, sha256 e9a8ae04cbfc270e
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.genai";
+option features.field_presence = IMPLICIT;
+option features.enum_type = OPEN;
+option features.utf8_validation = NONE;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform";
+option (unresolved_option_5) = 2;
+
+message ExecutionOptions {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  AsyncExecutionOptions async_execution_options = 1 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message AsyncExecutionOptions {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  google.protobuf.Timestamp expiration_time = 1 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  int64 priority = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}

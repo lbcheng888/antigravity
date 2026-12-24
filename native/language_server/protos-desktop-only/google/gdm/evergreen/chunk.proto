@@ -1,0 +1,81 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x449bf7e (va 0x10449bf7e, __TEXT.__rodata), descriptor length 2265 B, sha256 449af8f0e3714f70
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package evergreen.v2;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.evergreen.v2";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n$package:google/cloud/discoveryengine\n&package:google/corp/youtube/genai/eval\n0package:google/corp/youtube/genai/evalplayground\n#package:google/internal/appcatalyst\n+package:google/internal/chrome/modelquality\n)package:google/internal/corelabs/delaware\n(package:google/internal/deepmind/goodall\n/package:google/internal/intelligence/dbw/server\n'package:google/internal/labs/cloudbreak\n'package:google/internal/robotics/devops\n&package:google/internal/vision/overlay";
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+message Content {
+  repeated Chunk chunks = 1;
+}
+
+message Chunk {
+  reserved 7;
+  ChunkMetadata metadata = 1;
+  oneof payload {
+    string ref = 3;
+    bytes data = 10 [(unresolved_option_40075780) = 1900];
+  }
+  oneof tokens {
+    string tokens_ref = 11 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    TokenizedChunk tokens_chunk = 12 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+  Role role = 8;
+  Channel channel = 9;
+
+  enum Role {
+    ROLE_UNSPECIFIED = 0;
+    ROLE_USER = 1;
+    ROLE_ASSISTANT = 2;
+    ROLE_SYSTEM = 3;
+    ROLE_DEVELOPER = 4;
+    ROLE_CONTEXT = 5;
+    ROLE_TOOL_CALL = 6;
+    ROLE_TOOL_RESULT = 7;
+  }
+
+  enum Channel {
+    CHANNEL_UNSPECIFIED = 0;
+    CHANNEL_THOUGHT = 1;
+  }
+}
+
+message ChunkMetadata {
+  string mimetype = 1;
+  string role = 2;
+  string channel = 4 [deprecated = true, (unresolved_option_40075780) = 999];
+  string environment = 5 [deprecated = true, (unresolved_option_40075780) = 999];
+  string original_file_name = 3 [(unresolved_option_40075780) = 1900];
+  google.protobuf.Timestamp capture_time = 6;
+  repeated google.protobuf.Any experimental = 100;
+  bytes thought_signature = 7 [(unresolved_option_40075780) = 999];
+}
+
+message Array {
+  string dtype = 1;
+  bytes data = 2;
+  repeated int32 shape = 3;
+}
+
+message TokenizedChunk {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string tokenizer = 1;
+  repeated int32 token_ids = 2;
+  repeated bytes data = 3;
+  repeated float logprobs = 5;
+  Array soft_tokens = 6 [(unresolved_option_40075780) = 999];
+  Array top_k_tokens = 7 [(unresolved_option_40075780) = 999];
+  Array top_k_scores = 8 [(unresolved_option_40075780) = 999];
+}

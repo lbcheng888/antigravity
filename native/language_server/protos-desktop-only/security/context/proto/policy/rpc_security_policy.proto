@@ -1,0 +1,145 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4554e81 (va 0x104554e81, __TEXT.__rodata), descriptor length 5246 B, sha256 defbfe66a437213f
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package security.context;
+
+import "google/api/auditing.proto";
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+import "google/iam/v1/policy.proto";
+import "privacy/data_governance/attributes/proto/annotations.proto";
+import "security/context/proto/policy/application_permission_policy.proto";
+import "security/context/proto/policy/authentication_policy.proto";
+import "security/context/proto/policy/axt_level.proto";
+import "security/context/proto/policy/creds_assertion.proto";
+import "security/context/proto/policy/cross_product_sharing.proto";
+import "security/context/proto/policy/endpoint_policy.proto";
+import "security/context/proto/policy/http_extraction.proto";
+import "security/context/proto/policy/policy_processing.proto";
+import "security/context/proto/policy/rpc_security_policy_admin.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.security.context";
+option java_outer_classname = "RpcSecurityPolicyProtoFile";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+option (unresolved_option_5) = 2;
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+message RpcSecurityPolicyMapping {
+  reserved 13;
+  repeated rpcsp.PolicyRewriteName enable_rewrites = 14;
+  repeated rpcsp.PolicyRewriteName disable_rewrites = 15;
+  repeated rpcsp.PolicyCheckName enable_checks = 16;
+  repeated rpcsp.PolicyCheckName disable_checks = 17;
+  repeated string rpc_method = 1;
+  repeated string action = 5;
+  repeated string http_path = 7;
+  repeated string label = 8;
+  optional AuthenticationPolicy authentication_policy = 2;
+  optional AuthorizationMode authorization_mode = 3;
+  optional string permission_to_check = 4;
+  repeated AuthorizationMethod authorization_method = 6;
+  optional privacy.data_governance.attributes.Annotations data_governance_annotations = 9;
+  optional AdminPolicy admin = 10;
+  repeated CredsAssertion creds_assertion = 11;
+  optional EsfConfig esf_config = 12;
+  optional CrossProductSharing cross_product_sharing = 18;
+  optional CrossProductSharing cross_product_sharing_dry_run = 19;
+  optional ExcludeAgentsV1 exclude_agents = 20;
+  optional AdminMetadata admin_metadata = 21;
+
+  message AdminMetadata {
+    repeated string admin_metadata_reader = 1;
+  }
+}
+
+message AuthorizationMethod {
+  oneof method {
+    LocalIam local_iam = 1;
+    CloudIam cloud_iam = 2;
+    Zanzibar zanzibar = 5;
+    Delegated delegated = 4;
+    Custom custom = 3;
+    CcfeAuthorizationAlreadyDone ccfe_authorization_already_done = 6;
+  }
+
+  message LocalIam {
+  }
+
+  message CloudIam {
+  }
+
+  message Zanzibar {
+  }
+
+  message Delegated {
+  }
+
+  message Custom {
+  }
+
+  message CcfeAuthorizationAlreadyDone {
+  }
+}
+
+message AuditingConfig {
+  optional google.api.Auditing auditing = 1;
+  optional HttpExtractionRules http = 2;
+}
+
+message PolicyRequirement {
+  optional rpcsp.AXTLadder.Level axt_level = 1;
+}
+
+message RpcSecurityPolicy {
+  reserved 1;
+  repeated RpcSecurityPolicyMapping mapping = 2;
+  repeated google.api.MethodPolicy method_policies = 7;
+  optional google.iam.v1.Policy system_authorization_policy = 3;
+  optional AuditingConfig audit = 5;
+  optional PolicyRequirement policy_requirement = 9;
+  optional bool trust_esf_authentication = 4 [default = false, deprecated = true];
+  repeated RpcService rpc_services = 14;
+  repeated EndpointPolicy endpoint_policies = 6;
+  repeated ApplicationPermissionPolicy application_permission_policies = 15;
+  repeated rpcsp.PolicyRewriteName enable_rewrites = 10;
+  repeated rpcsp.PolicyRewriteName disable_rewrites = 11;
+  repeated rpcsp.PolicyCheckName enable_checks = 12;
+  repeated rpcsp.PolicyCheckName disable_checks = 13;
+  optional bool enable_label_enforcement = 8;
+  optional bool legacy_allow_label_mappings_without_label_enforcement = 101 [deprecated = true];
+}
+
+message RpcService {
+  optional string name = 1;
+  optional string renamed_as = 2;
+}
+
+message EsfConfig {
+  repeated string trusted_esf_roles = 1;
+  repeated string trusted_esf_groups = 4;
+  optional bool allow_untrusted_requests = 2 [default = false];
+  optional bool enable_peer_delegation = 3 [default = false];
+}
+
+message CrossProductSharing {
+  reserved 3;
+  oneof check_type {
+    EnableConsentCheck enable_consent_check = 1;
+    cross_product_sharing.EnableGcpOriginCheck enable_gcp_origin_check = 4;
+    cross_product_sharing.DenyP18eHealthDataCheck deny_p18e_health_data = 5;
+  }
+  optional int32 override_product_id = 2;
+
+  message EnableConsentCheck {
+    repeated string exclude_peers = 1;
+  }
+}
+
+message ExcludeAgentsV1 {
+  repeated string exempt_prod_groups = 1 [(unresolved_option_40075780) = 1121];
+}

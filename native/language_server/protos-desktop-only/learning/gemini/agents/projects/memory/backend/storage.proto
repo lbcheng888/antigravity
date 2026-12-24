@@ -1,0 +1,40 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x442c888 (va 0x10442c888, __TEXT.__rodata), descriptor length 893 B, sha256 ce71826573dd29f9
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package learning.gemini.memory;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.learning.gemini.memory";
+option java_outer_classname = "StorageProto";
+
+export enum StorageBackendType {
+  STORAGE_BACKEND_TYPE_UNSPECIFIED = 0;
+  STORAGE_BACKEND_TYPE_INLINE_SPANNER = 1;
+  STORAGE_BACKEND_TYPE_MEMORY_SERVICE = 2;
+}
+
+export message GroupBackendConfig {
+  oneof config {
+    MemoryServiceConfig memory_service = 1;
+  }
+
+  message MemoryServiceConfig {
+    string application_id = 1 [(unresolved_option_40075780) = 1100];
+  }
+}
+
+export message StorageRef {
+  StorageBackendType backend_type = 1;
+  oneof backend_metadata {
+    MemoryServiceRef memory_service = 3;
+  }
+
+  message MemoryServiceRef {
+    string application_id = 2 [(unresolved_option_40075780) = 1100];
+    int64 fact_version = 3 [(unresolved_option_40075780) = 1100];
+  }
+}

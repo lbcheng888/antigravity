@@ -1,0 +1,29 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4487bb9 (va 0x104487bb9, __TEXT.__rodata), descriptor length 2005 B, sha256 139efc222830be51
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message ConsumerTrust {
+  option (unresolved_option_306457841) = "Annotations for the Consumer Trust PA.";
+
+  message Storage {
+    repeated PolicyEnforcementState policy_enforcement_state = 1 [(unresolved_option_233938569) = "Policy Enforcement State", (unresolved_option_233938575) = "Indicates the state of policy enforcement for a Storage system. That is, data in the store is expected to have policies enforced based on the indicated states (e.g. ENFORCEMENT_VIA_SALSA means that the Royal Court SALSA pipeline is enforcing policies on records in the store). Multiple values indicates that the store contains data that have different policy enforcements.", (unresolved_option_321231810) = "http://go/dg-classification:custom-consumer-trust#policy_enforcement_state"];
+
+    enum PolicyEnforcementState {
+      option (unresolved_option_306455367) = "Values indicate a coarse classification of what policy enforcement systems are being used to ensure Consumer Trust policy compliance.";
+      option (unresolved_option_321189327) = "http://go/dg-classification:custom-consumer-trust#policy_enforcement_state";
+      ENFORCEMENT_UNKNOWN = 0;
+      ENFORCEMENT_VIA_SALSA = 1 [(unresolved_option_204438976) = "Via SALSA", (unresolved_option_204438977) = "Consumer Trust policies are being enforced via the Royal Court SALSA system (go/logsanitization). This pipeline enforces a number of Consumer Trust policies on a per-record basis via standard configurations (go/rcp-ce-home), performing enforcement actions such as annotating records with in-scope policies, redacting fields with specific Datapol annotations, or deleting/tombstoning records as required by various policies. For the policies being enforced by SALSA, see the policy configurations in: google3/searchanalytics/policy/representation/config/textproto/", (unresolved_option_321358229) = "http://go/dg-classification:custom-consumer-trust#policy_enforcement_state"];
+    }
+  }
+}

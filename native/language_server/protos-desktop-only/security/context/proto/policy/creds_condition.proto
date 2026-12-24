@@ -1,0 +1,60 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x447f3f4 (va 0x10447f3f4, __TEXT.__rodata), descriptor length 1854 B, sha256 df4f1cf7a9f9dd3f
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package security.context;
+
+import "google/api/inclusion.proto";
+import "security/context/proto/policy/dataaccessscope_condition.proto";
+import "security/context/proto/policy/usage_restriction.proto";
+
+option java_package = "com.google.security.context.credentialcondition";
+option java_outer_classname = "CredsConditionProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n<package:google/corp/production/resources/frontend/graphql/v1\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n'package:google/internal/cloud/clientapi\n:package:java/com/google/prod/resources/frontend/boq/server\n?package:java/com/google/developers/console/testing/fakebackends";
+option (unresolved_option_2) = 2;
+option (unresolved_option_5) = 2;
+
+message CredsCondition {
+  reserved 5;
+  oneof condition {
+    DeviceTrustLevelCondition device_trust_level = 1;
+    OauthCondition oauth = 2;
+    OsidDomainCondition osid_domain = 3;
+    DataAccessScopeCondition data_access_scope = 4 [(unresolved_option_401461094) = "\010\000\010\002\010\004\010\007\010\005\010\006\022$Not implemented yet; see b/458024546"];
+  }
+}
+
+message DeviceTrustLevelCondition {
+  optional TrustLevel minimum = 1;
+  optional bool loas_origin_trusted = 2;
+
+  enum TrustLevel {
+    INDETERMINATE = 0;
+    UNTRUSTED_DEVICE = 2;
+    REMEDIATION_TRUSTED_DEVICE = 5;
+    MINIMALLY_TRUSTED_DEVICE = 10;
+    MOSTLY_TRUSTED_DEVICE = 20;
+    FULLY_TRUSTED_DEVICE = 30;
+    HIT_TRUSTED_DEVICE = 35;
+    RIX_TRUSTED_DEVICE = 40 [deprecated = true];
+    RMG_TRUSTED_DEVICE = 50 [deprecated = true];
+  }
+}
+
+message OauthCondition {
+  repeated int32 allow_scopes = 1;
+  optional OAuthMode mode = 2;
+
+  enum OAuthMode {
+    ALLOW_ALL = 0;
+    ALLOW_NON_OAUTH_ONLY = 1;
+    ALLOW_OAUTH_ONLY = 2;
+  }
+}
+
+message OsidDomainCondition {
+  repeated string allow_domains = 1;
+}

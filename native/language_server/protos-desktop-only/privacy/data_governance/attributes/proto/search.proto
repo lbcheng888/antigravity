@@ -1,0 +1,233 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x473af9c (va 0x10473af9c, __TEXT.__rodata), descriptor length 24498 B, sha256 52db35fd2d929373
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/data_governance/attributes/proto/privacy_documentation.proto";
+import "privacy/pattributes/public/proto/search_compliance_capability_exemption.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Search {
+  DataSpecs data = 1;
+  Storage storage = 2;
+
+  message DataSpecs {
+    repeated SearchDataSource data_sources = 1;
+    repeated ProductSource product_sources = 2;
+    repeated UsagePurpose usage_purposes = 3;
+    repeated IdentifierType identifier_types = 4;
+    repeated TransformationCategory transformation_categories = 5;
+    DataCategory data_category = 6;
+    repeated AssistantRequestAcceptanceStatus assistant_request_accept_status = 7 [(unresolved_option_233938569) = "Assistant Request Accept Status", (unresolved_option_233938575) = "The assistant request acceptance status to indicate whether the request is rejected/accepted."];
+    AssistantSpeculativeWritesStatus assistant_speculative_writes_status = 9 [(unresolved_option_233938569) = "Assistant Speculative Writes Status", (unresolved_option_233938575) = "Indicates whether to redact writes for Assistant speculative calls."];
+    classification.Category.HasCategory has_final_intent_health_fitness = 8 [(unresolved_option_233938569) = "Classifies H&F policy data", (unresolved_option_233938575) = "Variable to determine whether the final intent has been selected as H&F during fulfillment stage in Assistant Server."];
+    PolicyMetadata policy_metadata = 10 [(unresolved_option_233938569) = "Search Policy Metadata", (unresolved_option_233938575) = "Search related policy metadata for this data."];
+
+    enum SearchDataSource {
+      DATA_SOURCE_UNSPECIFIED = 0;
+      DATA_SOURCE_OTHER = 1 [(unresolved_option_204438976) = "Data Source Other"];
+      MULTIDAY_METRIC = 2 [(unresolved_option_204438976) = "Multiday Metric", (unresolved_option_204438977) = "Multiday shows engagement and retention metrics for all of Search and registered features."];
+      SEARCH_GROWTH_SESSION = 3 [(unresolved_option_204438976) = "Search Growth Sessions", (unresolved_option_204438977) = "SGSessions provide detailed event level data on user interactions with products in the Search PA."];
+      SEARCH_SESSION = 4 [(unresolved_option_204438976) = "Search Session", (unresolved_option_204438977) = "A reliable, ground-truth datasource for analysis of user experience, for Google Search and related products."];
+      MULTIDAY_METRIC_NAPA = 5 [(unresolved_option_204438976) = "Multiday Metric Napa", (unresolved_option_204438977) = "Multiday Metrics dataset that is replicated in Napa."];
+      SEARCH_QSESSIONS = 6 [(unresolved_option_204438976) = "Search QSessions", (unresolved_option_204438977) = "Data corpus that conveys most search ranking signals."];
+      SEARCH_SENSITIVE_QSESSIONS = 7 [(unresolved_option_204438976) = "Search Sensitive QSessions", (unresolved_option_204438977) = "QSessions with Gaia id."];
+      SEARCH_GWS = 8 [(unresolved_option_204438976) = "Search GWS", (unresolved_option_204438977) = "Raw search user interaction logs."];
+      SEARCH_PROCESSED_ASSISTANT = 9 [(unresolved_option_204438976) = "Search Assistant", (unresolved_option_204438977) = "Minimally processed, raw representation of the underlying events from assistant traffic. Similar to Sessions but limited to events from the assistant."];
+    }
+
+    enum ProductSource {
+      PRODUCT_SOURCE_UNSPECIFIED = 0;
+      PRODUCT_SOURCE_OTHER = 1 [(unresolved_option_204438976) = "Product Source Other"];
+      WEB_SEARCH = 2 [(unresolved_option_204438976) = "Web Search"];
+      IMAGE_SEARCH = 3 [(unresolved_option_204438976) = "Image Search"];
+      SHOPPING_SEARCH = 4 [(unresolved_option_204438976) = "Shopping Search"];
+      MAPS_SEARCH = 5 [(unresolved_option_204438976) = "Maps Search"];
+      ASSISTANT_SEARCH = 6 [(unresolved_option_204438976) = "Assistant Search"];
+      VEIL_SEARCH = 7 [(unresolved_option_204438976) = "Veil Search", (unresolved_option_204438977) = "Data collected by Veil Search"];
+      SEARCH_AGENT = 8 [(unresolved_option_204438976) = "Search Agent", (unresolved_option_204438977) = "Data collected by Search Agent (Mango)."];
+    }
+
+    enum UsagePurpose {
+      USAGE_PURPOSE_UNSPECIFIED = 0;
+      USAGE_PURPOSE_OTHER = 1 [(unresolved_option_204438976) = "Usage Purpose Other"];
+      PRODUCTION_INPUT = 2 [(unresolved_option_204438976) = "Production Input", (unresolved_option_204438977) = "Input to a live production system."];
+      EXPERIMENT_ANALYSIS = 3 [(unresolved_option_204438976) = "Experiment Analysis", (unresolved_option_204438977) = "Ad-hoc analysis on the data for new discoveries and optimization."];
+      DEBUGGING = 4 [(unresolved_option_204438976) = "Debugging", (unresolved_option_204438977) = "Investigating quality, performance problems and bugs."];
+      MANUAL_TESTING = 5 [(unresolved_option_204438976) = "Manual Testing", (unresolved_option_204438977) = "Code validation by engineers to check whether expected outputs are generated."];
+      AUTOMATED_TESTING = 6 [(unresolved_option_204438976) = "Automated Testing", (unresolved_option_204438977) = "Code validation with automated tools."];
+      COMPLIANCE = 7 [(unresolved_option_204438976) = "Compliance", (unresolved_option_204438977) = "Legal compliance such as tax, finance, SOX."];
+      QUALITY_METRICS_MONITORING = 8 [(unresolved_option_204438976) = "Quality Metrics Monitoring", (unresolved_option_204438977) = "Monitoring quality metrics."];
+      JOB_PERFORMANCE_IMPROVEMENT = 9 [(unresolved_option_204438976) = "Job Performance Improvement", (unresolved_option_204438977) = "Improving job performance."];
+      JOB_TEMPORARY_STORAGE = 10 [(unresolved_option_204438976) = "Job Temporary Storage", (unresolved_option_204438977) = "Temporary data that is generated as an intermediate output."];
+      STRATEGIC_ANALYSIS = 11 [(unresolved_option_204438976) = "Strategic Analysis", (unresolved_option_204438977) = "Analysis on the data for business intelligence and reporting purposes."];
+    }
+
+    enum TransformationCategory {
+      TRANSFORMATION_CATEGORY_UNSPECIFIED = 0;
+      TRANSFORMATION_CATEGORY_OTHER = 1 [(unresolved_option_204438976) = "Transformation Category Other", (unresolved_option_204438977) = "None of the other categories are a match"];
+      RAW = 2 [(unresolved_option_204438976) = "Raw", (unresolved_option_204438977) = "Transformation on the records with user identifiers (e.g. GaiaId) that preserves the identifiers."];
+      SAMPLED = 3 [(unresolved_option_204438976) = "Sampled", (unresolved_option_204438977) = "Involves selecting random subset of the records that contain user identifiers."];
+      PSEUDONYMIZED = 4 [(unresolved_option_204438976) = "Pseudonymized", (unresolved_option_204438977) = "Involves substitution of authenticated identifiers with pseudonymous identifiers."];
+      DEIDENTIFIED = 5 [(unresolved_option_204438976) = "Deidentified", (unresolved_option_204438977) = "Involves removal of unique identifiers, and sanitization of sensitive fields."];
+      AGGREGATED = 6 [(unresolved_option_204438976) = "Aggregated", (unresolved_option_204438977) = "Involves generating aggregate, non-identifying statistics and ML models corresponding to many users."];
+      K_ANONYMIZED = 7 [(unresolved_option_204438976) = "K Anonymized", (unresolved_option_204438977) = "Imposes a threshold of minimum k-users on the thinnest slice of a dataset."];
+      DIFFERENTIALLY_PRIVATE = 8 [(unresolved_option_204438976) = "Differentially Private", (unresolved_option_204438977) = "Involves obfuscating the presence of a particular user in a dataset with random noise."];
+      NO_USER_DATA = 9 [(unresolved_option_204438976) = "No User Data", (unresolved_option_204438977) = "Operational data without user data."];
+    }
+
+    enum IdentifierType {
+      IDENTIFIER_UNSPECIFIED = 0;
+      IDENTIFIER_OTHER = 1 [(unresolved_option_204438976) = "Identifier Other"];
+      GAIA_ID = 2 [(unresolved_option_204438976) = "Gaia ID"];
+      ZWIEBACK_ID = 3 [(unresolved_option_204438976) = "Zwieback ID"];
+    }
+
+    enum AssistantRequestAcceptanceStatus {
+      ASSISTANT_REQUEST_ACCEPTANCE_UNSPECIFIED = 0 [(unresolved_option_204438976) = "Assistant Request Acceptance Unspecified", (unresolved_option_204438977) = "The acceptance policy is unspecified for the assistant request."];
+      ASSISTANT_REQUEST_ACCEPTANCE_AWAITING = 1 [(unresolved_option_204438976) = "Assistant Request Acceptance Awaiting", (unresolved_option_204438977) = "The acceptance policy is applicable but waiting for the decision"];
+      ASSISTANT_REQUEST_ACCEPTANCE_ACCEPTED = 2 [(unresolved_option_204438976) = "Assistant Request Acceptance Accepted", (unresolved_option_204438977) = "The assistant request is accepted by the acceptance policy"];
+      ASSISTANT_REQUEST_ACCEPTANCE_REJECTED = 3 [(unresolved_option_204438976) = "Assistant Request Acceptance Rejected", (unresolved_option_204438977) = "The assistant request is rejected by the acceptance policy"];
+      ASSISTANT_REQUEST_ACCEPTANCE_CANCELLED = 4 [(unresolved_option_204438976) = "Assistant Request Acceptance Cancelled", (unresolved_option_204438977) = "The assistant request is cancelled"];
+      ASSISTANT_REQUEST_ACCEPTANCE_EXPLICIT_UNDEFINED = 5 [(unresolved_option_204438976) = "Assistant Request Acceptance Explicit Undefined", (unresolved_option_204438977) = "The assistant request explicitly does not and will not have a conclusive status."];
+      ASSISTANT_REQUEST_ACCEPTANCE_REJECTED_UNINTENDED_FOLLOW_ON = 6 [(unresolved_option_204438976) = "Assistant Request Acceptance Rejected Unintended Follow On", (unresolved_option_204438977) = "The assistant request is rejected as unintended follow on query."];
+    }
+
+    enum AssistantSpeculativeWritesStatus {
+      SPECULATIVE_UNSPECIFIED = 0 [(unresolved_option_204438976) = "Assistant Speculative Data write behavior is unspecified", (unresolved_option_204438977) = "Speculative data filtering is unspecified for this dataset; assuming applicable."];
+      SPECULATIVE_FILTERED = 1 [(unresolved_option_204438976) = "Assistant Speculative Data writes are filtered", (unresolved_option_204438977) = "Speculative data filtering is applicable for this dataset."];
+      SPECULATIVE_ALLOWED = 2 [(unresolved_option_204438976) = "Assistant Speculative Data writes are allowed", (unresolved_option_204438977) = "This dataset is exempt from Assistant Speculative data filtering."];
+      SPECULATIVE_TEMPORARILY_ALLOWED = 3 [(unresolved_option_204438976) = "Assistant Speculative Data writes are temporarily allowed", (unresolved_option_204438977) = "Speculative redaction is deferred for this dataset until we complete review or resolve technical issues."];
+    }
+
+    enum SearchModelTrainingCompliance {
+      SEARCH_SMPC_UNSPECIFIED = 0;
+      SEARCH_SMPC_COMPLIANT = 1 [(unresolved_option_204438976) = "SMPC Compliant", (unresolved_option_204438977) = "The data is compliant with the Search Model Training for Privacy Control (SMPC) policy."];
+      SEARCH_SMPC_NON_COMPLIANT = 2 [(unresolved_option_204438976) = "SMPC Non-compliant", (unresolved_option_204438977) = "The data is NOT compliant with the Search Model Training for Privacy Control (SMPC) policy."];
+    }
+
+    enum SearchModelTrainingDireCompliance {
+      SEARCH_SMPC_DIRE_UNSPECIFIED = 0;
+      SEARCH_SMPC_DIRE_COMPLIANT = 1 [(unresolved_option_204438976) = "SMPC DIRE Compliant", (unresolved_option_204438977) = "The data is compliant with the Search Model Training for Privacy Control (SMPC) recently deleted events policy."];
+      SEARCH_SMPC_DIRE_NON_COMPLIANT = 2 [(unresolved_option_204438976) = "SMPC DIRE Non-compliant", (unresolved_option_204438977) = "The data is NOT compliant with the Search Model Training for Privacy Control (SMPC) recently deleted events policy."];
+    }
+
+    enum GoogleCommonCorpusFilterSet {
+      GCC_COMPLIANT_FILTER_SET_UNSPECIFIED = 0;
+      GCC_COMPLIANT_FILTER_SET_ONE = 1 [(unresolved_option_204438976) = "GCC Compliant Filter Set One", (unresolved_option_204438977) = "The data is compliant with the Google Common Corpus (GCC) filter set."];
+    }
+
+    enum SearchQueryAllowlistCompliance {
+      SEARCH_QUERY_ALLOWLIST_UNSPECIFIED = 0;
+      SEARCH_QUERY_ALLOWLIST_COMPLIANT = 1 [(unresolved_option_204438976) = "Search Query Allowlist Compliant", (unresolved_option_204438977) = "The data is compliant with the Search Query Allowlist policy."];
+      SEARCH_QUERY_ALLOWLIST_NON_COMPLIANT = 2 [(unresolved_option_204438976) = "Search Query Allowlist Non-compliant", (unresolved_option_204438977) = "The data is NOT compliant with the Search Query Allowlist policy."];
+    }
+
+    enum SearchQueryAnonymizationCompliance {
+      SEARCH_QUERY_ANONYMIZATION_UNSPECIFIED = 0;
+      SEARCH_QUERY_ANONYMIZATION_COMPLIANT = 1 [(unresolved_option_204438976) = "Search Query Anonymization Compliant", (unresolved_option_204438977) = "The data is compliant with the Search Query Anonymization policy."];
+      SEARCH_QUERY_ANONYMIZATION_NON_COMPLIANT = 2 [(unresolved_option_204438976) = "Search Query Anonymization Non-compliant", (unresolved_option_204438977) = "The data is NOT compliant with the Search Query Anonymization policy."];
+    }
+
+    enum SearchKGRestrictedTrainingCompliance {
+      SEARCH_KG_RESTRICTED_TRAINING_UNSPECIFIED = 0;
+      SEARCH_KG_RESTRICTED_TRAINING_COMPLIANT = 1 [(unresolved_option_204438976) = "Search KG Restricted Training Compliant", (unresolved_option_204438977) = "The data is compliant with the Search KG Restricted Training policy."];
+      SEARCH_KG_RESTRICTED_TRAINING_NON_COMPLIANT = 2 [(unresolved_option_204438976) = "Search KG Restricted Training Non-compliant", (unresolved_option_204438977) = "The data is NOT compliant with the Search KG Restricted Training policy."];
+    }
+
+    message DataCategory {
+      classification.Category.HasCategory user_query = 1 [(unresolved_option_233938569) = "UserQuery", (unresolved_option_233938575) = "Query that is issued by end users against Search and Assistant surfaces.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.query"];
+      classification.Category.HasCategory user_clicks = 2 [(unresolved_option_233938569) = "UserClicks", (unresolved_option_233938575) = "Clicks, swipes, expansion on Discover feeds, SRP links, etc. This links the clicks to a user.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.clicks"];
+      classification.Category.HasCategory user_impressions = 3 [(unresolved_option_233938569) = "UserImpressions", (unresolved_option_233938575) = "Content that is observed by an end user through Search products including Assistant responses. This links the impression to a user.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.impressions"];
+      classification.Category.HasCategory user_third_party_interactions = 4 [(unresolved_option_233938569) = "UserThirdPartyInteractions", (unresolved_option_233938575) = "Interactions of a user with third parties like restaurants, hotels reservations through Search/Assistant.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.third_party_interactions"];
+      classification.Category.HasCategory user_interests = 5 [(unresolved_option_233938569) = "UserInterests", (unresolved_option_233938575) = "Explicit or implicit interests of a user including bookmarks, subscribed channels, playlists and ML models like Hobbes embedding and user language profiles.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.interests"];
+      classification.Category.HasCategory user_generated_content = 6 [(unresolved_option_233938569) = "UserGeneratedContent", (unresolved_option_233938575) = "Direct contributions of a user like Crust surveys, hotel, restaurant reviews, etc.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.generated_content"];
+      classification.Category.HasCategory user_google_workspace_content = 7 [(unresolved_option_233938569) = "UserGoogleWorkspaceContent", (unresolved_option_233938575) = "Content from a user's Google workspace products such as Gmail messages, sheets, google docs, chat, calendar events, etc.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.google_workspace_content"];
+      classification.Category.HasCategory user_contacts = 8 [(unresolved_option_233938569) = "UserContacts", (unresolved_option_233938575) = "Information provided by a user about other users such as their phone numbers, emails, etc.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.contacts"];
+      classification.Category.HasCategory user_interacted_url = 9 [(unresolved_option_233938569) = "UserInteractedUrl", (unresolved_option_233938575) = "Urls that have been interacted by an end user. This links the history to a user.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.interacted_url"];
+      classification.Category.HasCategory quality_abuse_signals = 10 [(unresolved_option_233938569) = "QualityAbuseSignals", (unresolved_option_233938575) = "Ranking quality signals such as Navboost page quality and information about the presence of spam and/or abuse, including blocked URLs (e.g. go/bad).", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.quality_abuse_signals"];
+      classification.Category.HasCategory semantic_nlu_signals = 11 [(unresolved_option_233938569) = "SemanticNluSignals", (unresolved_option_233938575) = "Natural language understanding signals that map queries and web page content to knowledge graph entities, intents through Qref, Webref and Saft.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.semantic_nlu_signals"];
+      classification.Category.HasCategory contractual_content = 12 [(unresolved_option_233938569) = "ContractualContent", (unresolved_option_233938575) = "Third party content, use of which is restricted by contracts such as upcoming netflix movie list.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.contractual_content"];
+      classification.Category.HasCategory structured_world_facts = 13 [(unresolved_option_233938569) = "StructuredWorldFacts", (unresolved_option_233938575) = "Structured knowledge that Google has about the world that is provided through Knowledge Graph.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.structured_world_facts"];
+      classification.Category.HasCategory eom_data = 14 [(unresolved_option_233938569) = "EomData", (unresolved_option_233938575) = "Search data originating from signed out users in Essential Only Mode (EOM)", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.eom_data"];
+      classification.Category.HasCategory ai_model_prompts = 15 [(unresolved_option_233938569) = "AiModelPrompts", (unresolved_option_233938575) = "Data containing AI model prompts and/or responses", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.ai_model_prompts"];
+      classification.Category.HasCategory search_core_service_data = 16 [(unresolved_option_233938569) = "SearchCoreServiceData", (unresolved_option_233938575) = "Search data subject to Search as a Core Service protections (e.g. Dasher EDU K-12 U18 users).", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#DataCategory.search_core_service_data"];
+    }
+
+    message PolicyMetadata {
+      SearchModelTrainingCompliance smpc_compliance = 1 [(unresolved_option_233938569) = "SmpcCompliance", (unresolved_option_233938575) = "Annotation for compliance with Search Model training for Privacy Control (SMPC). See  go/smpc-policy-brief.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#PolicyMetadata.smpc_compliance"];
+      SearchModelTrainingDireCompliance smpc_dire_compliance = 2 [(unresolved_option_233938569) = "SmpcDireCompliance", (unresolved_option_233938575) = "Annotation for compliance with Search Model training for Privacy Control (SMPC) recently deleted events policy. See go/ptoken-smpc-dire-policy.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#PolicyMetadata.smpc_dire_compliance"];
+      GoogleCommonCorpusFilterSet gcc_filter_set = 3 [(unresolved_option_233938569) = "GCCFilterSet", (unresolved_option_233938575) = "Annotation for compliance with Google Common Corpus (GCC) filter set.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#PolicyMetadata.gcc_filter_set"];
+      SearchQueryAllowlistCompliance search_query_allowlist_compliance = 4 [(unresolved_option_233938569) = "SearchQueryAllowlistCompliance", (unresolved_option_233938575) = "Annotation for compliance with Search Query Allowlist. See go/ptoken-search-query-allowlist-policy.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#PolicyMetadata.search_query_allowlist_compliance"];
+      SearchQueryAnonymizationCompliance search_query_anonymization_compliance = 5 [(unresolved_option_233938569) = "SearchQueryAnonymizationCompliance", (unresolved_option_233938575) = "Annotation for compliance with Search Query Anomymization. See go/ptoken-search-query-allowlist-policy.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#PolicyMetadata.search_query_anonymization_compliance"];
+      SearchKGRestrictedTrainingCompliance search_kg_restricted_training_compliance = 6 [(unresolved_option_233938569) = "SearchKGRestrictedTrainingCompliance", (unresolved_option_233938575) = "Annotation for compliance with Search KG Restricted Training. See go/ptoken-policy-kg-gen-ai.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/dga-search-custom-extension#PolicyMetadata.search_kg_restricted_training_compliance"];
+      repeated WorkspaceDataEligibility workspace_data_eligibility = 7 [(unresolved_option_233938569) = "Workspace Data Eligibility", (unresolved_option_233938575) = "Specifies the Workspace data handling eligibility for this dataset.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/workspace-data-handling"];
+      repeated pattributes.SearchComplianceCapabilityExemption search_compliance_capability_exemptions = 8 [(unresolved_option_233938569) = "Search Compliance Capability Exemptions", (unresolved_option_233938575) = "Specifies the set of Search compliance capabilities for which this dataset is exempt from enforcement.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/rcp-cc-exemption-architecture"];
+
+      enum WorkspaceDataEligibility {
+        WORKSPACE_DATA_ELIGIBILITY_UNSPECIFIED = 0;
+        WORKSPACE_OWNED_DATASTORE = 1 [(unresolved_option_204438976) = "Workspace Owned Datastore", (unresolved_option_204438977) = "Datastores annotated with this value are considered as owned by Workspace for certain policy enforcement contexts."];
+        WORKSPACE_APPROVED_DATA_HANDLING = 2 [(unresolved_option_204438976) = "Workspace Approved Data Handling", (unresolved_option_204438977) = "Datastore has data handling approved by Workspace that meets go/workspace-data-handling."];
+      }
+    }
+  }
+
+  message Storage {
+    repeated UseControlMethod use_control_methods = 1 [(unresolved_option_233938569) = "Use Control Methods", (unresolved_option_233938575) = "The methods used by the storage system to control the data."];
+    CriticalDatasetMitigation search_critical_dataset_mitigation = 2 [(unresolved_option_233938569) = "Search Critical Dataset Mitigation", (unresolved_option_233938575) = "Marks the necessity of the data to Search."];
+    repeated PrivacyModeControlPolicy privacy_mode_control_policies = 3 [(unresolved_option_233938569) = "Privacy Mode Control Policies", (unresolved_option_233938575) = "Marks the enforced Control policies for the current dataset."];
+    bool xpa_storage_allowed_for_product_features = 4 [(unresolved_option_233938569) = "Cross-PA Storage Allowed for Providing Product Features", (unresolved_option_233938575) = "Marks if the storage is allowed to store non-Search data for providing product features."];
+    repeated AllowedForContextualization allowed_for_contextualization = 5 [(unresolved_option_233938569) = "Allowed For Contextualization", (unresolved_option_233938575) = "Marks the scopes for which the storage is allowed for contextualization."];
+    bool is_used_for_llm_context = 6 [(unresolved_option_233938569) = "Is Used For LLM Context", (unresolved_option_233938575) = "Indicates whether the storage is used for LLM context."];
+    DarkLaunchInfraMutationPolicy dark_launch_infra_mutation_policy = 7 [(unresolved_option_233938569) = "Dark Launch Infrastructure", (unresolved_option_233938575) = "Marks the scopes for which the storage is allowed for dark launch."];
+    bool is_allowed_search_app_store_child_data = 8 [(unresolved_option_233938569) = "Allowed Search App Store Child Data", (unresolved_option_233938575) = "Marks if the storage is allowed to contain Search App Store child data (Boxcar)."];
+
+    enum UseControlMethod {
+      USE_CONTROL_METHOD_UNSPECIFIED = 0;
+      USE_CONTROL_METHOD_READ_TIME_FILTERING = 1 [(unresolved_option_204438976) = "Read Filtering", (unresolved_option_204438977) = "The data is being filtered at read time"];
+      USE_CONTROL_METHOD_WRITE_TIME_REJECTION = 2 [(unresolved_option_204438976) = "write Filtering", (unresolved_option_204438977) = "The data is being filtered at write time"];
+    }
+
+    enum CriticalDatasetMitigation {
+      NOT_CRITICAL = 0;
+      CRITICAL = 1 [(unresolved_option_204438976) = "Critical Data", (unresolved_option_204438977) = "The data is critical to search and should not be filtered."];
+    }
+
+    enum AllowedForContextualization {
+      ALLOWED_FOR_CONTEXTUALIZATION_UNSPECIFIED = 0;
+      ALLOWED_FOR_CONTEXTUALIZATION_SEARCH = 1 [(unresolved_option_204438976) = "Search", (unresolved_option_204438977) = "The storage is allowed for contextualization in Search."];
+      ALLOWED_FOR_CONTEXTUALIZATION_ADS = 2 [(unresolved_option_204438976) = "Ads", (unresolved_option_204438977) = "The storage is allowed for contextualization in Ads."];
+    }
+
+    message PrivacyModeControlPolicy {
+      optional PolicyAction action = 1 [(unresolved_option_233938569) = "Privacy Mode Control Policy Action", (unresolved_option_233938575) = "Marks the specific action for the given control policy.."];
+      optional PrivacyDocumentation documentation = 2 [(unresolved_option_233938569) = "Privacy Mode Control Policy Documentation", (unresolved_option_233938575) = "Provides a reference to the documentation in which the current policy decision was made."];
+
+      enum PolicyAction {
+        POLICY_ACTION_UNSPECIFIED = 0 [(unresolved_option_204438976) = "Policy Action Unspecified", (unresolved_option_204438977) = "This field should not be explicitly set."];
+        POLICY_ACTION_EXPLICIT_PRIVACY_INTENT_DISALLOWED = 1 [(unresolved_option_204438976) = "Policy Action Explicit Privacy Intent Disallowed", (unresolved_option_204438977) = "The storage is explicitly disallowed for policies based on the `EXPLICIT_PRIVACY_INTENT` Privacy Mode."];
+        POLICY_ACTION_EXPLICIT_PRIVACY_INTENT_ALLOWED = 2 [(unresolved_option_204438976) = "Policy Action Explicit Privacy Intent Allowed", (unresolved_option_204438977) = "The storage is explicitly allowed for policies based on the `EXPLICIT_PRIVACY_INTENT` Privacy Mode."];
+      }
+    }
+
+    message DarkLaunchInfraMutationPolicy {
+      option (unresolved_option_306457841) = "Defines policies related to data mutations performed by the Search Dark Launch Infrastructure.";
+      MutationPermissibility mutation_permissibility = 1 [(unresolved_option_233938569) = "Storage Mutation Permissibility", (unresolved_option_233938575) = "Determines if Dark Launch Infrastructure is permitted to write/modify data in this storage."];
+
+      enum MutationPermissibility {
+        option (unresolved_option_306455367) = "Defines the permissibility for mutation operations.";
+        MUTATION_UNSPECIFIED = 0 [(unresolved_option_204438976) = "Unspecified", (unresolved_option_204438977) = "Default value. Mutation permissibility is not specified and should generally be treated as not allowed."];
+        MUTATION_PROHIBITED = 1 [(unresolved_option_204438976) = "Prohibited", (unresolved_option_204438977) = "Mutations by Dark Launch Infrastructure are explicitly prohibited."];
+        MUTATION_ALLOWED = 2 [(unresolved_option_204438976) = "Permitted", (unresolved_option_204438977) = "Mutations by Dark Launch Infrastructure are explicitly permitted (e.g., for designated shadow corpora)."];
+      }
+    }
+  }
+}

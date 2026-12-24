@@ -1,0 +1,30 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4407918 (va 0x104407918, __TEXT.__rodata), descriptor length 553 B, sha256 df7628e6a666116b
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.cloud.audit;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.cloud.audit";
+option java_outer_classname = "AuditLogOptionsProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n\003all";
+
+message AuthorizationLoggingOptions {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  PermissionType permission_type = 1;
+
+  enum PermissionType {
+    PERMISSION_TYPE_UNSPECIFIED = 0;
+    ADMIN_READ = 1;
+    ADMIN_WRITE = 2;
+    DATA_READ = 3;
+    DATA_WRITE = 4;
+  }
+}

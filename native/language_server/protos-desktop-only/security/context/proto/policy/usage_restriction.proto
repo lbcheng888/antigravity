@@ -1,0 +1,25 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44048b3 (va 0x1044048b3, __TEXT.__rodata), descriptor length 524 B, sha256 35fd487c6684c5b5
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package security.context;
+
+import "net/proto2/proto/descriptor.proto";
+import "security/context/proto/policy/policy_bundle_types.proto";
+
+option java_multiple_files = true;
+
+message UsageRestriction {
+  repeated rpcsp.Framework unsupported_frameworks = 1;
+  optional string note = 2;
+}
+
+extend proto2.EnumValueOptions {
+  repeated UsageRestriction enum_usage_restrictions = 401461094;
+}
+
+extend proto2.FieldOptions {
+  repeated UsageRestriction field_usage_restrictions = 401461094;
+}

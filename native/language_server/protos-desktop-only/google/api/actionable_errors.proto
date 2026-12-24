@@ -1,0 +1,82 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44935a3 (va 0x1044935a3, __TEXT.__rodata), descriptor length 2139 B, sha256 307f84bf944df8b5
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/rpc/code.proto";
+import "google/rpc/error_details.proto";
+import "net/proto2/proto/descriptor.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "ActionableErrorsProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option cc_enable_arenas = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+option (unresolved_option_46) = "OPAQUE_V0";
+
+message Errors {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string domain = 1;
+  repeated FieldError common_field_errors = 4;
+  repeated ErrorMessage error_messages = 2;
+  string error_catalog_product_id = 3 [(unresolved_option_40075780) = 999];
+}
+
+message ErrorParameter {
+  string name = 1 [(unresolved_option_40075780) = 999];
+  ParameterType parameter_type = 2;
+  string description = 3 [(unresolved_option_40075780) = 999];
+  bool pii_safe = 4;
+
+  enum ParameterType {
+    PARAMETER_TYPE_UNSPECIFIED = 0;
+    STRING = 1;
+    INTEGER = 2;
+    INT64 = 3;
+    DECIMAL = 4;
+    STRING_LIST = 5;
+  }
+}
+
+message FieldError {
+  string reason = 1 [(unresolved_option_40075780) = 999];
+  repeated string fields = 2 [(unresolved_option_40075780) = 999];
+  string description = 3 [(unresolved_option_40075780) = 999];
+  string message = 4 [(unresolved_option_40075780) = 999];
+}
+
+message ApiVersionSelector {
+  repeated string operation_selectors = 1;
+  string api_versions = 2;
+}
+
+message ErrorMessage {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string reason = 13;
+  string name = 1;
+  string domain = 9990 [deprecated = true];
+  string description = 14;
+  int32 http_code = 2 [deprecated = true];
+  rpc.Code canonical_code = 9;
+  string message = 3;
+  string localized_message = 4;
+  repeated string fields = 5;
+  repeated ErrorParameter parameters = 16;
+  string troubleshooting_link = 6;
+  rpc.Help help = 18;
+  string api_versions = 7;
+  repeated ApiVersionSelector api_version_selectors = 11;
+  string name_suffix = 8 [deprecated = true];
+  string internal_message = 10;
+  repeated FieldError field_errors = 15;
+  repeated string additional_details = 12 [(unresolved_option_40075780) = 999];
+  string visibility_restriction = 17;
+}

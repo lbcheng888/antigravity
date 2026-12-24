@@ -1,0 +1,73 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44a1096 (va 0x1044a1096, __TEXT.__rodata), descriptor length 2369 B, sha256 bae58f336c48f4cd
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/migration.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "PartnerDebugMetadataProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\nHpackage:google/internal/labs/producer/proto/producergenerativeservice/v1\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+
+message RequestTokensChunk {
+  option (unresolved_option_72295727) = "\022\005CIDER";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  oneof modality {
+    TextTokens text = 1 [(unresolved_option_1052) = "\003"];
+    ImageTokens image = 2 [(unresolved_option_1052) = "\003"];
+    AudioTokens audio = 3 [(unresolved_option_1052) = "\003"];
+  }
+
+  message TextTokens {
+    repeated int32 token_ids = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+
+  message ImageTokens {
+    repeated int32 token_ids = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+
+  message AudioTokens {
+    repeated int32 token_ids = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+}
+
+message ResponseTokensChunk {
+  option (unresolved_option_72295727) = "\022\005CIDER";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  oneof modality {
+    TextTokens text = 1 [(unresolved_option_1052) = "\003"];
+    ImageTokens image = 2 [(unresolved_option_1052) = "\003"];
+    AudioTokens audio = 3 [(unresolved_option_1052) = "\003"];
+  }
+
+  message TextTokens {
+    option (unresolved_option_182434174) = "2\035ResponseTokensChunkTextTokens";
+    repeated int32 token_ids = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+
+  message ImageTokens {
+    option (unresolved_option_182434174) = "2\036ResponseTokensChunkImageTokens";
+    repeated int32 token_ids = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+
+  message AudioTokens {
+    option (unresolved_option_182434174) = "2\036ResponseTokensChunkAudioTokens";
+    repeated int32 token_ids = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+}
+
+message PartnerDebugMetadata {
+  option (unresolved_option_72295727) = "\022\005CIDER";
+  option (unresolved_option_143069646) = "\022\025v1main,v1beta,v1alpha";
+  repeated RequestTokensChunk request_token_chunks = 1 [(unresolved_option_1052) = "\003"];
+  repeated ResponseTokensChunk response_token_chunks = 2 [(unresolved_option_1052) = "\003"];
+}

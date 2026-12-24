@@ -1,0 +1,37 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4423b65 (va 0x104423b65, __TEXT.__rodata), descriptor length 790 B, sha256 19b44ffff9d2f453
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "MediationConfigProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+message MediationConfig {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  repeated MediationRule rules = 1;
+  int32 mediation_server_startup_delay = 2;
+}
+
+message MediationRule {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string selector = 1;
+  MediationMethodConfig request = 2;
+  MediationMethodConfig response = 3;
+}
+
+message MediationMethodConfig {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  bool enabled = 1;
+  string message_type_url = 4 [ctype = STRING_PIECE];
+  repeated string requested_contexts = 2;
+  repeated string provided_contexts = 3;
+}

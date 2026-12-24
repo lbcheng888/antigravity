@@ -1,0 +1,75 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x457b372 (va 0x10457b372, __TEXT.__rodata), descriptor length 6452 B, sha256 a6db068f08e28115
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/data_governance/attributes/proto/common.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Assurant {
+
+  enum Product {
+    PRODUCT_NONE = 0 [(unresolved_option_204438976) = "None", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_NONE"];
+    PRODUCT_CLOUD_STORAGE = 1 [(unresolved_option_204438976) = "Cloud Storage", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_STORAGE"];
+    PRODUCT_COMPUTE_ENGINE = 2 [(unresolved_option_204438976) = "Compute Engine", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_COMPUTE_ENGINE"];
+    PRODUCT_GOOGLE_KUBERNETES_ENGINE = 3 [(unresolved_option_204438976) = "Google Kubernetes Engine", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_GOOGLE_KUBERNETES_ENGINE"];
+    PRODUCT_INSTANCE_MANAGER = 4 [deprecated = true, (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_INSTANCE_MANAGER", (unresolved_option_376796538) = 1, (unresolved_option_377074388) = "Use PRODUCT_COMPUTE_ENGINE instead."];
+    PRODUCT_RESOURCE_MANAGER = 5 [deprecated = true, (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_RESOURCE_MANAGER", (unresolved_option_376796538) = 1];
+    PRODUCT_CLOUD_KEY_MANAGEMENT_SERVICE = 6 [(unresolved_option_204438976) = "Cloud Key Management Service", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_KEY_MANAGEMENT_SERVICE"];
+    PRODUCT_PERSISTENT_DISK = 7 [(unresolved_option_204438976) = "Persistent Disk", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_PERSISTENT_DISK"];
+    PRODUCT_CLOUD_DATAPROC = 8 [(unresolved_option_204438976) = "Cloud Dataproc", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_DATAPROC"];
+    PRODUCT_CLOUD_DATAFLOW = 9 [(unresolved_option_204438976) = "Cloud Dataflow", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_DATAFLOW"];
+    PRODUCT_CLOUD_HSM = 10 [(unresolved_option_204438976) = "Cloud HSM", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_HSM"];
+    PRODUCT_BIGQUERY = 11 [(unresolved_option_204438976) = "BigQuery", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_BIGQUERY"];
+    PRODUCT_CLOUD_EKM = 12 [(unresolved_option_204438976) = "Cloud EKM", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_EKM"];
+    PRODUCT_CLOUD_IDENTITY_AND_ACCESS_MANAGEMENT = 13 [(unresolved_option_204438976) = "Cloud Identity and Access Management", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_IDENTITY_AND_ACCESS_MANAGEMENT"];
+    PRODUCT_VPC_ACCESS = 14 [deprecated = true, (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_VPC_ACCESS", (unresolved_option_376796538) = 1];
+    PRODUCT_VPC_VIRTNET = 15 [(unresolved_option_204438976) = "VPC Virtnet", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_VPC_VIRTNET"];
+    PRODUCT_AI_PLATFORM = 16 [(unresolved_option_204438976) = "AI Platform", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_AI_PLATFORM"];
+    PRODUCT_CLOUD_SPEECH_TO_TEXT = 17 [(unresolved_option_204438976) = "Cloud Speech to Text", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_SPEECH_TO_TEXT"];
+    PRODUCT_SECRET_MANAGER = 18 [(unresolved_option_204438976) = "Secret Manager", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_SECRET_MANAGER"];
+    PRODUCT_CLOUD_LOGGING = 19 [(unresolved_option_204438976) = "Cloud Logging", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_LOGGING"];
+    PRODUCT_SPEAKER_ID = 20 [(unresolved_option_204438976) = "Speaker ID", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_SPEAKER_ID"];
+    PRODUCT_DOCUMENT_AI = 21 [(unresolved_option_204438976) = "Document AI", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_DOCUMENT_AI"];
+    PRODUCT_CLOUD_HEALTHCARE_API = 22 [(unresolved_option_204438976) = "Cloud Healthcare API", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_HEALTHCARE_API"];
+    PRODUCT_CLOUD_BIGTABLE = 23 [(unresolved_option_204438976) = "Cloud Bigtable", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_BIGTABLE"];
+    PRODUCT_CLOUD_SPANNER = 24 [(unresolved_option_204438976) = "Cloud Spanner", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_SPANNER"];
+    PRODUCT_CLOUD_DLP = 25 [(unresolved_option_204438976) = "Cloud DLP", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_DLP"];
+    PRODUCT_ARTIFACT_REGISTRY = 26 [(unresolved_option_204438976) = "Artifact Registry", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_ARTIFACT_REGISTRY"];
+    PRODUCT_CLOUD_SQL = 27 [(unresolved_option_204438976) = "Cloud SQL", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_SQL"];
+    PRODUCT_CLOUD_TRANSLATION = 28 [(unresolved_option_204438976) = "Cloud Translation", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_TRANSLATION"];
+    PRODUCT_CCAI_ASSIST_AND_KNOWLEDGE = 29 [(unresolved_option_204438976) = "CCAI Assist and Knowledge", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CCAI_ASSIST_AND_KNOWLEDGE"];
+    PRODUCT_EVENTARC = 30 [(unresolved_option_204438976) = "Eventarc", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_EVENTARC"];
+    PRODUCT_ASSURANT_AAC_EXAMPLES = 31 [(unresolved_option_204438976) = "Assurant AAC Examples", (unresolved_option_204438977) = "Toy product illustrating how to enable adjudicated assistance (go/assurant-aac-example)", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_ASSURANT_AAC_EXAMPLES"];
+    PRODUCT_DIALOGFLOW_CX = 32 [(unresolved_option_204438976) = "Dialogflow Customer Experience Edition", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_DIALOGFLOW_CX"];
+    PRODUCT_INTEGRATION_PLATFORM = 33 [(unresolved_option_204438976) = "Integration Platform", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_INTEGRATION_PLATFORM"];
+    PRODUCT_FINANCIAL_SERVICES = 34 [(unresolved_option_204438976) = "Financial Services", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_FINANCIAL_SERVICES"];
+    PRODUCT_CLOUD_TEXT_TO_SPEECH = 35 [(unresolved_option_204438976) = "Cloud Text-to-Speech", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_TEXT_TO_SPEECH"];
+    PRODUCT_CLOUD_RUN = 36 [(unresolved_option_204438976) = "Cloud Run", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_RUN"];
+    PRODUCT_CLOUD_FIRESTORE = 37 [(unresolved_option_204438976) = "Cloud Firestore", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_FIRESTORE"];
+    PRODUCT_DATAPROC_METASTORE = 38 [(unresolved_option_204438976) = "Dataproc Metastore", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_DATAPROC_METASTORE"];
+    PRODUCT_CLOUD_PUBSUB = 39 [(unresolved_option_204438976) = "Cloud Pub/Sub", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_PUBSUB"];
+    PRODUCT_CLOUD_VISION = 40 [(unresolved_option_204438976) = "Cloud Vision", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_VISION"];
+    PRODUCT_CLOUD_DATA_FUSION = 41 [(unresolved_option_204438976) = "Cloud Data Fusion", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_CLOUD_DATA_FUSION"];
+    PRODUCT_DATA_CATALOG = 42 [(unresolved_option_204438976) = "Data Catalog", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_DATA_CATALOG"];
+    PRODUCT_FILESTORE = 43 [(unresolved_option_204438976) = "Filestore", (unresolved_option_321358229) = "go/dg-classification:custom-assurant#Product.PRODUCT_FILESTORE"];
+  }
+
+  message Data {
+    repeated CustomerTenancy customer_tenancy = 1;
+
+    message CustomerTenancy {
+      Product product = 1;
+      classification.SemanticContext context = 2;
+      EncryptionProperties encryption = 3;
+    }
+  }
+}

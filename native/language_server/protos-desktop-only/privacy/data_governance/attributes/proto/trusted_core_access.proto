@@ -1,0 +1,32 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x445ca1b (va 0x10445ca1b, __TEXT.__rodata), descriptor length 1392 B, sha256 8cdad42ef4dfd6c7
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message TrustedCoreAccess {
+  optional Rpc rpc = 1;
+
+  message Rpc {
+    optional TcaStatus tca_status = 1 [(unresolved_option_233938569) = "TCA status", (unresolved_option_233938575) = "Annotation of whether or not access conveys TCA privileges."];
+
+    enum TcaStatus {
+      option (unresolved_option_306455367) = "TCA consequences of acesss to the RPC/ToolProxy";
+      option (unresolved_option_321189327) = "go/dga-trusted-core-access-custom-extension#rpc-tca-status";
+      TCA_STATUS_UNDEFINED = 0;
+      NOT_ANNOTATION_COMPATIBLE = 1 [(unresolved_option_204438976) = "Not annotation compatible", (unresolved_option_204438977) = "The config isn't compatible with requirements for meaningful annotation."];
+      NO_ACCESS_IN_SCOPE = 2 [(unresolved_option_204438976) = "No access in scope", (unresolved_option_204438977) = "Access does not confer TCA privileges."];
+      PRIVILEGED_ACCESS_IN_SCOPE = 3 [(unresolved_option_204438976) = "Privileged access in TCA scope", (unresolved_option_204438977) = "Privileged access is in scope because it confers TCA privileges."];
+      ALTERNATE_AUDITING_OR_COMPLIANCE_ESTABLISHED = 4 [(unresolved_option_204438976) = "Alternate auditing or compliance established", (unresolved_option_204438977) = "TCA access cannot be tracked via RPC Audit, but is being managed via a different mechanism."];
+    }
+  }
+}

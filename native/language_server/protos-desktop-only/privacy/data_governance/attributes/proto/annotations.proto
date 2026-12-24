@@ -1,0 +1,226 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x471eff7 (va 0x10471eff7, __TEXT.__rodata), descriptor length 22425 B, sha256 2eb36efad28b771b
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/ads.proto";
+import "privacy/data_governance/attributes/proto/annotations_version.proto";
+import "privacy/data_governance/attributes/proto/apps.proto";
+import "privacy/data_governance/attributes/proto/assurant.proto";
+import "privacy/data_governance/attributes/proto/audio.proto";
+import "privacy/data_governance/attributes/proto/chrome.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/data_governance/attributes/proto/cloud.proto";
+import "privacy/data_governance/attributes/proto/cloud_admin_access.proto";
+import "privacy/data_governance/attributes/proto/common.proto";
+import "privacy/data_governance/attributes/proto/consent_for_sensitive_data.proto";
+import "privacy/data_governance/attributes/proto/consumer_trust.proto";
+import "privacy/data_governance/attributes/proto/data_residency_handling.proto";
+import "privacy/data_governance/attributes/proto/datapol.proto";
+import "privacy/data_governance/attributes/proto/digital_markets_act.proto";
+import "privacy/data_governance/attributes/proto/encryption_key_properties.proto";
+import "privacy/data_governance/attributes/proto/essential_only_mode.proto";
+import "privacy/data_governance/attributes/proto/experimental.proto";
+import "privacy/data_governance/attributes/proto/face_authentication.proto";
+import "privacy/data_governance/attributes/proto/faroe.proto";
+import "privacy/data_governance/attributes/proto/finance.proto";
+import "privacy/data_governance/attributes/proto/geo.proto";
+import "privacy/data_governance/attributes/proto/geo_location.proto";
+import "privacy/data_governance/attributes/proto/health.proto";
+import "privacy/data_governance/attributes/proto/identifiers.proto";
+import "privacy/data_governance/attributes/proto/kansas.proto";
+import "privacy/data_governance/attributes/proto/malout_access.proto";
+import "privacy/data_governance/attributes/proto/medical.proto";
+import "privacy/data_governance/attributes/proto/ml.proto";
+import "privacy/data_governance/attributes/proto/payments.proto";
+import "privacy/data_governance/attributes/proto/photos.proto";
+import "privacy/data_governance/attributes/proto/pii_and_content_sanitization.proto";
+import "privacy/data_governance/attributes/proto/primary_for_portability.proto";
+import "privacy/data_governance/attributes/proto/privacy_documentation.proto";
+import "privacy/data_governance/attributes/proto/processing_type.proto";
+import "privacy/data_governance/attributes/proto/product_association.proto";
+import "privacy/data_governance/attributes/proto/production_impact.proto";
+import "privacy/data_governance/attributes/proto/production_infrastructure.proto";
+import "privacy/data_governance/attributes/proto/ptoken.proto";
+import "privacy/data_governance/attributes/proto/purpose.proto";
+import "privacy/data_governance/attributes/proto/purpose_limitation.proto";
+import "privacy/data_governance/attributes/proto/residency.proto";
+import "privacy/data_governance/attributes/proto/retention.proto";
+import "privacy/data_governance/attributes/proto/search.proto";
+import "privacy/data_governance/attributes/proto/targeted_policy_sampling.proto";
+import "privacy/data_governance/attributes/proto/third_party.proto";
+import "privacy/data_governance/attributes/proto/trusted_core_access.proto";
+import "privacy/data_governance/attributes/proto/youtube.proto";
+import "privacy/pattributes/public/proto/rollout_config_attributes.proto";
+import "privacy/pattributes/public/proto/semantic_purpose.proto";
+import "privacy/pattributes/public/proto/wipeout/wipeout_service.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes.proto1api";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nBproto_file:security/context/proto/policy/rpc_security_policy.proto\n\034package:google/cloud/datahub";
+option (unresolved_option_5) = 1;
+option (unresolved_option_19) = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+message Annotations {
+  Data data = 1;
+  AnnotationsVersion version = 6;
+  oneof family_specific_annotations {
+    Storage storage = 2;
+    Rpc rpc = 3;
+    Process process = 4;
+  }
+  fixed64 annotation_id = 5;
+  PrivacyDocumentation privacy_documentation = 7 [(unresolved_option_233938575) = "The privacy documents (Eldar, Buganizer, Ariane) relevant to this asset.", (unresolved_option_321231810) = "go/dg-classification:privacy_documentation"];
+  Custom custom = 101;
+
+  enum ServiceType {
+    option (unresolved_option_306455367) = "Describes the type of service/RPC. Only used by Rpc and Process protos. This information is used to inform security audits the type of service such that it can be correctly audited.";
+    UNKNOWN = 0 [(unresolved_option_204438976) = "Unknown Service", (unresolved_option_204438977) = "The type of service/RPC is unknown."];
+    SERVER = 1 [(unresolved_option_204438976) = "Server Service", (unresolved_option_204438977) = "A SERVER service receives and/or returns data to a client. This type of service asserts authentication or authorization checks (typically defined by an RPC security policy)."];
+    PASSTHROUGH = 2 [(unresolved_option_204438976) = "Passthrough Service", (unresolved_option_204438977) = "A PASSTHROUGH service passes the data and/or credentials through to another service without modifying the data or asserting any additional authentication or authorization checks."];
+    LOAD_BALANCER = 3 [(unresolved_option_204438976) = "Load balancer Service", (unresolved_option_204438977) = "A LOAD_BALANCER service distributes traffic across multiple instances of indicates an application service. LOAD_BALANCER services do not modify the data nor assert any additional authentication or authorization checks."];
+  }
+
+  message Data {
+    repeated classification.Source source = 1 [(unresolved_option_233938575) = "Describes who or what created or provided the data. Does not describe data content.", (unresolved_option_321231810) = "go/dg-classification:source"];
+    classification.SemanticContext semantic_context = 2 [(unresolved_option_233938575) = "Describes how the data is used and seen in a project or product. See go/dg-classification:semantic-context"];
+    classification.Confidentiality confidentiality = 3 [(unresolved_option_233938575) = "Human-declared confidentiality describing who should have access to Google Data."];
+    repeated AllowedLocations allowed_locations = 4 [deprecated = true, (unresolved_option_377079205) = "Use message Residency.", (unresolved_option_377276026) = 1];
+    repeated classification.Identifiers identifiers = 6 [(unresolved_option_233938575) = "Describe which types of identifiers the data may contain."];
+    classification.Identifiability identifiability = 7 [(unresolved_option_233938575) = "Data attribute that designates how the user/customer is identified by the data.", (unresolved_option_321231810) = "go/dg-classification:identifiability"];
+    uint64 anonymization_bug_id = 8 [deprecated = true, (unresolved_option_377079205) = "Use Privacy Documentation (go/dg-classification:privacy_documentation) instead to specify an Eldar. Follow go/anon-annotate to obtain it.", (unresolved_option_377276026) = 1];
+    repeated classification.DatasetTag dataset_tags = 9 [(unresolved_option_233938575) = "The dataset tags are used to identify data originating from specific sensitive datasets and that must be tracked and protected across the infrastructure."];
+    classification.Pseudonymization pseudonymization = 10 [(unresolved_option_233938569) = "Data set pseudonymization strategies.", (unresolved_option_321231810) = "go/dg-classification:pseudonymization"];
+    DataProductAssociation product_association = 11 [(unresolved_option_233938569) = "Product association", (unresolved_option_233938575) = "Defines which product(s) this dataset is a part of."];
+    repeated ProcessingPurpose.Purpose limited_purposes = 12 [(unresolved_option_233938569) = "Limited purposes", (unresolved_option_233938575) = "When populated, it signifies that this data can only be read by jobs whose list of processing purposes intersects the limited_purposes.An empty list means no restriction for the readers (any process can read the data)."];
+    repeated DatapolAnnotations datapol = 13 [(unresolved_option_233938569) = "Datapol", (unresolved_option_233938575) = "Defines datapol annotations for this dataset."];
+    IntendedDataResidencyLocations intended_data_residency_locations = 14;
+    DataProductAssociationRestriction product_association_restriction = 15 [(unresolved_option_233938569) = "Product association restriction", (unresolved_option_233938575) = "Defines the product(s) to which this dataset is restricted on write."];
+    DualObservationProductAssociation dual_observation_product_association = 16 [(unresolved_option_233938569) = "Product association dual observation", (unresolved_option_233938575) = "Defines which product(s) are allowed to dual observe this dataset. See go/ptoken-policy-do-v6 for details."];
+    repeated classification.Identifiers identifiers_redacted = 17;
+    PurposeLimitation purpose_limitation = 25 [(unresolved_option_233938569) = "Purpose limitation", (unresolved_option_233938575) = "When populated, restricts reads of this data to processes whose declared PPv2 semantic purpose or access mode (limited manual access or GCP infrastructure) matches the allowed criteria. An empty or unset value means no restriction for readers (any process can read the data).", (unresolved_option_321231810) = "go/ppv2-purpose-limitation"];
+    Custom custom = 101;
+    classification.Category category = 5;
+
+    message Custom {
+      Ads.Data ads = 1 [(unresolved_option_233938575) = "Data annotations related to Ads-specific requirements."];
+      Apps.Data apps = 2 [(unresolved_option_233938575) = "Data annotations related to Apps-specific requirements."];
+      repeated Residency.Data residency = 3 [(unresolved_option_233938575) = "Data annotations related to Residency-specific requirements."];
+      Search.DataSpecs search = 4 [(unresolved_option_233938575) = "Annotations that are specific to Search PA."];
+      Medical.Data medical = 5 [deprecated = true, (unresolved_option_377079205) = "Use Shield sandbox (go/da-shield).", (unresolved_option_377276026) = 1];
+      Assurant.Data assurant = 6;
+      Photos.Data photos = 7 [(unresolved_option_233938575) = "Data annotations related to Photos-specific requirements."];
+      Payments.Data payments = 8 [(unresolved_option_233938575) = "Data annotations related to Payments-specific requirements."];
+      Audio.Data audio = 9;
+      EncryptionKeyProperties encryption_key_properties = 10;
+      EssentialOnlyMode.Data essential_only_mode = 11 [(unresolved_option_233938575) = "Data annotations related to EssentialOnlyMode-specific requirements."];
+      MlModel.Data ml_model = 12;
+      Geo.Data geo = 13;
+      FaceAuthentication.Data face_authentication = 14;
+      DigitalMarketsAct.Data digital_markets_act = 15;
+      Youtube.Data youtube = 16;
+      Faroe.Data faroe = 17 [(unresolved_option_233938575) = "Human-declared annotations related to Faroe requirements."];
+      Finance.Data finance = 18;
+      ThirdParty.Data third_party = 19 [(unresolved_option_233938575) = "Human-declared data annotations related to Third Party Data.", (unresolved_option_321231810) = "go/third-party-dga-proposal"];
+      PToken.Data ptoken = 20 [(unresolved_option_233938575) = "pToken-specific data annotations."];
+      Cloud.Data cloud = 21 [(unresolved_option_233938575) = "Data annotations related to Cloud-specific requirements."];
+      PiiAndContentSanitization pii_and_content_sanitization = 22 [(unresolved_option_233938575) = "Human-declared annotations related to PII and sensitive content detection and sanitization attributes."];
+      CloudAdminAccess cloud_admin_access = 23 [(unresolved_option_233938575) = "Data annotations related to Cloud admin accesses to user content."];
+      ConsentForSensitiveData.Data consent_for_sensitive_data = 24;
+      ML.Data ml = 25;
+      Chrome.Data chrome = 26 [(unresolved_option_233938575) = "Chrome dataset annotations describing Chrome-specific data properties, including whether a dataset contains Chrome History data (such as CHROME_HISTORY_WEB_AND_APP or CHROME_HISTORY_WEB_AND_APP_RAW).", (unresolved_option_321231810) = "go/chrome-vitraya-policy-context"];
+      Experimental.Data experimental = 101 [(unresolved_option_233938575) = "Custom annotations used for experimental purposes by Data Governance teams."];
+    }
+  }
+
+  message Storage {
+    reserved 1;
+    Retention retention = 2 [(unresolved_option_233938575) = "Retention-related properties that are not natively managed by the storage system."];
+    EncryptionProperties encryption = 3;
+    PrimaryForPortability primary_for_portability = 4;
+    StorageProductAssociation product_association = 5 [(unresolved_option_233938569) = "Product association", (unresolved_option_233938575) = "Represents the product associated with the objects (rows) without pToken."];
+    FineGrainedProductAssociation fine_grained_product_association = 6 [(unresolved_option_233938569) = "Fine-grained product association", (unresolved_option_233938575) = "Represents the closest products associated with the storage."];
+    optional bool used_for_personalization = 7 [(unresolved_option_233938569) = "Used for personalization", (unresolved_option_233938575) = "Indicates that this dataset is generally used for personalization.", (unresolved_option_321231810) = "go/pgraph-used-for-personalization-proposal"];
+    repeated pgraph.attributes.ScopedRolloutConfig rollout_config = 8 [(unresolved_option_233938569) = "Policy rollout config", (unresolved_option_233938575) = "Describes desired state of policy rollout. The state can be computed centrally, overridden by client or possibly data owner opt-ins.", (unresolved_option_321231810) = "go/rollout-state-in-das-pattributes-proposal"];
+    pgraph.attributes.EntityRolloutConfig entity_rollout_config = 9 [(unresolved_option_233938569) = "Policy entity rollout config", (unresolved_option_233938575) = "Allows dataset owners to override a subset of the pToolkit RolloutConfig that applies to their dataset, including adding additional policies or overriding darklaunch sampling rate. Restricts systems/clients from setting specific fields (such as integration_id). Note: This supersedes policy_rollout_config (ScopedRolloutConfig), which has not been fully deprecated yet.", (unresolved_option_321231810) = "go/da_dl_override_design"];
+    Custom custom = 101;
+
+    message Retention {
+      int64 plan_id = 1;
+      repeated string wipeout_processor = 2;
+      ExemptReason exempt_reason = 3;
+      pattributes.wipeout.WipeoutService wipeout_service = 4;
+    }
+
+    message Custom {
+      Ads.Storage ads = 1;
+      Residency.Storage residency = 2 [deprecated = true, (unresolved_option_377079205) = "Do not use.", (unresolved_option_377276026) = 1];
+      Search.Storage search = 3;
+      PToken.Storage ptoken = 4;
+      ConsumerTrust.Storage consumer_trust = 5;
+      Kansas.Storage kansas = 6;
+      repeated TargetedPolicySamplingCriteria targeted_policy_sampling_criteria = 7 [(unresolved_option_233938575) = "Sampling criteria to match the request of an interesting policy enforcement event for debugging.", (unresolved_option_321231810) = "go/targeted-policy-debugging-trace:overview"];
+      Health.Storage health = 8;
+    }
+  }
+
+  message Rpc {
+    reserved 1;
+    Data writes = 2;
+    Data returns = 3;
+    Data reads = 4;
+    ServiceType service_type = 5 [(unresolved_option_233938569) = "RPC service type", (unresolved_option_233938575) = "Describes the type of service, see description for ServiceType enum for more details."];
+    PrimaryForPortability primary_for_portability = 6;
+    Custom custom = 101;
+
+    message Custom {
+      TrustedCoreAccess.Rpc trusted_core_access = 1;
+      MalOutAccess.Rpc malout_access = 2;
+    }
+  }
+
+  message Process {
+    GeoLocation geo_location = 8;
+    repeated ProcessingPurpose processing_purpose = 9;
+    ServiceType service_type = 10 [(unresolved_option_233938569) = "Service type", (unresolved_option_233938575) = "Describes the type of service, see description for ServiceType enum for more details."];
+    ProcessProductAssociation product_association = 11 [(unresolved_option_233938569) = "Product association", (unresolved_option_233938575) = "Represents the product on whose behalf the process is acting."];
+    repeated ProcessingType processing_type = 12 [(unresolved_option_233938569) = "Processing type", (unresolved_option_233938575) = "Describes the type of processing being done."];
+    optional pattributes.SemanticPurpose semantic_purpose = 13 [(unresolved_option_233938569) = "Semantic Purpose", (unresolved_option_233938575) = "Human-declared semantic purpose expressing the single specific reason for processing data."];
+    repeated pattributes.SemanticPurpose deferred_semantic_purposes = 14 [(unresolved_option_233938569) = "Deferred Semantic Purposes", (unresolved_option_233938575) = "List of semantic purposes for a deferred flow. This field will only be populated if a sentinel SemanticPurpose was provided."];
+    optional bool enable_write_observations_computation = 15 [(unresolved_option_233938569) = "Used for enabling write observations (including COPY/POSI) computation.", (unresolved_option_233938575) = "The boolean indicates whether the entity is in scope for write observations (including COPY/POSI) computation. If the user sets the flag to true, their processing entity (workflow, pipeline, workgraph, etc.) will compute the ComplianceWriteObservations for the given processing entity via ValidateGraphAndComputeOutputSignals library (go/validate-graph-and-compute-output-signals-lib), which currently performs an Oracle check and computes ComplianceWriteObservations. If the user sets the flag to false, the processing entity will not compute the ComplianceWriteObservations. If the flag is not set, pGraph will decide whether to compute the  ComplianceWriteObservations in the library based on whether the processing entity is new. If it is a new entity, the ComplianceWriteObservations will be computed; otherwise, it will not. See go/validategraphandcomputeoutputsignals-workflow-opt-in-out-req-doc for more details.", (unresolved_option_321231810) = "go/pgraph-enable-copy-posi-workflow-attribute-proposal"];
+    optional bool is_limited_manual_access = 16 [(unresolved_option_233938569) = "Is Limited Manual Access", (unresolved_option_233938575) = "Indicates whether the process is limited manual access.", (unresolved_option_321231810) = "go/ppv2#bookmark=id.emxwrkrm9c5o"];
+    optional bool is_ads_associated = 17 [(unresolved_option_233938569) = "Ads Association", (unresolved_option_233938575) = "True iff the process based GUri is associated with Ads in some way or unset if the GUri's association with Ads can't be determined.", (unresolved_option_307041375) = "CONFIDENTIALITY_NEED_TO_KNOW", (unresolved_option_321231810) = "go/pgraph-contains-ads-data-proposal"];
+    optional bool legacy_purpose_declarations_allowed = 18 [(unresolved_option_233938569) = "Legacy Purpose Declarations Allowed", (unresolved_option_233938575) = "Indicates whether the process is approved to have its declared processing_purpose (PPv1) values evaluated by data protection policies alongside semantic_purpose (PPv2). True if legacy processing_purpose declarations are allowed for policy evaluation; false or unset if policy evaluation relies solely on semantic_purpose.", (unresolved_option_321231810) = "go/fco5-ppv2-changes"];
+    Custom custom = 101;
+
+    message GeoLocation {
+      option (unresolved_option_321173585) = "go/dg-classification:geo_location#Process";
+      classification.GeoLocation.Process.LocationType location_type = 1;
+      classification.GeoLocation.Process.CoarseningTransformation coarsening_transformation = 2;
+    }
+
+    message Custom {
+      Residency.Process residency = 1 [deprecated = true, (unresolved_option_377079205) = "Do not use.", (unresolved_option_377276026) = 1];
+      Ads.Process ads = 2;
+      EssentialOnlyMode.Process essential_only_mode = 3;
+      Audio.Process audio = 4;
+      DigitalMarketsAct.Process digital_markets_act = 5;
+      PToken.Process ptoken = 6;
+      ML.Process ml = 7;
+      Cloud.Process cloud = 8;
+      ConsentForSensitiveData.Process consent_for_sensitive_data = 9;
+      Apps.Process apps = 10 [(unresolved_option_233938575) = "Process annotations related to Apps-specific requirements."];
+      Health.Process health = 11 [(unresolved_option_233938575) = "Process annotations related to Health-specific requirements.", (unresolved_option_321231810) = "go/qpjae"];
+    }
+  }
+
+  message Custom {
+    ProductionImpact production_impact = 1 [deprecated = true, (unresolved_option_377079205) = "Use custom.production_infrastructure.reason.", (unresolved_option_377276026) = 1];
+    ProductionInfrastructure production_infrastructure = 2 [(unresolved_option_233938575) = "Annotations related to production infrastructure requirements."];
+  }
+}

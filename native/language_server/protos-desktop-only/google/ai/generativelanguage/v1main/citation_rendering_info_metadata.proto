@@ -1,0 +1,110 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4532ea8 (va 0x104532ea8, __TEXT.__rodata), descriptor length 4773 B, sha256 7b1ce967aa3e5ea9
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "CitationRenderingInfoMetadataProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+option (unresolved_option_5) = 2;
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+message CitationRenderingInfoMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  FileCitationRenderingInfoMetadata file_citation_rendering_info_metadata = 1 [(unresolved_option_1052) = "\003"];
+
+  message FileCitationRenderingInfoMetadata {
+    string name = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    string mime_type = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+    string url = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    ChatAnchorRenderingMetadata chat_anchor_rendering_metadata = 4 [(unresolved_option_1052) = "\003"];
+    EmailAnchorRenderingMetadata email_anchor_rendering_metadata = 5 [(unresolved_option_1052) = "\003"];
+    DocAnchorRenderingMetadata docs_anchor_rendering_metadata = 6 [(unresolved_option_1052) = "\003"];
+    SlideAnchorRenderingMetadata slide_anchor_rendering_metadata = 7 [(unresolved_option_1052) = "\003"];
+    SheetAnchorRenderingMetadata sheets_anchor_rendering_metadata = 8 [(unresolved_option_1052) = "\003"];
+    WorkspaceRenderingMetadata workspace_rendering_metadata = 9 [(unresolved_option_1052) = "\003"];
+    CommentThreadRenderingMetadata comment_thread_rendering_metadata = 10 [(unresolved_option_1052) = "\003"];
+    MeetAnchorRenderingMetadata meet_anchor_rendering_metadata = 11 [(unresolved_option_1052) = "\003"];
+  }
+
+  message ChatAnchorRenderingMetadata {
+    string message_sender_name = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1103];
+    protobuf.Timestamp message_creation_time = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2101];
+    string message_snippet = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    ChatSpaceType chat_space_type = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+    ChatAttachment attachment = 5 [(unresolved_option_1052) = "\003"];
+
+    enum ChatSpaceType {
+      CHAT_SPACE_TYPE_UNSPECIFIED = 0;
+      SPACE = 1;
+      GROUP_CHAT = 2;
+      HUMAN_TO_HUMAN_DM = 3;
+      HUMAN_TO_BOT_DM = 4;
+    }
+
+    message ChatAttachment {
+      string attachment_name = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+      string mime_type = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+    }
+  }
+
+  message WorkspaceRenderingMetadata {
+    bool eligible_for_abuse_report = 1 [(unresolved_option_1052) = "\003"];
+    bool hide_inline_citation = 2 [(unresolved_option_1052) = "\003"];
+  }
+
+  message EmailAnchorRenderingMetadata {
+    string message_url = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    EmailAttachment email_attachment = 2 [(unresolved_option_1052) = "\003"];
+
+    message EmailAttachment {
+      string url = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+      string mime_type = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+      string name = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    }
+  }
+
+  message DocAnchorRenderingMetadata {
+    string tab_title = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    string heading_title = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+
+  message SlideAnchorRenderingMetadata {
+    int32 slide_number = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+    string slide_title = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+
+  message SheetAnchorRenderingMetadata {
+    string tab_title = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  }
+
+  message CommentThreadRenderingMetadata {
+    string author_name = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1103];
+    string comment_snippet = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    protobuf.Timestamp create_time = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2101];
+  }
+
+  message MeetAnchorRenderingMetadata {
+    ContextType context_type = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+
+    enum ContextType {
+      CONTEXT_TYPE_UNSPECIFIED = 0;
+      TRANSCRIPT = 1;
+      ATTENDANCE = 2;
+      CALENDAR = 3;
+      BRIEF = 4;
+      PRESENTATION_SCREENSHOTS = 5;
+      ACTION_ITEMS = 6;
+    }
+  }
+}

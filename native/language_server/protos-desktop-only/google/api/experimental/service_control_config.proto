@@ -1,0 +1,56 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4442cde (va 0x104442cde, __TEXT.__rodata), descriptor length 1075 B, sha256 74a9f42f332ff509
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/experimental/analytics_config.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "ServiceControlConfigProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+enum ServiceControlAclModel {
+  DEFAULT = 0;
+  EXPLICIT = 1;
+  SKIP = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message ServiceControlConfig {
+  repeated Destination destinations = 11;
+  AnalyticsConfig analytics = 16;
+}
+
+message ServiceControlAcl {
+  ServiceControlAclModel model = 1;
+  string label_key = 2;
+}
+
+message Destination {
+  Type type = 1;
+  Owner owner = 2;
+  ServiceControlAcl acl = 3;
+  string label_key_transformation_name = 4;
+  repeated string metric_names = 5;
+  repeated string log_names = 6;
+
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    MONITORING = 1;
+    BILLING = 2;
+    LOGGING = 3;
+    QUOTA = 4;
+  }
+
+  enum Owner {
+    OWNER_UNSPECIFIED = 0;
+    PRODUCER_PROJECT = 1;
+    CONSUMER_PROJECT = 2;
+  }
+}

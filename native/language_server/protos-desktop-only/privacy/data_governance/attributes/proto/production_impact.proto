@@ -1,0 +1,69 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x454adc8 (va 0x10454adc8, __TEXT.__rodata), descriptor length 5084 B, sha256 285fba13ae2db66b
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "net/proto2/proto/descriptor.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/data_governance/attributes/proto/data_integrity.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message ProductionImpact {
+  option (unresolved_option_306457841) = "Worst case production impact of access to the GUri.";
+  option (unresolved_option_321173585) = "go/production-impact-annotations";
+  HasImpact tamper_primary_data = 1 [(unresolved_option_233938569) = "Tamper primary data", (unresolved_option_233938575) = "Allows making user-visible changes to the data.", (unresolved_option_321231810) = "go/production-annotations#tamper-primary-data"];
+  HasImpact bypass_access_controls = 2 [(unresolved_option_233938569) = "Bypass access controls", (unresolved_option_233938575) = "Access to this object allows bypassing security controls.", (unresolved_option_321231810) = "go/production-annotations#bypass-access-controls"];
+  HasImpact bypass_production_controls = 3 [(unresolved_option_233938569) = "Bypass production controls", (unresolved_option_233938575) = "Access to this object allows bypassing reliability controls.", (unresolved_option_321231810) = "go/production-annotations#bypass-production-controls"];
+  HasImpact bypass_logging = 4 [(unresolved_option_233938569) = "Bypass logging", (unresolved_option_233938575) = "Access to this object allows bypassing logging.", (unresolved_option_321231810) = "go/production-annotations#bypass-logging"];
+  HasImpact change_production_environment = 5 [(unresolved_option_233938569) = "Change production environment", (unresolved_option_233938575) = "This object allows changing the state of production of a service.", (unresolved_option_321231810) = "go/production-annotations#change-production-environment"];
+  HasImpact unconstrained_access = 6 [(unresolved_option_233938569) = "Unconstrained Access", (unresolved_option_233938575) = "This object allows unconstrained access.", (unresolved_option_321231810) = "go/production-annotations#unconstrained-access"];
+  OutageScope outage_scope = 9 [(unresolved_option_233938569) = "Scope", (unresolved_option_233938575) = "Geographical or logical blast radius (e.g. REGIONAL, GLOBAL).", (unresolved_option_321231810) = "go/production-annotations#outage_scope"];
+  OutageSeverity outage_severity = 10 [(unresolved_option_233938569) = "Severity", (unresolved_option_233938575) = "Severity as in go/ti-gcp-outages.", (unresolved_option_321231810) = "go/ti-gcp-outages"];
+  Toolbox.RecoveryType recovery_type = 11 [(unresolved_option_233938569) = "Recovery Type", (unresolved_option_321231810) = "go/da-data-integrity#recovery_type"];
+  ImpersonationScope impersonation_scope = 12 [(unresolved_option_233938569) = "Impersonation Scope", (unresolved_option_233938575) = "Describes the scope of impersonation capabilities that could be gained if this access path is compromised or misused.", (unresolved_option_321231810) = "go/production-impact-annotations#impersonation_scope"];
+  bool other = 7 [(unresolved_option_233938569) = "Other", (unresolved_option_233938575) = "Allows other critical impact not captured in other fields.", (unresolved_option_308602115) = 1, (unresolved_option_321231810) = "go/production-annotations#other"];
+  repeated int64 impacted_team_product_id = 8 [deprecated = true, (unresolved_option_377079205) = "Use custom.production_infrastructure.impacted_team_product_id.", (unresolved_option_377276026) = 1];
+
+  enum HasImpact {
+    IMPACT_UNDEFINED = 0;
+    YES = 1 [(unresolved_option_204438976) = "Yes"];
+    NO = 2 [(unresolved_option_204438976) = "No"];
+  }
+
+  enum OutageScope {
+    option (unresolved_option_306455367) = "Indicates the worst-case blast radius of an outage resulting from a production touch via this object.";
+    option (unresolved_option_321189327) = "go/production-annotations#outage_scope";
+    OUTAGE_SCOPE_UNSPECIFIED = 0;
+    OUTAGE_SCOPE_CLUSTER = 1 [(unresolved_option_204438976) = "Cluster / Contained", (unresolved_option_204438977) = "Impact is localized to a single machine, cell, or cluster."];
+    OUTAGE_SCOPE_ZONAL = 2 [(unresolved_option_204438976) = "Zonal", (unresolved_option_204438977) = "The outage would affect up to a single Cloud zone."];
+    OUTAGE_SCOPE_REGIONAL = 3 [(unresolved_option_204438976) = "Regional", (unresolved_option_204438977) = "The outage would affect up to a single Cloud region."];
+    OUTAGE_SCOPE_MULTI_REGIONAL = 4 [(unresolved_option_204438976) = "Multi-Regional", (unresolved_option_204438977) = "The outage would affect multiple Cloud regions simultaneously."];
+    OUTAGE_SCOPE_GLOBAL = 5 [(unresolved_option_204438976) = "Global", (unresolved_option_204438977) = "The outage would impact the global control plane or the service entirely globally."];
+  }
+
+  enum OutageSeverity {
+    option (unresolved_option_306455367) = "Service degradation severity, aligning with standards at go/ti-gcp-outages.";
+    option (unresolved_option_321189327) = "go/production-annotations#outage_severity";
+    OUTAGE_SEVERITY_UNSPECIFIED = 0;
+    OUTAGE_SEVERITY_HUGE = 1 [(unresolved_option_204438976) = "Huge", (unresolved_option_204438977) = "Huge incident."];
+    OUTAGE_SEVERITY_MAJOR = 2 [(unresolved_option_204438976) = "Major", (unresolved_option_204438977) = "Major incident."];
+    OUTAGE_SEVERITY_MEDIUM = 3 [(unresolved_option_204438976) = "Medium", (unresolved_option_204438977) = "Medium incident."];
+    OUTAGE_SEVERITY_MINOR = 4 [(unresolved_option_204438976) = "Minor", (unresolved_option_204438977) = "Minor incident."];
+    OUTAGE_SEVERITY_NEGLIGIBLE = 5 [(unresolved_option_204438976) = "Negligible", (unresolved_option_204438977) = "Negligible incident."];
+  }
+
+  enum ImpersonationScope {
+    option (unresolved_option_306455367) = "Describes the potential scope of impersonation.";
+    option (unresolved_option_321189327) = "go/production-impact-annotations#impersonation_scope";
+    IMPERSONATION_SCOPE_UNSPECIFIED = 0;
+    IMPERSONATION_SCOPE_UNIVERSAL = 1 [(unresolved_option_204438976) = "Universal", (unresolved_option_204438977) = "Allows impersonation of arbitrary users, roles, or services across Google's production environment."];
+    IMPERSONATION_SCOPE_LIMITED = 2 [(unresolved_option_204438976) = "Limited", (unresolved_option_204438977) = "Allows impersonation of a limited set of users, roles, or services."];
+  }
+}

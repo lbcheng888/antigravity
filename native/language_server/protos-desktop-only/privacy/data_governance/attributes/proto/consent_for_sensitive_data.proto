@@ -1,0 +1,25 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44428b0 (va 0x1044428b0, __TEXT.__rodata), descriptor length 1070 B, sha256 8e941528ffef9742
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message ConsentForSensitiveData {
+
+  message Data {
+    optional bool policy_test = 1 [(unresolved_option_233938569) = "Consent for Sensitive Data Policy Test", (unresolved_option_233938575) = "When set, marks this piece of test data as in scope for the Consent for Sensitive Data (CSD) policy, regardless of its other annotations."];
+  }
+
+  message Process {
+    bool cross_use_offered_together = 1 [(unresolved_option_233938569) = "Cross Use Offered Together", (unresolved_option_233938575) = "Cross-Use Offered Together (CUOT) exemption. See go/dma52-cuot."];
+    classification.Category.HasCategory has_post_access_filtering = 2 [(unresolved_option_233938569) = "PostAccessFiltering", (unresolved_option_233938575) = "Set to Yes if the data does post access filtering", (unresolved_option_321231810) = "go/dma52-request-exceptions#csd-post-access-filtering"];
+  }
+}

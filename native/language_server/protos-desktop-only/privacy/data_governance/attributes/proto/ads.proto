@@ -1,0 +1,347 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x47094e0 (va 0x1047094e0, __TEXT.__rodata), descriptor length 21670 B, sha256 75d75c9459c472d8
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/data_governance/attributes/proto/identifier.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Ads {
+  option (unresolved_option_306457841) = "Data Governance Annotations that are specific to the Ads PA.";
+  option (unresolved_option_321173585) = "go/dga-ads-custom-extension";
+  Data data = 1;
+  Storage storage = 2;
+  Process process = 3;
+
+  message Data {
+    option (unresolved_option_306457841) = "Annotations that describe data held in production systems owned by Ads product teams.";
+    option (unresolved_option_321173585) = "go/dga-ads-custom-extension#Data";
+    Environment environment = 1;
+    UsagePurpose usage_purpose = 2;
+    DataCategory data_category = 3;
+    UserType user_type = 4;
+    Survey402 survey_402 = 5 [deprecated = true, (unresolved_option_377276026) = 1];
+    pfacts.kb.retention.Identifier identifier = 6 [(unresolved_option_321231810) = "go/dga-ads-custom-extension#Data.identifier"];
+    UserContract user_contract = 7;
+    EventualAction eventual_action = 8;
+    int64 anonymization_bug_id = 9 [(unresolved_option_321231810) = "go/dga-ads-custom-extension#Data.anonymization_bug_id"];
+    repeated DataType data_type = 10;
+    repeated DataOrigin data_origin = 11;
+
+    enum Environment {
+      option (unresolved_option_306455367) = "The environment ('engineering stage') of the project with which the data is associated.";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Data.Environment";
+      UNKNOWN_ENV = 0;
+      OTHER_ENV = 1 [deprecated = true, (unresolved_option_376796538) = 1, (unresolved_option_377074388) = "Deprecated, with no successor. Do not use."];
+      PRODUCTION_ENV = 2 [(unresolved_option_204438976) = "Production Environment", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.Environment.PRODUCTION_ENV"];
+      STAGING_ENV = 3 [(unresolved_option_204438976) = "Staging Environment", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.Environment.STAGING_ENV"];
+      TESTING_ENV = 4 [(unresolved_option_204438976) = "Testing Environment", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.Environment.TESTING_ENV"];
+      DEVELOPMENT_ENV = 5 [(unresolved_option_204438976) = "Development Environment", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.Environment.DEVELOPMENT_ENV"];
+    }
+
+    enum UsagePurpose {
+      option (unresolved_option_306455367) = "The purpose for which the data is being persisted to a production storage system.";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Data.UsagePurpose";
+      UNKNOWN_USAGE_PURPOSE = 0;
+      OTHER_USAGE_PURPOSE = 1 [deprecated = true, (unresolved_option_376796538) = 1, (unresolved_option_377074388) = "Deprecated, with no successor. Do not use."];
+      REVENUE_GENERATION = 2 [(unresolved_option_204438976) = "Revenue Generation", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.REVENUE_GENERATION"];
+      SPAM_AND_SECURITY = 4 [(unresolved_option_204438976) = "Spam and Security", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.SPAM_AND_SECURITY"];
+      PRODUCT_IMPROVEMENT = 3 [(unresolved_option_204438976) = "Product Improvement", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.PRODUCT_IMPROVEMENT"];
+      SEASONAL_ANALYSIS = 27 [(unresolved_option_204438976) = "Seasonal Analysis", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.SEASONAL_ANALYSIS"];
+      COMPLIANCE = 5 [(unresolved_option_204438976) = "Compliance", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.COMPLIANCE"];
+      DISPUTE_RESOLUTION = 6 [(unresolved_option_204438976) = "Dispute Resolution", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.DISPUTE_RESOLUTION"];
+      LITIGATION_HOLD = 7 [(unresolved_option_204438976) = "Litigation Hold", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.LITIGATION_HOLD"];
+      SUGGESTIONS_RECOMMENDATIONS_AND_P13N = 8 [(unresolved_option_204438976) = "Suggestions, recommendations, and personalization", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.SUGGESTIONS_RECOMMENDATIONS_AND_P13N"];
+      ACCOUNT_MANAGEMENT = 9 [(unresolved_option_204438976) = "Account management", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.ACCOUNT_MANAGEMENT"];
+      UX_STUDIES_AND_OTHER_RESEARCH_STUDIES = 10 [(unresolved_option_204438976) = "UX studies and other research studies", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.UX_STUDIES_AND_OTHER_RESEARCH_STUDIES"];
+      USER_DATA_BACKUPS = 11 [(unresolved_option_204438976) = "User data backups", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.USER_DATA_BACKUPS"];
+      ML_MODELING_VIA_FLOGS = 12 [(unresolved_option_204438976) = "ML modeling via Flogs", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.ML_MODELING_VIA_FLOGS"];
+      SALES = 13 [(unresolved_option_204438976) = "Sales", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.SALES"];
+      MARKETING = 14 [(unresolved_option_204438976) = "Marketing", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.MARKETING"];
+      CASES_CUSTOMER_SUPPORT = 15 [(unresolved_option_204438976) = "Cases customer support", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.CASES_CUSTOMER_SUPPORT"];
+      GOOGLE_FEEDBACK = 16 [(unresolved_option_204438976) = "Google Feedback", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.GOOGLE_FEEDBACK"];
+      HATS_SURVEYS = 17 [(unresolved_option_204438976) = "HaTS surveys", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.HATS_SURVEYS"];
+      SURVEYS_402 = 18 [(unresolved_option_204438976) = "402 surveys", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.SURVEYS_402"];
+      SOX_COMPLIANCE = 20 [(unresolved_option_204438976) = "SOX compliance", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.SOX_COMPLIANCE"];
+      TAX_BILLING_FINANCE_AND_COMMERCIAL_COMPLIANCE = 21 [(unresolved_option_204438976) = "Tax, billing, finance, and commercial compliance,", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.TAX_BILLING_FINANCE_AND_COMMERCIAL_COMPLIANCE"];
+      CHANGE_HISTORY_AND_AUDITING = 22 [(unresolved_option_204438976) = "Change history and auditing", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.CHANGE_HISTORY_AND_AUDITING"];
+      IDENTITY_VERIFICATION = 23 [(unresolved_option_204438976) = "Identity verification", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.IDENTITY_VERIFICATION"];
+      REPORTING_IDENTIFIABLE_DATA = 24 [deprecated = true, (unresolved_option_376796538) = 1, (unresolved_option_377074388) = "Use REPORTING instead."];
+      AGGREGATE_REPORTING = 25 [deprecated = true, (unresolved_option_376796538) = 1, (unresolved_option_377074388) = "Use REPORTING instead."];
+      REPORTING = 26 [(unresolved_option_204438976) = "Reporting", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.REPORTING"];
+      POLICY_ENFORCEMENT_DECISION_AND_AUDIT = 19 [(unresolved_option_204438976) = "Policy enforcement decision and audit", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.POLICY_ENFORCEMENT_DECISION_AND_AUDIT"];
+      GENERAL_USAGE_FOR_WORKFORCE_DATA = 28 [(unresolved_option_204438976) = "General usage for workforce data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.GENERAL_USAGE_FOR_WORKFORCE_DATA"];
+      CONTRACTS_FINANCIAL_RECORDS_AND_COMPLIANCE = 29 [(unresolved_option_204438976) = "Contracts, financial records, and compliance", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.CONTRACTS_FINANCIAL_RECORDS_AND_COMPLIANCE"];
+      DECISION_RECONSTRUCTION = 30 [(unresolved_option_204438976) = "Decision reconstruction", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UsagePurpose.DECISION_RECONSTRUCTION"];
+    }
+
+    enum DataCategory {
+      option (unresolved_option_306455367) = "The classification of the data in the go/data-classification taxonomy.";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Data.DataCategory";
+      UNKNOWN_CATEGORY = 0;
+      OTHER_CATEGORY = 1 [deprecated = true, (unresolved_option_376796538) = 1, (unresolved_option_377074388) = "Deprecated, with no successor. Do not use."];
+      NON_USER_DATA = 2 [(unresolved_option_204438976) = "Non-user data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataCategory.NON_USER_DATA"];
+      ANONYMIZED_USER_DATA = 4 [(unresolved_option_204438976) = "Anonymous user data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataCategory.ANONYMIZED_USER_DATA"];
+      INDIVIDUAL_USER_DATA = 3 [(unresolved_option_204438976) = "Re-identifiable user data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataCategory.INDIVIDUAL_USER_DATA"];
+    }
+
+    enum UserType {
+      option (unresolved_option_306455367) = "The type of user associated with the data.";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Data.UserType";
+      UNKNOWN_USER_TYPE = 0;
+      OTHER_USER_TYPE = 1 [deprecated = true, (unresolved_option_376796538) = 1, (unresolved_option_377074388) = "Deprecated, with no successor. Do not use."];
+      INTERNAL_GOOGLER = 2 [(unresolved_option_204438976) = "Internal Googler", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UserType.INTERNAL_GOOGLER"];
+      CUSTOMER = 4 [(unresolved_option_204438976) = "Advertiser, Publisher, or other Google Ads customer", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UserType.CUSTOMER"];
+      END_USER = 3 [(unresolved_option_204438976) = "End user of Google services", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UserType.END_USER"];
+      PARTNER = 5 [(unresolved_option_204438976) = "Business Partner", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UserType.PARTNER"];
+      VENDOR = 6 [(unresolved_option_204438976) = "Vendor", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UserType.VENDOR"];
+    }
+
+    enum UserContract {
+      option (unresolved_option_306455367) = "The special relationship a user may have established with Google as part of a contract to voluntarily contribute data.";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Data.UserContract";
+      USER_CONTRACT_UNSPECIFIED = 0;
+      SURVEY_402_QUESTION_AND_ANSWER = 1 [(unresolved_option_204438976) = "402 Surveys", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.UserContract.SURVEY_402_QUESTION_AND_ANSWER"];
+    }
+
+    enum EventualAction {
+      option (unresolved_option_306455367) = "The procedure that the storage owner will apply to data at the end of the retention timeframe.";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Data.EventualAction";
+      EVENTUAL_ACTION_UNSPECIFIED = 0;
+      EVENTUALLY_ANONYMIZE = 1 [(unresolved_option_204438976) = "Eventually anonymize", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.EventualAction.EVENTUALLY_ANONYMIZE"];
+      EVENTUALLY_DELETE = 2 [(unresolved_option_204438976) = "Eventually delete", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.EventualAction.EVENTUALLY_DELETE"];
+    }
+
+    enum DataType {
+      option (unresolved_option_306455367) = "Broad categories that describe what the data is, has, or comes from";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Data.DataType";
+      DATA_TYPE_UNKNOWN = 0;
+      DT_SPII_IDENTIFIER = 1 [(unresolved_option_204438976) = "SPII Identifiers", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_SPII_IDENTIFIER"];
+      DT_PII_IDENTIFIER = 2 [(unresolved_option_204438976) = "PII Identifiers", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_PII_IDENTIFIER"];
+      DT_PSEUDONYMOUS_IDENTIFIER = 3 [(unresolved_option_204438976) = "Pseudonymous Identifiers", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_PSEUDONYMOUS_IDENTIFIER"];
+      DT_ID_LINK = 4 [(unresolved_option_204438976) = "ID Links", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_ID_LINK"];
+      DT_PRIVACY_CONTROL = 5 [(unresolved_option_204438976) = "Privacy Control", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_PRIVACY_CONTROL"];
+      DT_SETTING = 6 [(unresolved_option_204438976) = "User Settings", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_SETTING"];
+      DT_INSTALL = 7 [(unresolved_option_204438976) = "Installations", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_INSTALL"];
+      DT_VISIT = 8 [(unresolved_option_204438976) = "Visits", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_VISIT"];
+      DT_QUERY = 9 [(unresolved_option_204438976) = "User-initiated queries", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_QUERY"];
+      DT_VIEW = 10 [(unresolved_option_204438976) = "User views", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_VIEW"];
+      DT_CLICK = 11 [(unresolved_option_204438976) = "User clicks", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_CLICK"];
+      DT_PURCHASE = 12 [(unresolved_option_204438976) = "User purchases (not conversions)", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_PURCHASE"];
+      DT_AD_REQUEST = 13 [(unresolved_option_204438976) = "Ad queries", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_AD_REQUEST"];
+      DT_AD_BID = 14 [(unresolved_option_204438976) = "Bids on Ad queries", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_AD_BID"];
+      DT_AD_CONVERSION = 15 [(unresolved_option_204438976) = "Ad conversions", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_AD_CONVERSION"];
+      DT_LOCATION = 16 [(unresolved_option_204438976) = "User location", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_LOCATION"];
+      DT_USER_FEEDBACK_INSTRUCTIONS = 18 [(unresolved_option_204438976) = "User feedback", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_USER_FEEDBACK_INSTRUCTIONS"];
+      DT_USER_GENERATED_CONTENT = 17 [(unresolved_option_204438976) = "User-generated content", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_USER_GENERATED_CONTENT"];
+      DT_DEMOGRAPHICS = 19 [(unresolved_option_204438976) = "User demographics", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_DEMOGRAPHICS"];
+      DT_BEHAVIORAL_USER_PROFILE = 20 [(unresolved_option_204438976) = "Behavioral user profiles and derived data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_BEHAVIORAL_USER_PROFILE"];
+      DT_NON_SEMANTIC_USER_LIST = 21 [(unresolved_option_204438976) = "User-lists for targeting", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_NON_SEMANTIC_USER_LIST"];
+      DT_DEVICE_INFO = 22 [(unresolved_option_204438976) = "Device signals", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_DEVICE_INFO"];
+      DT_ATTRIBUTION = 23 [(unresolved_option_204438976) = "Attribution-related data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_ATTRIBUTION"];
+      DT_REACH = 24 [(unresolved_option_204438976) = "Reach-related data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_REACH"];
+      DT_ENGAGEMENT = 25 [(unresolved_option_204438976) = "User engagement", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_ENGAGEMENT"];
+      DT_LIFT = 26 [(unresolved_option_204438976) = "Lift-related data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_LIFT"];
+      DT_REPORT = 27 [(unresolved_option_204438976) = "Reporting-related data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_REPORT"];
+      DT_ADS_INTERACTION_DATA_FREE = 28 [(unresolved_option_204438976) = "Ads interaction data free", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_ADS_INTERACTION_DATA_FREE"];
+      DT_ADS_INTERACTION_DATA = 29 [(unresolved_option_204438976) = "Ads interaction data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataType.DT_ADS_INTERACTION_DATA"];
+    }
+
+    enum DataOrigin {
+      option (unresolved_option_306455367) = "The origin/source of the data.";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Data.DataOrigin";
+      DATA_ORIGIN_UNKNOWN = 0;
+      DO_SEARCH = 1 [(unresolved_option_204438976) = "Search", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_SEARCH"];
+      DO_YOUTUBE = 2 [(unresolved_option_204438976) = "Youtube", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_YOUTUBE"];
+      DO_GMAIL = 3 [(unresolved_option_204438976) = "Gmail", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_GMAIL"];
+      DO_PLAY = 4 [(unresolved_option_204438976) = "Play / Play Services", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_PLAY"];
+      DO_SEARCH_ADS = 5 [(unresolved_option_204438976) = "Search Ads", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_SEARCH_ADS"];
+      DO_YOUTUBE_ADS = 6 [(unresolved_option_204438976) = "Youtube Ads", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_YOUTUBE_ADS"];
+      DO_GMAIL_ADS = 7 [(unresolved_option_204438976) = "Gmail Ads", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_GMAIL_ADS"];
+      DO_PLAY_ADS = 8 [(unresolved_option_204438976) = "Play Ads", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_PLAY_ADS"];
+      DO_FEEDS_ADS = 9 [(unresolved_option_204438976) = "Content-feeds Ads", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_FEEDS_ADS"];
+      DO_HULK = 10 [(unresolved_option_204438976) = "Holistic User Location Knowledge (HULK)", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_HULK"];
+      DO_CHROME = 11 [(unresolved_option_204438976) = "Chrome", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_CHROME"];
+      DO_ACCOUNT = 12 [(unresolved_option_204438976) = "Account-level settings", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_ACCOUNT"];
+      DO_DEVICE = 13 [(unresolved_option_204438976) = "Device-level info", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_DEVICE"];
+      DO_NETWORK = 14 [(unresolved_option_204438976) = "Publisher networks", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_NETWORK"];
+      DO_PLATFORM = 15 [(unresolved_option_204438976) = "Ads Customer Platforms", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_PLATFORM"];
+      DO_GOOGLE_ANALYTICS = 16 [(unresolved_option_204438976) = "Google Analytics", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_GOOGLE_ANALYTICS"];
+      DO_ADVERTISER_1P = 17 [(unresolved_option_204438976) = "Advertiser-uploaded data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_ADVERTISER_1P"];
+      DO_PUBLISHER_1P = 18 [(unresolved_option_204438976) = "Publisher-uploaded data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_PUBLISHER_1P"];
+      DO_ADS_INDUSTRY_ORG = 19 [(unresolved_option_204438976) = "Data received through industrial bodies that govern advertising practices", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_ADS_INDUSTRY_ORG"];
+      DO_LENS = 20 [(unresolved_option_204438976) = "Lens processed media data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_LENS"];
+      DO_GOOGLE_ASSISTANT = 21 [(unresolved_option_204438976) = "Google Assistant generated data", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_GOOGLE_ASSISANT"];
+      DO_GOOGLE_TV_ADS = 22 [(unresolved_option_204438976) = "Google TV Ads", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_GOOGLE_TV_ADS"];
+      DO_PANELS_CPS_JOIN = 23 [(unresolved_option_204438976) = "Panels data allowing cross CPS joins. Currently this is digital data in non-EEA countries", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_PANELS_CPS_JOIN"];
+      DO_PANELS_NO_CPS_JOIN = 24 [(unresolved_option_204438976) = "Panels data not allowing cross-CPS joins. Currently it includes linear TV and CTV data licensed from 3P data partners", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_PANELS_NO_CPS_JOIN"];
+      DO_GPAY_ADS = 25 [(unresolved_option_204438976) = "GPay Ads", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_GPAY_ADS"];
+      DO_MAPS = 26 [(unresolved_option_204438976) = "Maps", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Data.DataOrigin.DO_MAPS"];
+    }
+
+    message Survey402 {
+      Survey402DataType survey_data_type = 1;
+      Survey402DataSource survey_data_source = 2;
+
+      enum Survey402DataType {
+        NON_SURVEY_DATA_TYPE = 0;
+        OTHER_SURVEY_DATA_TYPE = 1;
+        SURVEY_QUESTION_AND_ANSWER = 2;
+        SURVEY_SERVING_DATA = 3;
+        USER_PROFILE_DATA = 4;
+      }
+
+      enum Survey402DataSource {
+        OTHER_SURVEY_DATA_SOURCE = 0;
+        GOOGLE_OPINION_REWARDS = 1;
+        WEB_PLATFORM = 2;
+      }
+    }
+  }
+
+  message Storage {
+    option (unresolved_option_306457841) = "Annotations that describe datastores that house data owned by Ads product teams.";
+    option (unresolved_option_321173585) = "go/dga-ads-custom-extension#Storage";
+    CustomerControl customer_control = 1 [deprecated = true, (unresolved_option_377276026) = 1];
+    UserControl user_control = 2 [deprecated = true, (unresolved_option_377276026) = 1];
+    TTLControl ttl_control = 3 [deprecated = true, (unresolved_option_377276026) = 1];
+    RetentionControl retention_control = 4;
+
+    enum CustomerControl {
+      NO_CUSTOMER_CONTROL = 0;
+      OTHER_CUSTOMER_CONTROL = 1;
+      ADVERTISER_CONTROL = 2;
+    }
+
+    enum UserControl {
+      NO_USER_CONTROL = 0;
+      OTHER_USER_CONTROL = 1;
+      FOOTPRINTS_UI = 2;
+      CUSTOM_SEARCH_ENGINE = 3;
+      WHY_THIS_AD = 4;
+      ADS_PREFERENCE_MANAGER = 5;
+      GOOGLE_ANALYTICS = 6;
+      MUTE_ADS = 7;
+      GAIA_ACCOUNT_MANAGEMENT_SERVICE = 8;
+      GOOGLE_SHOPPING = 9;
+      GOOGLE_FLIGHTS = 10;
+      GOOGLE_TRIPS = 11;
+    }
+
+    enum TTLControl {
+      UNKNOWN_TTL_CONTROL = 0;
+      OTHER_TTL_CONTROL = 1;
+      KANSAS_GCLIFE = 2;
+      JOB_DELETION = 3;
+      INDIRECT_TTL = 4;
+      FOOTPRINTS_TTL = 5;
+    }
+
+    enum RetentionControl {
+      option (unresolved_option_306455367) = "The automated or manual deletion controls, if any, that exist over user data.";
+      option (unresolved_option_321189327) = "go/dga-ads-custom-extension#Storage.RetentionControl";
+      RETENTION_CONTROL_UNSPECIFIED = 0;
+      CUSTOMER_CONTROL = 1 [(unresolved_option_204438976) = "Customer Control", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Storage.RetentionControl.CUSTOMER_CONTROL"];
+      GRANULAR_USER_CONTROL = 2 [(unresolved_option_204438976) = "Granular User Control", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Storage.RetentionControl.GRANULAR_USER_CONTROL"];
+      GRANULAR_USER_CONTROL_WITH_TTL = 5 [(unresolved_option_204438976) = "Granular User Control With TTL", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Storage.RetentionControl.GRANULAR_USER_CONTROL_WITH_TTL"];
+      GRANULAR_USER_CONTROL_WITHOUT_TTL = 6 [(unresolved_option_204438976) = "Granular User Control Without TTL", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Storage.RetentionControl.GRANULAR_USER_CONTROL_WITHOUT_TTL"];
+      INDIRECT_RETENTION_CONTROL = 3 [(unresolved_option_204438976) = "Indirect Retention Control", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Storage.RetentionControl.INDIRECT_RETENTION_CONTROL"];
+      SHORT_LIVED_RETENTION_CONTROL = 4 [(unresolved_option_204438976) = "Short-lived Retention Control", (unresolved_option_321358229) = "go/dga-ads-custom-extension#Storage.RetentionControl.SHORT_LIVED_RETENTION_CONTROL"];
+    }
+  }
+
+  message Process {
+    repeated JobProcessingPurpose intended_job_purposes = 1;
+    ExternallyExchangedData data_sent_outside_google = 2;
+    ExternallyExchangedData data_received_from_outside_google = 3;
+    repeated DataOriginPA providing_pa = 4;
+
+    enum JobProcessingPurpose {
+      JOB_PROCESSING_PURPOSE_UNKNOWN = 0;
+      JOB_PROCESSING_PURPOSE_OTHER = 1 [(unresolved_option_204438976) = "Other"];
+      PRIVACY_AND_SECURITY = 10 [(unresolved_option_204438976) = "Privacy and Security"];
+      PRIVACY_AND_SECURITY_AUTHENTICATION_AUTHORIZATION_AUDIT_ENCRYPTION = 11 [(unresolved_option_204438976) = "Privacy and Security: Authorization Audit Encryption"];
+      PRIVACY_AND_SECURITY_POLICY_ENFORCEMENT = 12 [(unresolved_option_204438976) = "Privacy and Security: Policy Enforcement"];
+      PRIVACY_AND_SECURITY_INTERNAL_FACING_SECURITY_AND_PRIVACY = 13 [(unresolved_option_204438976) = "Privacy and Security: Internal Facing Security and Privacy"];
+      PRIVACY_AND_SECURITY_EXTERNAL_FACING_SECURITY_AND_PRIVACY = 14 [(unresolved_option_204438976) = "Privacy and Security: External Facing Security and Privacy"];
+      INFRASTRUCTURE = 20 [(unresolved_option_204438976) = "Infrastructure"];
+      INFRASTRUCTURE_JOB_MANAGEMENT = 21 [(unresolved_option_204438976) = "Infrastructure Job Management"];
+    }
+
+    enum EntityDataOwnerExchangedWithExternal {
+      UNKNOWN_ENTITY_DATA_EXCHANGED = 0;
+      OTHER_ENTITY_DATA_EXCHANGED = 1 [(unresolved_option_204438976) = "Other Entity Data Exchanged"];
+      NO_ENTITY_DATA_EXCHANGED = 2 [(unresolved_option_204438976) = "No Entity Data Exchanged"];
+      END_USER_DATA_EXCHANGED = 3 [(unresolved_option_204438976) = "End User Data Exchanged"];
+      PUBLISHER_DATA_EXCHANGED = 4 [(unresolved_option_204438976) = "Publisher Data Exchanged"];
+      ADVERTISER_DATA_EXCHANGED = 5 [(unresolved_option_204438976) = "Advertiser Data Exchanged"];
+    }
+
+    enum ExternalExchangedDataGroupings {
+      UNKNOWN_CATEGORY = 0;
+      OTHER_CATEGORY = 1 [(unresolved_option_204438976) = "Other Category"];
+      NON_USER_DATA = 2 [(unresolved_option_204438976) = "Non User Data"];
+      INDIVIDUAL_USER_DATA = 3 [(unresolved_option_204438976) = "Individual User Data"];
+      ANONYMIZED_USER_DATA = 4 [(unresolved_option_204438976) = "Anonymized User Data"];
+      AGGREGATED_USER_DATA = 5 [(unresolved_option_204438976) = "Aggregated User Data"];
+    }
+
+    enum ExternalDataExchanger {
+      ENTITY_TYPE_UNKNOWN_EXTERNAL_ENTITY = 0;
+      ENTITY_TYPE_OTHER_ENTITY = 1 [(unresolved_option_204438976) = "Entity Type Other Entity"];
+      ENTITY_TYPE_NO_DIRECT_DATA_EXCHANGING_EXTERNAL_ENTITY = 2 [(unresolved_option_204438976) = "Entity Type No Direct Data Exchanging External Entity"];
+      ENTITY_TYPE_END_USER = 3 [(unresolved_option_204438976) = "Entity Type End User"];
+      ENTITY_TYPE_ADVERTISER = 4 [(unresolved_option_204438976) = "Entity Type Advertiser"];
+      ENTITY_TYPE_PUBLISHER = 5 [(unresolved_option_204438976) = "Entity Type Publisher"];
+      ENTITY_TYPE_PLATFORM = 6 [(unresolved_option_204438976) = "Entity Type Platform"];
+      ENTITY_TYPE_NETWORK = 7 [(unresolved_option_204438976) = "Entity Type Network"];
+      ENTITY_TYPE_EXCHANGES = 8 [(unresolved_option_204438976) = "Entity Type Exchanges"];
+    }
+
+    enum DataOriginPA {
+      PA_UNKNOWN = 0;
+      PA_NONE = 1 [(unresolved_option_204438976) = "None"];
+      PA_ADS = 2 [(unresolved_option_204438976) = "Ads"];
+      PA_ANDROID = 3 [(unresolved_option_204438976) = "Android"];
+      PA_APPS_GSUITE = 4 [(unresolved_option_204438976) = "GSuite"];
+      PA_BETS = 5 [(unresolved_option_204438976) = "Bets"];
+      PA_CHROME = 6 [(unresolved_option_204438976) = "Chrome"];
+      PA_COMMS = 7 [(unresolved_option_204438976) = "Comms"];
+      PA_CORP_ENG = 8 [(unresolved_option_204438976) = "Corp Eng"];
+      PA_DAYDREAM = 9 [(unresolved_option_204438976) = "Daydream"];
+      PA_FINANCE = 10 [(unresolved_option_204438976) = "Finance"];
+      PA_FIREBASE = 11 [(unresolved_option_204438976) = "Firebase"];
+      PA_GBO = 12 [(unresolved_option_204438976) = "GBO"];
+      PA_GCP = 13 [(unresolved_option_204438976) = "GCP"];
+      PA_GPI = 14 [(unresolved_option_204438976) = "GPI"];
+      PA_GEO = 15 [(unresolved_option_204438976) = "Geo"];
+      PA_HARDWARE = 16 [(unresolved_option_204438976) = "Hardware"];
+      PA_JIGSAW = 17 [(unresolved_option_204438976) = "Jigsaw"];
+      PA_LEGAL = 18 [(unresolved_option_204438976) = "Legal"];
+      PA_MARKETING = 19 [(unresolved_option_204438976) = "Marketing"];
+      PA_PAYMENTS = 20 [(unresolved_option_204438976) = "Payments"];
+      PA_PHOTOS = 21 [(unresolved_option_204438976) = "Photos"];
+      PA_PLAY = 22 [(unresolved_option_204438976) = "Play"];
+      PA_RESEARCH = 23 [(unresolved_option_204438976) = "Research"];
+      PA_SEARCH = 24 [(unresolved_option_204438976) = "Search"];
+      PA_TRAVEL = 25 [(unresolved_option_204438976) = "Travel"];
+      PA_WAZE = 26 [(unresolved_option_204438976) = "Waze"];
+      PA_YOUTUBE = 27 [(unresolved_option_204438976) = "Youtube"];
+    }
+
+    message ExternallyExchangedData {
+      repeated EntityDataOwnerExchangedWithExternal entity_data_type = 1;
+      classification.Category data_properties = 2;
+      repeated ExternalExchangedDataGroupings data_groupings = 3;
+      repeated ExternalDataExchanger external_data_exchanger = 4;
+    }
+  }
+}

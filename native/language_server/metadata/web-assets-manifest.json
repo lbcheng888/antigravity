@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-24T23:01:14.102Z",
+  "source_binary": "/Applications/Antigravity.app/Contents/Resources/bin/language_server",
+  "source_bundle_offset_hex": "0xb89c0d0",
+  "source_bundle_size_bytes": 13831107,
+  "source_bundle_entries": 579,
+  "total_bytes": 366241,
+  "limit_bytes": 512000,
+  "assets": [
+    {
+      "file": "index.html",
+      "size_bytes": 3842,
+      "sha256": "79faae0a677a2683c536a1d14fd3bb7a3de6703b2dc8e3c4a9d1ad1f4dbd5202",
+      "source_zip_offset_hex": "0xb89c0d0"
+    },
+    {
+      "file": "jetbox.css",
+      "size_bytes": 90462,
+      "sha256": "4374f81b09435b807be8b2cb0c9b4c89560cc4f0f6cd2387bf66adc4367c856c",
+      "source_zip_offset_hex": "0xb89c0d0"
+    },
+    {
+      "file": "audio_processor.js",
+      "size_bytes": 3732,
+      "sha256": "508b0f1c6fd365d0b3139544338f4215c46beccd279098d680997f00d636c655",
+      "source_zip_offset_hex": "0xb89c0d0"
+    },
+    {
+      "file": "diff_worker.js",
+      "size_bytes": 13255,
+      "sha256": "dc71c4c50b4148b5f9aaaf1af0e738681f693e12373840860374205cb37d9cf3",
+      "source_zip_offset_hex": "0xb89c0d0"
+    },
+    {
+      "file": "page_agent_bundle.js",
+      "size_bytes": 163405,
+      "sha256": "2870562687d12dbbed0eb38f518fe3296f4c2b60045c1137017d2d4c44d60699",
+      "source_zip_offset_hex": "0xb89c0d0"
+    },
+    {
+      "file": "page_facade_bundle.js",
+      "size_bytes": 91545,
+      "sha256": "223b901d099d3d41fda66f3b8ab8e9c36ec93397a3f77fe5efb7dfdccffa87a5",
+      "source_zip_offset_hex": "0xb89c0d0"
+    }
+  ]
+}

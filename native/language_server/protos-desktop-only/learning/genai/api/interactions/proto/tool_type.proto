@@ -1,0 +1,32 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44260fc (va 0x1044260fc, __TEXT.__rodata), descriptor length 817 B, sha256 8a4595f6655b4ca0
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package genai;
+
+import "google/api/inclusion.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.genai";
+option java_outer_classname = "ToolTypeOuterClass";
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform";
+
+enum ToolType {
+  option (unresolved_option_525000155) = "\n\031\n\006gemini\022\017GOOGLE_INTERNAL\n\031\n\006vertex\022\017GOOGLE_INTERNAL";
+  TOOL_TYPE_UNSPECIFIED = 0;
+  TOOL_TYPE_FUNCTION = 1;
+  TOOL_TYPE_CODE_EXECUTION_PYTHON = 2;
+  TOOL_TYPE_CODE_EXECUTION_BASH = 3;
+  TOOL_TYPE_GOOGLE_SEARCH_WEB = 4;
+  TOOL_TYPE_GOOGLE_SEARCH_IMAGE = 5;
+  TOOL_TYPE_GOOGLE_SEARCH_VISUAL = 6;
+  TOOL_TYPE_URL_CONTEXT = 7;
+  TOOL_TYPE_GOOGLE_MAPS = 8;
+  TOOL_TYPE_FILE_SEARCH = 9;
+  TOOL_TYPE_TOOL_SEARCH = 10;
+  TOOL_TYPE_VIDEO_UNDERSTANDING = 11;
+}

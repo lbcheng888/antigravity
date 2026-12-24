@@ -1,0 +1,27 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x446571e (va 0x10446571e, __TEXT.__rodata), descriptor length 1502 B, sha256 e93c768fa5534bbe
+// boundary: field_boundary; machine-code length cross-check OK
+
+syntax = "proto2";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "net/proto2/bridge/proto/message_set.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message TargetedPolicySamplingCriteria {
+  optional int32 sampling_denominator = 1 [deprecated = true, (unresolved_option_233938569) = "Sampling denominator", (unresolved_option_233938575) = "DEPRECATED: No longer needed as pTrace has an internal built-in time-based throttler."];
+  optional int32 policy = 2 [(unresolved_option_233938569) = "Policy id", (unresolved_option_233938575) = "The integer value matches the PolicyId.Enum value."];
+  optional int32 verdict_reason_id = 3 [(unresolved_option_233938569) = "Verdict reason id", (unresolved_option_233938575) = "The id of the reason Enum from ptoken.VerdictReason, depending on the policy."];
+  optional string target_end_date = 4 [(unresolved_option_233938569) = "Target end date", (unresolved_option_233938575) = "The target end date of the sampling criteria, in YYYY-MM-DD format, e.g. 2026-01-20."];
+  optional bool allow_sampling_object_level_necessary = 5 [default = false, (unresolved_option_233938569) = "Allow sampling object level necessary", (unresolved_option_233938575) = "If true, allows sampling signal enablement when dataset evaluation returns OBJECT_LEVEL_NECESSARY. This field will be merged with a logical OR if multiple otherwise matching criteria (same policy and reason) are being merged."];
+
+  extend proto2.bridge.MessageSet {
+    optional TargetedPolicySamplingCriteria message_set_extension = 525004809;
+  }
+}

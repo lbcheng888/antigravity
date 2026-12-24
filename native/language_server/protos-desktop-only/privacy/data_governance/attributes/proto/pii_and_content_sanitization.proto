@@ -1,0 +1,40 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x451db12 (va 0x10451db12, __TEXT.__rodata), descriptor length 4422 B, sha256 a1eb000b470ce425
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "google/protobuf/timestamp.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message SanitizationProcess {
+  oneof process {
+    Syft syft = 1 [(unresolved_option_233938569) = "Syft/SDP Process", (unresolved_option_233938575) = "The Syft/SensitiveDataProtection configuration(s) that sanitized the dataset."];
+    BardHumanReview bard_human_review = 2 [(unresolved_option_233938569) = "Bard Human Review", (unresolved_option_233938575) = "The Bard Human Review that occurred on the data (go/bard-human-review-pii-procedure)."];
+  }
+
+  message Syft {
+    optional int32 inspect_template_id = 5 [(unresolved_option_233938569) = "Syft/SDP Inspect Template Id", (unresolved_option_233938575) = "The Id of the Syft/SDP Inspect Template that was used to detect PII and sensitive content using Syft/SDP. See go/sdp-templates-guide for more information about templates generally, and see go/syft-configs#generating-the-unique-id-for-each-template for more information about how to get the Id of a template."];
+    optional int32 deidentify_template_id = 6 [(unresolved_option_233938569) = "Syft/SDP Deidentify Template Id", (unresolved_option_233938575) = "The Id of the Syft/SDP Deidentify Template that was used to transform PII and sensitive content using Syft/SDP or a custom implementation. See go/sdp-templates-guide for more information about templates generally, and see go/syft-configs#generating-the-unique-id-for-each-template for more information about how to get the Id of a template."];
+    optional google.protobuf.Timestamp detection_timestamp = 3 [(unresolved_option_233938569) = "Timestamp of Syft Detection", (unresolved_option_233938575) = "The time the Syft detection occurred (This enables supporting versioning of default Detector sets). There may be instances where Syft is run regularly on a dataset so this timestamp represents the most recent time in which the versioning of inspect templates can be confirmed."];
+    optional google.protobuf.Timestamp transformation_timestamp = 4 [(unresolved_option_233938569) = "Timestamp of Transformation", (unresolved_option_233938575) = "The time the transformation occurred (This enables supporting versioning of default Detector sets). There may be instances where transformation is run regularly on a dataset so this timestamp represents the most recent time in which the versioning of deidentify templates can be confirmed."];
+    optional string inspect_template_path = 1 [deprecated = true, (unresolved_option_233938569) = "Syft/SDP Inspect Template Path", (unresolved_option_233938575) = "The shortened path to the Syft/SDP Inspect Template that was used to detect PII and sensitive content using Syft/SDP. The path should be shortened to start with the folder name of your team. i.e., remove `google3/cloud/privacy/syft/configs/`. Example: `google3/cloud/privacy/syft/configs/apps/ws_inspect.txtpb` becomes `apps/ws_inspect.txtpb`. See go/sdp-templates-guide for more information."];
+    optional string deidentify_template_path = 2 [deprecated = true, (unresolved_option_233938569) = "Syft/SDP Deidentify Template Path", (unresolved_option_233938575) = "The shortened path to the Syft/SDP Deidentify Template that was used to transform PII and sensitive content using Syft/SDP or a custom implementation. The path should be shortened to start with the folder name of your team. i.e., remove `google3/cloud/privacy/syft/configs/`. Example: `google3/cloud/privacy/syft/configs/apps/ws_deidentify.txtpb` becomes `apps/ws_deidentify.txtpb`. See go/sdp-templates-guide for more information."];
+  }
+
+  message BardHumanReview {
+    bool reviewed_with_bard_pii_procedure = 1 [(unresolved_option_233938569) = "Reviewed with go/bard-llm-content-guidelines", (unresolved_option_233938575) = "The data has been reviewed according to go/bard-human-review-pii-procedure."];
+    optional google.protobuf.Timestamp review_timestamp = 2 [(unresolved_option_233938569) = "Timestamp of Bard Human Review", (unresolved_option_233938575) = "The time the Bard Human Review occurred (This enables supporting versioning of review procedures)."];
+  }
+}
+
+message PiiAndContentSanitization {
+  repeated SanitizationProcess sanitization = 1 [(unresolved_option_233938569) = "PII and Content Sanitization", (unresolved_option_233938575) = "The PII and Content Sanitization that occurred on the dataset."];
+}

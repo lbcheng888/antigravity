@@ -1,0 +1,102 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45266c8 (va 0x1045266c8, __TEXT.__rodata), descriptor length 4509 B, sha256 ba5f81581a4a01e6
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package gaos.api;
+
+import "google/api/http.proto";
+import "google/api/policy.proto";
+import "google/api/resource.proto";
+import "net/proto2/proto/descriptor.proto";
+
+option java_package = "com.gaos.api";
+option java_outer_classname = "GenaiVersioningProto";
+option java_multiple_files = true;
+option features.field_presence = IMPLICIT;
+
+message VersioningMap {
+  map<string, string> restriction = 1;
+}
+
+message VisibilityMap {
+  map<string, string> restriction = 1;
+}
+
+message HttpRuleMap {
+  map<string, google.api.HttpRule> platform_https = 1;
+}
+
+message MethodPolicyMap {
+  map<string, google.api.MethodPolicy> platform_policies = 1;
+}
+
+message ResourceReferenceMap {
+  map<string, google.api.ResourceReference> platform_resource_references = 1;
+}
+
+message ResourceDescriptorMap {
+  map<string, google.api.ResourceDescriptor> platform_resources = 1;
+}
+
+message ResponseMapping {
+  string media_type = 1;
+  string schema_name = 2;
+  repeated VendorExtension vendor_extensions = 3;
+}
+
+message VendorExtension {
+  string key = 1;
+  string value = 2;
+}
+
+extend proto2.ServiceOptions {
+  VersioningMap versioning_map = 525000157;
+  string platforms = 525000158;
+  string visibility_exclusion = 525000159;
+}
+
+extend proto2.MethodOptions {
+  VersioningMap method_versioning_map = 525000158;
+  string method_platforms = 525000159;
+  VisibilityMap method_visibility_map = 525000160;
+  HttpRuleMap method_http_map = 525000161;
+  MethodPolicyMap method_policy_map = 525000162;
+  repeated ResponseMapping response_mappings = 525000165;
+  string request_schema = 525000166;
+  bool is_internal = 525000167;
+  string method_visibility_exclusion = 525000169;
+}
+
+extend proto2.MessageOptions {
+  VersioningMap message_versioning_map = 535801958;
+  string message_platforms = 535801959;
+  VisibilityMap message_visibility_map = 535801960;
+  ResourceDescriptorMap message_resource_map = 535801961;
+  string schema_name_override = 535801967;
+  string message_visibility_exclusion = 535900004;
+}
+
+extend proto2.FieldOptions {
+  VersioningMap field_versioning_map = 525000211;
+  string field_platforms = 525000212;
+  VisibilityMap field_visibility_map = 525000213;
+  ResourceReferenceMap field_resource_reference_map = 525000214;
+  string field_visibility_exclusion = 525000226;
+  string field_schema_name_override = 525000236;
+}
+
+extend proto2.EnumOptions {
+  VersioningMap enum_versioning_map = 525000153;
+  string enum_platforms = 525000154;
+  VisibilityMap enum_visibility_map = 525000155;
+  string enum_visibility_exclusion = 525000156;
+}
+
+extend proto2.EnumValueOptions {
+  VersioningMap value_versioning_map = 535802946;
+  string value_platforms = 535802947;
+  VisibilityMap value_visibility_map = 535802948;
+  string value_visibility_exclusion = 535802984;
+}

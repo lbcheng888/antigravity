@@ -1,0 +1,81 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44a2c69 (va 0x1044a2c69, __TEXT.__rodata), descriptor length 2390 B, sha256 f19b41c02fdae1ba
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "SafetyProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAIGL";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n)package:google/internal/corelabs/delaware\n'package:google/internal/education/bloom\n&package:google/internal/labs/aisandbox\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai\n,package:google/research/researchpartnerships";
+option (unresolved_option_5) = 2;
+option (unresolved_option_28) = 0;
+
+enum HarmCategory {
+  HARM_CATEGORY_UNSPECIFIED = 0;
+  HARM_CATEGORY_DEROGATORY = 1 [deprecated = true];
+  HARM_CATEGORY_TOXICITY = 2 [deprecated = true];
+  HARM_CATEGORY_VIOLENCE = 3 [deprecated = true];
+  HARM_CATEGORY_SEXUAL = 4 [deprecated = true];
+  HARM_CATEGORY_MEDICAL = 5 [deprecated = true];
+  HARM_CATEGORY_DANGEROUS = 6 [deprecated = true];
+  HARM_CATEGORY_HARASSMENT = 7;
+  HARM_CATEGORY_HATE_SPEECH = 8;
+  HARM_CATEGORY_SEXUALLY_EXPLICIT = 9;
+  HARM_CATEGORY_DANGEROUS_CONTENT = 10;
+  HARM_CATEGORY_CIVIC_INTEGRITY = 11 [deprecated = true];
+  HARM_CATEGORY_JAILBREAK = 12;
+}
+
+message ContentFilter {
+  BlockedReason reason = 1;
+  optional string message = 2 [(unresolved_option_40075780) = 999];
+
+  enum BlockedReason {
+    BLOCKED_REASON_UNSPECIFIED = 0;
+    SAFETY = 1;
+    OTHER = 2;
+  }
+}
+
+message SafetyFeedback {
+  SafetyRating rating = 1;
+  SafetySetting setting = 2;
+}
+
+message SafetyRating {
+  reserved 1, 2;
+  HarmCategory category = 3 [(unresolved_option_1052) = "\002"];
+  HarmProbability probability = 4 [(unresolved_option_1052) = "\002"];
+  bool blocked = 5;
+
+  enum HarmProbability {
+    HARM_PROBABILITY_UNSPECIFIED = 0;
+    NEGLIGIBLE = 1;
+    LOW = 2;
+    MEDIUM = 3;
+    HIGH = 4;
+  }
+}
+
+message SafetySetting {
+  reserved 1, 2;
+  HarmCategory category = 3 [(unresolved_option_1052) = "\002"];
+  HarmBlockThreshold threshold = 4 [(unresolved_option_1052) = "\002"];
+
+  enum HarmBlockThreshold {
+    HARM_BLOCK_THRESHOLD_UNSPECIFIED = 0;
+    BLOCK_LOW_AND_ABOVE = 1;
+    BLOCK_MEDIUM_AND_ABOVE = 2;
+    BLOCK_ONLY_HIGH = 3;
+    BLOCK_NONE = 4;
+    OFF = 5;
+  }
+}

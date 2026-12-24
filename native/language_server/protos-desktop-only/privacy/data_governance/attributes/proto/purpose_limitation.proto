@@ -1,0 +1,22 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x444077e (va 0x10444077e, __TEXT.__rodata), descriptor length 1055 B, sha256 aff37f497da29fc5
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/pattributes/public/proto/semantic_purpose.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes.proto1api";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+option (unresolved_option_19) = "com.google.privacy.datagovernance.attributes";
+
+message PurposeLimitation {
+  repeated pattributes.SemanticPurpose allow_semantic_purposes = 1 [(unresolved_option_233938569) = "Allow semantic purposes", (unresolved_option_233938575) = "PPv2 semantic purposes allowed to access this dataset.", (unresolved_option_321231810) = "go/ppv2-purpose-limitation"];
+  bool allow_limited_manual_access = 2 [(unresolved_option_233938569) = "Allow limited manual access", (unresolved_option_233938575) = "If true, requests with IS_LIMITED_MANUAL_ACCESS (LMA) are allowed.", (unresolved_option_321231810) = "go/ppv2-purpose-limitation"];
+  bool allow_gcp_infra = 3 [(unresolved_option_233938569) = "Allow GCP infra", (unresolved_option_233938575) = "If true, requests with IS_GOOGLE_CLOUD_PLATFORM_INFRA (GCP) are allowed.", (unresolved_option_321231810) = "go/ppv2-purpose-limitation"];
+}

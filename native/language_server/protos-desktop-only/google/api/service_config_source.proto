@@ -1,0 +1,26 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x440da0a (va 0x10440da0a, __TEXT.__rodata), descriptor length 606 B, sha256 6f9ef6c75415a41e
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/field_behavior.proto";
+import "google/api/service.proto";
+import "google/api/visibility.proto";
+import "net/proto2/proto/descriptor.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "ServiceConfigSourceProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+
+message ServiceConfigSource {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  repeated string experiments = 1 [(unresolved_option_1052) = "\001"];
+  proto2.FileDescriptorSet file_descriptor_set = 2 [(unresolved_option_1052) = "\002"];
+  Service raw_service_config = 3 [(unresolved_option_1052) = "\002"];
+  repeated string api_root_directories = 4 [(unresolved_option_1052) = "\002"];
+}

@@ -1,0 +1,33 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4409354 (va 0x104409354, __TEXT.__rodata), descriptor length 564 B, sha256 d1a5bf08278f64e9
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+import "net/proto2/proto/descriptor.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "ErrorFormatProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/annotations;annotations";
+option cc_enable_arenas = true;
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n\003all";
+
+message CustomError {
+  repeated CustomErrorRule rules = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated string types = 2 [(unresolved_option_158361448) = "\200\001\001"];
+}
+
+message CustomErrorRule {
+  string selector = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  bool is_error_type = 3 [(unresolved_option_158361448) = "\200\001\001"];
+}
+
+extend proto2.MessageOptions {
+  CustomErrorRule custom_error = 79365461;
+}

@@ -1,0 +1,26 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43f7234 (va 0x1043f7234, __TEXT.__rodata), descriptor length 424 B, sha256 19260ffff6d09765
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "ProductMappingProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/productmapping;productmapping";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto";
+
+message ProductMapping {
+  repeated ProductMappingRule rules = 1;
+}
+
+message ProductMappingRule {
+  string expression = 1;
+  string product_id = 2;
+  string type = 3;
+}

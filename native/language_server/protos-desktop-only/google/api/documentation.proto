@@ -1,0 +1,110 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44ca431 (va 0x1044ca431, __TEXT.__rodata), descriptor length 2920 B, sha256 34d1e87623a52a09
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "DocumentationProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n&package:google/cloud/servicenetworking\n-package:google/internal/api/servicemanagement\n(package:google/internal/cloud/apigateway\n?package:java/com/google/developers/console/testing/fakebackends\nFpackage:java/com/google/firebase/console/testing/services/serviceusage";
+
+enum CodeSnippetLanguage {
+  CODE_SNIPPET_LANGUAGE_UNSPECIFIED = 0;
+  C_PLUS_PLUS = 1;
+  C_SHARP = 2;
+  GO = 3;
+  JAVA = 4;
+  KOTLIN = 5;
+  JAVASCRIPT = 6;
+  PHP = 7;
+  PYTHON = 8;
+  RUBY = 9;
+  SHELL = 10;
+  TYPESCRIPT = 11;
+  SWIFT = 12;
+  DART = 13;
+}
+
+message Documentation {
+  string summary = 1;
+  repeated Page pages = 5;
+  repeated DocumentationRule rules = 3;
+  string documentation_root_url = 4;
+  string service_root_url = 6;
+  string overview = 2;
+  string additional_iam_info = 12;
+  repeated DocumentationPerVersion documentation_per_version = 7 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string unattached_type_behaviors = 8 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated Page section_overrides = 9;
+  repeated ReferenceNode reference_nodes = 10 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated CodeSnippetRule code_snippet_rules = 11 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message DocumentationRule {
+  string selector = 1;
+  string description = 2;
+  string deprecation_description = 3;
+  string disable_replacement_words = 4;
+}
+
+message CodeSnippetRule {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string selector = 1;
+  repeated CodeSnippet code_snippets = 2;
+}
+
+message CodeSnippet {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string title = 1;
+  repeated CodeSnippetInclude includes = 2;
+}
+
+message CodeSnippetInclude {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string title = 1;
+  CodeSnippetLanguage code_language = 2;
+  string region_tag = 3;
+  oneof code_snippet_type {
+    GitHubInclude github_include = 4;
+    InlineInclude inline_include = 5;
+  }
+}
+
+message GitHubInclude {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string account = 1;
+  string project = 2;
+  string file = 3;
+  string branch = 4;
+}
+
+message InlineInclude {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string content = 1;
+}
+
+message Page {
+  string name = 1;
+  string content = 2;
+  repeated Page subpages = 3;
+}
+
+message DocumentationPerVersion {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string version = 1;
+  repeated string additional_type_names = 2;
+}
+
+message ReferenceNode {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string title = 1;
+  string bundle = 2;
+}

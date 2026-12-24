@@ -1,0 +1,55 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45511cb (va 0x1045511cb, __TEXT.__rodata), descriptor length 5148 B, sha256 90b283618503be9b
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Payments {
+  option (unresolved_option_306457841) = "Annotations associated with Payments production objects.";
+
+  message Data {
+    Environment environment = 1;
+    repeated DataType data_type = 2;
+    repeated DataCategory data_category = 3 [(unresolved_option_233938569) = "Data Category"];
+
+    enum Environment {
+      option (unresolved_option_306455367) = "The environment ('engineering stage') of the project with which the data is associated.";
+      option (unresolved_option_321189327) = "go/dga-payments-custom-extension#environment";
+      UNKNOWN_ENV = 0;
+      PRODUCTION_ENV = 1 [(unresolved_option_204438976) = "Production Environment", (unresolved_option_321358229) = "go/dga-payments-custom-extension#environment"];
+      SHADOW_ENV = 2 [(unresolved_option_204438976) = "Shadow, preproduction Environment", (unresolved_option_321358229) = "go/dga-payments-custom-extension#environment"];
+      TESTING_ENV = 3 [(unresolved_option_204438976) = "Testing Environment", (unresolved_option_321358229) = "go/dga-payments-custom-extension#environment"];
+      DEVELOPMENT_ENV = 4 [(unresolved_option_204438976) = "Development Environment", (unresolved_option_321358229) = "go/dga-payments-custom-extension#environment"];
+    }
+
+    enum DataType {
+      option (unresolved_option_306455367) = "Broad categories that describe what the data is, has, or comes from.";
+      option (unresolved_option_321189327) = "go/dga-payments-custom-extension#data-types";
+      reserved 5, 6, 7;
+      DT_UNKNOWN = 0;
+      DT_PAYMENTS_RISK_DATA = 1 [(unresolved_option_204438976) = "Risk Data", (unresolved_option_204438977) = "Information that is derived from user activity, user data, and other sources to create risk signals. Information that is associated or uniquely identifies payments risk signals that is processed for risk management and fraud prevention.", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataType.DT_PAYMENTS_RISK_DATA"];
+      DT_PAYMENTS_SUPERCLASS_PROFILE = 2 [(unresolved_option_204438976) = "Profile", (unresolved_option_204438977) = "Payments Profile superclass, payments canonical data type, there are only subclasses to this data. This data includes any data covered in our published public privacy policy that is necessary to operate Google Payments services. Profile data includes: User Country Code, First and Last Name, Form of Payments (FOP) details.", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataType.DT_PAYMENTS_SUPERCLASS_PROFILE"];
+      DT_PAYMENTS_SUPERCLASS_TRANSACTION = 3 [(unresolved_option_204438976) = "Transactions", (unresolved_option_204438977) = "Transactions superclass, payments canonical data type, there are only subclasses to this data. Transaction data is defined as any moment that value is exchanged between parties, whether facilitated by Google Payments (e.g. GPay tap and pay) or not (e.g. Third Party provided transactions). This includes any metadata associated with the transaction as well: timestamp, inferred location, merchant name or ID.", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataType.DT_PAYMENTS_SUPERCLASS_TRANSACTION"];
+      DT_PAYMENTS_SUPERCLASS_USER_ACTIVITY = 4 [(unresolved_option_204438976) = "User Activity", (unresolved_option_204438977) = "User activity superclass, payments canonical data type, there are only subclasses to this data. Any data that is recorded from user interactions with our services that are do not fit into either the Transaction or the Payments Profile canonical data types. Includes user site visit to platform front ends, engagements with merchant offers in GPay3.", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataType.DT_PAYMENTS_SUPERCLASS_USER_ACTIVITY"];
+      DT_PAYMENTS_SPII = 10 [(unresolved_option_204438976) = "Sensitive Personally Identifiable Information", (unresolved_option_204438977) = "Use this to mark datasets that will contain sensitive personally identifiable information, for example, any primary account number including Credit Card, abstract Stored Value account numbers, government tax IDs, address, or card verification codes/values (CVC/CVV).", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataType.DT_PAYMENTS_SPII"];
+      DT_PAYMENTS_EPHEMERAL = 9 [(unresolved_option_204438976) = "Ephemeral data", (unresolved_option_204438977) = "Temporary data (living in the range of hours) that is a subset of a parent Payments data source (e.g Spanner, F1, Bigtable). Examples include data generated by the Payments Regression testing framework which is temporary subset copies of Payments data used solely for Payments Platform integration testing.", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataType.DT_PAYMENTS_EPHEMERAL"];
+      DT_OTHER = 8 [(unresolved_option_204438976) = "Other", (unresolved_option_204438977) = "Payments data that is not risk data, or any of the superclass types.", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataType.DT_OTHER"];
+    }
+
+    enum DataCategory {
+      option (unresolved_option_306455367) = "Categories that classify the user data as Wallet-specific or Payments data.";
+      option (unresolved_option_321189327) = "go/dga-payments-custom-extension#datacategory";
+      UNKNOWN = 0;
+      WALLET_DATA = 1 [(unresolved_option_204438976) = "Wallet non-payments data", (unresolved_option_204438977) = "Data related to Wallet non-payments functionality. This includes general app activity, transit transactions, passes, valuables etc. and is governed by the WP policy.", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataCategory.WALLET_DATA"];
+      PAYMENTS_DATA = 2 [(unresolved_option_204438976) = "Wallet payments data", (unresolved_option_204438977) = "Data related to Wallet GPay-branded payments functionality. This includes data such as tap-and-pay related data, instruments, stored-value, etc. and is governed by the PC policy.", (unresolved_option_321358229) = "go/dga-payments-custom-extension#Data.DataCategory.PAYMENTS_DATA"];
+    }
+  }
+}

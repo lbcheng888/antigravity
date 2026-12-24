@@ -1,0 +1,25 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x43fced8 (va 0x1043fced8, __TEXT.__rodata), descriptor length 470 B, sha256 59b736cee419888e
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package privacy.rollouts;
+
+import "google/api/inclusion.proto";
+import "privacy/ptoken/public/proto/policies/policy_id.proto";
+
+option java_package = "com.google.privacy.rollouts.proto";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+export message Launchable {
+  oneof type {
+    ptoken.PolicyId.Enum policy_id = 1;
+    Enum launchable = 2;
+  }
+
+  enum Enum {
+    UNSPECIFIED = 0;
+    UNIT_TEST_LAUNCHABLE = 1;
+  }
+}

@@ -1,0 +1,22 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4429f57 (va 0x104429f57, __TEXT.__rodata), descriptor length 865 B, sha256 efd2eac0fef69088
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message Kansas {
+  option (unresolved_option_306457841) = "Kansas specific attributes";
+
+  message Storage {
+    bool require_pseudonymous_reads = 1 [(unresolved_option_233938569) = "Require pseudonymous reads", (unresolved_option_233938575) = "Indicates whether Kansas should apply pseudonymization when read the annotated data for a batch of users. Reading this annotated data for a single user is not allowed unless the job user is in the trustworthy exception list (e.g. for maintaining wipeout compliance).See go/kansas-log-sourced-data-access-control.", (unresolved_option_321231810) = "http://go/dg-classification:custom-kansas#require_pseudonymous_reads"];
+  }
+}

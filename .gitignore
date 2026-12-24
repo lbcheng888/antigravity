@@ -6,3 +6,5 @@ build/
 npm-debug.log*
 /docs/
 dist/
+/web-bundle-2.43.1/
+native/**/build/

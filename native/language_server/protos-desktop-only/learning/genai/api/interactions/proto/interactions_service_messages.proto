@@ -1,0 +1,253 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45b97a0 (va 0x1045b97a0, __TEXT.__rodata), descriptor length 8128 B, sha256 e57baa7f190371c8
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package genai;
+
+import "google/api/field_behavior.proto";
+import "google/api/httpbody.proto";
+import "google/api/inclusion.proto";
+import "google/api/migration.proto";
+import "google/api/resource.proto";
+import "google/api/visibility.proto";
+import "google/cloud/aiplatform/common/proto_field_options.proto";
+import "google/cloud/automl/common/proto_field_options.proto";
+import "google/protobuf/duration.proto";
+import "learning/genai/api/genai_versioning.proto";
+import "learning/genai/api/interactions/proto/interaction.proto";
+import "learning/genai/api/interactions/proto/interaction_batch.proto";
+import "learning/genai/api/interactions/proto/steps.proto";
+import "learning/genai/api/parsing/genai_json_annotations.proto";
+import "learning/genai/api/webhooks/proto/webhook_messages.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.genai";
+option java_outer_classname = "InteractionsServiceMessagesProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n\037package:google/cloud/aiplatform";
+
+message CreateInteractionHttpRequest {
+  option (unresolved_option_331491176) = 1;
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1";
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n\"aiplatform.googleapis.com/Location", (unresolved_option_40075780) = 1100, (unresolved_option_525000212) = "vertex"];
+  google.api.HttpBody http_body = 2 [(unresolved_option_1052) = "\002"];
+}
+
+message CreateInteractionRequest {
+  option (unresolved_option_331491176) = 1;
+  reserved 7, 8;
+  reserved mode;
+  bool stream = 1 [(unresolved_option_1052) = "\004"];
+  bool store = 2 [(unresolved_option_1052) = "\004"];
+  Interaction interaction = 3 [(unresolved_option_525000217) = 1];
+  bool background = 4 [(unresolved_option_1052) = "\004"];
+  string parent = 5 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n\"aiplatform.googleapis.com/Location", (unresolved_option_40075780) = 1100, (unresolved_option_158016499) = "\030\001", (unresolved_option_188057776) = 1, (unresolved_option_525000212) = "vertex"];
+  bool steps_enabled = 6 [(unresolved_option_1052) = "\004", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  InputMode input_mode = 9 [(unresolved_option_1052) = "\004", (unresolved_option_40075780) = 12027, (unresolved_option_525000211) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\021\n\006vertex\022\007v1beta1", (unresolved_option_525000213) = "\n\031\n\006vertex\022\017GOOGLE_INTERNAL"];
+}
+
+message GetInteractionRequest {
+  option (unresolved_option_331491176) = 1;
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_188057776) = 1, (unresolved_option_525000214) = "\n9\n\006gemini\022/\n-generativelanguage.googleapis.com/Interaction"];
+  bool stream = 2;
+  string last_event_id = 3;
+  bool include_input = 4 [deprecated = true, (unresolved_option_525000211) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\021\n\006vertex\022\007v1beta1"];
+  bool steps_enabled = 5 [(unresolved_option_1052) = "\004", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  InteractionView view = 6 [(unresolved_option_1052) = "\004", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum InteractionView {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    INTERACTION_VIEW_UNSPECIFIED = 0;
+    INTERACTION_VIEW_BASIC = 1;
+    INTERACTION_VIEW_FULL = 2;
+  }
+}
+
+message GetActorInteractionRequest {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string actor_handle = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+}
+
+message StreamActorInteractionRequest {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string actor_handle = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  bool return_interaction = 2 [(unresolved_option_40075780) = 999];
+  int64 first_step_index = 3 [(unresolved_option_40075780) = 999];
+  bool tail = 4 [(unresolved_option_40075780) = 999];
+}
+
+message ListActorInteractionStepsRequest {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string actor_handle = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  int32 page_size = 2 [(unresolved_option_40075780) = 999];
+  string page_token = 3 [(unresolved_option_40075780) = 999];
+  string order_by = 4 [(unresolved_option_40075780) = 999];
+}
+
+message ListActorInteractionStepsResponse {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  repeated Step steps = 1;
+  string next_page_token = 2;
+}
+
+message DeleteInteractionRequest {
+  option (unresolved_option_331491176) = 1;
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\025\n\006vertex\022\013v1, v1beta1";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_188057776) = 1, (unresolved_option_525000214) = "\n9\n\006gemini\022/\n-generativelanguage.googleapis.com/Interaction"];
+}
+
+message DeleteInteractionResponse {
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1\n\025\n\006vertex\022\013v1, v1beta1";
+  option (unresolved_option_535801960) = "\n#\n\006gemini\022\031GEMINI_NEXT_GEN_API_USERS";
+}
+
+message CancelInteractionRequest {
+  option (unresolved_option_331491176) = 1;
+  option (unresolved_option_535801958) = "\n\035\n\006gemini\022\023v1alpha, v1beta, v1";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_188057776) = 1];
+  bool steps_enabled = 2 [(unresolved_option_1052) = "\004", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message ListInteractionsRequest {
+  option (unresolved_option_331491176) = 1;
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\025\n\006vertex\022\013v1, v1beta1";
+  option (unresolved_option_535801960) = "\n#\n\006gemini\022\031GEMINI_NEXT_GEN_API_USERS";
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n\"aiplatform.googleapis.com/Location", (unresolved_option_40075780) = 1100, (unresolved_option_188057776) = 1, (unresolved_option_525000212) = "vertex"];
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListInteractionsResponse {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\025\n\006vertex\022\013v1, v1beta1";
+  option (unresolved_option_535801960) = "\n#\n\006gemini\022\031GEMINI_NEXT_GEN_API_USERS";
+  repeated InteractionMetadata interaction_metadatas = 1;
+  string next_page_token = 2;
+}
+
+message SendInteractionHttpRequest {
+  option (unresolved_option_331491176) = 1;
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\021\n\006vertex\022\007v1beta1";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_188057776) = 1];
+  google.api.HttpBody http_body = 2 [(unresolved_option_1052) = "\002"];
+  bool stream = 3 [(unresolved_option_1052) = "\004"];
+}
+
+message CompleteInteractionRequest {
+  option (unresolved_option_331491176) = 1;
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\021\n\006vertex\022\007v1beta1";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_188057776) = 1];
+}
+
+message StreamActorInteractionResponse {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  oneof response {
+    Interaction interaction = 1;
+    Step step = 2;
+  }
+}
+
+message ActorInteraction {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  Interaction interaction = 1;
+}
+
+message CountInteractionTokensResponse {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  int32 total_input_tokens = 1 [(unresolved_option_40075780) = 3100];
+  repeated Interaction.Usage.ModalityTokens input_tokens_by_modality = 2;
+  int32 total_cached_tokens = 3 [(unresolved_option_40075780) = 3100];
+  repeated Interaction.Usage.ModalityTokens cached_tokens_by_modality = 4;
+  repeated MediaMetadata media_metadata = 5;
+
+  message MediaMetadata {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    oneof metadata {
+      VideoMetadata video_metadata = 1;
+      AudioMetadata audio_metadata = 2;
+    }
+
+    message VideoMetadata {
+      google.protobuf.Duration duration = 1 [(unresolved_option_40075780) = 12025];
+      double fps = 2 [(unresolved_option_40075780) = 3100];
+      bool contains_audio = 3 [(unresolved_option_40075780) = 3100];
+      int32 width_px = 4 [(unresolved_option_40075780) = 3100];
+      int32 height_px = 5 [(unresolved_option_40075780) = 3100];
+    }
+
+    message AudioMetadata {
+      google.protobuf.Duration duration = 1 [(unresolved_option_40075780) = 12025];
+    }
+  }
+}
+
+message CreateInteractionBatchHttpRequest {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  google.api.HttpBody http_body = 1 [(unresolved_option_1052) = "\002"];
+}
+
+message CreateInteractionBatchRequest {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  string model = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100];
+  string display_name = 2 [(unresolved_option_40075780) = 1900];
+  oneof requests {
+    option (unresolved_option_525000029) = 1;
+    string input_file = 3 [(unresolved_option_40075780) = 1900];
+    InteractionBatchRequestItemList inline_requests = 4 [(unresolved_option_40075780) = 1900];
+  }
+  string responses = 5 [(unresolved_option_40075780) = 1900];
+  WebhookConfig webhook_config = 6 [(unresolved_option_40075780) = 12004, (unresolved_option_525000211) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void", (unresolved_option_525000226) = "JETSKI_EXTERNAL"];
+}
+
+message GetInteractionBatchRequest {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_188057776) = 1];
+}
+
+message ListInteractionBatchesRequest {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  int32 page_size = 1;
+  string page_token = 2;
+  string status = 3 [(unresolved_option_40075780) = 999];
+}
+
+message ListInteractionBatchesResponse {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  repeated InteractionBatch batches = 1;
+  string next_page_token = 2;
+}
+
+message CancelInteractionBatchRequest {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_188057776) = 1];
+}
+
+message DeleteInteractionBatchRequest {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+  string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_188057776) = 1];
+}
+
+message DeleteInteractionBatchResponse {
+  option (unresolved_option_535801958) = "\n\031\n\006gemini\022\017v1alpha, v1beta\n\020\n\006vertex\022\006v1void";
+  option (unresolved_option_535801960) = "\nB\n\006gemini\0228GOOGLE_INTERNAL,GENAI_PRIVATE_SDK,INTERACTIONS_BATCH_EAP";
+}
+
+message ValidateLiveInteractionReconnectRequest {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string interaction_id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2300];
+}
+
+message ValidateLiveInteractionReconnectResponse {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  bool webrtc_use_packet_driven_audio_receiver = 1 [(unresolved_option_40075780) = 12028];
+}

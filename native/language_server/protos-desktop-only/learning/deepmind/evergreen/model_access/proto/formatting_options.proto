@@ -1,0 +1,19 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4419faf (va 0x104419faf, __TEXT.__rodata), descriptor length 719 B, sha256 948c421debca37fd
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package deepmind.evergreen.v1;
+
+import "google/api/inclusion.proto";
+
+option java_package = "com.google.learning.deepmind.evergreen.v1";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n\033package:google/internal/cnc\n(package:google/internal/deepmind/goodall\n/package:google/internal/intelligence/dbw/server\n'package:google/internal/robotics/devops";
+
+message FormattingOptions {
+  optional bool enable_formatting = 1;
+  optional bool return_formatted_prompt = 2;
+  optional bool limit_returned_prompt_to_text = 3;
+}

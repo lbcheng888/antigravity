@@ -1,0 +1,25 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4443111 (va 0x104443111, __TEXT.__rodata), descriptor length 1078 B, sha256 e8df8837e6c2ffed
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_outer_classname = "MlLineageProto";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message MlLineage {
+  option (unresolved_option_306457841) = "Annotations associated with MLLineage.";
+  bool is_ml_lineage_workflow = 1 [(unresolved_option_233938569) = "ML Lineage", (unresolved_option_233938575) = "Whether the entity is used in ML workflows", (unresolved_option_321231810) = "go/dga-ml-custom-extension#mlprocessmllineageis-ml-lineage-workflow"];
+  MlIntent ml_intent = 2 [(unresolved_option_233938569) = "ML Lineage", (unresolved_option_233938575) = "Specifies the intent of the ML process (which can include references that serve as entry points to retrieving the intent)."];
+}
+
+message MlIntent {
+  option (unresolved_option_306457841) = "Annotations associated with ML intent.";
+  string guardian_execution_id = 1 [(unresolved_option_233938569) = "Guardian Execution Id", (unresolved_option_233938575) = "Specifies the execution id of the Guardian run. The execution id is expected to be the borg UUID of the Guardian run."];
+}

@@ -1,0 +1,23 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x442f676 (va 0x10442f676, __TEXT.__rodata), descriptor length 920 B, sha256 40f63cbf5c3d8c3e
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message EncryptionKeyProperties {
+  ProtectedData protected_data = 1;
+
+  message ProtectedData {
+    repeated classification.Source source = 1 [(unresolved_option_233938569) = "Source", (unresolved_option_233938575) = "Describes who or what created or provided the data protected by the encryption key."];
+    classification.SemanticContext semantic_context = 2 [(unresolved_option_233938569) = "SemanticContext", (unresolved_option_233938575) = "Describes how the data protected by the encryption key is used and seen in a project or product."];
+  }
+}

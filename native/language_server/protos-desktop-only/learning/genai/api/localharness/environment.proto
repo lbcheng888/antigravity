@@ -1,0 +1,111 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44be694 (va 0x1044be694, __TEXT.__rodata), descriptor length 2789 B, sha256 3b11932fb46ebd72
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package antigravity.localharness;
+
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+
+message CitcEnvironment {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string workspace_id = 1;
+  int64 snapshot_version = 2;
+  bool read_only = 3;
+}
+
+message LocalEnvironment {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  CitcEnvironment citc = 1;
+}
+
+message OnDemandConfig {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  reserved 2;
+  reserved agent_identity;
+  google.protobuf.Duration lifetime = 1;
+  ReuseExisting reuse_existing = 3;
+  oneof identity {
+    HumanIdentity human = 4;
+    AgentIdentity agent = 5;
+  }
+  string tag = 6;
+  string setup_script_path = 7;
+  string accounting_user = 8;
+  string spec_name = 9;
+}
+
+message HumanIdentity {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+}
+
+message AgentIdentity {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string role_account = 1;
+}
+
+message ReuseExisting {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  google.protobuf.Duration min_remaining_lifetime = 1;
+  FallbackPolicy fallback = 2;
+
+  enum FallbackPolicy {
+    FALLBACK_POLICY_UNSPECIFIED = 0;
+    FALLBACK_POLICY_SPAWN = 1;
+    FALLBACK_POLICY_FAIL = 2;
+  }
+}
+
+message CapsuleEnvironment {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  reserved 6;
+  reserved enable_stdin_streaming;
+  oneof acquisition_mode {
+    string capsule_id = 1;
+    OnDemandConfig on_demand = 4;
+  }
+  string atoll_address = 2;
+  CitcEnvironment citc = 3;
+  bool persistent_shell = 5;
+}
+
+message XboxEnvironment {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string bns = 1;
+  string image_id = 2;
+  string session_id = 3;
+  string base_snapshot_id = 4;
+}
+
+message G3BoxEnvironment {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string bns = 1;
+  string image_id = 2;
+  string session_id = 3;
+  string base_snapshot_id = 4;
+  CitcEnvironment citc = 5;
+  int32 proxy_port = 6;
+}
+
+message VmaasEnvironment {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string sandbox_name = 1;
+  string execution_service_address = 2;
+  string port = 3;
+  google.protobuf.Duration rpc_timeout = 4;
+  string gemini_dir = 5;
+  string app_data_dir = 6;
+}
+
+message InternalEnvironmentConfig {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  oneof environment_type {
+    CapsuleEnvironment capsule = 1;
+    XboxEnvironment xbox = 2;
+    LocalEnvironment local = 3;
+    G3BoxEnvironment g3box = 4;
+    VmaasEnvironment vmaas = 5;
+  }
+}

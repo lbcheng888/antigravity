@@ -1,0 +1,71 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45133d4 (va 0x1045133d4, __TEXT.__rodata), descriptor length 4185 B, sha256 4596f4b51f6ec1b2
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package privacy.data_governance.attributes;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+import "privacy/data_governance/attributes/proto/common.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+message AllowedLocations {
+  classification.Source source = 1 [deprecated = true, (unresolved_option_377079205) = "Use message Residency instead.", (unresolved_option_377276026) = 1];
+  classification.SemanticContext semantic_context = 2 [deprecated = true, (unresolved_option_377079205) = "Use message Residency instead.", (unresolved_option_377276026) = 1];
+  repeated Location locations = 3 [deprecated = true, (unresolved_option_377079205) = "Use message Residency instead.", (unresolved_option_377276026) = 1];
+}
+
+message Residency {
+  Data data = 1 [deprecated = true, (unresolved_option_377276026) = 1];
+  Storage storage = 2 [deprecated = true, (unresolved_option_377276026) = 1];
+  Process process = 3 [deprecated = true, (unresolved_option_377276026) = 1];
+
+  enum Lifecycle {
+    STATE_UNDEFINED = 0;
+    DATA_AT_REST = 1 [(unresolved_option_204438976) = "Data at rest", (unresolved_option_204438977) = "State of data in the absence of any auditable/notifiable operation being performed on data."];
+    DATA_IN_TRANSIT = 2 [(unresolved_option_204438976) = "Data in transit/flight", (unresolved_option_204438977) = "Intermediate state of data only expected to exist in response to an observable (auditable/notifiable to customer) operation being performed on it."];
+    DATA_IN_USE = 3 [(unresolved_option_204438976) = "Data in use/process", (unresolved_option_204438977) = "The state during the operations on data where the contents of the data are interpreted semantically."];
+  }
+
+  enum ContentSubclassification {
+    CLASSIFICATION_UNDEFINED = 0;
+    CUSTOMER_CORE_CONTENT = 1 [(unresolved_option_204438976) = "Customer Core Content", (unresolved_option_204438977) = "From the system usage and service perspective, this is the data directly uploaded into the resource which is not used to control the behavior of the storage/processing system/service."];
+    SERVICE_CONFIG = 2 [(unresolved_option_204438976) = "Service Config Data", (unresolved_option_204438977) = "Service config data is provided by the Customer and used by Google to configure the behavior of the service."];
+    CUSTOMER_DEFINED_ATTRIBUTES = 3 [(unresolved_option_204438976) = "Customer Defined Attributes", (unresolved_option_204438977) = "Data entered by customer which is about the resources and is not service config data."];
+    GOOGLE_OPERATIONAL_DATA = 4 [(unresolved_option_204438976) = "Google Operational Data", (unresolved_option_204438977) = "Google generated content for Google\342\200\231s use. This may refer the customer\342\200\231s engagement and usage using customer metadata but not the content."];
+    CUSTOMER_METADATA = 5 [(unresolved_option_204438976) = "Google Generated Customer Metadata", (unresolved_option_204438977) = "Google generated metadata about the customer\342\200\231s engagement with the service and resources."];
+  }
+
+  message ResidencyPolicy {
+    ResidencyData dr_data = 1;
+    repeated Location intended_data_location = 2 [deprecated = true, (unresolved_option_377276026) = 1];
+
+    message ResidencyData {
+      classification.Source source = 1 [deprecated = true, (unresolved_option_377079205) = "Data Residency does not need source information.", (unresolved_option_377276026) = 1];
+      classification.SemanticContext semantic_context = 2;
+      ContentSubclassification content_subclassification = 3 [deprecated = true, (unresolved_option_377079205) = "Use ResidencyData.semantic_context instead.", (unresolved_option_377276026) = 1];
+      Lifecycle lifecycle_state = 4;
+    }
+  }
+
+  message Data {
+    reserved 3;
+    ContentSubclassification content_subclassification = 1 [deprecated = true, (unresolved_option_377079205) = "Use data.semantic_context instead.", (unresolved_option_377276026) = 1];
+    Lifecycle lifecycle_state = 2;
+    repeated string intended_data_locations = 4;
+    classification.SemanticContext semantic_context = 5;
+  }
+
+  message Storage {
+    repeated ResidencyPolicy data_locations_that_can_be_stored = 1;
+  }
+
+  message Process {
+    repeated ResidencyPolicy data_locations_that_can_be_processed = 1;
+  }
+}

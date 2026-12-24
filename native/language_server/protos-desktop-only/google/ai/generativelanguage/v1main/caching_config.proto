@@ -1,0 +1,61 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x448ab0f (va 0x10448ab0f, __TEXT.__rodata), descriptor length 2055 B, sha256 c010e1ba085785e3
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "CachingConfigProto";
+option java_multiple_files = true;
+option (unresolved_option_71304954) = "latest";
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+option (unresolved_option_5) = 2;
+
+message CachingConfig {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  Config processing_config = 1 [(unresolved_option_1052) = "\001"];
+
+  message Blobstore {
+    string root_directory = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999];
+  }
+
+  message Config {
+    oneof caching {
+      Blobstore blobstore = 1 [(unresolved_option_1052) = "\001"];
+    }
+  }
+}
+
+message ContextCacheConfig {
+  option (unresolved_option_72295727) = "\022+GOOGLE_INTERNAL,DURABLE_CACHE_TRUSTED_USERS";
+  oneof retention_config {
+    EphemeralRetention ephemeral_retention = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\033DURABLE_CACHE_TRUSTED_USERS"];
+    DurableRetention durable_retention = 2 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\033DURABLE_CACHE_TRUSTED_USERS"];
+  }
+  optional bool enable_read = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional bool enable_write = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  PriorContext prior_context = 5 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  message EphemeralRetention {
+  }
+
+  message DurableRetention {
+  }
+
+  message PriorContext {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    Action action = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+
+    enum Action {
+      PRIOR_CONTEXT_ACTION_UNSPECIFIED = 0;
+      PRIOR_CONTEXT_ACTION_SUPERSEDES = 1;
+    }
+  }
+}

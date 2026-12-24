@@ -1,0 +1,47 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x445d4fd (va 0x10445d4fd, __TEXT.__rodata), descriptor length 1406 B, sha256 700a8aedc13ad662
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/policy.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "MonitoringProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto\nFpackage:java/com/google/firebase/console/testing/services/serviceusage";
+
+message Monitoring {
+  repeated MonitoringDestination producer_destinations = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated MonitoringDestination consumer_destinations = 2 [(unresolved_option_158361448) = "\200\001\001"];
+  string monitoring_service_name = 7 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  message MonitoringDestination {
+    reserved 3;
+    string monitored_resource = 1 [(unresolved_option_158361448) = "\200\001\001"];
+    repeated string metrics = 2 [(unresolved_option_158361448) = "\200\001\001"];
+    AggregationType aggregation_type = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    repeated QueryOptimization query_optimizations = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string precomputation_flags = 6 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+    enum AggregationType {
+      AGGREGATION_TYPE_UNSPECIFIED = 0;
+      FULL_AGGREGATION = 1;
+      NO_AGGREGATION = 2;
+      QUOTA_AGGREGATION = 3;
+      ALIAS_AGGREGATION = 4;
+    }
+
+    message QueryOptimization {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      repeated string aggregated_labels = 1;
+      string flags = 2;
+    }
+  }
+}

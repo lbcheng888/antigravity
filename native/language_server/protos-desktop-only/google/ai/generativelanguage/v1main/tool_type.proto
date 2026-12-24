@@ -1,0 +1,45 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4471feb (va 0x104471feb, __TEXT.__rodata), descriptor length 1640 B, sha256 ce7e6ec50b2a4af1
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "ToolTypeProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GAIGL";
+option (unresolved_option_21596320) = 1;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai\n7package:google/internal/android/pixel/testing/aibridger\n package:google/internal/car/trip\n/package:google/internal/cloud/titanexampletools\n)package:google/internal/corelabs/delaware\n'package:google/internal/education/bloom\n/package:google/internal/intelligence/dbw/server\n(package:google/internal/labs/astrohelper\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server";
+option (unresolved_option_5) = 2;
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+enum ToolType {
+  option allow_alias = true;
+  option (unresolved_option_72295727) = "";
+  option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+  TOOL_TYPE_UNSPECIFIED = 0;
+  CUSTOM = 1 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  GOOGLE_SEARCH_WEB = 2;
+  GOOGLE_SEARCH = 2 [deprecated = true, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  GOOGLE_SEARCH_IMAGE = 7;
+  IMAGE_SEARCH = 7 [deprecated = true, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  GOOGLE_SEARCH_VISUAL = 10 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  URL_CONTEXT = 3;
+  CODE_EXECUTION = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  CODE_EXECUTION_BASH = 6 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  BASH = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  GOOGLE_MAPS = 8;
+  FILE_SEARCH = 9;
+  GOOGLE_UNDERSTANDING_VIDEO = 11 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  TOOL_RETRIEVER = 12 [(unresolved_option_72295727) = "\022\"GOOGLE_INTERNAL,TOOL_RETRIEVAL_EAP"];
+  MEDIA_PROCESSING = 13 [(unresolved_option_72295727) = ""];
+  SVG_RENDERING = 14 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  FRAME_LOADING = 15 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}

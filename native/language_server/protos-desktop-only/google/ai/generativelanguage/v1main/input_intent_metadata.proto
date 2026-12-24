@@ -1,0 +1,28 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4414444 (va 0x104414444, __TEXT.__rodata), descriptor length 667 B, sha256 bc8d65ec62bdc6dc
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "InputIntentMetadataProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n package:google/firebase/vertexai";
+
+message HotwordDetectionMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  bool server_asr_hotword_detected = 1 [(unresolved_option_1052) = "\003"];
+}
+
+message InputIntentMetadata {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  oneof metadata {
+    HotwordDetectionMetadata hotword_detection_metadata = 1 [(unresolved_option_1052) = "\003"];
+  }
+}

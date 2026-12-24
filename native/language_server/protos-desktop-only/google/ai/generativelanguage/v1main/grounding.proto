@@ -1,0 +1,196 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x45b7804 (va 0x1045b7804, __TEXT.__rodata), descriptor length 8092 B, sha256 770fb44594f39f83
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/ai/generativelanguage/v1main/citation_rendering_info_metadata.proto";
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "GroundingProto";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+option (unresolved_option_5) = 2;
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+message Segment {
+  int32 part_index = 1 [(unresolved_option_40075780) = 999];
+  int32 start_index = 2 [(unresolved_option_40075780) = 999];
+  int32 end_index = 3 [(unresolved_option_40075780) = 999];
+  string text = 4 [(unresolved_option_40075780) = 1900];
+}
+
+message GroundingSupport {
+  optional Segment segment = 1 [(unresolved_option_40075780) = 999];
+  repeated int32 grounding_chunk_indices = 2 [packed = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  repeated float confidence_scores = 3 [packed = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  repeated int32 rendered_parts = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+  repeated string unresolved_reference_ids = 4 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional GroundingSupportOrigin origin = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional float ci_score = 7 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  repeated GroundingChunk grounding_chunks = 8 [(unresolved_option_1052) = "\001\004", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\006v1main"];
+
+  enum GroundingSupportOrigin {
+    GROUNDING_SUPPORT_ORIGIN_UNSPECIFIED = 0;
+    MODEL_ANNOTATED = 1;
+    POST_HOC_ANNOTATED = 2;
+  }
+}
+
+message GroundingFileReference {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string file_uri = 1 [(unresolved_option_40075780) = 1900];
+  FileAnchor file_anchor = 2;
+
+  message BoundingBox {
+    float left = 1;
+    float top = 2;
+    float bottom = 3;
+    float right = 4;
+    int32 page_number = 5;
+  }
+
+  message BoundingBoxAnchor {
+    repeated BoundingBox bounding_boxes = 1 [(unresolved_option_40075780) = 999];
+  }
+
+  message TimeSnippetAnchor {
+    protobuf.Duration start_offset = 1;
+    protobuf.Duration end_offset = 2;
+  }
+
+  message FileAnchor {
+    string anchor_id = 1 [(unresolved_option_40075780) = 1900];
+    string text_snippet = 2 [(unresolved_option_40075780) = 1900];
+    oneof anchor_type {
+      BoundingBoxAnchor bounding_box_anchor = 3 [(unresolved_option_40075780) = 999];
+      TimeSnippetAnchor time_snippet_anchor = 4 [(unresolved_option_40075780) = 999];
+      string custom_key = 5 [(unresolved_option_40075780) = 1100];
+      CommentThreadAnchor comment_thread_anchor = 6;
+      string url = 7 [(unresolved_option_40075780) = 1100];
+    }
+
+    message CommentThreadAnchor {
+      string comment_thread_id = 1 [(unresolved_option_40075780) = 1100];
+    }
+  }
+}
+
+message GroundingChunk {
+  oneof chunk_type {
+    Web web = 1 [(unresolved_option_40075780) = 999];
+    Image image = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1alpha,v1beta,v1main,v1"];
+    RetrievedContext retrieved_context = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "", (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    Maps maps = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1"];
+    GroundingFileReference grounding_file_reference = 4 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\007v1alpha"];
+    GenericReference generic_reference = 9 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+  optional GroundingChunkOrigin origin = 5 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1main,v1alpha"];
+  optional string reference_id = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  optional string part_id = 7 [(unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1main,v1alpha"];
+  CitationRenderingInfoMetadata citation_rendering_info_metadata = 10 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\016v1main,v1alpha"];
+
+  enum GroundingChunkOrigin {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_143069646) = "\022\016v1main,v1alpha";
+    GROUNDING_CHUNK_ORIGIN_UNSPECIFIED = 0;
+    REQUEST_PROVIDED = 1;
+    SERVER_EXECUTED = 2;
+    POST_HOC_GENERATED = 3;
+  }
+
+  message Web {
+    optional string uri = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    optional string title = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+    optional GoogleSearchMapping search_result_mapping = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string snippet = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string domain = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string site_name = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+
+  message GoogleSearchMapping {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    int32 function_response_index = 3 [(unresolved_option_40075780) = 999];
+    int32 query_index = 1 [(unresolved_option_40075780) = 999];
+    int32 result_index = 2 [(unresolved_option_40075780) = 999];
+  }
+
+  message Image {
+    option (unresolved_option_72295727) = "";
+    string source_uri = 1 [(unresolved_option_40075780) = 1900];
+    string image_uri = 2 [(unresolved_option_40075780) = 1900];
+    string title = 3 [(unresolved_option_40075780) = 1900];
+    string domain = 4 [(unresolved_option_40075780) = 1900];
+    string query = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1901, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+
+  message GenericReference {
+    string id = 1 [(unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string uri = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string title = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string text_snippet = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  }
+
+  message RetrievedContext {
+    option (unresolved_option_72295727) = "";
+    option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+    optional string uri = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    optional string title = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = ""];
+    optional string text = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    optional string file_search_store = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    repeated CustomMetadata custom_metadata = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    optional int32 page_number = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    optional string media_id = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  }
+
+  message StringList {
+    repeated string values = 1 [(unresolved_option_40075780) = 1900];
+  }
+
+  message CustomMetadata {
+    string key = 1 [(unresolved_option_40075780) = 1900];
+    oneof value {
+      string string_value = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+      StringList string_list_value = 3 [(unresolved_option_1052) = "\001"];
+      float numeric_value = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    }
+  }
+
+  message Maps {
+    option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+    optional string uri = 1 [(unresolved_option_40075780) = 999];
+    optional string title = 2 [(unresolved_option_40075780) = 999];
+    optional string text = 3 [(unresolved_option_40075780) = 999];
+    optional string place_id = 4 [(unresolved_option_40075780) = 1700, (unresolved_option_69646961) = "\010\001\020\001"];
+    optional PlaceAnswerSources place_answer_sources = 5 [(unresolved_option_40075780) = 999];
+    optional Route route = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+    message PlaceAnswerSources {
+      option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+      repeated ReviewSnippet review_snippets = 1;
+
+      message ReviewSnippet {
+        option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+        optional string review_id = 1 [(unresolved_option_40075780) = 1100];
+        optional string google_maps_uri = 2 [(unresolved_option_40075780) = 9900, (unresolved_option_40221563) = 3];
+        optional string title = 3 [(unresolved_option_40075780) = 1900];
+      }
+    }
+
+    message Route {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_143069646) = "\022\030v1main,v1beta,v1alpha,v1";
+      optional int32 distance_meters = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+      optional protobuf.Duration duration = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+      optional string encoded_polyline = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1700, (unresolved_option_69646961) = "\010\001\020\001"];
+    }
+  }
+}

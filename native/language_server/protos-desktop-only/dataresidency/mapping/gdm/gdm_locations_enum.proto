@@ -1,0 +1,19 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4421ff5 (va 0x104421ff5, __TEXT.__rodata), descriptor length 774 B, sha256 afe16b40cbc22237
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package data_residency.mapping.gdm;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.dataresidency.mapping.gdm";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n?proto_file:dataresidency/mapping/data_residency_locations.proto\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n\034package:google/cloud/datahub\n&package:google/cloud/servicenetworking\n%package:google/internal/logsfrontdoor\n\"package:google/internal/plx/apiary";
+
+enum GDMDataResidencyLocation {
+  GDM_DATA_RESIDENCY_LOCATION_UNSPECIFIED = 0;
+  US = 1 [(unresolved_option_204438976) = "GDM US Data Residency Handling location", (unresolved_option_204438977) = "The GDM US Data Residency Handling location; see go/gdm-data-residency-locations."];
+}

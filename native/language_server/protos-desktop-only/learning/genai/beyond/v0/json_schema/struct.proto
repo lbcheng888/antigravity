@@ -1,0 +1,40 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x441fbfd (va 0x10441fbfd, __TEXT.__rodata), descriptor length 762 B, sha256 9a04ce065c65aa58
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2023";
+
+package beyond.json_schema;
+
+import "google/api/inclusion.proto";
+
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n\003all";
+
+enum OrderedNullValue {
+  NULL_VALUE = 0;
+}
+
+message OrderedStruct {
+  repeated OrderedFieldEntry fields = 1;
+}
+
+message OrderedFieldEntry {
+  string key = 1;
+  OrderedValue value = 2;
+}
+
+message OrderedValue {
+  oneof kind {
+    OrderedNullValue null_value = 1;
+    double number_value = 2;
+    string string_value = 3;
+    bool bool_value = 4;
+    OrderedStruct struct_value = 5;
+    OrderedListValue list_value = 6;
+  }
+}
+
+message OrderedListValue {
+  repeated OrderedValue values = 1;
+}

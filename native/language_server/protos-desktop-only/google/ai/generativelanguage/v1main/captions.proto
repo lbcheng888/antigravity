@@ -1,0 +1,29 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44173d7 (va 0x1044173d7, __TEXT.__rodata), descriptor length 688 B, sha256 cc16e902d160cca1
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "CaptionsProto";
+option java_multiple_files = true;
+option (unresolved_option_5) = 2;
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+message Caption {
+  protobuf.Duration start_offset = 1;
+  protobuf.Duration end_offset = 2;
+  string text = 3 [(unresolved_option_40075780) = 1900];
+  float text_confidence = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string speaker_label = 5 [(unresolved_option_40075780) = 2902, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message Captions {
+  repeated Caption captions = 1;
+}

@@ -1,0 +1,91 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44df129 (va 0x1044df129, __TEXT.__rodata), descriptor length 3211 B, sha256 6da807239df1a0d5
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/label.proto";
+import "google/api/launch_stage.proto";
+import "google/api/monitoring_migration.proto";
+import "google/api/policy.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/duration.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "MetricProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/metric;metric";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_21596320) = 1;
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto\n.package:cloud/commerce/producer/marketplace/v1\n)package:cloud/commerce/producer/portal/v1\n'package:google/cloud/bigquery/migration\n.package:google/cloud/commerceproducer/v1alpha1\n$package:google/cloud/discoveryengine\n2package:google/cloud/marketplace/policyadvisory/v1\n\033package:google/cloud/retail\n\026package:google/logging\n\032package:google/longrunning\n\031package:google/monitoring\n6package:java/com/google/cloud/commerce/producer/server\n\037package:cloud/helix/translation\nFpackage:java/com/google/firebase/console/testing/services/serviceusage\nDpackage:java/com/google/firebase/console/testing/services/monitoring";
+
+message MetricDescriptor {
+  string name = 1;
+  string type = 8 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated LabelDescriptor labels = 2;
+  MetricKind metric_kind = 3 [(unresolved_option_158361448) = "\200\001\001"];
+  ValueType value_type = 4 [(unresolved_option_158361448) = "\200\001\001"];
+  string unit = 5 [(unresolved_option_158361448) = "\200\001\001"];
+  string description = 6 [(unresolved_option_158361448) = "\200\001\001"];
+  string display_name = 7;
+  string visibility_restriction = 9 [(unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,PANTHEON"];
+  MetricDescriptorMetadata metadata = 10 [(unresolved_option_158361448) = "\200\001\001"];
+  MonitoringMigration monitoring_migration = 11 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  LaunchStage launch_stage = 12 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated string monitored_resource_types = 13 [(unresolved_option_158361448) = "\200\001\001"];
+
+  enum MetricKind {
+    METRIC_KIND_UNSPECIFIED = 0;
+    GAUGE = 1;
+    DELTA = 2;
+    CUMULATIVE = 3;
+  }
+
+  enum ValueType {
+    VALUE_TYPE_UNSPECIFIED = 0;
+    BOOL = 1;
+    INT64 = 2;
+    DOUBLE = 3;
+    STRING = 4;
+    DISTRIBUTION = 5;
+    MONEY = 6;
+  }
+
+  message MetricDescriptorMetadata {
+    LaunchStage launch_stage = 1 [deprecated = true];
+    protobuf.Duration sample_period = 2 [(unresolved_option_158361448) = "\200\001\001"];
+    protobuf.Duration ingest_delay = 3 [(unresolved_option_158361448) = "\200\001\001"];
+    repeated TimeSeriesResourceHierarchyLevel time_series_resource_hierarchy_level = 4 [(unresolved_option_158361448) = "\200\001\001"];
+    MetricTier metric_tier = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+    enum TimeSeriesResourceHierarchyLevel {
+      TIME_SERIES_RESOURCE_HIERARCHY_LEVEL_UNSPECIFIED = 0;
+      PROJECT = 1;
+      ORGANIZATION = 2;
+      FOLDER = 3;
+    }
+
+    enum MetricTier {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      METRIC_TIER_UNSPECIFIED = 0;
+      INFORMATIONAL = 1;
+      STANDARD = 2;
+    }
+  }
+}
+
+message Metric {
+  string type = 3;
+  map<string, string> labels = 2;
+}
+
+message AreaUnderCurveParams {
+  string snapshot_metric = 1;
+  string change_metric = 2;
+  string generated_metric = 3;
+  repeated string aggregation_labels = 4;
+}

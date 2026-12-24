@@ -1,0 +1,31 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44bf179 (va 0x1044bf179, __TEXT.__rodata), descriptor length 2800 B, sha256 b283cc09c27827d3
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package data_residency.mapping.workspace;
+
+import "google/api/inclusion.proto";
+import "privacy/data_governance/attributes/proto/classification.proto";
+
+option java_package = "com.google.dataresidency.mapping.workspace";
+option java_multiple_files = true;
+option (unresolved_option_525000017) = "\n?proto_file:dataresidency/mapping/data_residency_locations.proto\n,package:google/api/serviceconsumermanagement\n$package:google/api/servicemanagement\n\037package:google/api/serviceusage\n\034package:google/cloud/datahub\n&package:google/cloud/servicenetworking\n%package:google/internal/logsfrontdoor\n\"package:google/internal/plx/apiary";
+
+enum WorkspaceDataResidencyLocation {
+  WORKSPACE_DATA_RESIDENCY_LOCATION_UNSPECIFIED = 0;
+  EU = 1 [(unresolved_option_204438976) = "Workspace EU (European Union) Data Residency Handling location", (unresolved_option_204438977) = "The Workspace EU (European Union) Data Residency Handling location; see go/workspace-data-residency-locations."];
+  US = 2 [(unresolved_option_204438976) = "Workspace US Data Residency Handling location", (unresolved_option_204438977) = "The Workspace US Data Residency Handling location; see go/workspace-data-residency-locations."];
+  CA = 3 [(unresolved_option_204438976) = "Workspace Canada Data Residency Handling location", (unresolved_option_204438977) = "The Workspace Canada Data Residency Handling location; see go/workspace-data-residency-locations."];
+  AU = 4 [(unresolved_option_204438976) = "Workspace Australia Data Residency Handling location", (unresolved_option_204438977) = "The Workspace Australia Data Residency Handling location; see go/workspace-data-residency-locations."];
+  BR = 5 [(unresolved_option_204438976) = "Workspace Brazil Data Residency Handling location", (unresolved_option_204438977) = "The Workspace Brazil Data Residency Handling location; see go/workspace-data-residency-locations."];
+  IN = 6 [(unresolved_option_204438976) = "Workspace India Data Residency Handling location", (unresolved_option_204438977) = "The Workspace India Data Residency Handling location; see go/workspace-data-residency-locations."];
+  JP = 7 [(unresolved_option_204438976) = "Workspace Japan Data Residency Handling location", (unresolved_option_204438977) = "The Workspace Japan Data Residency Handling location; see go/workspace-data-residency-locations."];
+  GB = 8 [(unresolved_option_204438976) = "Workspace United Kingdom Data Residency Handling location", (unresolved_option_204438977) = "The Workspace United Kingdom Data Residency Handling location; see go/workspace-data-residency-locations."];
+  PROTOTYPE = 10 [deprecated = true, (unresolved_option_204438976) = "Deprecated, please use REGIONPROTOTYPE instead", (unresolved_option_204438977) = "Deprecated, please use REGIONPROTOTYPE instead."];
+  REGIONPROTOTYPE = 11 [deprecated = true, (unresolved_option_204438976) = "Deprecated, please use XX instead", (unresolved_option_204438977) = "Deprecated, please use XX instead."];
+  XX = 12 [(unresolved_option_204438976) = "Workspace XX Data Residency Handling location", (unresolved_option_204438977) = "The Workspace XX Data Residency Handling location; see go/workspace-data-residency-locations."];
+  DE = 13 [(unresolved_option_204438976) = "Workspace Germany Data Residency Handling location", (unresolved_option_204438977) = "The Workspace Germany Data Residency Handling location; see go/workspace-data-residency-locations."];
+  SG = 14 [(unresolved_option_204438976) = "Workspace Singapore Data Residency Handling location", (unresolved_option_204438977) = "The Workspace Singapore Data Residency Handling location; see go/workspace-data-residency-locations."];
+}

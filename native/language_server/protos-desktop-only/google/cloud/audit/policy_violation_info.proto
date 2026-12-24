@@ -1,0 +1,81 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44aebd3 (va 0x1044aebd3, __TEXT.__rodata), descriptor length 2567 B, sha256 f10baf4b65d295db
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.cloud.audit;
+
+import "google/api/field_behavior.proto";
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "google/protobuf/struct.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.cloud.audit";
+option java_outer_classname = "PolicyViolationInfoProto";
+option java_multiple_files = true;
+option cc_enable_arenas = true;
+option (unresolved_option_525000017) = "\n\003all";
+
+message PolicyViolationInfo {
+  OrgPolicyViolationInfo org_policy_violation_info = 1;
+  RabPolicyViolationInfo rab_policy_violation_info = 2 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  AccessPolicyViolationInfo access_policy_violation_info = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  TaskAuthorizationRulesViolationInfo task_authorization_rules_violation_info = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message OrgPolicyViolationInfo {
+  protobuf.Struct payload = 1 [deprecated = true, (unresolved_option_1052) = "\001"];
+  string resource_type = 2 [(unresolved_option_1052) = "\001"];
+  map<string, string> resource_tags = 3 [deprecated = true, (unresolved_option_1052) = "\001"];
+  repeated ViolationInfo violation_info = 4 [(unresolved_option_1052) = "\001"];
+}
+
+message ViolationInfo {
+  string constraint = 1 [(unresolved_option_1052) = "\001"];
+  string error_message = 2 [(unresolved_option_1052) = "\001"];
+  string checked_value = 3 [(unresolved_option_1052) = "\001"];
+  PolicyType policy_type = 4 [(unresolved_option_1052) = "\001"];
+  protobuf.Struct constraint_violation_info = 5 [(unresolved_option_1052) = "\001"];
+
+  enum PolicyType {
+    POLICY_TYPE_UNSPECIFIED = 0;
+    BOOLEAN_CONSTRAINT = 1;
+    LIST_CONSTRAINT = 2;
+    CUSTOM_CONSTRAINT = 3;
+  }
+}
+
+message RabPolicyViolationInfo {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  string error_message = 1 [(unresolved_option_1052) = "\001"];
+  repeated string resource_locations = 2 [(unresolved_option_1052) = "\001"];
+}
+
+message AccessPolicyViolationInfo {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  AgentTrustInfo agent_trust_info = 1 [(unresolved_option_1052) = "\001"];
+
+  message AgentTrustInfo {
+    AgentTrustCategory agent_trust_level = 1 [(unresolved_option_1052) = "\001"];
+
+    enum AgentTrustCategory {
+      AGENT_TRUST_CATEGORY_UNSPECIFIED = 0;
+      UNKNOWN = 1;
+      LOW = 2;
+      MEDIUM = 3;
+      HIGH = 4;
+    }
+  }
+}
+
+message TaskAuthorizationRulesViolationInfo {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  repeated Violation violations = 1 [(unresolved_option_1052) = "\001"];
+
+  message Violation {
+    string policy_display_name = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    string rule_description = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  }
+}

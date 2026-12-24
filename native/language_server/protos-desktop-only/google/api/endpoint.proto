@@ -1,0 +1,42 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x444de56 (va 0x10444de56, __TEXT.__rodata), descriptor length 1203 B, sha256 ebcb33668f632b10
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.api;
+
+import "google/api/inclusion.proto";
+import "google/api/launch_stage.proto";
+import "google/api/policy.proto";
+import "google/api/visibility.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.api";
+option java_outer_classname = "EndpointProto";
+option java_multiple_files = true;
+option go_package = "google.golang.org/genproto/googleapis/api/serviceconfig;serviceconfig";
+option objc_class_prefix = "GAPI";
+option (unresolved_option_525000017) = "\n#proto_file:google/api/service.proto\nFpackage:java/com/google/firebase/console/testing/services/serviceusage";
+
+message Endpoint {
+  reserved 3;
+  string name = 1 [(unresolved_option_158361448) = "\200\001\001"];
+  repeated string aliases = 2 [(unresolved_option_40075780) = 999, (unresolved_option_158361448) = "\200\001\001"];
+  repeated string features = 4 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string target = 101 [(unresolved_option_158361448) = "\200\001\001"];
+  bool allow_cors = 5 [(unresolved_option_158361448) = "\200\001\001"];
+  string url_map = 6 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  LaunchStage launch_stage = 7 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string project_id = 8 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string location = 9 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  NetworkExposureIntent network_exposure_intent = 10 [(unresolved_option_40075780) = 2800, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+
+  enum NetworkExposureIntent {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    NETWORK_EXPOSURE_INTENT_UNSPECIFIED = 0;
+    INTERNAL = 1;
+    EXTERNAL = 2;
+    INTERNAL_WITHOUT_LOCKDOWN = 3;
+  }
+}

@@ -1,0 +1,20 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x44097c0 (va 0x1044097c0, __TEXT.__rodata), descriptor length 568 B, sha256 ad78a88032a8e64c
+// boundary: option_dependency_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package privacy.data_governance.attributes;
+
+import "privacy/data_governance/attributes/proto/classification.proto";
+import option "google/api/inclusion.proto";
+
+option java_package = "com.google.privacy.datagovernance.attributes";
+option (unresolved_option_525000017) = "\nEproto_file:privacy/data_governance/attributes/proto/annotations.proto";
+
+export message Chrome {
+
+  export message Data {
+    classification.Category.HasCategory contains_chrome_history = 1 [(unresolved_option_233938569) = "ContainsChromeHistory", (unresolved_option_233938575) = "Indicates whether the dataset contains Chrome History data."];
+  }
+}

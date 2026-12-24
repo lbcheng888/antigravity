@@ -1,0 +1,24 @@
+// Recovered from agy vunknown (/Applications/Antigravity.app/Contents/Resources/bin/language_server) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x4425776 (va 0x104425776, __TEXT.__rodata), descriptor length 811 B, sha256 82d46994336b662e
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.ai.generativelanguage.v1main;
+
+import "google/api/inclusion.proto";
+import "google/api/visibility.proto";
+import "logs/proto/logs_annotations/logs_annotations.proto";
+
+option java_package = "com.google.ai.generativelanguage.v1main";
+option java_outer_classname = "LoggingEnumsProto";
+option java_multiple_files = true;
+option (unresolved_option_21596320) = 1;
+option (unresolved_option_525000017) = "\n$package:google/ai/generativelanguage\n+package:google/internal/chrome/modelquality\n/package:google/internal/cloud/titanexampletools\n'package:google/internal/education/bloom\n\"package:google/internal/play/books\n+package:google/internal/youtube/saltmine/v2\n;package:video/youtube/tv/magma/saltmine/stream_broker/proto\n%package:video/youtube/tv/magma/server\n package:google/firebase/vertexai";
+
+enum LoggingMode {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  LOGGING_MODE_UNSPECIFIED = 0;
+  LOGGING_MODE_TELEMETRY_ONLY = 1;
+  LOGGING_MODE_FINE_GRAINED = 2;
+}
