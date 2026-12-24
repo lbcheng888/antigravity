@@ -107,14 +107,20 @@ npm run check
 | `cable_ble_scanner` | Swift + CoreBluetooth | `114,624 B` | [`native/cable_ble_scanner/`](native/cable_ble_scanner/) | `swiftc -O` 编译通过 |
 | `agy-desktop-script` | Swift + JSC + Seatbelt | `212,944 B` | [`native/agy-desktop-script/`](native/agy-desktop-script/) | 原文 `bootstrap.js` + `swiftc -O` + `selftest` 通过 |
 | `agy-desktop-rtc` | Go + Pion WebRTC v4 | `14.96 MB` | [`native/agy-desktop-rtc/`](native/agy-desktop-rtc/) | `go build/vet` & `go test` 6/6 通过 |
-| `agy-desktop-helper` | Swift + SCK + VT + Metal | `11.86 MB` | [`native/agy-desktop-helper/`](native/agy-desktop-helper/) | 原文 `EnergyGlow.metal` + `swiftc -parse` 0 错误 (`234/234` 类型) |
-| `language_server` | Go + `agy_hub_web_bundle` | `232.56 MB` | [`native/language_server/`](native/language_server/) | `225` Desktop-only `.proto` + `570/570` ZIP CRC 校验通过 |
+| `agy-desktop-helper` | Swift + SCK + VT + Metal | `11.86 MB` | [`native/agy-desktop-helper/`](native/agy-desktop-helper/) | `0` `fatalError`，`swiftc -O` 实编 `1.6M` arm64，`probe`/`serve`/`AGYF`/Metal/H.264 通过 |
+| `language_server` | Go + `agy_hub_web_bundle` | `232.56 MB` | [`native/language_server/`](native/language_server/) | `225` Desktop-only `.proto` + `570/570` ZIP CRC + 独立 Go 服务端（`59` RPC + RFC 6455 `/connect-websocket`） |
+| `web-ui`（源码镜像） | Strict TS + `jetbox`/`tailwind` CSS | — | [`web-ui/`](web-ui/) | `tsc 7.0.2 strict` 0 错误 + `build.mjs` 构建通过（`run-standalone.js --mode=bundle\|src`） |
 
 Wave 10 Pure-Cheng CraftAnything 验证回执见 [`metadata/craft-anything/wave10-verified-2.43.1.json`](metadata/craft-anything/wave10-verified-2.43.1.json)；内嵌 Web UI 架构报告见 [`native/language_server/docs/web-ui-architecture-2.43.1.md`](native/language_server/docs/web-ui-architecture-2.43.1.md)。
 
 ```bash
 # 重新提取 language_server 内嵌的 agy_hub_web_bundle 到 web-bundle-2.43.1/ (gitignored)
 node scripts/extract-web-bundle.js
+
+# 启动独立 Go 服务端托管 1:1 原版 Web UI（默认 RFC 6455 /connect-websocket 多路复用，或 --mode=src 托管 web-ui/dist）
+node scripts/run-standalone.js --mode=bundle
+node scripts/run-standalone.js --check --mode=bundle
+node scripts/run-standalone.js --check --mode=src
 ```
 
 ---

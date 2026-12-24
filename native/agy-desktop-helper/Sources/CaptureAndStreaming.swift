@@ -12,6 +12,7 @@ import ApplicationServices
 import CoreGraphics
 import CoreMedia
 import CoreVideo
+import Darwin
 import Foundation
 import ScreenCaptureKit
 import VideoToolbox
@@ -40,16 +41,91 @@ final class FramePipe {
         self.prepared = false
     }
 
+    static func framePacket(_ payload: Data) -> Data {
+        var packet = Data(capacity: kFramePipeMagic.count + 4 + payload.count)
+        packet.append(contentsOf: kFramePipeMagic)
+        var beLen = UInt32(payload.count).bigEndian
+        withUnsafeBytes(of: &beLen) { packet.append(contentsOf: $0) }
+        packet.append(payload)
+        return packet
+    }
+
+    static func isPipeOpen() -> Bool {
+        return fcntl(kFramePipeFD, F_GETFD) >= 0
+    }
+
     func forget(_ stream: String) {
-        fatalError("Unreconstructed binary implementation: main.FramePipe.forget(_:)")
+        lock.lock()
+        waiting.remove(stream)
+        lock.unlock()
     }
 
     func send(_ data: Data, stream: String) -> Bool {
-        fatalError("Unreconstructed binary implementation: main.FramePipe.send(_:stream:)")
+        lock.lock()
+        if broken {
+            lock.unlock()
+            return false
+        }
+        if !prepared {
+            if !Self.isPipeOpen() {
+                broken = true
+                lock.unlock()
+                let msg = "no frame pipe: preview frames go on fd 3, which this helper doesn't have\n"
+                FileHandle.standardError.write(Data(msg.utf8))
+                return false
+            }
+            signal(SIGPIPE, SIG_IGN)
+            prepared = true
+        }
+        waiting.insert(stream)
+        lock.unlock()
+
+        let packet = Self.framePacket(data)
+        let ok: Bool = q.sync {
+            return packet.withUnsafeBytes { rawBuf -> Bool in
+                guard let base = rawBuf.baseAddress else { return false }
+                var written = 0
+                let total = rawBuf.count
+                while written < total {
+                    let rc = Darwin.write(kFramePipeFD, base.advanced(by: written), total - written)
+                    if rc > 0 {
+                        written += rc
+                    } else if rc < 0 && errno == EINTR {
+                        continue
+                    } else if rc < 0 && (errno == EAGAIN || errno == EWOULDBLOCK) {
+                        usleep(1000)
+                        continue
+                    } else {
+                        return false
+                    }
+                }
+                return true
+            }
+        }
+
+        lock.lock()
+        waiting.remove(stream)
+        if !ok {
+            broken = true
+            let msg = "preview: the frame pipe (fd 3) closed; previews stop sending\n"
+            FileHandle.standardError.write(Data(msg.utf8))
+        }
+        lock.unlock()
+        return ok
     }
 }
 
 // MARK: - VideoToolbox H.264 Encoder
+
+private final class H264EncodeContext {
+    let encoder: H264Encoder
+    let header: [String: Any]
+
+    init(encoder: H264Encoder, header: [String: Any]) {
+        self.encoder = encoder
+        self.header = header
+    }
+}
 
 final class H264Encoder {
     var session: VTCompressionSession?
@@ -76,24 +152,191 @@ final class H264Encoder {
         self.onFrame = onFrame
     }
 
+    private func setProp(_ session: VTCompressionSession, _ key: CFString, _ value: CFTypeRef, label: String) {
+        let status = VTSessionSetProperty(session, key: key, value: value)
+        if status != noErr {
+            if loggedFailedProps.insert(label).inserted {
+                let msg = "preview: encoder property \(label) failed (\(status))\n"
+                FileHandle.standardError.write(Data(msg.utf8))
+            }
+        }
+    }
+
+    private func ensureSessionLocked(width w: Int, height h: Int) -> VTCompressionSession? {
+        guard w > 0 && h > 0 else {
+            let msg = "preview: invalid encoder dimensions \(w)x\(h)\n"
+            FileHandle.standardError.write(Data(msg.utf8))
+            return nil
+        }
+        if let existing = session, self.width == w && self.height == h {
+            return existing
+        }
+        if let existing = session {
+            VTCompressionSessionInvalidate(existing)
+            session = nil
+        }
+
+        let callback: VTCompressionOutputCallback = { _, sourceFrameRefCon, status, infoFlags, sampleBuffer in
+            guard let refCon = sourceFrameRefCon else { return }
+            let ctx = Unmanaged<H264EncodeContext>.fromOpaque(refCon).takeRetainedValue()
+            guard status == noErr,
+                  !infoFlags.contains(.frameDropped),
+                  let sb = sampleBuffer,
+                  let encoded = H264Encoder.extractAnnexB(from: sb) else {
+                return
+            }
+            ctx.encoder.onFrame(encoded.data, encoded.isKeyframe, ctx.header)
+        }
+
+        var created: VTCompressionSession?
+        let status = VTCompressionSessionCreate(
+            allocator: kCFAllocatorDefault,
+            width: Int32(w),
+            height: Int32(h),
+            codecType: kCMVideoCodecType_H264,
+            encoderSpecification: nil,
+            imageBufferAttributes: nil,
+            compressedDataAllocator: nil,
+            outputCallback: callback,
+            refcon: nil,
+            compressionSessionOut: &created
+        )
+        guard status == noErr, let s = created else {
+            let msg = "preview: VTCompressionSessionCreate failed (\(status))\n"
+            FileHandle.standardError.write(Data(msg.utf8))
+            return nil
+        }
+
+        setProp(s, kVTCompressionPropertyKey_RealTime, kCFBooleanTrue, label: "RealTime")
+        setProp(s, kVTCompressionPropertyKey_AllowFrameReordering, kCFBooleanFalse, label: "AllowFrameReordering")
+        setProp(s, kVTCompressionPropertyKey_ExpectedFrameRate, NSNumber(value: max(1, fps)), label: "ExpectedFrameRate")
+        setProp(s, kVTCompressionPropertyKey_MaxKeyFrameInterval, NSNumber(value: max(1, fps * 2)), label: "MaxKeyFrameInterval")
+        setProp(s, kVTCompressionPropertyKey_AverageBitRate, NSNumber(value: max(100_000, maxBitrateBps)), label: "AverageBitRate")
+        setProp(s, kVTCompressionPropertyKey_ProfileLevel, kVTProfileLevel_H264_Main_AutoLevel, label: "ProfileLevel")
+        VTCompressionSessionPrepareToEncodeFrames(s)
+
+        self.session = s
+        self.width = w
+        self.height = h
+        return s
+    }
+
+    private static func extractAnnexB(from sampleBuffer: CMSampleBuffer) -> (data: Data, isKeyframe: Bool)? {
+        guard let blockBuffer = CMSampleBufferGetDataBuffer(sampleBuffer) else { return nil }
+        let startCode: [UInt8] = [0x00, 0x00, 0x00, 0x01]
+        var isKeyframe = true
+        if let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false) as? [[CFString: Any]],
+           let first = attachments.first,
+           let notSync = first[kCMSampleAttachmentKey_NotSync] as? Bool {
+            isKeyframe = !notSync
+        }
+
+        var out = Data()
+        if isKeyframe, let fmt = CMSampleBufferGetFormatDescription(sampleBuffer) {
+            var count = 0
+            CMVideoFormatDescriptionGetH264ParameterSetAtIndex(fmt, parameterSetIndex: 0, parameterSetPointerOut: nil, parameterSetSizeOut: nil, parameterSetCountOut: &count, nalUnitHeaderLengthOut: nil)
+            for idx in 0..<count {
+                var ptr: UnsafePointer<UInt8>?
+                var size = 0
+                if CMVideoFormatDescriptionGetH264ParameterSetAtIndex(fmt, parameterSetIndex: idx, parameterSetPointerOut: &ptr, parameterSetSizeOut: &size, parameterSetCountOut: nil, nalUnitHeaderLengthOut: nil) == noErr,
+                   let p = ptr, size > 0 {
+                    out.append(contentsOf: startCode)
+                    out.append(p, count: size)
+                }
+            }
+        }
+
+        var totalLen = 0
+        var dataPtr: UnsafeMutablePointer<Int8>?
+        guard CMBlockBufferGetDataPointer(blockBuffer, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: &totalLen, dataPointerOut: &dataPtr) == noErr,
+              let base = dataPtr else {
+            return nil
+        }
+
+        var offset = 0
+        while offset + 4 <= totalLen {
+            var nalLenBE: UInt32 = 0
+            memcpy(&nalLenBE, base.advanced(by: offset), 4)
+            let nalLen = Int(UInt32(bigEndian: nalLenBE))
+            offset += 4
+            guard nalLen > 0 && offset + nalLen <= totalLen else { break }
+            out.append(contentsOf: startCode)
+            out.append(UnsafeRawPointer(base.advanced(by: offset)).assumingMemoryBound(to: UInt8.self), count: nalLen)
+            offset += nalLen
+        }
+        return (out, isKeyframe)
+    }
+
     func encode(_ buffer: CVPixelBuffer, pts: CMTime, header: [String: Any]) {
-        fatalError("Unreconstructed binary implementation: main.H264Encoder.encode(_:pts:header:)")
+        let w = CVPixelBufferGetWidth(buffer)
+        let h = CVPixelBufferGetHeight(buffer)
+        lock.lock()
+        guard let s = ensureSessionLocked(width: w, height: h) else {
+            lock.unlock()
+            return
+        }
+        var frameProps: [CFString: Any] = [:]
+        if forceKey {
+            frameProps[kVTEncodeFrameOptionKey_ForceKeyFrame] = kCFBooleanTrue
+            forceKey = false
+        }
+        lock.unlock()
+
+        let ctx = H264EncodeContext(encoder: self, header: header)
+        let refCon = Unmanaged.passRetained(ctx).toOpaque()
+        let status = VTCompressionSessionEncodeFrame(
+            s,
+            imageBuffer: buffer,
+            presentationTimeStamp: pts,
+            duration: .invalid,
+            frameProperties: frameProps.isEmpty ? nil : (frameProps as CFDictionary),
+            sourceFrameRefcon: refCon,
+            infoFlagsOut: nil
+        )
+        if status != noErr {
+            Unmanaged<H264EncodeContext>.fromOpaque(refCon).release()
+            let msg = "preview: encode failed (\(status))\n"
+            FileHandle.standardError.write(Data(msg.utf8))
+        }
     }
 
     func invalidate() {
-        fatalError("Unreconstructed binary implementation: main.H264Encoder.invalidate()")
+        lock.lock()
+        defer { lock.unlock() }
+        if let s = session {
+            VTCompressionSessionCompleteFrames(s, untilPresentationTimeStamp: .invalid)
+            VTCompressionSessionInvalidate(s)
+            session = nil
+        }
+        width = 0
+        height = 0
     }
 
     func requestKeyframe() {
-        fatalError("Unreconstructed binary implementation: main.H264Encoder.requestKeyframe()")
+        lock.lock()
+        forceKey = true
+        lock.unlock()
     }
 
     func setFrameRate(_ fps: Int) {
-        fatalError("Unreconstructed binary implementation: main.H264Encoder.setFrameRate(_:)")
+        let clamped = max(1, min(fps, 120))
+        lock.lock()
+        self.fps = clamped
+        if let s = session {
+            setProp(s, kVTCompressionPropertyKey_ExpectedFrameRate, NSNumber(value: clamped), label: "ExpectedFrameRate")
+            setProp(s, kVTCompressionPropertyKey_MaxKeyFrameInterval, NSNumber(value: clamped * 2), label: "MaxKeyFrameInterval")
+        }
+        lock.unlock()
     }
 
     func setMaxBitrate(_ bps: Int) {
-        fatalError("Unreconstructed binary implementation: main.H264Encoder.setMaxBitrate(_:)")
+        let clamped = max(100_000, bps)
+        lock.lock()
+        self.maxBitrateBps = clamped
+        if let s = session {
+            setProp(s, kVTCompressionPropertyKey_AverageBitRate, NSNumber(value: clamped), label: "AverageBitRate")
+        }
+        lock.unlock()
     }
 }
 
@@ -512,4 +755,35 @@ final class PreviewStream: NSObject {
         self.cfgWindowId = windowId
         super.init()
     }
+}
+
+// MARK: - Preview Stream Registry
+
+final class PreviewRegistry {
+    static let shared = PreviewRegistry()
+    let lock = NSLock()
+    let framePipe = FramePipe()
+    var streams: [String: PreviewStream] = [:]
+
+    func summary() -> [[String: Any]] {
+        lock.lock()
+        defer { lock.unlock() }
+        return streams.values.map { s in
+            [
+                "id": s.id,
+                "pid": Int(s.pid),
+                "window_id": Int(s.windowId),
+                "bundle_id": s.bundleId,
+                "fps": s.fps,
+                "max_bitrate_bps": s.maxBitrateBps,
+                "state": s.state,
+                "capturing": s.capturing,
+            ]
+        }
+    }
+}
+
+@available(macOS 12.3, *)
+func screenCaptureKitAvailable() -> Bool {
+    return true
 }

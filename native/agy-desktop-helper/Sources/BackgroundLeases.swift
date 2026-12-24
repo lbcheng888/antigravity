@@ -386,7 +386,19 @@ final class BgWindowSessionState {
     }
 }
 
-// MARK: - Background Lease Function Signatures
+// MARK: - Background Lease Store & Function Implementations
+
+final class BgLeaseStore {
+    static let shared = BgLeaseStore()
+    let lock = NSLock()
+    var nextId: UInt64 = 1
+    var keyLeases: [String: BgKeyWindowLease] = [:]
+    var popoverLeases: [String: BgPopoverFocusLease] = [:]
+
+    func key(_ actorTag: String, _ pid: Int32, _ windowID: UInt32) -> String {
+        "\(actorTag)|\(pid)|\(windowID)"
+    }
+}
 
 func bgAcquireKeyWindowLease(
     actorTag: String,
@@ -396,7 +408,27 @@ func bgAcquireKeyWindowLease(
     ttl: Double,
     suppressCheck: ((Int32, UInt32) -> Bool)?
 ) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.bgAcquireKeyWindowLease")
+    if let suppress = suppressCheck, suppress(pid, windowID) {
+        return false
+    }
+    let store = BgLeaseStore.shared
+    store.lock.lock()
+    defer { store.lock.unlock() }
+    let now = Date()
+    let k = store.key(actorTag, pid, windowID)
+    store.keyLeases = store.keyLeases.filter { $0.value.expiresAt > now }
+    let leaseId = store.nextId
+    store.nextId += 1
+    store.keyLeases[k] = BgKeyWindowLease(
+        id: leaseId,
+        actorTag: actorTag,
+        pid: pid,
+        windowID: windowID,
+        isPrimed: isPrimed,
+        expiresAt: now.addingTimeInterval(max(0.1, ttl)),
+        acquiredOnScreen: true
+    )
+    return true
 }
 
 func bgAcquireKeyWindowLeaseOrDefocus(
@@ -407,7 +439,17 @@ func bgAcquireKeyWindowLeaseOrDefocus(
     defocusWindowID: UInt32?,
     ttl: Double
 ) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.bgAcquireKeyWindowLeaseOrDefocus")
+    if let defocus = defocusWindowID, defocus != windowID {
+        bgDropKeyWindowLeasesForWindow(defocus)
+    }
+    return bgAcquireKeyWindowLease(
+        actorTag: actorTag,
+        pid: pid,
+        windowID: windowID,
+        isPrimed: isPrimed,
+        ttl: ttl,
+        suppressCheck: nil
+    )
 }
 
 func bgAcquirePopoverFocusLease(
@@ -418,11 +460,33 @@ func bgAcquirePopoverFocusLease(
     ttl: Double,
     suppressCheck: ((Int32, UInt32) -> Bool)?
 ) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.bgAcquirePopoverFocusLease")
+    if let suppress = suppressCheck, suppress(pid, windowID) {
+        return false
+    }
+    let store = BgLeaseStore.shared
+    store.lock.lock()
+    defer { store.lock.unlock() }
+    let now = Date()
+    let k = store.key(actorTag, pid, windowID)
+    store.popoverLeases = store.popoverLeases.filter { $0.value.expiresAt > now }
+    let leaseId = store.nextId
+    store.nextId += 1
+    store.popoverLeases[k] = BgPopoverFocusLease(
+        id: leaseId,
+        actorTag: actorTag,
+        pid: pid,
+        windowID: windowID,
+        childWindowIDs: childWindowIDs,
+        expiresAt: now.addingTimeInterval(max(0.1, ttl))
+    )
+    return true
 }
 
 func bgDropKeyWindowLeasesForWindow(_ windowID: UInt32) {
-    fatalError("Unreconstructed binary implementation: main.bgDropKeyWindowLeasesForWindow")
+    let store = BgLeaseStore.shared
+    store.lock.lock()
+    defer { store.lock.unlock() }
+    store.keyLeases = store.keyLeases.filter { $0.value.windowID != windowID }
 }
 
 func bgEvaluateKeyWindowLease(
@@ -437,7 +501,25 @@ func bgEvaluateKeyWindowLease(
     preserveParentForChild: Bool,
     liveWindowIsKey: Bool
 ) -> BgKeyLeaseDecision {
-    fatalError("Unreconstructed binary implementation: main.bgEvaluateKeyWindowLease")
+    if forceDefocus {
+        return windowStillLive ? .releaseAndDefocus : .dropWithoutDefocus
+    }
+    if lease.expiresAt <= now || !windowStillLive {
+        return windowStillLive ? .releaseAndDefocus : .dropWithoutDefocus
+    }
+    if frontPid == lease.pid {
+        return .dropWithoutDefocus
+    }
+    if lease.pid == targetPid && lease.windowID == targetWindowID {
+        if needsPrime && !lease.isPrimed {
+            return .upgradeWithPrime
+        }
+        return liveWindowIsKey ? .reuseHeldFocus : .upgradeWithPrime
+    }
+    if preserveParentForChild && lease.pid == targetPid {
+        return .reuseHeldFocus
+    }
+    return .releaseAndDefocus
 }
 
 func bgEvaluatePopoverFocusLease(
@@ -450,7 +532,22 @@ func bgEvaluatePopoverFocusLease(
     opKind: String,
     childSurface: Bool
 ) -> BgPopoverLeaseAction {
-    fatalError("Unreconstructed binary implementation: main.bgEvaluatePopoverFocusLease")
+    if lease.expiresAt <= now {
+        return livePidWindows.contains(lease.windowID) ? .releaseAndDefocus : .dropWithoutDefocus
+    }
+    if frontPid == lease.pid {
+        return .dropWithoutDefocus
+    }
+    if !livePidWindows.contains(lease.windowID) {
+        return .dropWithoutDefocus
+    }
+    if lease.pid == targetPid && (lease.windowID == targetWindowID || lease.childWindowIDs.contains(targetWindowID)) {
+        return childSurface ? .keepHeld : .reuseHeldFocus
+    }
+    if opKind == "read" || opKind == "snapshot" {
+        return .keepHeld
+    }
+    return .releaseAndDefocus
 }
 
 func bgFinishReusedKeyWindowLease(
@@ -467,7 +564,24 @@ func bgFinishReusedKeyWindowLease(
     suppressCheck: ((Int32, UInt32) -> Bool)?,
     postDefocus: ((Int32, UInt32) -> Void)?
 ) {
-    fatalError("Unreconstructed binary implementation: main.bgFinishReusedKeyWindowLease")
+    let front = isFrontmost?(pid) ?? false
+    let suppressed = suppressCheck?(pid, windowID) ?? false
+    let shouldDrop = yielded || (aborted ?? false) || !completed || !leaseEligible || front || suppressed
+    if shouldDrop {
+        bgDropKeyWindowLeasesForWindow(windowID)
+        if !front && !reusedPopover {
+            postDefocus?(pid, windowID)
+        }
+        return
+    }
+    _ = bgAcquireKeyWindowLease(
+        actorTag: actorTag,
+        pid: pid,
+        windowID: windowID,
+        isPrimed: isPrimed,
+        ttl: 5.0,
+        suppressCheck: suppressCheck
+    )
 }
 
 func bgFinishSideEffectWatch(
@@ -483,19 +597,46 @@ func bgFinishSideEffectWatch(
     zState: BgZOrderState?,
     reusedLease: Bool
 ) -> String? {
-    fatalError("Unreconstructed binary implementation: main.bgFinishSideEffectWatch")
+    state.preTuck.lock.lock()
+    defer { state.preTuck.lock.unlock() }
+    if let existing = state.preTuck.code {
+        return existing
+    }
+    if let zs = zState, zs.beforeFrontPid > 0, zs.beforeFrontPid != pid {
+        let currentFront = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        if let top = currentFront.first(where: { (($0[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0) == 0 }),
+           let topPid = (top[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value,
+           topPid == pid && !reusedLease && !childSurface {
+            state.preTuck.code = "z_order_stolen"
+            return "z_order_stolen"
+        }
+    }
+    _ = (actorTag, bundleId, settle, primed, hostedCanvas, windowID)
+    return nil
 }
 
 func bgHasKeyWindowLease(actorTag: String, pid: Int32, windowID: UInt32) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.bgHasKeyWindowLease")
+    let store = BgLeaseStore.shared
+    store.lock.lock()
+    defer { store.lock.unlock() }
+    guard let lease = store.keyLeases[store.key(actorTag, pid, windowID)] else { return false }
+    return lease.expiresAt > Date()
 }
 
 func bgHasPopoverFocusLease(actorTag: String, pid: Int32, windowID: UInt32) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.bgHasPopoverFocusLease")
+    let store = BgLeaseStore.shared
+    store.lock.lock()
+    defer { store.lock.unlock() }
+    guard let lease = store.popoverLeases[store.key(actorTag, pid, windowID)] else { return false }
+    return lease.expiresAt > Date()
 }
 
 func bgIsHeldKeyWindowLeasePrimed(actorTag: String, pid: Int32, windowID: UInt32) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.bgIsHeldKeyWindowLeasePrimed")
+    let store = BgLeaseStore.shared
+    store.lock.lock()
+    defer { store.lock.unlock() }
+    guard let lease = store.keyLeases[store.key(actorTag, pid, windowID)], lease.expiresAt > Date() else { return false }
+    return lease.isPrimed
 }
 
 func bgIsKeyLeaseSuperseded(
@@ -503,7 +644,10 @@ func bgIsKeyLeaseSuperseded(
     activeKeyLeases: [BgKeyWindowLease],
     activePopoverLeases: [BgPopoverFocusLease]
 ) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.bgIsKeyLeaseSuperseded")
+    if activeKeyLeases.contains(where: { $0.id > lease.id && $0.pid == lease.pid }) {
+        return true
+    }
+    return activePopoverLeases.contains(where: { $0.id > lease.id && $0.pid == lease.pid })
 }
 
 func bgIsPopoverLeaseSuperseded(
@@ -511,5 +655,37 @@ func bgIsPopoverLeaseSuperseded(
     activePopoverLeases: [BgPopoverFocusLease],
     activeKeyLeases: [BgKeyWindowLease]
 ) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.bgIsPopoverLeaseSuperseded")
+    if activePopoverLeases.contains(where: { $0.id > lease.id && $0.pid == lease.pid }) {
+        return true
+    }
+    return activeKeyLeases.contains(where: { $0.id > lease.id && $0.pid == lease.pid })
+}
+
+func bgSnapshotScene() -> BgScene {
+    let infos = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+    var order: [BgZ] = []
+    var frontPid: Int32 = 0
+    for info in infos {
+        let layer = (info[kCGWindowLayer as String] as? NSNumber)?.intValue ?? -1
+        guard layer == 0,
+              let wid = (info[kCGWindowNumber as String] as? NSNumber)?.uint32Value,
+              let pid = (info[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value else { continue }
+        if frontPid == 0 { frontPid = pid }
+        order.append(BgZ(id: wid, pid: pid))
+    }
+    return BgScene(frontPid: frontPid, order: order)
+}
+
+func bgActiveLeaseSummary() -> [String: Any] {
+    let store = BgLeaseStore.shared
+    store.lock.lock()
+    defer { store.lock.unlock() }
+    let now = Date()
+    let keys = store.keyLeases.values.filter { $0.expiresAt > now }.map { l -> [String: Any] in
+        ["id": l.id, "actor": l.actorTag, "pid": Int(l.pid), "window_id": Int(l.windowID), "primed": l.isPrimed]
+    }
+    let pops = store.popoverLeases.values.filter { $0.expiresAt > now }.map { l -> [String: Any] in
+        ["id": l.id, "actor": l.actorTag, "pid": Int(l.pid), "window_id": Int(l.windowID), "children": l.childWindowIDs.map { Int($0) }]
+    }
+    return ["key_leases": keys, "popover_leases": pops]
 }

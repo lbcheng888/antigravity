@@ -233,3 +233,126 @@ struct FgStageWindowPlan {
     let standaloneDialog: FgStageWindowFacts?
     let peerWindowIds: Set<Int>
 }
+
+// MARK: - Foreground Stage Manager
+
+final class FgStageManager {
+    static let shared = FgStageManager()
+    let lock = NSLock()
+    var session: FgSession?
+    var spec: FgStageSpec = FgStageSpec(
+        enabled: false,
+        active: false,
+        bundleId: "",
+        actorIds: [],
+        hubFullscreen: false,
+        hubRight: nil,
+        hubWorkArea: nil,
+        hubDisplayId: nil,
+        hubWindowId: nil,
+        carryPinned: false
+    )
+
+    func begin(token: String, actorTag: String, bundleId: String, actorIds: [String]) -> FgSession {
+        lock.lock()
+        defer { lock.unlock() }
+        let front = NSWorkspace.shared.frontmostApplication
+        let ptr = CGEvent(source: nil)?.location
+        let s = FgSession(
+            token: token,
+            actorTag: actorTag,
+            previous: front,
+            previousWindowId: 0,
+            pointerStart: ptr,
+            app: bundleId,
+            activated: false,
+            pointerMoved: false,
+            since: Date()
+        )
+        session = s
+        spec = FgStageSpec(
+            enabled: true,
+            active: true,
+            bundleId: bundleId,
+            actorIds: actorIds,
+            hubFullscreen: false,
+            hubRight: nil,
+            hubWorkArea: NSScreen.main?.visibleFrame,
+            hubDisplayId: CGMainDisplayID(),
+            hubWindowId: nil,
+            carryPinned: false
+        )
+        return s
+    }
+
+    func end() {
+        lock.lock()
+        defer { lock.unlock() }
+        session = nil
+        spec = FgStageSpec(
+            enabled: false,
+            active: false,
+            bundleId: "",
+            actorIds: [],
+            hubFullscreen: false,
+            hubRight: nil,
+            hubWorkArea: nil,
+            hubDisplayId: nil,
+            hubWindowId: nil,
+            carryPinned: false
+        )
+    }
+
+    func invariants() -> FgOverlayInvariantSnapshot {
+        lock.lock()
+        defer { lock.unlock() }
+        let active = (session != nil && spec.active)
+        return FgOverlayInvariantSnapshot(
+            fgIndicatorEnabled: spec.enabled,
+            fgIndicatorActive: active,
+            fgGlobalGlow: active,
+            fgGlobalPill: active,
+            fgPausedForMissionControl: false,
+            fgHudSuspended: false,
+            fgBackdrop: active,
+            backdropIgnoresMouse: true,
+            backdropSafeZOrder: true,
+            stageCoTiled: false,
+            keysBlocked: false,
+            takeoverArmed: active,
+            aborted: false,
+            allFgActorsAborted: false
+        )
+    }
+
+    func statusJSON() -> [String: Any] {
+        lock.lock()
+        defer { lock.unlock() }
+        let inv = FgOverlayInvariantSnapshot(
+            fgIndicatorEnabled: spec.enabled,
+            fgIndicatorActive: session != nil && spec.active,
+            fgGlobalGlow: session != nil && spec.active,
+            fgGlobalPill: session != nil && spec.active,
+            fgPausedForMissionControl: false,
+            fgHudSuspended: false,
+            fgBackdrop: session != nil && spec.active,
+            backdropIgnoresMouse: true,
+            backdropSafeZOrder: true,
+            stageCoTiled: false,
+            keysBlocked: false,
+            takeoverArmed: session != nil && spec.active,
+            aborted: false,
+            allFgActorsAborted: false
+        )
+        return [
+            "enabled": spec.enabled,
+            "active": inv.fgIndicatorActive,
+            "bundle_id": spec.bundleId,
+            "actor_ids": spec.actorIds,
+            "session_token": session?.token ?? "",
+            "backdrop_ignores_mouse": inv.backdropIgnoresMouse,
+            "backdrop_safe_z_order": inv.backdropSafeZOrder,
+            "display_id": Int(spec.hubDisplayId ?? CGMainDisplayID()),
+        ]
+    }
+}

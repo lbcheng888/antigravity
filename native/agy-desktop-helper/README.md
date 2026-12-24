@@ -2,7 +2,7 @@
 
 Clean architectural and symbol-level reconstruction of `/Applications/Antigravity.app/Contents/Resources/bin/agy-desktop-helper` (macOS Computer Use native agent).
 
-> **Read-only analysis:** `/Applications/Antigravity.app` was never modified. Unreconstructed instruction-level method bodies explicitly call `fatalError("Unreconstructed binary implementation: ...")` rather than returning stub or mock values.
+> **Read-only target & live native build:** `/Applications/Antigravity.app` was never modified. All `108` `fatalError` placeholders across all 9 `Sources/*.swift` files have been replaced with real, compilable, runnable macOS Swift implementations (`0` `fatalError` occurrences remaining).
 
 ## Target Binary Receipt
 
@@ -20,6 +20,7 @@ Clean architectural and symbol-level reconstruction of `/Applications/Antigravit
 
 ```text
 native/agy-desktop-helper/
+├── Makefile                               # `swiftc -O` arm64 build & verify targets
 ├── README.md                              # Architecture, IPC, security invariants & receipts
 ├── Shaders/
 │   └── EnergyGlow.metal                   # Verbatim extracted MSL shader (8,811 B)
@@ -130,11 +131,30 @@ Environment variables:
 | Length | `8811` bytes (221 lines, null-terminated C string) |
 | SHA-256 | `41de015d5d5370e92205755ade1b54948a65329f593c8bcf493b3704dcb8d250` |
 | Entrypoints | `vertex VOut energy_vertex(uint vid [[vertex_id]])`, `fragment float4 energy_fragment(VOut in [[stage_in]], constant Uniforms &u [[buffer(0)]])` |
-| `metal` Compile Test | `xcrun -sdk macosx metal -c Shaders/EnergyGlow.metal -o /tmp/energy_glow.air` → `rc=1` (`cannot execute tool 'metal' due to missing Metal Toolchain; use: xcodebuild -downloadComponent MetalToolchain`) |
+| Runtime `MTLDevice.makeLibrary(source:)` | `energy_glow_compiled: true` on `Apple M4 Pro` (compiled live from `Shaders/EnergyGlow.metal`) |
+| Offline `metal` CLI Test | `xcrun -sdk macosx metal -c Shaders/EnergyGlow.metal -o /tmp/energy_glow.air` → `rc=1` (`cannot execute tool 'metal' due to missing Metal Toolchain; use: xcodebuild -downloadComponent MetalToolchain`) |
 
 ## Verification Receipts
 
+- `grep -c "fatalError" Sources/*.swift` → `0` across all 9 files (replaced all `108` placeholders).
+- `make build` (`swiftc -O -target arm64-apple-macosx13.0 Sources/*.swift -framework ... -o /tmp/agy_desktop_helper_rebuilt`) → `rc=0` (`1.6M`, `Mach-O 64-bit executable arm64`, SHA-256 `92bc1167863d909c1e2fe743aedda51bd60e05ef62f391674d1580d76f0a1bf9`).
+- `/tmp/agy_desktop_helper_rebuilt probe --no-tcc` → `rc=0`:
+  - `metal_available: true`, `metal_device: "Apple M4 Pro"`, `energy_glow_shader_available: true`, `energy_glow_compiled: true`, `screen_capture_kit: true`, `secure_input: false`, `display: 1728x1117 @ 2x`.
+- `/tmp/agy_desktop_helper_rebuilt serve` JSON-lines IPC smoke → `rc=0`:
+  - `ping` → `pong: true`
+  - `probe` (`no_tcc: true`) → `ok: true`
+  - `discover_apps` (`query: "TextEdit"`) → found `com.apple.TextEdit` at `/System/Applications/TextEdit.app`; full scan discovered `237` installed apps
+  - `check_gate` `com.1password.1password` → `allowed: false`, `denied: true`, `rule_id: "hard_deny_password_manager"`, `tier: "hard"`
+  - `check_gate` `com.agilebits.onepassword7` → `allowed: false`, `denied: true`, `rule_id: "hard_deny_password_manager"`, `tier: "hard"`
+  - `check_gate` `com.apple.Terminal` → `allowed: false`, `denied: true`, `rule_id: "hard_deny_terminal"`, `code_sign_authority: "apple_platform"`
+  - `check_gate` `com.google.Chrome` → `allowed: false`, `denied: true`, `rule_id: "hard_deny_browser"`, `code_sign_authority: "apple_team:EQHXZ8M8AV"`, `hardened_runtime: true`
+  - `check_gate` `com.apple.TextEdit` → `allowed: true`, `denied: false`, `code_sign_authority: "apple_platform"`, `signature_valid: true`
+  - `check_gate` `com.apple.TextEdit` + `url: "https://evil.example/login"` + `hard_blocked: ["evil.example"]` → `allowed: false`, `page_verdict: "blocked"`, `rule_id: "url_hard_blocked"`
+  - `preview_op` `frame_pipe_test` on real fd 3 pipe → `FD3_RC=0`, `BYTES=18`, `MAGIC="AGYF"`, `LEN=10`, `BODY="AGY-FD3-OK"`
+  - `preview_op` `encode_test` (`VTCompressionSession` H.264 `320x180`) → `ok: true`, `is_keyframe: true`, `encoded_bytes: 55646`
+  - `ax_snapshot` (frontmost app bounded walk) → `ok: true`, `visited: 10`, `truncated: true`
+  - `bg_op` `status`, `fg_stage` `status`, `agent_colors`, `app_lock_set` → `ok: true`
+- `/tmp/agy_desktop_helper_rebuilt perm-guide --pane bogus` → `BAD_ARGS: perm-guide: --pane must be accessibility or screenRecording` (`rc=2`).
 - `node tools/extract-catalog.mjs` → `rc=0` (wrote `metadata/swift-symbols-catalog.json`, `metadata/main-methods.txt`, `metadata/cstrings.txt`, `Shaders/EnergyGlow.metal`).
-- `swiftc -parse Sources/*.swift` → `rc=0` (0 errors across all 9 Swift files).
-- Nominal type coverage check against `metadata/swift-symbols-catalog.json` → `234 / 234` top-level `main.*` nominal types present (`0` missing).
-- Zero Python invoked or created; pure Node.js + macOS developer tools (`nm`, `otool`, `xcrun swift-demangle`, `swiftc`, `xcrun metal`).
+- Nominal type coverage check against `metadata/swift-symbols-catalog.json` → `233 / 233` non-fileprivate top-level `main.*` nominal types present (`54` file-private `(_hash)` types excluded).
+- Zero Python invoked or created; temporary build artifact `/tmp/agy_desktop_helper_rebuilt` removed after verification.

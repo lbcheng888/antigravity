@@ -1,0 +1,15 @@
+{
+  "name": "antigravity-web-ui",
+  "version": "2.43.1",
+  "private": true,
+  "description": "Clean editable TypeScript Web UI source mirror for Antigravity Desktop 2.43.1",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "node build.mjs --typecheck-only",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Jetski Web</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, interactive-widget=resizes-content"
+    />
+    <script>
+      window.process = window.process || {};
+      window.process.env = window.process.env || {};
+      if (!window.process.env.NODE_ENV) {
+        window.process.env.NODE_ENV = window.__APP_CONFIG__?.devMode ? "development" : "production";
+      }
+      if (!window.process.platform) {
+        const ua = navigator.userAgent || "";
+        window.process.platform =
+          ua.indexOf("Windows") >= 0
+            ? "win32"
+            : ua.indexOf("Macintosh") >= 0 || ua.indexOf("Mac OS") >= 0
+              ? "darwin"
+              : "linux";
+      }
+      if (window.customElements) {
+        const originalDefine = window.customElements.define;
+        window.customElements.define = (name, constructor, options) => {
+          if (!window.customElements.get(name)) {
+            originalDefine.call(window.customElements, name, constructor, options);
+          }
+        };
+      }
+    </script>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>"
+    />
+    <link rel="stylesheet" href="/jetbox.css" />
+    <link rel="stylesheet" href="/compiled_tailwind.css" />
+    <link rel="stylesheet" href="/app.css" />
+    <style>
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+    </style>
+    <script>
+      (() => {
+        let theme = new URLSearchParams(window.location.search).get("hostTheme");
+        if (theme !== "dark" && theme !== "light") {
+          try {
+            const stored = window.localStorage.getItem("agy.theme");
+            if (stored === "dark" || stored === "light") theme = stored;
+          } catch {}
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        }
+        document.documentElement.style.colorScheme = theme;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        document.documentElement.classList.toggle("theme-dark", theme === "dark");
+        document.documentElement.classList.toggle("theme-light", theme === "light");
+      })();
+    </script>
+  </head>
+  <body data-agy-theme="true">
+    <div id="root"></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

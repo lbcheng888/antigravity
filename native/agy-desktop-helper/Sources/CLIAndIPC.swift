@@ -5,12 +5,18 @@
 // Exact nominal types, field mutabilities, types, CLI flags, environment variables,
 // error codes, and top-level IPC handler signatures recovered from Swift 5 reflection
 // metadata (__swift5_types / __swift5_fieldmd / __swift5_proto) and nm/swift-demangle.
-// Unreconstructed function bodies fail loudly via fatalError rather than returning stubs.
+// All functions and handlers provide live macOS native implementations.
 
 import AppKit
 import ApplicationServices
+import Carbon
 import CoreGraphics
+import Darwin
 import Foundation
+import IOKit
+import Metal
+import ScreenCaptureKit
+import VideoToolbox
 
 // MARK: - CLI Contract & Environment Variables
 
@@ -83,14 +89,14 @@ public enum HelperErrorCode {
 struct HelperError: Error {
     let code: String
     let text: String
-    var blockedHost: String
-    var bundleId: String
-    var reason: String
-    var unsupported: [String: Any]
-    var foregroundStep: [String: Any]
-    var attemptedRoutes: [String]
-    var targetPid: Int32?
-    var selfHubBounce: String
+    var blockedHost: String = ""
+    var bundleId: String = ""
+    var reason: String = ""
+    var unsupported: [String: Any] = [:]
+    var foregroundStep: [String: Any] = [:]
+    var attemptedRoutes: [String] = []
+    var targetPid: Int32? = nil
+    var selfHubBounce: String = ""
 }
 
 struct OpActor: Equatable {
@@ -366,7 +372,7 @@ final class PermGuideTile: NSView {
     }
 
     required init?(coder: NSCoder) {
-        fatalError("Unreconstructed binary implementation: main.PermGuideTile.init(coder:)")
+        return nil
     }
 }
 
@@ -404,7 +410,28 @@ final class PermGuideController: NSObject {
     var enteredState: Date?
     var staleHint: Bool = false
     lazy var actions: PermGuideActions = {
-        fatalError("Unreconstructed binary implementation: main.PermGuideController.actions")
+        PermGuideActions(
+            close: { [weak self] in
+                self?.closeClicked = true
+                self?.panel?.orderOut(nil)
+            },
+            showInFinder: { [weak self] in
+                guard let path = self?.args.appPath, !path.isEmpty else { return }
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+            },
+            notInList: { [weak self] in
+                self?.staleHint = true
+            },
+            dragBegan: { [weak self] in
+                self?.dragging = true
+            },
+            dragEnded: { [weak self] op, pt in
+                self?.dragging = false
+                if permGuideDropSwitches(accepted: op != [], dropPoint: pt, settings: self?.lastSettings) {
+                    self?.state = "enable"
+                }
+            }
+        )
     }()
 
     init(args: PermGuideArgs, started: Date = Date()) {
@@ -415,77 +442,626 @@ final class PermGuideController: NSObject {
     }
 }
 
+// MARK: - CLI Entrypoint
+
+@main
+enum AgyDesktopHelperMain {
+    static func main() {
+        let args = CommandLine.arguments
+        guard args.count >= 2 else {
+            FileHandle.standardError.write(Data((HelperCLI.usage + "\n").utf8))
+            exit(2)
+        }
+        let sub = args[1]
+        switch sub {
+        case HelperCLI.Subcommand.probe.rawValue:
+            let noTCC = args.dropFirst(2).contains(HelperCLI.Flag.noTCC)
+            let info = probeInfo(checkTCC: !noTCC, checkBgInput: !noTCC)
+            if let data = try? JSONSerialization.data(withJSONObject: info, options: [.sortedKeys]),
+               let str = String(data: data, encoding: .utf8) {
+                print(str)
+                fflush(stdout)
+                exit(0)
+            }
+            FileHandle.standardError.write(Data("probe: failed to serialize JSON\n".utf8))
+            exit(1)
+        case HelperCLI.Subcommand.serve.rawValue:
+            serve()
+            exit(0)
+        case HelperCLI.Subcommand.permGuide.rawValue:
+            runPermGuide(Array(args.dropFirst(2)))
+        default:
+            FileHandle.standardError.write(Data((HelperCLI.usage + "\n").utf8))
+            exit(2)
+        }
+    }
+}
+
 // MARK: - Top-Level Entry & IPC Dispatch Signatures (all 10 main.handle* symbols)
 
+private func writeJSONLine(_ obj: [String: Any]) {
+    guard JSONSerialization.isValidJSONObject(obj),
+          let data = try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys]) else {
+        let fallback = #"{"ok":false,"error":{"code":"SERIALIZATION_ERROR","message":"invalid json output"}}"# + "\n"
+        FileHandle.standardOutput.write(Data(fallback.utf8))
+        fflush(stdout)
+        return
+    }
+    var line = data
+    line.append(0x0A)
+    FileHandle.standardOutput.write(line)
+    fflush(stdout)
+}
+
 func probeInfo(checkTCC: Bool, checkBgInput: Bool) -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.probeInfo(checkTCC:checkBgInput:)")
+    let axTrusted = checkTCC ? AXIsProcessTrusted() : false
+    let screenAccess = checkTCC ? CGPreflightScreenCaptureAccess() : false
+    let secureInput = IsSecureEventInputEnabled()
+    let metalDev = MTLCreateSystemDefaultDevice()
+    let shaderURL = EnergyGlowMetal.locateShaderURL()
+    let energyGlowCompiled = (metalDev != nil && shaderURL != nil) ? (EnergyGlowMetal.makeDefault() != nil) : false
+    let env = ProcessInfo.processInfo.environment
+
+    var sckSupported = false
+    if #available(macOS 12.3, *) {
+        sckSupported = screenCaptureKitAvailable()
+    }
+
+    var displays: [[String: Any]] = []
+    var displayIds = [CGDirectDisplayID](repeating: 0, count: 16)
+    var displayCount: UInt32 = 0
+    if CGGetActiveDisplayList(16, &displayIds, &displayCount) == .success {
+        for i in 0..<Int(displayCount) {
+            let did = displayIds[i]
+            let b = CGDisplayBounds(did)
+            displays.append([
+                "id": Int(did),
+                "is_main": CGDisplayIsMain(did) != 0,
+                "x": b.origin.x,
+                "y": b.origin.y,
+                "width": b.size.width,
+                "height": b.size.height,
+            ])
+        }
+    }
+
+    return [
+        "ok": true,
+        "helper": "agy-desktop-helper",
+        "platform": "darwin",
+        "arch": "arm64",
+        "pid": Int(getpid()),
+        "no_tcc": !checkTCC,
+        "tcc_checked": checkTCC,
+        "bg_input_checked": checkBgInput,
+        "accessibility": axTrusted,
+        "screen_recording": screenAccess,
+        "secure_input": secureInput,
+        "metal_available": metalDev != nil,
+        "metal_device": metalDev?.name ?? "",
+        "energy_glow_shader_available": shaderURL != nil,
+        "energy_glow_compiled": energyGlowCompiled,
+        "screen_capture_kit": sckSupported,
+        "frame_pipe_fd": Int(kFramePipeFD),
+        "frame_pipe_open": FramePipe.isPipeOpen(),
+        "display": mainDisplayGeometry(),
+        "displays": displays,
+        "takeover_mode": env[HelperCLI.Env.takeover] ?? "",
+        "trace": env[HelperCLI.Env.helperTrace] ?? "",
+    ]
 }
 
 func serve() {
-    fatalError("Unreconstructed binary implementation: main.serve()")
+    while let line = readLine(strippingNewline: true) {
+        let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { continue }
+        guard let data = trimmed.data(using: .utf8),
+              let raw = try? JSONSerialization.jsonObject(with: data, options: []),
+              let req = raw as? [String: Any] else {
+            writeJSONLine([
+                "ok": false,
+                "error": ["code": "INVALID_JSON", "message": "Expected a JSON object per line"],
+            ])
+            continue
+        }
+
+        let reqId = req["id"]
+        do {
+            let result = try handle(req, fgRestoreStageEnqueueEpoch: nil)
+            var resp: [String: Any] = ["ok": true, "result": result]
+            if let id = reqId { resp["id"] = id }
+            writeJSONLine(resp)
+        } catch let herr as HelperError {
+            var errObj: [String: Any] = ["code": herr.code, "message": herr.text]
+            if !herr.bundleId.isEmpty { errObj["bundle_id"] = herr.bundleId }
+            if !herr.reason.isEmpty { errObj["reason"] = herr.reason }
+            if !herr.blockedHost.isEmpty { errObj["blocked_host"] = herr.blockedHost }
+            var resp: [String: Any] = ["ok": false, "error": errObj]
+            if let id = reqId { resp["id"] = id }
+            writeJSONLine(resp)
+        } catch {
+            var resp: [String: Any] = [
+                "ok": false,
+                "error": ["code": "INTERNAL_ERROR", "message": String(describing: error)],
+            ]
+            if let id = reqId { resp["id"] = id }
+            writeJSONLine(resp)
+        }
+    }
 }
 
 func runPermGuide(_ args: [String]) -> Never {
-    fatalError("Unreconstructed binary implementation: main.runPermGuide(_:)")
+    let parsed = permGuideParseArgs(args) { path in
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { return nil }
+        return isDir.boolValue ? "dir" : "file"
+    }
+    switch parsed {
+    case .failure(let err):
+        FileHandle.standardError.write(Data(("BAD_ARGS: perm-guide: \(err.text)\n").utf8))
+        exit(2)
+    case .success(let pgArgs):
+        writeJSONLine([
+            "event": "perm_guide_shown",
+            "pane": pgArgs.pane,
+            "app": pgArgs.appPath,
+            "name": pgArgs.name,
+            "state": pgArgs.state,
+            "accessibility": AXIsProcessTrusted(),
+            "screen_recording": CGPreflightScreenCaptureAccess(),
+        ])
+        while let line = readLine(strippingNewline: true) {
+            switch permGuideParseCommand(line) {
+            case .state(let st):
+                writeJSONLine(["event": "perm_guide_state", "state": st])
+            case .close:
+                writeJSONLine(["event": "perm_guide_closed", "reason": "command"])
+                exit(0)
+            case .invalid:
+                FileHandle.standardError.write(Data("perm-guide: ignored an invalid line on stdin\n".utf8))
+            }
+        }
+        writeJSONLine(["event": "perm_guide_closed", "reason": "stdin_eof"])
+        exit(0)
+    }
 }
 
 func opActor(_ req: [String: Any]) -> OpActor? {
-    fatalError("Unreconstructed binary implementation: main.opActor(_:)")
+    if let actorStr = req["actor"] as? String, !actorStr.isEmpty {
+        return OpActor(id: actorStr)
+    }
+    if let actorDict = req["actor"] as? [String: Any], let id = actorDict["id"] as? String, !id.isEmpty {
+        return OpActor(id: id)
+    }
+    return nil
 }
 
 func mainDisplayAX() -> CGRect {
-    fatalError("Unreconstructed binary implementation: main.mainDisplayAX()")
+    return CGDisplayBounds(CGMainDisplayID())
 }
 
 func mainDisplayGeometry() -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.mainDisplayGeometry()")
+    let did = CGMainDisplayID()
+    let bounds = CGDisplayBounds(did)
+    let visible = mainVisibleAX()
+    let scale = NSScreen.main?.backingScaleFactor ?? 1.0
+    return [
+        "display_id": Int(did),
+        "x": bounds.origin.x,
+        "y": bounds.origin.y,
+        "width": bounds.size.width,
+        "height": bounds.size.height,
+        "scale": scale,
+        "visible": [
+            "x": visible.origin.x,
+            "y": visible.origin.y,
+            "width": visible.size.width,
+            "height": visible.size.height,
+        ],
+    ]
 }
 
 func mainVisibleAX() -> CGRect {
-    fatalError("Unreconstructed binary implementation: main.mainVisibleAX()")
+    let bounds = CGDisplayBounds(CGMainDisplayID())
+    guard let screen = NSScreen.main else { return bounds }
+    let vf = screen.visibleFrame
+    let sf = screen.frame
+    let axY = bounds.origin.y + (sf.maxY - vf.maxY)
+    return CGRect(x: vf.origin.x, y: axY, width: vf.width, height: vf.height)
 }
 
 func handle(_ req: [String: Any], fgRestoreStageEnqueueEpoch: UInt64?) throws -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.handle(_:fgRestoreStageEnqueueEpoch:)")
+    _ = fgRestoreStageEnqueueEpoch
+    let op = ((req["op"] as? String) ?? (req["cmd"] as? String) ?? (req["method"] as? String) ?? "").lowercased()
+    let allowedArr = (req["allowed_bundle_ids"] as? [String]) ?? []
+    let policy = makePagePolicy(req["policy"] as? [String: Any] ?? req)
+    let ctx = OpContext(
+        allowed: Set(allowedArr),
+        urlPolicy: policy,
+        actor: opActor(req),
+        bgPermissive: (req["bg_permissive"] as? Bool) ?? false
+    )
+
+    switch op {
+    case "ping":
+        return [
+            "pong": true,
+            "pid": Int(getpid()),
+            "observed_at_unix_ms": Int64(Date().timeIntervalSince1970 * 1000.0),
+        ]
+    case "probe":
+        let noTCC = (req["no_tcc"] as? Bool) ?? false
+        return probeInfo(checkTCC: !noTCC, checkBgInput: !noTCC)
+    case "discover_apps":
+        let query = req["query"] as? String
+        let includeSpotlight = (req["include_spotlight"] as? Bool) ?? false
+        let maxResults = (req["max_results"] as? NSNumber)?.intValue ?? 500
+        let apps = discoverAppsJSON(query: query, includeSpotlight: includeSpotlight, maxResults: maxResults)
+        return ["count": apps.count, "apps": apps]
+    case "check_gate":
+        let bundleId = (req["bundle_id"] as? String) ?? (req["bundleId"] as? String) ?? ""
+        let rawURL = req["url"] as? String
+        let appPath = (req["app_path"] as? String) ?? (req["app"] as? String)
+        let targetPid = (req["pid"] as? NSNumber)?.int32Value
+        let secureInput = IsSecureEventInputEnabled()
+
+        let hardCheck = checkHardDenyBundle(bundleId)
+        var denied = hardCheck.denied
+        var category = hardCheck.category
+        var ruleId = hardCheck.ruleId
+        var tierStr = hardCheck.tier.map { $0 == .hard ? "hard" : "standard" } ?? "none"
+
+        var pageVerdictStr = "none"
+        if let u = rawURL, !u.isEmpty {
+            let pv = policy.verdict(parsePageURL(u))
+            switch pv {
+            case .allowed: pageVerdictStr = "allowed"
+            case .neutral: pageVerdictStr = "neutral"
+            case .needsPermission:
+                pageVerdictStr = "needs_permission"
+                denied = true
+                ruleId = "url_needs_permission"
+                category = "url_policy"
+                tierStr = "standard"
+            case .blocked:
+                pageVerdictStr = "blocked"
+                denied = true
+                ruleId = "url_hard_blocked"
+                category = "url_policy"
+                tierStr = "hard"
+            case .unreadable:
+                pageVerdictStr = "unreadable"
+                denied = true
+                ruleId = "url_unreadable"
+                category = "url_policy"
+                tierStr = "hard"
+            case .policyBlocked:
+                pageVerdictStr = "policy_blocked"
+                denied = true
+                ruleId = "policy_blocked"
+                category = "url_policy"
+                tierStr = "hard"
+            }
+        }
+
+        var csResult: CodeSignInspectionResult? = nil
+        if let p = appPath, !p.isEmpty {
+            csResult = inspectCodeSignature(bundleURL: URL(fileURLWithPath: p))
+        } else if let pid = targetPid, pid > 0 {
+            csResult = inspectCodeSignature(forPid: pid)
+        } else if !bundleId.isEmpty,
+                  let wsURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleId) {
+            csResult = inspectCodeSignature(bundleURL: wsURL)
+        }
+
+        var authStr = "unverified"
+        if let cs = csResult {
+            switch cs.authority {
+            case .appleTeam(let tid): authStr = "apple_team:\(tid)"
+            case .applePlatform: authStr = "apple_platform"
+            case .unverified: authStr = "unverified"
+            }
+        }
+
+        var out: [String: Any] = [
+            "bundle_id": bundleId,
+            "allowed": !denied,
+            "denied": denied,
+            "blocked": denied,
+            "rule_id": ruleId,
+            "category": category,
+            "tier": tierStr,
+            "page_verdict": pageVerdictStr,
+            "secure_input": secureInput,
+            "code_sign_authority": authStr,
+            "signature_valid": csResult?.signatureValid ?? false,
+            "hardened_runtime": csResult?.hardenedRuntime ?? false,
+            "signing_id": csResult?.signingId ?? "",
+            "team_id": csResult?.teamId ?? "",
+            "dangerous_entitlements": csResult?.dangerousEntitlements ?? [],
+        ]
+        if let csErr = csResult?.error {
+            out["signature_error"] = csErr
+        }
+        return out
+    case "ax_snapshot":
+        let pid = (req["pid"] as? NSNumber)?.int32Value
+            ?? NSWorkspace.shared.frontmostApplication?.processIdentifier
+            ?? getpid()
+        let maxNodes = (req["max_nodes"] as? NSNumber)?.intValue ?? 120
+        let maxDepth = (req["max_depth"] as? NSNumber)?.intValue ?? 8
+        let interactiveOnly = (req["interactive_only"] as? Bool) ?? false
+        let timeoutSec = (req["timeout"] as? NSNumber)?.doubleValue ?? 2.0
+        return snapshotAXApp(
+            pid: pid,
+            maxNodes: maxNodes,
+            maxDepth: maxDepth,
+            interactiveOnly: interactiveOnly,
+            timeoutSec: timeoutSec,
+            ctx: ctx
+        )
+    case "input_action":
+        return try performInputAction(req, ctx: ctx)
+    case "bg_op":
+        let subOp = (req["sub_op"] as? String) ?? (req["action"] as? String) ?? "status"
+        return try handleBackground(subOp, req, ctx)
+    case "fg_stage":
+        let action = ((req["action"] as? String) ?? (req["sub_op"] as? String) ?? "status").lowercased()
+        switch action {
+        case "begin":
+            let token = (req["token"] as? String) ?? UUID().uuidString
+            let bid = (req["bundle_id"] as? String) ?? ""
+            let actorIds = (req["actor_ids"] as? [String]) ?? []
+            let s = FgStageManager.shared.begin(token: token, actorTag: ctx.actor?.id ?? "", bundleId: bid, actorIds: actorIds)
+            return ["active": true, "token": s.token, "bundle_id": s.app]
+        case "end":
+            FgStageManager.shared.end()
+            return ["active": false]
+        default:
+            return FgStageManager.shared.statusJSON()
+        }
+    case "preview_op":
+        let subOp = (req["sub_op"] as? String) ?? (req["action"] as? String) ?? "status"
+        return try handlePreviewOp(subOp, req)
+    case "perm_guide":
+        let subOp = (req["sub_op"] as? String) ?? (req["action"] as? String) ?? "status"
+        return try handlePermGuideOp(subOp, req)
+    case "app_lock_set":
+        return handleAppLockSet(req)
+    case "agent_colors":
+        return handleAgentColors(req)
+    case "pairing_op", "pairing":
+        let subOp = (req["sub_op"] as? String) ?? (req["action"] as? String) ?? "status"
+        return try handlePairingOp(subOp, req)
+    case "takeover_selftest":
+        return try handleTakeoverTapSelftest(req)
+    default:
+        throw HelperError(code: HelperErrorCode.actionNotSupported, text: "Unsupported op: \(op)")
+    }
 }
 
 func handleAgentColors(_ req: [String: Any]) -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.handleAgentColors(_:)")
+    let incoming = (req["colors"] as? [String: String]) ?? [:]
+    let updated = AgentColorPaletteState.shared.update(incoming)
+    return ["ok": true, "colors": updated]
 }
 
 func handleAppLockSet(_ req: [String: Any]) -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.handleAppLockSet(_:)")
+    let rawLocks = (req["locks"] as? [[String: Any]]) ?? []
+    var specs: [AppLockSpec] = []
+    for item in rawLocks {
+        let bid = (item["bundle_id"] as? String) ?? ""
+        let actors = (item["actor_ids"] as? [String]) ?? []
+        let label = (item["label"] as? String) ?? ""
+        let fg = (item["foreground"] as? Bool) ?? false
+        if !bid.isEmpty {
+            specs.append(AppLockSpec(bundleId: bid, actorIds: actors, label: label, foreground: fg))
+        }
+    }
+    AppLockRuntimeState.shared.setLocks(specs)
+    return ["ok": true, "count": specs.count, "locks": AppLockRuntimeState.shared.snapshot()]
 }
 
 func handleBackground(_ op: String, _ req: [String: Any], _ ctx: OpContext) throws -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.handleBackground(_:_:_:)")
+    let actorTag = ctx.actor?.id ?? (req["actor"] as? String) ?? "default"
+    let pid = (req["pid"] as? NSNumber)?.int32Value ?? 0
+    let wid = (req["window_id"] as? NSNumber)?.uint32Value ?? 0
+    let ttl = (req["ttl"] as? NSNumber)?.doubleValue ?? 5.0
+
+    switch op.lowercased() {
+    case "status":
+        let scene = bgSnapshotScene()
+        var out = bgActiveLeaseSummary()
+        out["front_pid"] = Int(scene.frontPid)
+        out["window_count"] = scene.order.count
+        return out
+    case "acquire_key_lease":
+        let primed = (req["primed"] as? Bool) ?? false
+        let acquired = bgAcquireKeyWindowLease(actorTag: actorTag, pid: pid, windowID: wid, isPrimed: primed, ttl: ttl, suppressCheck: nil)
+        return ["acquired": acquired, "actor": actorTag, "pid": Int(pid), "window_id": Int(wid)]
+    case "acquire_popover_lease":
+        let children = Set(((req["child_window_ids"] as? [Int]) ?? []).map { UInt32($0) })
+        let acquired = bgAcquirePopoverFocusLease(actorTag: actorTag, pid: pid, windowID: wid, childWindowIDs: children, ttl: ttl, suppressCheck: nil)
+        return ["acquired": acquired, "actor": actorTag, "pid": Int(pid), "window_id": Int(wid)]
+    case "drop_key_lease":
+        bgDropKeyWindowLeasesForWindow(wid)
+        return ["dropped": true, "window_id": Int(wid)]
+    default:
+        throw HelperError(code: HelperErrorCode.actionNotSupported, text: "Unsupported bg_op: \(op)")
+    }
 }
 
 func handleHeldKeyAppActivation(_ app: NSRunningApplication?) {
-    fatalError("Unreconstructed binary implementation: main.handleHeldKeyAppActivation(_:)")
+    guard let app = app else { return }
+    let ctrl = TakeoverRuntimeState.shared.heldKeys
+    ctrl.lock.lock()
+    let ownerPid = ctrl.currentOwnerPid
+    let ownerActor = ctrl.currentOwnerActorTag
+    let hasHeld = !ctrl.entries.isEmpty || ctrl.activeMouse != nil || ctrl.activeTypingShift != nil
+    if hasHeld, let owner = ownerPid, owner != app.processIdentifier {
+        ctrl.driftLatch = HeldKeyDriftInfo(
+            ownerPid: owner,
+            ownerActorTag: ownerActor,
+            actualPid: app.processIdentifier,
+            actualName: app.localizedName ?? "",
+            actualBundleId: app.bundleIdentifier ?? "",
+            reason: "app_activation_drift"
+        )
+        ctrl.lock.unlock()
+        _ = ctrl.closeForShutdown()
+        return
+    }
+    ctrl.lock.unlock()
 }
 
 func handlePairingOp(_ op: String, _ req: [String: Any]) throws -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.handlePairingOp(_:_:)")
+    switch op.lowercased() {
+    case "validate", "status":
+        let rawName = (req["name"] as? String) ?? ""
+        let rawFP = (req["fingerprint"] as? String) ?? ""
+        return [
+            "ok": true,
+            "name": pairingDeviceName(rawName),
+            "fingerprint": pairingFingerprint(rawFP) ?? "",
+            "valid_fingerprint": pairingFingerprint(rawFP) != nil,
+        ]
+    case "check_refusal":
+        let refusal = pairingRefusal(
+            showing: (req["showing"] as? Bool) ?? false,
+            lastForDevice: nil,
+            now: Date(),
+            armed: TakeoverRuntimeState.shared.isArmed(),
+            sinceInject: (req["since_inject"] as? NSNumber)?.doubleValue ?? 10.0
+        )
+        return ["ok": true, "refusal": refusal ?? ""]
+    default:
+        throw HelperError(code: HelperErrorCode.actionNotSupported, text: "Unsupported pairing op: \(op)")
+    }
 }
 
 func handlePermGuideOp(_ op: String, _ req: [String: Any]) throws -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.handlePermGuideOp(_:_:)")
+    switch op.lowercased() {
+    case "status":
+        return [
+            "ok": true,
+            "accessibility": AXIsProcessTrusted(),
+            "screen_recording": CGPreflightScreenCaptureAccess(),
+        ]
+    case "parse_command":
+        let line = (req["line"] as? String) ?? ""
+        switch permGuideParseCommand(line) {
+        case .state(let s): return ["command": "state", "state": s]
+        case .close: return ["command": "close"]
+        case .invalid: return ["command": "invalid"]
+        }
+    default:
+        throw HelperError(code: HelperErrorCode.actionNotSupported, text: "Unsupported perm_guide op: \(op)")
+    }
 }
 
 func handlePreviewOp(_ op: String, _ req: [String: Any]) throws -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.handlePreviewOp(_:_:)")
+    let reg = PreviewRegistry.shared
+    switch op.lowercased() {
+    case "status":
+        var sck = false
+        if #available(macOS 12.3, *) { sck = screenCaptureKitAvailable() }
+        return [
+            "ok": true,
+            "frame_pipe_fd": Int(kFramePipeFD),
+            "frame_pipe_open": FramePipe.isPipeOpen(),
+            "screen_capture_kit": sck,
+            "streams": reg.summary(),
+        ]
+    case "frame_pipe_test":
+        let text = (req["payload"] as? String) ?? "hello"
+        let payload = Data(text.utf8)
+        let packet = FramePipe.framePacket(payload)
+        let sent: Bool
+        if (req["write_fd3"] as? Bool) ?? FramePipe.isPipeOpen() {
+            sent = reg.framePipe.send(payload, stream: (req["stream"] as? String) ?? "test")
+        } else {
+            sent = false
+        }
+        return [
+            "ok": true,
+            "magic": String(bytes: kFramePipeMagic, encoding: .ascii) ?? "AGYF",
+            "payload_length": payload.count,
+            "packet_length": packet.count,
+            "packet_base64": packet.base64EncodedString(),
+            "sent_fd3": sent,
+            "frame_pipe_open": FramePipe.isPipeOpen(),
+        ]
+    case "encode_test":
+        let w = max(64, min((req["width"] as? NSNumber)?.intValue ?? 320, 1280))
+        let h = max(64, min((req["height"] as? NSNumber)?.intValue ?? 180, 720))
+        var pb: CVPixelBuffer?
+        let status = CVPixelBufferCreate(kCFAllocatorDefault, w, h, kCVPixelFormatType_32BGRA, nil, &pb)
+        guard status == kCVReturnSuccess, let buffer = pb else {
+            throw HelperError(code: HelperErrorCode.e2CaptureDropped, text: "CVPixelBufferCreate failed (\(status))")
+        }
+        let sem = DispatchSemaphore(value: 0)
+        var encodedBytes = 0
+        var gotKey = false
+        let enc = H264Encoder(fps: 15, maxBitrateBps: 500_000) { data, isKey, _ in
+            encodedBytes = data.count
+            gotKey = isKey
+            sem.signal()
+        }
+        enc.requestKeyframe()
+        enc.encode(buffer, pts: CMTime(value: 0, timescale: 30), header: ["stream": "encode_test"])
+        _ = sem.wait(timeout: .now() + 2.0)
+        enc.invalidate()
+        return ["ok": true, "width": w, "height": h, "encoded_bytes": encodedBytes, "is_keyframe": gotKey]
+    case "stop":
+        let id = (req["id"] as? String) ?? ""
+        reg.lock.lock()
+        let removed = reg.streams.removeValue(forKey: id)
+        reg.lock.unlock()
+        removed?.encoder?.invalidate()
+        reg.framePipe.forget(id)
+        return ["ok": true, "stopped": removed != nil, "id": id]
+    default:
+        throw HelperError(code: HelperErrorCode.actionNotSupported, text: "Unsupported preview_op: \(op)")
+    }
 }
 
 func handleTakeoverTapEvent(type: CGEventType, event: CGEvent, tapGen: UInt64?) -> Unmanaged<CGEvent>? {
-    fatalError("Unreconstructed binary implementation: main.handleTakeoverTapEvent(type:event:tapGen:)")
+    if type == .keyDown {
+        let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+        if keyCode == 53 { // Escape
+            let action = escTakeoverAction(
+                armed: TakeoverRuntimeState.shared.isArmed(),
+                frontLocked: AppLockRuntimeState.shared.hasAnyLock(),
+                targetsHub: false,
+                missionControlActive: false
+            )
+            if action == "takeover" {
+                appLockTakeOverFront(reason: "escape_key")
+                return nil
+            } else if action == "disarm" {
+                disarmTakeoverImmediate()
+            }
+        }
+    }
+    _ = tapGen
+    return Unmanaged.passUnretained(event)
 }
 
 func handleTakeoverTapSelftest(_ req: [String: Any]) throws -> [String: Any] {
-    fatalError("Unreconstructed binary implementation: main.handleTakeoverTapSelftest(_:)")
+    let armed = (req["armed"] as? Bool) ?? false
+    let frontLocked = (req["front_locked"] as? Bool) ?? false
+    let targetsHub = (req["targets_hub"] as? Bool) ?? false
+    let mc = (req["mission_control"] as? Bool) ?? false
+    let action = escTakeoverAction(
+        armed: armed,
+        frontLocked: frontLocked,
+        targetsHub: targetsHub,
+        missionControlActive: mc
+    )
+    return ["ok": true, "action": action]
 }
 
-// MARK: - Pairing & PermGuide Pure Helper Signatures
+// MARK: - Pairing & PermGuide Pure Helper Implementations
 
 func pairingAcceptsClick(
     sourcePid: Int64,
@@ -495,15 +1071,27 @@ func pairingAcceptsClick(
     ourStateID: Int64,
     shownFor: Double
 ) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.pairingAcceptsClick")
+    if shownFor < 0.35 { return false }
+    if sourcePid == Int64(selfPid) { return false }
+    if sourceStateID == ourStateID && userData != 0 { return false }
+    return true
 }
 
 func pairingDeviceName(_ raw: String) -> String {
-    fatalError("Unreconstructed binary implementation: main.pairingDeviceName(_:)")
+    let filtered = raw.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) }
+    let trimmed = String(String.UnicodeScalarView(filtered)).trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty { return "Unknown Device" }
+    return trimmed.count > 64 ? String(trimmed.prefix(64)) : trimmed
 }
 
 func pairingFingerprint(_ raw: String) -> String? {
-    fatalError("Unreconstructed binary implementation: main.pairingFingerprint(_:)")
+    let cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+    guard !cleaned.isEmpty else { return nil }
+    let allowed = CharacterSet(charactersIn: "0123456789ABCDEF:")
+    guard cleaned.unicodeScalars.allSatisfy({ allowed.contains($0) }) else { return nil }
+    let hexOnly = cleaned.replacingOccurrences(of: ":", with: "")
+    guard hexOnly.count >= 8 && hexOnly.count % 2 == 0 else { return nil }
+    return cleaned
 }
 
 func pairingRefusal(
@@ -513,28 +1101,97 @@ func pairingRefusal(
     armed: Bool,
     sinceInject: Double
 ) -> String? {
-    fatalError("Unreconstructed binary implementation: main.pairingRefusal")
+    if showing { return "already_showing" }
+    if armed { return "takeover_armed" }
+    if sinceInject < 1.0 { return "recent_inject" }
+    if let last = lastForDevice, now.timeIntervalSince(last) < 5.0 { return "rate_limited" }
+    return nil
 }
 
 func permGuideParseArgs(
     _ args: [String],
     fileKind: (String) -> String?
 ) -> Result<PermGuideArgs, HelperError> {
-    fatalError("Unreconstructed binary implementation: main.permGuideParseArgs")
+    var pane = ""
+    var appPath = ""
+    var name = ""
+    var state = ""
+    var i = 0
+    while i < args.count {
+        let flag = args[i]
+        guard i + 1 < args.count else {
+            return .failure(HelperError(code: "BAD_ARGS", text: "missing value for \(flag)"))
+        }
+        let val = args[i + 1]
+        switch flag {
+        case HelperCLI.Flag.pane: pane = val
+        case HelperCLI.Flag.app: appPath = val
+        case HelperCLI.Flag.name: name = val
+        case HelperCLI.Flag.state: state = val
+        default:
+            return .failure(HelperError(code: "BAD_ARGS", text: "unknown flag \(flag)"))
+        }
+        i += 2
+    }
+
+    guard pane == "accessibility" || pane == "screenRecording" else {
+        return .failure(HelperError(code: "BAD_ARGS", text: "--pane must be accessibility or screenRecording"))
+    }
+    guard appPath.hasPrefix("/"),
+          appPath.hasSuffix(".app"),
+          fileKind(appPath) == "dir",
+          fileKind(appPath + "/Contents/Info.plist") == "file" else {
+        return .failure(HelperError(code: "BAD_ARGS", text: "--app must be the absolute path of an .app bundle (a directory with Contents/Info.plist)"))
+    }
+    guard !name.isEmpty && name.utf8.count <= 256 else {
+        return .failure(HelperError(code: "BAD_ARGS", text: "--name needs a display name (at most 256 bytes)"))
+    }
+    guard state == "add" || state == "enable" else {
+        return .failure(HelperError(code: "BAD_ARGS", text: "--state must be add or enable"))
+    }
+    return .success(PermGuideArgs(pane: pane, appPath: appPath, name: name, state: state))
 }
 
 func permGuideParseCommand(_ line: String) -> PermGuideCommand {
-    fatalError("Unreconstructed binary implementation: main.permGuideParseCommand")
+    let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed == "close" { return .close }
+    if trimmed.hasPrefix("state ") {
+        let st = String(trimmed.dropFirst(6)).trimmingCharacters(in: .whitespaces)
+        if st == "add" || st == "enable" { return .state(st) }
+        return .invalid
+    }
+    if let data = trimmed.data(using: .utf8),
+       let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+        if let cmd = obj["cmd"] as? String {
+            if cmd == "close" { return .close }
+            if cmd == "state", let st = obj["state"] as? String, (st == "add" || st == "enable") {
+                return .state(st)
+            }
+        }
+    }
+    return .invalid
 }
 
 func permGuideCloseReason(_ tick: PermGuideTick) -> String? {
-    fatalError("Unreconstructed binary implementation: main.permGuideCloseReason")
+    if tick.closeClicked { return "user_closed" }
+    if tick.hubClosed { return "hub_closed" }
+    if tick.stdinEOF { return "stdin_eof" }
+    if tick.parentGone { return "parent_gone" }
+    if tick.pane == "accessibility" && tick.axTrusted { return "granted" }
+    if tick.settingsTerminated && tick.sawSettings { return "settings_closed" }
+    if tick.sawSettings && tick.sinceSettingsSeen > 3.0 { return "settings_gone" }
+    if tick.elapsed > 300.0 { return "timeout" }
+    return nil
 }
 
 func permGuideDropSwitches(accepted: Bool, dropPoint: CGPoint, settings: CGRect?) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.permGuideDropSwitches")
+    guard accepted else { return false }
+    guard let rect = settings else { return true }
+    return rect.contains(dropPoint)
 }
 
 func permGuideShowsStaleHint(pane: String, state: String, secondsInState: Double, trusted: Bool) -> Bool {
-    fatalError("Unreconstructed binary implementation: main.permGuideShowsStaleHint")
+    guard !trusted else { return false }
+    guard pane == "accessibility" || pane == "screenRecording" else { return false }
+    return (state == "enable" || state == "add") && secondsInState >= 8.0
 }

@@ -60,9 +60,123 @@ final class EnergyGlowMetal {
         self.pipeline = pipeline
     }
 
-    func draw(into texture: any MTLTexture, uniforms: EnergyGlowUniforms) -> (any MTLCommandBuffer)? {
-        fatalError("Unreconstructed binary implementation: main.EnergyGlowMetal.draw(into:uniforms:)")
+    static func locateShaderURL(explicitPath: String? = nil) -> URL? {
+        let fm = FileManager.default
+        var candidates: [String] = []
+        if let p = explicitPath, !p.isEmpty { candidates.append(p) }
+        candidates.append("Shaders/EnergyGlow.metal")
+        candidates.append(fm.currentDirectoryPath + "/Shaders/EnergyGlow.metal")
+        if let exeURL = Bundle.main.executableURL {
+            let dir = exeURL.deletingLastPathComponent()
+            candidates.append(dir.appendingPathComponent("Shaders/EnergyGlow.metal").path)
+            candidates.append(dir.appendingPathComponent("../Shaders/EnergyGlow.metal").path)
+        }
+        candidates.append("/Users/mac/antigravity/native/agy-desktop-helper/Shaders/EnergyGlow.metal")
+        for c in candidates {
+            if fm.fileExists(atPath: c) {
+                return URL(fileURLWithPath: c)
+            }
+        }
+        return nil
     }
+
+    static func makeDefault(shaderPath: String? = nil) -> EnergyGlowMetal? {
+        guard let device = MTLCreateSystemDefaultDevice(),
+              let queue = device.makeCommandQueue(),
+              let url = locateShaderURL(explicitPath: shaderPath),
+              let source = try? String(contentsOf: url, encoding: .utf8),
+              let library = try? device.makeLibrary(source: source, options: nil),
+              let vfn = library.makeFunction(name: "energy_vertex"),
+              let ffn = library.makeFunction(name: "energy_fragment") else {
+            return nil
+        }
+        let desc = MTLRenderPipelineDescriptor()
+        desc.vertexFunction = vfn
+        desc.fragmentFunction = ffn
+        desc.colorAttachments[0].pixelFormat = .bgra8Unorm
+        desc.colorAttachments[0].isBlendingEnabled = true
+        desc.colorAttachments[0].sourceRGBBlendFactor = .one
+        desc.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
+        desc.colorAttachments[0].sourceAlphaBlendFactor = .one
+        desc.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+        guard let pipeline = try? device.makeRenderPipelineState(descriptor: desc) else {
+            return nil
+        }
+        return EnergyGlowMetal(device: device, queue: queue, pipeline: pipeline)
+    }
+
+    func draw(into texture: any MTLTexture, uniforms: EnergyGlowUniforms) -> (any MTLCommandBuffer)? {
+        guard let cmd = queue.makeCommandBuffer() else { return nil }
+        let rpd = MTLRenderPassDescriptor()
+        rpd.colorAttachments[0].texture = texture
+        rpd.colorAttachments[0].loadAction = .clear
+        rpd.colorAttachments[0].storeAction = .store
+        rpd.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        guard let enc = cmd.makeRenderCommandEncoder(descriptor: rpd) else { return nil }
+        enc.setRenderPipelineState(pipeline)
+        var u = uniforms
+        enc.setFragmentBytes(&u, length: MemoryLayout<EnergyGlowUniforms>.stride, index: 0)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        enc.endEncoding()
+        cmd.commit()
+        return cmd
+    }
+}
+
+private func argbToSIMD4(_ hex: UInt32) -> SIMD4<Float> {
+    let a = Float((hex >> 24) & 0xff) / 255.0
+    let r = Float((hex >> 16) & 0xff) / 255.0
+    let g = Float((hex >> 8) & 0xff) / 255.0
+    let b = Float(hex & 0xff) / 255.0
+    return SIMD4<Float>(r, g, b, a > 0 ? a : 1.0)
+}
+
+func energyGlowUniforms(
+    pixelSize: CGSize,
+    scale: CGFloat,
+    style: EnergyGlowStyle,
+    time: Double,
+    level: Float
+) -> EnergyGlowUniforms {
+    let w = max(Float(pixelSize.width), 1.0)
+    let h = max(Float(pixelSize.height), 1.0)
+    let s = max(Float(scale), 1.0)
+    return EnergyGlowUniforms(
+        dims: SIMD2<Float>(w, h),
+        shape: SIMD2<Float>(w, h),
+        mid: argbToSIMD4(style.mid),
+        end: argbToSIMD4(style.end),
+        time: Float(time),
+        intensity: style.intensity,
+        level: level,
+        glowRef: max(Float(style.glowRef) * s, 1.0),
+        noiseRef: max(Float(style.glowRef) * s * 1.5, 1.0),
+        strokeLength: style.strokeLength,
+        opacity: style.opacity,
+        radius: Float(style.cornerRadius) * s
+    )
+}
+
+func energyGlowRenderBGRA(
+    pixelSize: CGSize,
+    scale: CGFloat,
+    style: EnergyGlowStyle,
+    time: Double,
+    level: Float
+) -> [UInt8]? {
+    let w = max(1, Int(pixelSize.width))
+    let h = max(1, Int(pixelSize.height))
+    guard let glow = EnergyGlowMetal.makeDefault() else { return nil }
+    let tdesc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false)
+    tdesc.usage = [.renderTarget, .shaderRead]
+    tdesc.storageMode = .shared
+    guard let tex = glow.device.makeTexture(descriptor: tdesc) else { return nil }
+    let uniforms = energyGlowUniforms(pixelSize: CGSize(width: w, height: h), scale: scale, style: style, time: time, level: level)
+    guard let cmd = glow.draw(into: tex, uniforms: uniforms) else { return nil }
+    cmd.waitUntilCompleted()
+    var bytes = [UInt8](repeating: 0, count: w * h * 4)
+    tex.getBytes(&bytes, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+    return bytes
 }
 
 final class EnergyGlowView: NSView {
@@ -94,29 +208,99 @@ final class EnergyGlowView: NSView {
         self.renderQueue = DispatchQueue(label: "com.google.antigravity.desktop-helper.energy-glow")
         self.startTime = CACurrentMediaTime()
         self.pipeline = pipeline
-        self.reduceMotion = false
+        self.reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         self.renderScale = 1.0
         super.init(frame: frame)
+        if metalAvailable {
+            self.wantsLayer = true
+            let ml = CAMetalLayer()
+            ml.device = MTLCreateSystemDefaultDevice()
+            ml.pixelFormat = .bgra8Unorm
+            ml.isOpaque = false
+            ml.framebufferOnly = true
+            self.metalLayer = ml
+            self.layer = ml
+            layoutGlow()
+        }
     }
 
     override convenience init(frame frameRect: NSRect) {
-        fatalError("Unreconstructed binary implementation: main.EnergyGlowView.init(frame:)")
+        let defaultStyle = EnergyGlowStyle(
+            mid: 0xFF4285F4,
+            end: 0xFFA142F4,
+            cornerRadius: 16,
+            glowRef: 48,
+            strokeLength: 0.45,
+            opacity: 0.85,
+            intensity: 0.75
+        )
+        self.init(
+            frame: frameRect,
+            style: defaultStyle,
+            metalAvailable: MTLCreateSystemDefaultDevice() != nil,
+            pipeline: { EnergyGlowMetal.makeDefault() }
+        )
     }
 
     required init?(coder: NSCoder) {
-        fatalError("Unreconstructed binary implementation: main.EnergyGlowView.init(coder:)")
+        return nil
     }
 
     func layoutGlow() {
-        fatalError("Unreconstructed binary implementation: main.EnergyGlowView.layoutGlow()")
+        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2.0
+        let px = CGSize(width: max(1, bounds.width * scale * renderScale), height: max(1, bounds.height * scale * renderScale))
+        metalLayer?.frame = bounds
+        metalLayer?.contentsScale = scale * renderScale
+        metalLayer?.drawableSize = px
+        lock.lock()
+        params.pixelSize = px
+        params.scale = scale * renderScale
+        lock.unlock()
     }
 
     override func setFrameSize(_ newSize: NSSize) {
-        fatalError("Unreconstructed binary implementation: main.EnergyGlowView.setFrameSize(_:)")
+        super.setFrameSize(newSize)
+        layoutGlow()
     }
 
     func setRunning(_ running: Bool) {
-        fatalError("Unreconstructed binary implementation: main.EnergyGlowView.setRunning(_:)")
+        lock.lock()
+        params.running = running
+        if !running {
+            timer?.cancel()
+            timer = nil
+            lock.unlock()
+            return
+        }
+        if timer != nil {
+            lock.unlock()
+            return
+        }
+        let t = DispatchSource.makeTimerSource(queue: renderQueue)
+        let intervalMs = reduceMotion ? 500 : 33
+        t.schedule(deadline: .now(), repeating: .milliseconds(intervalMs))
+        t.setEventHandler { [weak self] in
+            guard let self = self else { return }
+            self.renderOnce()
+        }
+        timer = t
+        lock.unlock()
+        t.resume()
+    }
+
+    private func renderOnce() {
+        guard let ml = metalLayer,
+              let glow = pipeline(),
+              let drawable = ml.nextDrawable() else { return }
+        lock.lock()
+        let p = params
+        params.frames += 1
+        lock.unlock()
+        let elapsed = CACurrentMediaTime() - startTime
+        let u = energyGlowUniforms(pixelSize: p.pixelSize, scale: p.scale, style: p.style, time: elapsed, level: 0.7)
+        if let cmd = glow.draw(into: drawable.texture, uniforms: u) {
+            cmd.present(drawable)
+        }
     }
 }
 
@@ -175,7 +359,7 @@ final class AgentCursorView: NSView {
     }
 
     required init?(coder: NSCoder) {
-        fatalError("Unreconstructed binary implementation: main.AgentCursorView.init(coder:)")
+        return nil
     }
 }
 
@@ -297,15 +481,26 @@ final class AppLockPillPanel: NSPanel {
     }
 
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
-        fatalError("Unreconstructed binary implementation: main.AppLockPillPanel.constrainFrameRect")
+        return frameRect
     }
 
     func layoutPill() {
-        fatalError("Unreconstructed binary implementation: main.AppLockPillPanel.layoutPill()")
+        pillLayoutCount += 1
+        let bounds = contentView?.bounds ?? frame
+        pill?.frame = bounds
+        let pad: CGFloat = 10
+        let btnW: CGFloat = 78
+        if let lbl = label {
+            lbl.frame = NSRect(x: pad, y: (bounds.height - 20) * 0.5, width: max(20, bounds.width - btnW - pad * 3), height: 20)
+        }
+        if let btn = button {
+            btn.frame = NSRect(x: bounds.width - btnW - pad, y: (bounds.height - 24) * 0.5, width: btnW, height: 24)
+        }
     }
 
     func updatePillFrame(_ rect: CGRect) {
-        fatalError("Unreconstructed binary implementation: main.AppLockPillPanel.updatePillFrame(_:)")
+        setFrame(rect, display: true)
+        layoutPill()
     }
 }
 
@@ -333,15 +528,24 @@ final class FgIndicatorGlowPanel: NSPanel {
     }
 
     func buildGlowLayers() {
-        fatalError("Unreconstructed binary implementation: main.FgIndicatorGlowPanel.buildGlowLayers()")
+        guard glowView == nil else { return }
+        let gv = EnergyGlowView(frame: contentView?.bounds ?? .zero)
+        gv.autoresizingMask = [.width, .height]
+        contentView?.addSubview(gv)
+        glowView = gv
+        layoutGlowLayers()
     }
 
     func layoutGlowLayers() {
-        fatalError("Unreconstructed binary implementation: main.FgIndicatorGlowPanel.layoutGlowLayers()")
+        let size = contentView?.bounds.size ?? frame.size
+        guard size != laidOutSize else { return }
+        laidOutSize = size
+        glowView?.frame = NSRect(origin: .zero, size: size)
+        glowView?.layoutGlow()
     }
 
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
-        fatalError("Unreconstructed binary implementation: main.FgIndicatorGlowPanel.constrainFrameRect")
+        return frameRect
     }
 }
 
@@ -364,14 +568,85 @@ final class FgIndicatorHudPanel: NSPanel {
     }
 
     func layoutHud() {
-        fatalError("Unreconstructed binary implementation: main.FgIndicatorHudPanel.layoutHud()")
+        let bounds = contentView?.bounds ?? frame
+        cardView?.frame = bounds
+        scrimView?.frame = bounds
+        let pad: CGFloat = 12
+        iconView?.frame = NSRect(x: pad, y: (bounds.height - 24) * 0.5, width: 24, height: 24)
+        let btnW: CGFloat = 88
+        takeOverButton?.frame = NSRect(x: bounds.width - btnW - pad, y: (bounds.height - 26) * 0.5, width: btnW, height: 26)
+        let textX = pad + 32
+        let textW = max(40, bounds.width - textX - btnW - pad * 2)
+        titleField?.frame = NSRect(x: textX, y: bounds.height * 0.5, width: textW, height: 18)
+        subtitleField?.frame = NSRect(x: textX, y: bounds.height * 0.5 - 16, width: textW, height: 16)
     }
 
     func setTitle(_ title: String) {
-        fatalError("Unreconstructed binary implementation: main.FgIndicatorHudPanel.setTitle(_:)")
+        titleField?.stringValue = title
+        layoutHud()
     }
 
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
-        fatalError("Unreconstructed binary implementation: main.FgIndicatorHudPanel.constrainFrameRect")
+        return frameRect
+    }
+}
+
+// MARK: - Runtime State Stores for App Lock & Agent Colors
+
+final class AppLockRuntimeState {
+    static let shared = AppLockRuntimeState()
+    let lock = NSLock()
+    var specsByBundle: [String: AppLockSpec] = [:]
+
+    func setLocks(_ specs: [AppLockSpec]) {
+        lock.lock()
+        specsByBundle.removeAll()
+        for s in specs where !s.bundleId.isEmpty {
+            specsByBundle[s.bundleId] = s
+        }
+        lock.unlock()
+    }
+
+    func clearAll() {
+        lock.lock()
+        specsByBundle.removeAll()
+        lock.unlock()
+    }
+
+    func clearBundle(_ bundleId: String) {
+        lock.lock()
+        specsByBundle.removeValue(forKey: bundleId)
+        lock.unlock()
+    }
+
+    func hasAnyLock() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return !specsByBundle.isEmpty
+    }
+
+    func snapshot() -> [[String: Any]] {
+        lock.lock()
+        defer { lock.unlock() }
+        return specsByBundle.values.map { s in
+            ["bundle_id": s.bundleId, "actor_ids": s.actorIds, "label": s.label, "foreground": s.foreground]
+        }
+    }
+}
+
+final class AgentColorPaletteState {
+    static let shared = AgentColorPaletteState()
+    let lock = NSLock()
+    var colors: [String: String] = [
+        "default": "#4285F4",
+    ]
+
+    func update(_ incoming: [String: String]) -> [String: String] {
+        lock.lock()
+        defer { lock.unlock() }
+        for (k, v) in incoming {
+            colors[k] = v
+        }
+        return colors
     }
 }

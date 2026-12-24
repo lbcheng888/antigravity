@@ -1,0 +1,512 @@
+/* Antigravity 2.43.1 Web UI Source Mirror structural styles.
+ * Reuses CSS variables from jetbox.css and compiled_tailwind.css. */
+
+:root,
+html.theme-dark,
+html.dark {
+  --agy-ui-bg: var(--background, #101010);
+  --agy-ui-shell: var(--shell, #101010);
+  --agy-ui-sidebar: var(--sidebar, #151515);
+  --agy-ui-sidebar-hover: var(--sidebar-secondary, #1b1b1b);
+  --agy-ui-card: var(--card, #191919);
+  --agy-ui-card-border: var(--card-border, #222222);
+  --agy-ui-border: var(--border, #191919);
+  --agy-ui-fg: var(--foreground, #cccccc);
+  --agy-ui-muted-fg: var(--muted-foreground, #8c8c8c);
+  --agy-ui-secondary: var(--secondary, #272727);
+  --agy-ui-secondary-fg: var(--secondary-foreground, #d0d0d0);
+  --agy-ui-primary: var(--primary, #007acc);
+  --agy-ui-primary-fg: var(--primary-foreground, #ffffff);
+  --agy-ui-success: var(--success, #7aae66);
+  --agy-ui-warning: var(--warning, #e8975f);
+  --agy-ui-error: var(--error, #de5555);
+  --agy-ui-link: var(--link, #6a9fcb);
+  --agy-ui-input-bg: #141414;
+  --agy-ui-line: #2a2a2a;
+}
+
+html.theme-light,
+html[data-theme="light"] {
+  --agy-ui-bg: #f6f6f5;
+  --agy-ui-shell: #ededeb;
+  --agy-ui-sidebar: #f0f0ee;
+  --agy-ui-sidebar-hover: #e4e4e0;
+  --agy-ui-card: #ffffff;
+  --agy-ui-card-border: #d8d8d4;
+  --agy-ui-border: #dededa;
+  --agy-ui-fg: #1d1d1f;
+  --agy-ui-muted-fg: #66666b;
+  --agy-ui-secondary: #e8e8e4;
+  --agy-ui-secondary-fg: #34343a;
+  --agy-ui-primary: #0066b8;
+  --agy-ui-primary-fg: #ffffff;
+  --agy-ui-success: #2f7d40;
+  --agy-ui-warning: #b35a14;
+  --agy-ui-error: #c43636;
+  --agy-ui-link: #1c65a6;
+  --agy-ui-input-bg: #ffffff;
+  --agy-ui-line: #d4d4cf;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--agy-ui-shell);
+  color: var(--agy-ui-fg);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.agy-app {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  height: 100%;
+  width: 100%;
+  background: var(--agy-ui-shell);
+  overflow: hidden;
+}
+
+.agy-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--agy-ui-sidebar);
+  border-right: 1px solid var(--agy-ui-line);
+  padding: 12px 10px;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.agy-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.agy-brand-badge {
+  font-size: 10px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--agy-ui-secondary);
+  color: var(--agy-ui-muted-fg);
+}
+
+.agy-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--agy-ui-muted-fg);
+  padding: 0 6px;
+  margin-bottom: 4px;
+}
+
+.agy-nav-list,
+.agy-conv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.agy-nav-btn,
+.agy-conv-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--agy-ui-fg);
+  padding: 6px 8px;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.agy-nav-btn:hover,
+.agy-conv-item:hover {
+  background: var(--agy-ui-sidebar-hover);
+}
+
+.agy-nav-btn.is-active,
+.agy-conv-item.is-active {
+  background: var(--agy-ui-secondary);
+  border-color: var(--agy-ui-line);
+  font-weight: 500;
+}
+
+.agy-conv-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.agy-conv-meta {
+  font-size: 11px;
+  color: var(--agy-ui-muted-fg);
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+.agy-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--agy-ui-bg);
+}
+
+.agy-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--agy-ui-line);
+  background: var(--agy-ui-shell);
+  gap: 12px;
+}
+
+.agy-topbar-title {
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.agy-route-pill {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--agy-ui-muted-fg);
+  background: var(--agy-ui-secondary);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.agy-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.agy-btn {
+  border: 1px solid var(--agy-ui-line);
+  background: var(--agy-ui-secondary);
+  color: var(--agy-ui-fg);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.agy-btn:hover {
+  border-color: var(--agy-ui-primary);
+}
+
+.agy-btn-primary {
+  background: var(--agy-ui-primary);
+  color: var(--agy-ui-primary-fg);
+  border-color: var(--agy-ui-primary);
+  font-weight: 500;
+}
+
+.agy-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.agy-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--agy-ui-muted-fg);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.agy-status-dot.ok {
+  background: var(--agy-ui-success);
+}
+
+.agy-status-dot.err {
+  background: var(--agy-ui-error);
+}
+
+.agy-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+}
+
+.agy-conv-shell {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.agy-nav-gutter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0;
+  gap: 10px;
+  border-right: 1px solid var(--agy-ui-line);
+  background: var(--agy-ui-sidebar);
+  overflow-y: auto;
+}
+
+.agy-turn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--agy-ui-muted-fg);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms var(--ease-expo-out, ease), border-color 120ms ease;
+}
+
+.agy-turn-dot.is-chapter {
+  width: 12px;
+  height: 12px;
+  border-color: var(--agy-ui-primary);
+}
+
+.agy-turn-dot.is-active,
+.agy-turn-dot:hover {
+  background: var(--agy-ui-primary);
+  border-color: var(--agy-ui-primary);
+  transform: scale(1.2);
+}
+
+.agy-turn-popover {
+  position: fixed;
+  z-index: 60;
+  max-width: 300px;
+  background: var(--agy-ui-card);
+  border: 1px solid var(--agy-ui-card-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  pointer-events: none;
+}
+
+.agy-turn-popover-chapter {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--agy-ui-primary);
+  margin-bottom: 2px;
+}
+
+.agy-turn-popover-turn {
+  font-size: 11px;
+  color: var(--agy-ui-muted-fg);
+}
+
+.agy-turn-popover-preview {
+  font-size: 12px;
+  color: var(--agy-ui-fg);
+  margin-top: 4px;
+}
+
+.agy-conv-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.agy-plan-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px;
+  background: var(--agy-ui-card);
+  border-bottom: 1px solid var(--agy-ui-line);
+  gap: 12px;
+}
+
+.agy-turns-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.agy-chapter-divider {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--agy-ui-muted-fg);
+  border-bottom: 1px solid var(--agy-ui-line);
+  padding-bottom: 4px;
+  margin-top: 6px;
+}
+
+.agy-turn-card {
+  background: var(--agy-ui-card);
+  border: 1px solid var(--agy-ui-card-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agy-turn-card.is-user {
+  border-left: 3px solid var(--agy-ui-primary);
+}
+
+.agy-turn-card.is-assistant {
+  border-left: 3px solid var(--agy-ui-success);
+}
+
+.agy-turn-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--agy-ui-muted-fg);
+}
+
+.agy-turn-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.agy-swarm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--agy-ui-primary);
+  color: var(--agy-ui-link);
+  background: transparent;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.agy-swarm-pill:hover {
+  background: var(--agy-ui-secondary);
+}
+
+.agy-composer {
+  display: flex;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--agy-ui-line);
+  background: var(--agy-ui-shell);
+}
+
+.agy-textarea,
+.agy-input {
+  background: var(--agy-ui-input-bg);
+  color: var(--agy-ui-fg);
+  border: 1px solid var(--agy-ui-line);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font: inherit;
+}
+
+.agy-textarea {
+  flex: 1;
+  min-height: 40px;
+  max-height: 140px;
+  resize: vertical;
+}
+
+.agy-view-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.agy-card {
+  background: var(--agy-ui-card);
+  border: 1px solid var(--agy-ui-card-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.agy-card h2,
+.agy-card h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.agy-muted {
+  color: var(--agy-ui-muted-fg);
+}
+
+.agy-error-banner {
+  background: rgba(222, 85, 85, 0.12);
+  border: 1px solid var(--agy-ui-error);
+  color: var(--agy-ui-error);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.agy-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+}
+
+.agy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--agy-ui-line);
+}
+
+.agy-row:last-child {
+  border-bottom: none;
+}
+
+.agy-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+@media (max-width: 780px) {
+  .agy-app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .agy-sidebar {
+    max-height: 180px;
+    border-right: none;
+    border-bottom: 1px solid var(--agy-ui-line);
+  }
+}
