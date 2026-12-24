@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x410d6fa (va 0x10410d6fa, __TEXT.__rodata), descriptor length 23771 B, sha256 aaf26ccfcac03cf5
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5989210 (va 0x105989210, __TEXT.__rodata), descriptor length 24682 B, sha256 b19d870e610d095b
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -79,7 +79,7 @@ message Tool {
     optional PhishBlockThreshold blocking_confidence = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
     repeated string included_domains = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\037VERTEX_GROUNDING_TRUSTED_TESTER"];
     SearchTypes search_types = 6 [(unresolved_option_1052) = "\001"];
-    ExcludedDomainsSource excluded_domains_source = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\0222STATEFUL_DOMAIN_BLOCKLIST_PREVIEW, GOOGLE_INTERNAL"];
+    ExcludedDomainsSource excluded_domains_source = 7 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\0222STATEFUL_DOMAIN_BLOCKLIST_PREVIEW, GOOGLE_INTERNAL"];
 
     message WebSearch {
     }
@@ -176,6 +176,24 @@ message ToolUseExample {
   }
 }
 
+message RequestCacheControl {
+  option (unresolved_option_72295727) = "\022*GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER";
+  optional Mode mode = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 12027];
+  optional string ttl = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    AUTO = 1;
+    EXPLICIT = 2;
+    OFF = 3;
+  }
+}
+
+message CacheControl {
+  option (unresolved_option_72295727) = "\022*GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER";
+  optional string ttl = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+}
+
 message FunctionDeclaration {
   string name = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022(not empty($) ?: [REQUIRED_FIELD_MISSING]\022\373\001matches($, `^[a-zA-Z_][a-zA-Z0-9_\\-\\.:]{0,127}$`)?: [FIELD_INVALID] Invalid function name. Must start with a letter or an underscore. Must be a-z, A-Z, 0-9, or contain underscores (_), dots (.), colons (:), or dashes (-), with a maximum length of 128."];
   string description = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022BisValidGenericStringLength($) ?: [GENERIC_STRING_INVALID_TOO_LONG]"];
@@ -186,11 +204,20 @@ message FunctionDeclaration {
   optional Behavior behavior = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   bool defer_loading = 9 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
   string short_description = 10 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022Xempty($) or $defer_loading ?: short_description can only be set if defer_loading is true"];
+  InterimResponse interim_response = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  CacheControl cache_control = 12 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022*GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER"];
 
   enum Behavior {
     UNSPECIFIED = 0;
     BLOCKING = 1;
     NON_BLOCKING = 2;
+  }
+
+  enum InterimResponse {
+    INTERIM_RESPONSE_UNSPECIFIED = 0;
+    AUTO = 1;
+    ENABLED = 2;
+    DISABLED = 3;
   }
 }
 
@@ -232,14 +259,13 @@ message FunctionResponsePart {
     AudioMetadata audio_metadata = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\026v1,v1beta1,internal,ui"];
   }
   FunctionResponseMediaResolution media_resolution = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\026v1,v1beta1,internal,ui"];
-  MediaProcessing media_processing = 9 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\023v1beta1,internal,ui"];
+  MediaProcessing media_processing = 9 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
 
   enum MediaProcessing {
-    option (unresolved_option_143069646) = "\022\023v1beta1,internal,ui";
     MEDIA_PROCESSING_UNSPECIFIED = 0;
     STATIC = 1;
     AGENTIC = 2;
-    AUTO = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    AUTO = 3;
   }
 }
 
@@ -261,9 +287,9 @@ message FunctionResponseMediaResolution {
 
 message FunctionResponseVideoMetadata {
   option (unresolved_option_143069646) = "\022\026v1,v1beta1,internal,ui";
-  protobuf.Duration start_offset = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  protobuf.Duration start_offset = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022\\isValidDuration($) and toMicros($) >= 0 ?: [FIELD_INVALID] start_offset must be non-negative"];
   protobuf.Duration end_offset = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022UisValidDuration($) and toMicros($) > 0 ?: [FIELD_INVALID] end_offset must be positive\022\177not has($start_offset) or toMicros($) > toMicros($start_offset) ?: [FIELD_INVALID] end_offset must be greater than start_offset"];
-  double fps = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  double fps = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\0222$ >= 0 ?: [FIELD_INVALID] fps must be non-negative\022?$ <= 24 ?: [FIELD_INVALID] fps must be less than or equal to 24"];
   repeated ContentLayer content_layers = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
 
   enum ContentLayer {
@@ -441,11 +467,12 @@ message GoogleMaps {
 message EnterpriseWebSearch {
   repeated string exclude_domains = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   optional Tool.PhishBlockThreshold blocking_confidence = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
-  optional ExcludedDomainsSource excluded_domains_source = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\0222STATEFUL_DOMAIN_BLOCKLIST_PREVIEW, GOOGLE_INTERNAL"];
+  optional ExcludedDomainsSource excluded_domains_source = 5 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\0222STATEFUL_DOMAIN_BLOCKLIST_PREVIEW, GOOGLE_INTERNAL"];
 }
 
 message ExcludedDomainsSource {
-  string uri = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 999, (unresolved_option_127878962) = "\022\236\001matches($, `^gs://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+\\.txt$`) ?: [FIELD_INVALID] Invalid Cloud Storage URI format. Expected format: gs://my-bucket/my-file.txt"];
+  option deprecated = true;
+  string uri = 1 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_127878962) = "\022\236\001matches($, `^gs://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+\\.txt$`) ?: [FIELD_INVALID] Invalid Cloud Storage URI format. Expected format: gs://my-bucket/my-file.txt"];
 }
 
 message DynamicRetrievalConfig {

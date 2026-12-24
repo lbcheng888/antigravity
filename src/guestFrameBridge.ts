@@ -13,6 +13,7 @@ import {
   isProtectedIdpFrameUrl,
   isValidDomPath,
   normalizeExpectedOrigin,
+  parseFrameBridgeOptions,
   redactFrameUrl,
   type DomPathStep,
   type FrameViewportRect,
@@ -81,6 +82,7 @@ interface FrameTreeNode {
   url: string;
   securityOrigin: string;
   name: string;
+  mimeType: string;
   execSid: string;
   ownerSid: string;
   children: FrameTreeNode[];
@@ -92,6 +94,7 @@ interface CdpFrame {
   url?: string;
   securityOrigin?: string;
   name?: string;
+  mimeType?: string;
 }
 
 interface CdpFrameTreeNode {
@@ -209,6 +212,52 @@ const isNodeIdp = (u?: string | null, o?: string | null): boolean =>
 const isMainOnIdp = (wc: GuestFrameBridgeWebContents): boolean =>
   isProtectedIdpFrameUrl(wc.getURL?.() || '') ||
   isNodeIdp(wc.mainFrame?.url, wc.mainFrame?.origin);
+
+const CHROME_EXT_SCHEME_RE = /^(?:blob:|filesystem:)?chrome-extension:/i;
+const CHROME_EXT_BLOCKED =
+  'ERR_DISALLOWED_URL: Cannot execute in chrome-extension: frame';
+// Chromium's built-in PDF viewer extension, which hosts every inline PDF.
+const BUILTIN_PDF_VIEWER_EXT_URL_RE =
+  /^chrome-extension:\/\/mhjfbmdgcfjbbpaeojofohoefgiehjai(?:\/|$)/i;
+
+const isChromeExt = (raw?: string | null): boolean =>
+  CHROME_EXT_SCHEME_RE.test((raw ?? '').trim());
+const isNodeChromeExt = (
+  isExt: (raw?: string | null) => boolean,
+  u?: string | null,
+  o?: string | null,
+): boolean => isExt(u) || isExt(o);
+const isMainOnChromeExt = (
+  isExt: (raw?: string | null) => boolean,
+  wc: GuestFrameBridgeWebContents,
+): boolean =>
+  isExt(wc.getURL?.()) ||
+  isNodeChromeExt(isExt, wc.mainFrame?.url, wc.mainFrame?.origin);
+// The outer `application/pdf` frame carries the PDF's URL, origin, and full
+// container rect, so the viewer subtree Chromium attaches under it adds no
+// policy information and must not be reported as a cross-origin subframe.
+const isBuiltinPdfViewerChild = (
+  parent: FrameTreeNode,
+  child: FrameTreeNode,
+): boolean =>
+  parent.mimeType.trim().toLowerCase() === 'application/pdf' &&
+  BUILTIN_PDF_VIEWER_EXT_URL_RE.test(child.url.trim());
+
+interface FrameBridgeFence {
+  isChromeExt: (raw?: string | null) => boolean;
+  prunesChild: (parent: FrameTreeNode, child: FrameTreeNode) => boolean;
+}
+
+const DEFAULT_FENCE: FrameBridgeFence = {
+  isChromeExt,
+  prunesChild: () => false,
+};
+const PDF_UNMASK_FENCE: FrameBridgeFence = {
+  isChromeExt,
+  prunesChild: isBuiltinPdfViewerChild,
+};
+const fenceFor = (pdfViewerUnmask: boolean): FrameBridgeFence =>
+  pdfViewerUnmask ? PDF_UNMASK_FENCE : DEFAULT_FENCE;
 
 function cdp<T = unknown>(
   dbg: GuestFrameBridgeDebugger,
@@ -508,6 +557,7 @@ export class GuestFrameBridgeController {
         url: String(f?.url ?? ''),
         securityOrigin: String(f?.securityOrigin ?? ''),
         name: String(f?.name ?? ''),
+        mimeType: String(f?.mimeType ?? ''),
         execSid: sid,
         ownerSid,
         children: [],
@@ -614,15 +664,33 @@ export class GuestFrameBridgeController {
     ).catch(() => undefined);
   }
 
+  /**
+   * Lists the guest's cross-origin subframes. Blocking `chrome-extension:`
+   * main frames and refusing to descend into `chrome-extension:` subframes are
+   * always enforced; only built-in PDF-viewer child pruning is gated on
+   * `options` carrying `pdfViewerUnmask: true`.
+   */
   async listFrames(
     wc: GuestFrameBridgeWebContents | null | undefined,
+    options?: unknown,
   ): Promise<GuestFrameTree> {
-    const ok = Boolean(wc && !wc.isDestroyed?.() && !isMainOnIdp(wc));
+    const fence = fenceFor(parseFrameBridgeOptions(options));
+    const ok = Boolean(
+      wc &&
+        !wc.isDestroyed?.() &&
+        !isMainOnIdp(wc) &&
+        !isMainOnChromeExt(fence.isChromeExt, wc),
+    );
     const attached = ok && wc ? await this.ensureAttached(wc) : null;
     const root = attached
       ? await this.collectTree(attached.dbg, attached.state)
       : null;
-    if (!attached || !root || isNodeIdp(root.url, root.securityOrigin)) {
+    if (
+      !attached ||
+      !root ||
+      isNodeIdp(root.url, root.securityOrigin) ||
+      isNodeChromeExt(fence.isChromeExt, root.url, root.securityOrigin)
+    ) {
       return EMPTY_FRAME_TREE;
     }
     const mainOrigin =
@@ -636,6 +704,9 @@ export class GuestFrameBridgeController {
       scopeRect: FrameViewportRect,
     ): Promise<void> => {
       for (const ch of parent.children) {
+        if (fence.prunesChild(parent, ch)) {
+          continue;
+        }
         const chOrigin = extractFrameOrigin(ch.securityOrigin, ch.url);
         const opaque = isOpaqueOrigin(ch.securityOrigin);
         const idp = isNodeIdp(ch.url, ch.securityOrigin);
@@ -671,7 +742,12 @@ export class GuestFrameBridgeController {
           ...(geom ? { ownerDomPath: geom.domPath } : {}),
           ...(rect ? { viewportRect: rect } : {}),
         });
-        if (!idp) {
+        // Descending would create an isolated world inside the extension frame;
+        // its already-reported outer rect masks everything beneath it.
+        if (
+          !idp &&
+          !isNodeChromeExt(fence.isChromeExt, ch.url, ch.securityOrigin)
+        ) {
           const hide: FrameViewportRect = {
             ...scopeRect,
             width: 0,
@@ -707,14 +783,17 @@ export class GuestFrameBridgeController {
   /**
    * Runs `code` in the page-agent isolated world of `frameId`. When
    * `expectedOrigin` is given, throws FRAME_ORIGIN_CHANGED if the frame's
-   * current document has a different origin. IdP and origin checks run both
-   * against the CDP frame tree and inside the target context itself.
+   * current document has a different origin. Unconditionally throws
+   * ERR_DISALLOWED_URL for a frame in or under a `chrome-extension:` document.
+   * `chrome-extension:`, IdP, and origin checks run both against the CDP frame
+   * tree and inside the target context itself.
    */
   async executeInFrameIsolatedWorld(
     wc: GuestFrameBridgeWebContents | null | undefined,
     frameId: unknown,
     code: unknown,
     expectedOrigin?: unknown,
+    options?: unknown,
   ): Promise<unknown> {
     if (typeof frameId !== 'string' || !frameId.trim()) {
       throw new Error('frameId must be a non-empty string');
@@ -723,8 +802,12 @@ export class GuestFrameBridgeController {
       throw new Error('code must be a string');
     }
     const expected = normalizeExpectedOrigin(expectedOrigin);
+    const fence = fenceFor(parseFrameBridgeOptions(options));
     if (!wc || wc.isDestroyed?.() || isMainOnIdp(wc)) {
       throw new Error('IDP_BLOCKED: Guest unavailable or on protected IdP');
+    }
+    if (isMainOnChromeExt(fence.isChromeExt, wc)) {
+      throw new Error(CHROME_EXT_BLOCKED);
     }
     const attached = await this.ensureAttached(wc);
     if (!attached) {
@@ -736,6 +819,9 @@ export class GuestFrameBridgeController {
     const resolveTarget = async (): Promise<string> => {
       if (!wc || wc.isDestroyed?.() || isMainOnIdp(wc)) {
         throw new Error('IDP_BLOCKED: Guest unavailable or on protected IdP');
+      }
+      if (isMainOnChromeExt(fence.isChromeExt, wc)) {
+        throw new Error(CHROME_EXT_BLOCKED);
       }
       const root = await this.collectTree(dbg, state);
       if (!root) {
@@ -749,6 +835,13 @@ export class GuestFrameBridgeController {
       }
       if (chain.some((f) => isNodeIdp(f.url, f.securityOrigin))) {
         throw new Error('IDP_BLOCKED: Protected Identity Provider frame');
+      }
+      if (
+        chain.some((f) =>
+          isNodeChromeExt(fence.isChromeExt, f.url, f.securityOrigin),
+        )
+      ) {
+        throw new Error(CHROME_EXT_BLOCKED);
       }
       const t = chain[chain.length - 1];
       if (expected !== undefined) {

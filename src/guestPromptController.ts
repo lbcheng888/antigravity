@@ -435,14 +435,9 @@ export class GuestPromptController {
     return this.pendingByWcId.has(webContentsId);
   }
 
-  /** Resolves the owning Hub host context via the configured resolver or `<webview>` host fallback. */
+  /** Resolves the owning Hub host context via the configured resolver. */
   resolveHostContext(guest: PromptGuestWebContents): PromptHostContext | null {
-    return (
-      this.hostResolver?.(guest) ??
-      (guest.getType?.() === 'webview' && guest.hostWebContents
-        ? { hostSender: guest.hostWebContents, visible: true }
-        : null)
-    );
+    return this.hostResolver?.(guest) ?? null;
   }
 }
 

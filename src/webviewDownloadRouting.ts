@@ -7,7 +7,10 @@ import {
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { registerGuestAgentControlPredicate } from './guestAgentControl';
+import {
+  notifyGuestAgentControlArmed,
+  registerGuestAgentControlPredicate,
+} from './guestAgentControl';
 
 /** Maximum byte/character length of a sanitized download filename. */
 export const MAX_DOWNLOAD_FILENAME_LENGTH = 128;
@@ -279,6 +282,7 @@ export interface ResolveSynchronousDownloadTargetParams {
   openerWebContentsId?: number;
   fallbackArmedDir?: string;
   rawFilename?: string | null;
+  mimeType?: string | null;
   getDefaultDownloadsDir?: () => string | null | undefined;
   getUserDataDir?: () => string | null | undefined;
   now?: () => number;
@@ -681,6 +685,7 @@ export function setGuestDownloadDirectoryForWc(
   const validated = validateBrainDownloadsDir(downloadDir);
   const wcId = wc.id;
   guestDownloadDirByWcId.set(wcId, validated);
+  notifyGuestAgentControlArmed(wcId);
   if (typeof wc.once === 'function' && !trackedDestroyListeners.has(wc)) {
     trackedDestroyListeners.add(wc);
     wc.once('destroyed', () => {
@@ -779,6 +784,7 @@ export function setGuestAgentControlledForWc(
     return true;
   }
   agentControlledGuestIds.add(wcId);
+  notifyGuestAgentControlArmed(wcId);
   if (
     typeof wc.once === 'function' &&
     !trackedAgentControlDestroyListeners.has(wc)
@@ -1129,12 +1135,65 @@ function resolveArmedDownloadTarget(
   }
 }
 
+const IMAGE_MIME_TO_EXTENSION: Record<string, string> = {
+  'image/avif': '.avif',
+  'image/bmp': '.bmp',
+  'image/gif': '.gif',
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/svg+xml': '.svg',
+  'image/tiff': '.tif',
+  'image/vnd.microsoft.icon': '.ico',
+  'image/webp': '.webp',
+  'image/x-icon': '.ico',
+};
+
+/**
+ * Appends a canonical image extension derived from `mimeType` when a human
+ * download filename (such as Chromium's `download` for inline `data:image/`
+ * URLs) carries no extension.
+ */
+export function ensureHumanDownloadFilenameExtension(
+  rawFilename: unknown,
+  mimeType?: unknown,
+): unknown {
+  const mime = (typeof mimeType === 'string' ? mimeType : '')
+    .split(';')[0]
+    .trim()
+    .toLowerCase();
+  const ext = IMAGE_MIME_TO_EXTENSION[mime];
+  if (!ext) {
+    return rawFilename;
+  }
+  const trimmed = typeof rawFilename === 'string' ? rawFilename.trim() : '';
+  const lastSlashIdx = Math.max(
+    trimmed.lastIndexOf('/'),
+    trimmed.lastIndexOf('\\'),
+  );
+  const base = (
+    lastSlashIdx >= 0 ? trimmed.slice(lastSlashIdx + 1) : trimmed
+  ).replace(/^[.\s]+|[.\s]+$/g, '');
+  if (!base) {
+    return `image${ext}`;
+  }
+  if (path.extname(base)) {
+    return rawFilename;
+  }
+  return `${base}${ext}`;
+}
+
 function resolveDefaultDownloadTarget(
   rawFilename: unknown,
   getDefaultDownloadsDir: (() => string | null | undefined) | undefined,
   getUserDataDir: (() => string | null | undefined) | undefined,
   nowMs: number,
+  mimeType?: unknown,
 ): ResolvedDownloadTarget | null {
+  const effectiveFilename = ensureHumanDownloadFilenameExtension(
+    rawFilename,
+    mimeType,
+  );
   // mustExist marks the user-configured folder: it is used only if it already
   // exists as a directory, so an unmounted volume path is never recreated on
   // the root disk.
@@ -1218,7 +1277,7 @@ function resolveDefaultDownloadTarget(
       return allocateCollisionFreeSavePath(
         targetDir,
         realTargetDir,
-        rawFilename,
+        effectiveFilename,
         nowMs,
         false,
       );
@@ -1256,5 +1315,6 @@ export function resolveSynchronousDownloadTarget(
     params.getDefaultDownloadsDir,
     params.getUserDataDir,
     nowMs,
+    params.mimeType,
   );
 }

@@ -6,7 +6,8 @@ export const LS_CLOUD_CODE_ENDPOINT = 'https://daily-cloudcode-pa.googleapis.com
 export interface BaseLsArgsOptions {
   ideVersion: string;
   httpsServerPort: number;
-  csrfToken: string;
+  httpServerPort?: number;
+  csrfToken?: string;
   appDataDir: string;
 }
 
@@ -23,8 +24,10 @@ export function baseLsArgs(opts: BaseLsArgsOptions): string[] {
     'antigravity',
     '--https_server_port',
     String(opts.httpsServerPort),
-    '--csrf_token',
-    opts.csrfToken,
+    ...(opts.httpServerPort !== undefined
+      ? ['--http_server_port', String(opts.httpServerPort)]
+      : []),
+    ...(opts.csrfToken !== undefined ? ['--csrf_token', opts.csrfToken] : []),
     '--app_data_dir',
     opts.appDataDir,
     '--api_server_url',

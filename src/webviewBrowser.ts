@@ -1,5 +1,6 @@
 import {
   BrowserWindow,
+  dialog,
   nativeImage,
   session,
   shell,
@@ -8,12 +9,14 @@ import {
   type BrowserWindowConstructorOptions,
   type DownloadURLOptions,
   type HeadersReceivedResponse,
+  type MessageBoxOptions,
   type OnHeadersReceivedListenerDetails,
   type Session,
+  type WebContents,
   type WebSource,
   type WindowOpenHandlerResponse,
 } from 'electron';
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import {
   MAX_RAW_FAVICON_BYTES,
   clearFaviconStoreForTesting,
@@ -21,17 +24,16 @@ import {
   resolveFaviconBytes,
   type FaviconResolution,
 } from './faviconStore';
-import { isGuestAgentControlled } from './guestAgentControl';
+import {
+  isGuestAgentControlled,
+  onGuestAgentControlArmed,
+} from './guestAgentControl';
 import {
   configureSessionCrossSiteCredentialPolicy,
   stripCrossSiteSubframeResponseCookies,
   withoutSetCookie,
   type CrossSiteResponseHeaderDetails,
 } from './guestCrossSiteCredentials';
-import {
-  guestNetworkController,
-  isNetworkTrackableContents,
-} from './guestNetworkController';
 import {
   configureSessionAgentPermissionPolicy,
   type GuestPermissionSession,
@@ -45,7 +47,11 @@ import {
   type IsolatedWorldWebContents,
 } from './isolatedWorldExec';
 import { isScriptJailSession } from './scriptJail';
-import { getFocusedHubWindow, markWebviewPopupWindow } from './utils';
+import {
+  getFocusedHubWindow,
+  markWebviewPopupWindow,
+  resolveHubWindowFromWebContents,
+} from './utils';
 import {
   AGENT_CONTROL_TOMBSTONE_TTL_MS,
   AGENT_DOWNLOAD_APPROVAL_TIMEOUT_MS,
@@ -258,6 +264,8 @@ export interface WebviewBrowserContents
   hostWebContents?: HostWebContentsLike | null;
   isDestroyed?(): boolean;
   isAudioMuted?(): boolean;
+  isDevToolsOpened?(): boolean;
+  closeDevTools?(): void;
   mainFrame?: MainFrameOriginLike | null;
   opener?: unknown;
   getURL?(): string;
@@ -283,14 +291,23 @@ export interface WebviewBrowserContents
   ): unknown;
 }
 
+/** Handler invoked for user-activated app deep links inside built-in browser guests. */
+export type WebviewDeepLinkHandler = (
+  url: string,
+  hostWebContents?: WebContents,
+) => unknown;
+
 /** Options accepted by {@link configureWebviewBrowserContents}. */
 export interface ConfigureWebviewBrowserOptions {
   allowWebContentsView?: boolean;
   hostWebContents?: HostWebContentsLike | null;
+  getHostWebContents?: () => HostWebContentsLike | null | undefined;
   getParentWindow?: () => PopupParentWindowLike | null | undefined;
   openExternal?: (url: string) => unknown;
+  openDeepLink?: WebviewDeepLinkHandler;
   now?: () => number;
   isAgentControlled?: () => boolean;
+  isVisible?: () => boolean;
 }
 
 interface HostNavigationMux {
@@ -505,6 +522,66 @@ const BLOCKED_METADATA_HOSTS = new Set([
 
 /** AWS EC2 IPv6 instance metadata endpoint `fd00:ec2::254`. */
 const AWS_IPV6_IMDS_GROUPS = [0xfd00, 0x0ec2, 0, 0, 0, 0, 0, 0x0254];
+
+const DEFAULT_APP_DEEP_LINK_SCHEME = 'antigravity';
+const INSIDERS_APP_DEEP_LINK_SCHEME = 'antigravity-insiders';
+let defaultWebviewDeepLinkHandler: WebviewDeepLinkHandler | undefined;
+let defaultWebviewDeepLinkScheme: string | undefined;
+
+/**
+ * Registers the default handler and URL scheme for user-activated app deep
+ * links (such as `antigravity://open?prompt=...`) triggered inside built-in
+ * browser guests.
+ */
+export function setWebviewDeepLinkHandler(
+  handler: WebviewDeepLinkHandler | undefined,
+  protocolScheme?: string,
+): void {
+  defaultWebviewDeepLinkHandler = handler;
+  const normalized = protocolScheme?.trim().toLowerCase();
+  defaultWebviewDeepLinkScheme = normalized || undefined;
+}
+
+/**
+ * Returns `true` when `rawUrl` is an authority-form app deep link matching
+ * `protocolScheme` (e.g. `antigravity://open?prompt=...`), also accepting
+ * `antigravity://` in Antigravity Insiders so public website links open in-app.
+ */
+export function isAppDeepLinkUrl(
+  rawUrl: string,
+  protocolScheme: string = defaultWebviewDeepLinkScheme ??
+    DEFAULT_APP_DEEP_LINK_SCHEME,
+): boolean {
+  const scheme = protocolScheme.trim().toLowerCase();
+  if (!scheme) {
+    return false;
+  }
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    if (!trimmed.slice(parsed.protocol.length).startsWith('//')) {
+      return false;
+    }
+    if (parsed.protocol === `${scheme}:`) {
+      return true;
+    }
+    return (
+      scheme === INSIDERS_APP_DEEP_LINK_SCHEME &&
+      parsed.protocol === `${DEFAULT_APP_DEEP_LINK_SCHEME}:`
+    );
+  } catch {
+    return false;
+  }
+}
+
+function normalizeAppDeepLinkUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  const schemeEnd = trimmed.indexOf(':');
+  if (schemeEnd <= 0) {
+    return trimmed;
+  }
+  return `${trimmed.slice(0, schemeEnd).toLowerCase()}${trimmed.slice(schemeEnd)}`;
+}
 
 function extractGoogleOAuthRedirectUri(parsed: URL): string | null {
   const direct = parsed.searchParams.get('redirect_uri');
@@ -1350,6 +1427,22 @@ function formatPopupWindowTitle(
 
 const configuredWebviewContents = new WeakSet<object>();
 const configuredWebviewById = new Map<number, WebviewBrowserContents>();
+
+function closeGuestDevToolsIfOpen(
+  contents: WebviewBrowserContents | undefined,
+): void {
+  if (contents && !contents.isDestroyed?.() && contents.isDevToolsOpened?.()) {
+    console.info(
+      `[WebviewBrowser] Closing guest DevTools (webContentsId=${String(contents.id)}) while under agent control`,
+    );
+    contents.closeDevTools?.();
+  }
+}
+
+onGuestAgentControlArmed((webContentsId) => {
+  closeGuestDevToolsIfOpen(configuredWebviewById.get(webContentsId));
+});
+
 const configuredWebviewInitialOriginById = new Map<
   number,
   () => string | undefined
@@ -1383,7 +1476,266 @@ export const HUMAN_DOWNLOAD_AFTER_RELEASE_ACTIVATION_WINDOW_MS = 10000;
 
 const configuredDownloadSessions = new WeakSet<object>();
 const inFlightInlinePdfDownloads = new Map<string, InFlightInlinePdfEntry>();
+
+/** Maximum string length accepted for inline `data:image/` save requests. */
+export const MAX_DATA_IMAGE_URL_LENGTH = 20 * 1024 * 1024;
+/** TTL for attributing a human `downloadURL` call to its `will-download` event. */
+export const HUMAN_IMAGE_DOWNLOAD_TTL_MS = 30000;
+const MAX_IN_FLIGHT_HUMAN_IMAGE_DOWNLOADS = 32;
+const DATA_IMAGE_URL_PREFIX_RE = /^data:image\/[a-z0-9.+-]+(?:;[^,]*)?,/i;
+
+interface InFlightHumanImageDownload {
+  guestSession: GuestBrowserSession;
+  targetUrl: string;
+  webContentsId: number;
+  ownerGuestWc: OnHeadersReceivedWebContentsLike;
+  ownerHost: HostWebContentsLike;
+  timer?: ReturnType<typeof setTimeout>;
+  disposeDestroy?: () => void;
+}
+
+const inFlightHumanImageDownloads: InFlightHumanImageDownload[] = [];
+
+function removeInFlightHumanImageDownload(
+  entry: InFlightHumanImageDownload,
+): void {
+  const idx = inFlightHumanImageDownloads.indexOf(entry);
+  if (idx >= 0) {
+    inFlightHumanImageDownloads.splice(idx, 1);
+  }
+  if (entry.timer !== undefined) {
+    clearTimeout(entry.timer);
+    entry.timer = undefined;
+  }
+  const dispose = entry.disposeDestroy;
+  entry.disposeDestroy = undefined;
+  dispose?.();
+}
+
+/**
+ * Validates that `rawUrl` is a safe image URL that a human context-menu
+ * "Save Image" action may download (`http:`, `https:`, `data:image/` up to
+ * {@link MAX_DATA_IMAGE_URL_LENGTH}, or `blob:http(s):`).
+ */
+export function isAllowedBrowserImageDownloadUrl(rawUrl: unknown): boolean {
+  if (typeof rawUrl !== 'string') {
+    return false;
+  }
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.includes('\0')) {
+    return false;
+  }
+  if (/^data:/i.test(trimmed)) {
+    if (trimmed.length > MAX_DATA_IMAGE_URL_LENGTH) {
+      return false;
+    }
+    const commaIdx = trimmed.indexOf(',');
+    if (commaIdx < 0) {
+      return false;
+    }
+    const header = trimmed.slice(0, commaIdx + 1).replace(/[\t\r\n]+/g, '');
+    return DATA_IMAGE_URL_PREFIX_RE.test(header);
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    return Boolean(parsed.hostname);
+  }
+  if (parsed.protocol === 'blob:') {
+    try {
+      const inner = new URL(trimmed.slice('blob:'.length));
+      return (
+        (inner.protocol === 'http:' || inner.protocol === 'https:') &&
+        Boolean(inner.hostname)
+      );
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+/**
+ * Builds a `strict-origin` `Referer` header for HTTP(S) image fetches (omitted
+ * on HTTPS-to-HTTP downgrades and on `data:` / `blob:` URLs) so CDN hotlink
+ * checks pass without leaking query strings from the hosting page URL.
+ */
+export function buildImageDownloadReferer(
+  imageUrl: string,
+  pageUrl: string | undefined,
+): string | undefined {
+  if (typeof pageUrl !== 'string' || !pageUrl.trim()) {
+    return undefined;
+  }
+  let target: URL;
+  let page: URL;
+  try {
+    target = new URL(imageUrl);
+    page = new URL(pageUrl.trim());
+  } catch {
+    return undefined;
+  }
+  if (
+    (target.protocol !== 'http:' && target.protocol !== 'https:') ||
+    (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+    !page.hostname
+  ) {
+    return undefined;
+  }
+  if (page.protocol === 'https:' && target.protocol === 'http:') {
+    return undefined;
+  }
+  return `${page.origin}/`;
+}
+
+/**
+ * Canonicalizes a URL for human image download attribution so Chromium `GURL`
+ * normalization (lowercased scheme/host, stripped `#fragment`, and stripped
+ * ASCII `\t`/`\r`/`\n` in `data:` URIs) still matches `will-download`. Hashes
+ * `data:` URIs with SHA-256 so stalled downloads never hold multi-MB inline
+ * strings in memory until TTL.
+ */
+export function normalizeHumanImageAttributionUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (/^data:/i.test(trimmed)) {
+    const stripped = trimmed.replace(/[\t\r\n]+/g, '');
+    const canonical = `data:${stripped.slice('data:'.length)}`;
+    return `data-sha256:${createHash('sha256').update(canonical).digest('hex')}`;
+  }
+  if (/^https?:/i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      parsed.hash = '';
+      return parsed.href;
+    } catch {
+      return trimmed;
+    }
+  }
+  return trimmed;
+}
+
+function consumeInFlightHumanImageDownload(
+  guestSession: GuestBrowserSession,
+  rawWcId: number,
+  openerWcId: number,
+  item: DownloadItemLike | undefined,
+): InFlightHumanImageDownload | undefined {
+  if (inFlightHumanImageDownloads.length === 0) {
+    return undefined;
+  }
+  const rawUrls = collectItemCandidateUrls(item);
+  if (rawUrls.size === 0) {
+    return undefined;
+  }
+  const urls = new Set<string>();
+  for (const u of rawUrls) {
+    urls.add(normalizeHumanImageAttributionUrl(u));
+  }
+  for (const entry of inFlightHumanImageDownloads) {
+    const sameGuest =
+      entry.webContentsId === rawWcId ||
+      entry.webContentsId === openerWcId ||
+      (rawWcId <= 0 && openerWcId <= 0);
+    if (
+      entry.guestSession === guestSession &&
+      sameGuest &&
+      urls.has(entry.targetUrl)
+    ) {
+      removeInFlightHumanImageDownload(entry);
+      return entry;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Starts a human-initiated image download from an owned built-in browser guest
+ * (`<webview>` or `WebContentsView`), recording a short-lived attribution entry
+ * so Electron's `will-download` event (which passes `webContents === null` for
+ * `downloadURL`) routes progress to the owning window's Downloads drawer.
+ */
+export function downloadWebviewImage(
+  wc:
+    | (OnHeadersReceivedWebContentsLike & {
+        id: number;
+        session?: GuestBrowserSession | null;
+      })
+    | null
+    | undefined,
+  rawUrl: string,
+): boolean {
+  if (
+    !wc ||
+    wc.isDestroyed?.() ||
+    typeof wc.downloadURL !== 'function' ||
+    !wc.session ||
+    !isAllowedBrowserImageDownloadUrl(rawUrl)
+  ) {
+    return false;
+  }
+  const trimmedUrl = rawUrl.trim();
+  if (isAgentAssociatedGuest(wc.id)) {
+    return false;
+  }
+  const host = resolveGuestHost(wc);
+  if (!host || host.isDestroyed()) {
+    return false;
+  }
+  // Ensure the per-partition download router is attached (idempotent).
+  ensureSessionDownloadListener(wc.session);
+  while (
+    inFlightHumanImageDownloads.length >= MAX_IN_FLIGHT_HUMAN_IMAGE_DOWNLOADS
+  ) {
+    const oldest = inFlightHumanImageDownloads[0];
+    if (!oldest) {
+      break;
+    }
+    removeInFlightHumanImageDownload(oldest);
+  }
+  const entry: InFlightHumanImageDownload = {
+    guestSession: wc.session,
+    targetUrl: normalizeHumanImageAttributionUrl(trimmedUrl),
+    webContentsId: wc.id,
+    ownerGuestWc: wc,
+    ownerHost: host,
+  };
+  const cleanup = (): void => {
+    removeInFlightHumanImageDownload(entry);
+  };
+  entry.timer = setTimeout(cleanup, HUMAN_IMAGE_DOWNLOAD_TTL_MS);
+  entry.timer.unref?.();
+  entry.disposeDestroy = onContentsDestroyed(wc, cleanup);
+  inFlightHumanImageDownloads.push(entry);
+  const referer = buildImageDownloadReferer(trimmedUrl, wc.getURL?.());
+  try {
+    if (referer) {
+      wc.downloadURL(trimmedUrl, { headers: { Referer: referer } });
+    } else {
+      wc.downloadURL(trimmedUrl);
+    }
+    return true;
+  } catch {
+    removeInFlightHumanImageDownload(entry);
+    return false;
+  }
+}
+
 const hostByGuestContents = new WeakMap<object, HostWebContentsLike>();
+const pendingClipboardPromptWindows = new WeakSet<object>();
+const hostGetterByGuestContents = new WeakMap<
+  object,
+  () => HostWebContentsLike | null | undefined
+>();
+
+function resolveGuestHost(wc: object): HostWebContentsLike | undefined {
+  return (
+    hostGetterByGuestContents.get(wc)?.() ?? hostByGuestContents.get(wc)
+  );
+}
 const configuredUserAgentSessions = new WeakSet<object>();
 
 /**
@@ -1506,8 +1858,8 @@ interface OwnedGuestCandidate {
 }
 
 /**
- * Returns `true` when `wc` is a live browser guest (`<webview>` or configured
- * `WebContentsView`) hosted by `senderId`.
+ * Returns `true` when `wc` is a live configured browser guest
+ * (`WebContentsView`) hosted by `senderId`.
  */
 export function isOwnedBrowserGuestWebContents(
   wc: unknown,
@@ -1525,15 +1877,10 @@ export function isOwnedBrowserGuestWebContents(
   if (candidate.isDestroyed?.()) {
     return false;
   }
-  if (
-    configuredWebviewContents.has(candidate) &&
-    hostByGuestContents.get(candidate)?.id === senderId
-  ) {
-    return true;
-  }
   return (
-    candidate.getType?.() === 'webview' &&
-    candidate.hostWebContents?.id === senderId
+    configuredWebviewContents.has(candidate) &&
+    candidate.getType?.() !== 'webview' &&
+    resolveGuestHost(candidate)?.id === senderId
   );
 }
 
@@ -1711,6 +2058,13 @@ export function clearTrackedWebviewDownloadsForTesting(): void {
   trackedDownloadsById.clear();
   pendingApprovalCountByGuestWcId.clear();
   approvedRedownloadTokens.clear();
+  while (inFlightHumanImageDownloads.length > 0) {
+    const entry = inFlightHumanImageDownloads[0];
+    if (!entry) {
+      break;
+    }
+    removeInFlightHumanImageDownload(entry);
+  }
   clearAgentControlTombstonesForTesting();
   clearAgentControlledGuestsForTesting();
   droppedInlinePdfUrlTombstones.clear();
@@ -2324,6 +2678,14 @@ function ensureSessionDownloadListener(
       openerWcId,
       item,
     );
+    const humanImageMatch = inlinePdfMatch
+      ? undefined
+      : consumeInFlightHumanImageDownload(
+          guestSession,
+          rawWcId,
+          openerWcId,
+          item,
+        );
     const isArmedGuestOrOpener = Boolean(
       liveRawArmedDir || liveOpenerArmedDir || inlinePdfMatch,
     );
@@ -2337,19 +2699,25 @@ function ensureSessionDownloadListener(
           (Boolean(liveOpenerArmedDir) ||
             inlinePdfMatch?.armedOwnerWcId === openerWcId)))
         ? openerWcId
-        : rawWcId || openerWcId || inlinePdfMatch?.armedOwnerWcId || 0;
+        : rawWcId ||
+          openerWcId ||
+          inlinePdfMatch?.armedOwnerWcId ||
+          humanImageMatch?.webContentsId ||
+          0;
     const inlineOwnerWc =
       inlinePdfMatch?.ownerGuestWc &&
       !inlinePdfMatch.ownerGuestWc.isDestroyed?.()
         ? inlinePdfMatch.ownerGuestWc
         : undefined;
+    const humanImageOwnerHost =
+      humanImageMatch?.ownerHost && !humanImageMatch.ownerHost.isDestroyed?.()
+        ? humanImageMatch.ownerHost
+        : undefined;
     const host: ChildPopupHostWebContents | null | undefined =
-      (wcObj ? hostByGuestContents.get(wcObj) : null) ??
-      (liveWc ? liveWc.hostWebContents : undefined) ??
-      (openerWc ? hostByGuestContents.get(openerWc) : null) ??
-      openerWc?.hostWebContents ??
-      (inlineOwnerWc ? hostByGuestContents.get(inlineOwnerWc) : null) ??
-      inlineOwnerWc?.hostWebContents;
+      (wcObj ? resolveGuestHost(wcObj) : null) ??
+      (openerWc ? resolveGuestHost(openerWc) : null) ??
+      (inlineOwnerWc ? resolveGuestHost(inlineOwnerWc) : null) ??
+      humanImageOwnerHost;
     const closeInitialDownloadPopup = prepareChildPopupDownloadCleanup(wcObj);
     const id = `dl-${randomUUID()}`;
     const buildPayload = (
@@ -2357,12 +2725,16 @@ function ensureSessionDownloadListener(
       savePath: string,
       agent: boolean,
     ): WebviewDownloadProgressPayload => {
-      const url = item?.getURL?.() ?? '';
+      const rawUrl = item?.getURL?.() ?? '';
+      const url =
+        typeof rawUrl === 'string'
+          ? rawUrl.slice(0, MAX_DOWNLOAD_URL_CHAIN_ENTRY_LENGTH)
+          : '';
       const payload: WebviewDownloadProgressPayload = {
         id,
         webContentsId,
         url,
-        urlChain: getDownloadUrlChain(item, url),
+        urlChain: getDownloadUrlChain(item, rawUrl),
         filename: item?.getFilename?.() ?? '',
         receivedBytes: item?.getReceivedBytes?.() ?? 0,
         totalBytes: item?.getTotalBytes?.() ?? 0,
@@ -2409,6 +2781,8 @@ function ensureSessionDownloadListener(
       !isArmedGuestOrOpener &&
       (isAgentAssociatedGuest(rawWcId) ||
         isAgentAssociatedGuest(openerWcId) ||
+        (humanImageMatch !== undefined &&
+          isAgentAssociatedGuest(humanImageMatch.webContentsId)) ||
         (rawWcId <= 0 &&
           openerWcId <= 0 &&
           consumeDroppedInlinePdfTombstone(guestSession, item)))
@@ -2446,6 +2820,7 @@ function ensureSessionDownloadListener(
         openerWebContentsId: openerWcId,
         fallbackArmedDir: inlinePdfMatch?.capturedArmedDir,
         rawFilename: item?.getFilename?.(),
+        mimeType: item?.getMimeType?.(),
       });
       // Agent downloads never write executables or active local markup to disk.
       const isBlockedAgentFormat =
@@ -2559,7 +2934,10 @@ function ensureSessionDownloadListener(
           const payload: WebviewDownloadProgressPayload = {
             id,
             webContentsId,
-            url: snapshot.url,
+            url:
+              typeof snapshot.url === 'string'
+                ? snapshot.url.slice(0, MAX_DOWNLOAD_URL_CHAIN_ENTRY_LENGTH)
+                : '',
             urlChain: snapshot.urlChain,
             filename: snapshot.filename,
             receivedBytes: activeItem?.getReceivedBytes?.() ?? 0,
@@ -3080,7 +3458,7 @@ export function configureWebviewBrowserContents(
 ): void {
   if (
     !contents ||
-    (contents.getType() !== 'webview' && !options?.allowWebContentsView) ||
+    contents.getType() === 'webview' ||
     configuredWebviewContents.has(contents)
   ) {
     return;
@@ -3088,9 +3466,14 @@ export function configureWebviewBrowserContents(
   configuredWebviewContents.add(contents);
   contents.setMaxListeners?.(32);
   const guestSession = contents.session;
-  const host = options?.hostWebContents ?? contents.hostWebContents;
-  if (host) {
-    hostByGuestContents.set(contents, host);
+  const resolveHost = (): HostWebContentsLike | null | undefined =>
+    options?.getHostWebContents?.() ?? options?.hostWebContents;
+  if (options?.getHostWebContents) {
+    hostGetterByGuestContents.set(contents, options.getHostWebContents);
+  }
+  const initialHost = resolveHost();
+  if (initialHost) {
+    hostByGuestContents.set(contents, initialHost);
   }
   const trackedId =
     typeof contents.id === 'number' && contents.id > 0 ? contents.id : 0;
@@ -3099,7 +3482,49 @@ export function configureWebviewBrowserContents(
   }
   ensureSessionDownloadListener(guestSession);
   configureGuestUserAgent(contents, guestSession);
-  configureSessionAgentPermissionPolicy(guestSession);
+  (
+    configureSessionAgentPermissionPolicy as (
+      session: GuestPermissionSession | null | undefined,
+      opts?: {
+        promptClipboardRead?: (
+          wc: Parameters<typeof resolveHubWindowFromWebContents>[0],
+          origin: string,
+        ) => Promise<boolean>;
+      },
+    ) => void
+  )(guestSession, {
+    promptClipboardRead: async (wc, origin) => {
+      if (process.env.ELECTRON_OZONE_PLATFORM_HINT === 'headless') {
+        return false;
+      }
+      const parent = resolveHubWindowFromWebContents(wc);
+      if (
+        !parent ||
+        parent.isDestroyed() ||
+        pendingClipboardPromptWindows.has(parent)
+      ) {
+        return false;
+      }
+      const promptOptions: MessageBoxOptions = {
+        type: 'question',
+        buttons: ['Allow', 'Block'],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+        title: 'Clipboard access',
+        message: `${origin} wants to read your clipboard.`,
+        detail:
+          'Only allow clipboard access if you expect this site to paste text or data.',
+      };
+      pendingClipboardPromptWindows.add(parent);
+      try {
+        const result = await dialog.showMessageBox(parent, promptOptions);
+        return result.response === 0;
+      } finally {
+        pendingClipboardPromptWindows.delete(parent);
+      }
+    },
+  });
   configureSessionCrossSiteCredentialPolicy(guestSession);
 
   const webContentsId = contents.id;
@@ -3107,6 +3532,34 @@ export function configureWebviewBrowserContents(
     options?.openExternal ?? ((url: string) => shell.openExternal(url));
   const now = options?.now ?? (() => Date.now());
   const maybeOpenExternal = createExternalLaunchDispatcher(openExternal, now);
+  let lastDeepLinkMs = 0;
+  const maybeOpenDeepLink = (rawUrl: string, currentTime = now()): boolean => {
+    const openDeepLink = options?.openDeepLink ?? defaultWebviewDeepLinkHandler;
+    if (!openDeepLink) {
+      return false;
+    }
+    if (lastDeepLinkMs > 0 && currentTime < lastDeepLinkMs) {
+      lastDeepLinkMs = currentTime;
+      return false;
+    }
+    if (
+      lastDeepLinkMs > 0 &&
+      currentTime - lastDeepLinkMs < MIN_EXTERNAL_LAUNCH_INTERVAL_MS
+    ) {
+      return false;
+    }
+    lastDeepLinkMs = currentTime;
+    const normalizedUrl = normalizeAppDeepLinkUrl(rawUrl);
+    try {
+      openDeepLink(
+        normalizedUrl,
+        (resolveHost() ?? undefined) as WebContents | undefined,
+      );
+    } catch {
+      // Never let a deep-link handler failure break guest navigation guards.
+    }
+    return true;
+  };
   const isOpenerCurrentlyAgentControlled = (): boolean => {
     let customAgentControlled = false;
     try {
@@ -3116,12 +3569,24 @@ export function configureWebviewBrowserContents(
     }
     return customAgentControlled || isGuestAgentControlled(webContentsId);
   };
+  if (isOpenerCurrentlyAgentControlled()) {
+    closeGuestDevToolsIfOpen(contents);
+  }
+  contents.on?.('devtools-opened', () => {
+    if (isOpenerCurrentlyAgentControlled()) {
+      closeGuestDevToolsIfOpen(contents);
+    }
+  });
   const getParentWindow =
     options?.getParentWindow ??
     (() => {
-      if (host && typeof BrowserWindow?.fromWebContents === 'function') {
+      const currentHost = resolveHost();
+      if (
+        currentHost &&
+        typeof BrowserWindow?.fromWebContents === 'function'
+      ) {
         const fromHost = BrowserWindow.fromWebContents(
-          host as Electron.WebContents,
+          currentHost as Electron.WebContents,
         );
         if (fromHost) {
           return fromHost;
@@ -3136,7 +3601,7 @@ export function configureWebviewBrowserContents(
   let lastPopupInitialUrl = '';
   let lastPopupOpenerOrigin: string | undefined;
   let lastPopupHostUrl: string | undefined;
-  let popupOpenedWhileUnmuted = false;
+  let popupOpenedWhileVisible = false;
   let hasCommittedWebviewNavigation = false;
   let inFlightWebviewOrigin: string | undefined;
   let popupVisibilityTimer: ReturnType<typeof setInterval> | null = null;
@@ -3153,6 +3618,17 @@ export function configureWebviewBrowserContents(
     now,
   });
 
+  const readGuestVisible = (): boolean | undefined => {
+    if (!options?.isVisible) {
+      return undefined;
+    }
+    try {
+      return Boolean(options.isVisible());
+    } catch {
+      return undefined;
+    }
+  };
+
   const stopPopupVisibilityTimer = (): void => {
     if (popupVisibilityTimer !== null) {
       clearInterval(popupVisibilityTimer);
@@ -3160,7 +3636,7 @@ export function configureWebviewBrowserContents(
     }
     lastPopupOpenerOrigin = undefined;
     lastPopupHostUrl = undefined;
-    popupOpenedWhileUnmuted = false;
+    popupOpenedWhileVisible = false;
   };
 
   const closeActivePopups = (): void => {
@@ -3189,7 +3665,7 @@ export function configureWebviewBrowserContents(
       }
       if (
         contents.isDestroyed?.() ||
-        (popupOpenedWhileUnmuted && contents.isAudioMuted?.() === true)
+        (popupOpenedWhileVisible && readGuestVisible() === false)
       ) {
         closeActivePopups();
       }
@@ -3235,7 +3711,7 @@ export function configureWebviewBrowserContents(
   };
 
   const unsubscribeHostNavigation = subscribeHostNavigation(
-    host,
+    initialHost,
     onHostNavigate,
   );
 
@@ -3296,30 +3772,22 @@ export function configureWebviewBrowserContents(
     return details?.referrer?.url;
   };
 
-  if (host && isSecurityTrackableContents(contents)) {
+  if (initialHost && isSecurityTrackableContents(contents)) {
     trackGuestSecurityState(contents, {
-      ownerId: host.id,
+      ownerId: initialHost.id,
       onChange: (state) => {
-        if (!host.isDestroyed()) {
-          host.send(WEBVIEW_SECURITY_STATE_CHANNEL, state);
+        const currentHost = resolveHost();
+        if (currentHost && !currentHost.isDestroyed()) {
+          currentHost.send(WEBVIEW_SECURITY_STATE_CHANNEL, state);
         }
       },
     });
   }
-  if (
-    !options?.allowWebContentsView &&
-    host &&
-    isNetworkTrackableContents(contents)
-  ) {
-    guestNetworkController.trackGuest(contents, {
-      ownerId: host.id,
-      sender: host,
-    });
-  }
 
   const forwardNewTabToHost = (url: string): void => {
-    if (host && !host.isDestroyed()) {
-      host.send(WEBVIEW_OPEN_NEW_TAB_CHANNEL, url, webContentsId);
+    const currentHost = resolveHost();
+    if (currentHost && !currentHost.isDestroyed()) {
+      currentHost.send(WEBVIEW_OPEN_NEW_TAB_CHANNEL, url, webContentsId);
     }
   };
 
@@ -3334,8 +3802,9 @@ export function configureWebviewBrowserContents(
     documentUrl: string,
     favicon: FaviconPayloadState,
   ): void => {
-    if (host && !host.isDestroyed()) {
-      host.send(WEBVIEW_FAVICON_UPDATED_CHANNEL, {
+    const currentHost = resolveHost();
+    if (currentHost && !currentHost.isDestroyed()) {
+      currentHost.send(WEBVIEW_FAVICON_UPDATED_CHANNEL, {
         webContentsId,
         documentUrl,
         dataUrl: favicon.dataUrl,
@@ -3445,6 +3914,9 @@ export function configureWebviewBrowserContents(
         return;
       }
       const startedUrl = navigationUrl ?? event?.url ?? '';
+      if (isAppDeepLinkUrl(startedUrl)) {
+        return;
+      }
       closeActivePopupsIfCrossOrigin(startedUrl);
       // Ignore same-document (`pushState` / `#hash`) navigations: they never
       // emit `did-navigate` or start a network redirect chain, and must not
@@ -3631,6 +4103,23 @@ export function configureWebviewBrowserContents(
       const isMainFrameArg =
         typeof rawIsMainFrameArg === 'boolean' ? rawIsMainFrameArg : undefined;
       const isMainFrame = isMainFrameNavigationEvent(event, isMainFrameArg);
+      if (isAppDeepLinkUrl(navigationUrl)) {
+        event?.preventDefault?.();
+        if (isMainFrame) {
+          inFlightWebviewOrigin = undefined;
+          guestExternalAuthGate.onInFlightReset();
+          const currentTime = now();
+          if (
+            !isRedirect &&
+            !isOpenerCurrentlyAgentControlled() &&
+            guestUserActivation.hasRecentActivation(currentTime)
+          ) {
+            guestUserActivation.clear();
+            maybeOpenDeepLink(navigationUrl, currentTime);
+          }
+        }
+        return;
+      }
       if (isExternalOnlyAuthUrl(navigationUrl)) {
         event?.preventDefault?.();
         if (isMainFrame) {
@@ -3684,6 +4173,14 @@ export function configureWebviewBrowserContents(
     const currentTime = now();
     const hasUserActivation =
       guestUserActivation.hasRecentActivation(currentTime);
+    // App deep links are only dispatched from main-frame `will-navigate`, where
+    // Chromium provides an authoritative `isMainFrame` check. Electron 44's
+    // `HandlerDetails` omits `details.frame` at runtime, so dispatching here
+    // would let cross-origin iframes (which share `guestUserActivation` via
+    // `before-mouse-event` / `before-input-event`) trigger in-app deep links.
+    if (isAppDeepLinkUrl(details.url)) {
+      return { action: 'deny' };
+    }
     if (isExternalOnlyAuthUrl(details.url)) {
       if (isOpenerAgentControlled || hasUserActivation) {
         if (!isOpenerAgentControlled) {
@@ -3727,7 +4224,7 @@ export function configureWebviewBrowserContents(
       lastPopupOpenedMs = currentTime;
       lastPopupInitialUrl = details.url;
       lastPopupOpenerOrigin = openerOrigin;
-      lastPopupHostUrl = host?.getURL?.();
+      lastPopupHostUrl = resolveHost()?.getURL?.();
       const { width, height } = parsePopupWindowDimensions(
         details.features || '',
       );
@@ -3816,9 +4313,10 @@ export function configureWebviewBrowserContents(
     const details = rawDetails as DidCreateWindowDetailsLike | undefined;
     markWebviewPopupWindow(childWindow);
     activePopups.add(childWindow);
-    popupOpenedWhileUnmuted = contents.isAudioMuted?.() === false;
+    popupOpenedWhileVisible =
+      popupOpenedWhileVisible || readGuestVisible() === true;
     lastPopupOpenerOrigin = lastPopupOpenerOrigin ?? getOpenerOrigin();
-    lastPopupHostUrl = lastPopupHostUrl ?? host?.getURL?.();
+    lastPopupHostUrl = lastPopupHostUrl ?? resolveHost()?.getURL?.();
     ensurePopupVisibilityTimer();
     const cleanupPopup = (): void => {
       activePopups.delete(childWindow);

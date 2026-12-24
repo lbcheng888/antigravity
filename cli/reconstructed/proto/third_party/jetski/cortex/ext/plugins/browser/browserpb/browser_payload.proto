@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d58697 (va 0x103d58697, __TEXT.__rodata), descriptor length 938 B, sha256 76c1376db48425e7
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55914ee (va 0x1055914ee, __TEXT.__rodata), descriptor length 1261 B, sha256 326b76bc37f69f6d
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -22,6 +22,7 @@ message BrowserHello {
   bool supports_scripts = 3;
   BrowserExecutor executor = 5;
   UrlPolicyEnforcement url_policy_enforcement = 6;
+  bool ephemeral_profile = 7;
 }
 
 message BrowserExecutor {
@@ -40,4 +41,21 @@ message BrowserResult {
   string error_code = 2;
   string error = 3;
   string result_json = 4;
+}
+
+message BrowserNotice {
+  oneof notice {
+    BrowserStop stop = 1;
+  }
+}
+
+message BrowserStop {
+  string request_id = 1;
+  Reason reason = 2;
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    REASON_CANCELLED = 1;
+    REASON_DEADLINE = 2;
+  }
 }

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3f500c1 (va 0x103f500c1, __TEXT.__rodata), descriptor length 8378 B, sha256 b1717cf3969a6394
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x57c0462 (va 0x1057c0462, __TEXT.__rodata), descriptor length 8841 B, sha256 d4e9394bd5d97a5e
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -103,6 +103,7 @@ message FetchConfigResponse {
     optional GenerationConfig generation_config = 11;
     ModelProvider model_provider = 12 [(unresolved_option_143069646) = "\022\007v1alpha"];
     repeated string agy_supported_mime_types = 13 [(unresolved_option_143069646) = "\022\007v1alpha"];
+    IconDetails icon_details = 14 [(unresolved_option_143069646) = "\022\007v1alpha"];
 
     enum Feature {
       FEATURE_UNSPECIFIED = 0;
@@ -120,6 +121,7 @@ message FetchConfigResponse {
       THINKING_LEVEL = 12;
       VIDEO_INPUT = 13;
       DOCUMENT_INPUT = 14;
+      MID_CONVERSATION_DEVELOPER_INSTRUCTIONS = 15;
     }
 
     enum ModelProvider {
@@ -135,6 +137,13 @@ message FetchConfigResponse {
       optional ThinkingConfig thinking_config = 1;
       optional int32 max_output_tokens = 2;
     }
+
+    message IconDetails {
+      option (unresolved_option_41149386) = 12028;
+      option (unresolved_option_143069646) = "\022\007v1alpha";
+      string uri = 1;
+      string dark_uri = 2;
+    }
   }
 
   message ThinkingConfig {
@@ -149,7 +158,8 @@ message FetchConfigResponse {
       LOW = 2;
       MEDIUM = 3;
       HIGH = 4;
-      EXTRA_HIGH = 5;
+      EXTRA_HIGH = 5 [deprecated = true];
+      XHIGH = 6;
     }
   }
 
@@ -213,6 +223,12 @@ message License {
   string user_tier = 1 [(unresolved_option_40075780) = 3000];
   string tier_display_name = 2 [(unresolved_option_40075780) = 3000];
   UpgradeSubscription upgrade_subscription = 3 [(unresolved_option_40075780) = 3000];
+  QuotaAccessOverride quota_access_override = 4 [(unresolved_option_1052) = "\003"];
+}
+
+message QuotaAccessOverride {
+  string label = 1 [(unresolved_option_40075780) = 3000];
+  string description = 2 [(unresolved_option_40075780) = 3000];
 }
 
 message UpgradeSubscription {

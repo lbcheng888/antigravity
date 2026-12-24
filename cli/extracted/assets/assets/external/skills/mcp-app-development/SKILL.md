@@ -37,6 +37,15 @@ Optional resource `_meta.ui` fields the host acts on:
   [Isolation and CSP](#isolation-and-csp)).
 - `prefersBorder` (bool): whether the host draws a border around the frame.
 
+Optional resource `_meta["com.google.antigravity/ui"]` fields:
+
+- `scrollable` (bool, default `true`): inline only. By default, inline frames
+  cap at 800 px and scroll internally when taller. Set `false` for widgets that
+  render directly in the conversation flow instead of scrolling internally; the
+  host raises the inline ceiling to 10000 px, keeps `scrolling="no"` until that
+  ceiling is exceeded, and reports `10000` in `containerDimensions.maxHeight`.
+  Ignored in the side pane and global view.
+
 ### 2. Point tools at it
 
 ```python
@@ -81,6 +90,11 @@ Rules the host enforces:
   sidebar entry. Without a `title`, the tool name is shown.
 - Entrypoint launches call the tool with **`{}`**. Make every argument optional
   and return a sensible default view for empty input.
+- An `aux_pane` entrypoint can set `"hideFloatingComposer": true` to hide the
+  floating conversation composer that otherwise overlays the bottom of the
+  maximized side pane while the app's tab is shown, e.g.
+  `{"type": "aux_pane", "hideFloatingComposer": true}`. Set it when the app has
+  its own controls along the bottom edge. Ignored on other entrypoint types.
 - In a conversation, a finished call to a tool with an `aux_pane` entrypoint
   can auto-open in the side pane (subject to the host's auto-open policy)
   instead of rendering inline. Calling the same tool again updates the open
@@ -153,12 +167,12 @@ absent there. Hide the buttons that need them.
 
 | SDK call | Capability | Antigravity behavior |
 | --- | --- | --- |
-| `app.callServerTool()` | `serverTools` | Calls a tool on the app's **own** server only. The tool must be enabled and visible to apps. At most 4 calls in flight per app. Calls are aborted when the view closes or reloads. |
+| `app.callServerTool()` | `serverTools` | Calls a tool on the app's **own** server only. The tool must be enabled and visible to apps. At most 24 calls in flight per app. Calls are aborted when the view closes or reloads. |
 | `app.sendMessage()` | `message` | Text content only. Sends a user message to the owning conversation. With `_meta: {"com.google.antigravity/message": {"target": "new"}}` it starts a background conversation in the same project instead, and returns its ID in the same `_meta` key as `conversationId`. |
-| `app.updateModelContext()` | `updateModelContext` | Replaces the app's pending context with `text` and `resource_link` blocks. Empty `content` clears it. The context appears as a pill on the user's next message, and resource links become resources of the app's server that the model can read. Only attach in response to a user action. |
+| `app.updateModelContext()` | `updateModelContext` | Replaces the app's pending context with `text` and `resource_link` blocks. Empty `content` clears it. The context appears as a pill on the user's next message, and resource links become resources of the app's server that the model can read. Only attach in response to a user action. Each block is its own pill, which previews its text. To show a human-readable name instead, give a text block `_meta: {"com.google.antigravity/ui": {"label": "..."}}` (plus an optional `"description": "..."` shown in its tooltip instead of the raw text, and `"group": {"label": "..."}` to collapse 2+ blocks from the same app into one pill) or a resource link a `title`; both are shown to the user only, not sent to the model. |
 | `app.openLink()` | `openLinks` | `http`/`https` only. Opens outside the app. |
-| `com.google.antigravity/toggle-aux-pane` | (not advertised) | Antigravity extension. Params `{"tabType": "fileView", "uri": "file:///..."}` open a workspace file in its own side pane tab. Returns `{"isError": true}` if nothing opened (for example, on a global view with no side pane or for an invalid `file://` URI). Other hosts answer `-32601` (method not found). |
-| Auto-resize (on by default) | | Inline only: the frame grows to the reported height, up to 800 px (start: 150 px). In the side pane and global view the frame fills its container and ignores reported sizes. |
+| `com.google.antigravity/toggle-aux-pane` | (not advertised) | Antigravity extension. Params `{"tabType": "fileView", "uri": "file:///..."}` open a workspace file in its own side pane tab, and `{"tabType": "browserView", "uri": "https://..."}` opens a previewable web URL in a browser side pane tab. Returns `{"isError": true}` if nothing opened (for example, on a global view with no side pane, for an invalid `file://` URI, or for a URL not supported by in-pane preview — fall back to `app.openLink()`). Other hosts answer `-32601` (method not found). |
+| Auto-resize (on by default) | | Inline only: the frame grows to the reported height, up to 800 px (start: 150 px), or up to 10000 px when the resource sets `_meta["com.google.antigravity/ui"].scrollable` to `false`. In the side pane and global view the frame fills its container and ignores reported sizes. |
 
 `com.google.antigravity/toggle-aux-pane` isn't in `hostCapabilities`, because
 the SDK drops unknown capability keys. Send it with the SDK's generic request
@@ -178,7 +192,8 @@ const result = await app.request(
 
 `hostContext` has `theme` (`light`/`dark`), `styles.variables`, `platform:
 "web"`, `displayMode: "inline"` (the only mode offered), `locale`, `timeZone`,
-and `containerDimensions.maxHeight` when inline.
+and `containerDimensions.maxHeight` when inline (`800` by default, `10000` when
+the resource sets `_meta["com.google.antigravity/ui"].scrollable` to `false`).
 
 `styles.variables` follows the spec's standard names, derived from the host
 theme:
@@ -273,8 +288,8 @@ In `mcp_config.json`, `${PLUGIN_ROOT}` expands to the plugin directory and
 | Error instead of the app | The resource returns MIME `text/html;profile=mcp-app` and non-empty text under 10 MiB, and the server declares the `resources` capability. |
 | Blank frame | `app.connect()` never ran or threw, or a script was blocked by CSP. Bundle everything into the HTML file or add `resourceDomains`. |
 | App shows input but no data | The result is over 1 MiB, or `ontoolresult` was set after `connect()`. Register handlers first, and fetch large data with an app-only tool. |
-| `tools/call` fails | The tool is disabled, lacks `"app"` in `visibility`, belongs to another server, or 4 calls are already in flight. |
+| `tools/call` fails | The tool is disabled, lacks `"app"` in `visibility`, belongs to another server, or 24 calls are already in flight. |
 | Message/context buttons do nothing | No `message`/`updateModelContext` capability on this surface (global view). Gate the UI on `app.getHostCapabilities()`. |
 | Not in the "+" menu or sidebar | `com.google.antigravity/ui.entrypoints` is missing, or is on a tool without `resourceUri`. |
-| `toggle-aux-pane` returns `isError` | `uri` is not a valid `file://` URI, or the current surface has no side pane (such as a global view). |
+| `toggle-aux-pane` returns `isError` | `uri` is not a valid `file://` URI, the `browserView` URL is not supported by in-pane preview (fall back to `app.openLink()`), or the current surface has no side pane (such as a global view). |
 | Colors wrong after a theme switch | Re-apply `styles.variables` in `onhostcontextchanged`, or use `useHostStyles`. |

@@ -1,0 +1,22 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x551a9d6 (va 0x10551a9d6, __TEXT.__rodata), descriptor length 232 B, sha256 2f1e64b383284d3c
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package oneharness.internal.tasks.internal;
+
+message CommandProgressTick {
+}
+
+message CommandNotificationTimeout {
+}
+
+message CommandOutputReady {
+}
+
+message CommandStreamFlushTick {
+}
+
+message CommandExited {
+}

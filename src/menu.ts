@@ -4,9 +4,18 @@ import {
   MenuItem,
   type MenuItemConstructorOptions,
   shell,
+  type WebContents,
+  webContents,
 } from 'electron';
 import * as path from 'path';
-import { createWindow, isMacOS } from './utils';
+import { getActiveLsPort } from './authBootstrap';
+import { WINDOW_ORIGIN } from './constants';
+import {
+  createWindow,
+  getHubWebContents,
+  isMacOS,
+  resolveCurrentHubUrl,
+} from './utils';
 import { MenuUpdateStep, updateActions } from './updater';
 import {
   getActiveWslDistro,
@@ -16,7 +25,10 @@ import {
   WSL_STATE_FILE,
   type WslDistro,
 } from './wsl';
-import { configureDebugConsoleMenu } from './debugConsole';
+import {
+  configureDebugConsoleMenu,
+  isDebugConsoleEnabled,
+} from './debugConsole';
 import {
   applyHubWindowZoom,
   type HubZoomAction,
@@ -57,17 +69,170 @@ function createHubZoomMenuItem(options: HubZoomMenuItemOptions): MenuItem {
   });
 }
 
+/**
+ * Toggle Developer Tools for the Hub page itself. Electron's built-in role
+ * toggles the focused WebContents, which can be a <webview> guest (an MCP App
+ * view, a built-in browser tab) even when the user never clicked into it.
+ */
+function createHubToggleDevToolsMenuItem(item: MenuItem): MenuItem {
+  return new MenuItem({
+    id: 'hub-toggle-devtools',
+    label: item.label || 'Toggle Developer Tools',
+    accelerator:
+      item.accelerator || (isMacOS() ? 'Alt+Command+I' : 'Ctrl+Shift+I'),
+    enabled: item.enabled,
+    visible: item.visible,
+    click: (_menuItem, focusedWindow) => {
+      const contents = getHubWebContents(resolveTargetHubWindow(focusedWindow));
+      if (contents && !contents.isDestroyed?.()) {
+        contents.toggleDevTools();
+      }
+    },
+  });
+}
+
+type PageCommand =
+  | 'undo'
+  | 'redo'
+  | 'cut'
+  | 'copy'
+  | 'paste'
+  | 'pasteAndMatchStyle'
+  | 'delete'
+  | 'selectAll'
+  | 'reload'
+  | 'reloadIgnoringCache';
+
+/** Built-in (lower-cased) roles replaced by {@link createPageCommandMenuItem}. */
+const PAGE_COMMAND_ROLES: Record<string, PageCommand> = {
+  undo: 'undo',
+  redo: 'redo',
+  cut: 'cut',
+  copy: 'copy',
+  paste: 'paste',
+  pasteandmatchstyle: 'pasteAndMatchStyle',
+  delete: 'delete',
+  selectall: 'selectAll',
+  reload: 'reload',
+  forcereload: 'reloadIgnoringCache',
+};
+
+/**
+ * Resolves the WebContents a page command should run on.
+ *
+ * Electron's built-in roles use `webContents.getFocusedWebContents()`, and a
+ * `<webview>` guest reports focus whenever its embedder is focused, so the
+ * roles hit an MCP App guest even while the user types in the Hub page. A
+ * guest is therefore mapped to its embedder: Chromium routes editing commands
+ * on the embedder to the frame that really has focus, which is still the guest
+ * when the user is working inside it. Other WebContents (DevTools, built-in
+ * browser tabs) keep receiving the command themselves.
+ */
+export function resolvePageCommandTarget(
+  focusedWindow?: unknown,
+): WebContents | undefined {
+  let contents: WebContents | undefined | null =
+    webContents.getFocusedWebContents?.();
+  // Getters on a destroyed WebContents can throw, so check before each read.
+  while (
+    contents &&
+    !contents.isDestroyed?.() &&
+    contents.getType?.() === 'webview'
+  ) {
+    contents = contents.hostWebContents;
+  }
+  if (contents && !contents.isDestroyed?.()) {
+    return contents;
+  }
+  const hub = getHubWebContents(resolveTargetHubWindow(focusedWindow as never));
+  return hub && !hub.isDestroyed?.() ? hub : undefined;
+}
+
+function createPageCommandMenuItem(
+  item: MenuItem,
+  command: PageCommand,
+): MenuItem {
+  return new MenuItem({
+    ...(item.id ? { id: item.id } : {}),
+    label: item.label,
+    ...(item.accelerator ? { accelerator: item.accelerator } : {}),
+    enabled: item.enabled,
+    visible: item.visible,
+    click: (_menuItem, focusedWindow) => {
+      resolvePageCommandTarget(focusedWindow)?.[command]();
+    },
+  });
+}
+
+/**
+ * Re-populates `submenu` with `nextItems`. `Menu.prototype.clear` clears the
+ * native C++ MenuModel without emptying the JS `items` / `commandsMap` mirrors,
+ * so both are reset before re-inserting.
+ */
+function replaceSubmenuItems(submenu: Menu, nextItems: MenuItem[]): void {
+  const submenuWithInternals = submenu as MenuWithInternals;
+  if (
+    typeof submenuWithInternals.clear === 'function' &&
+    typeof submenu.insert === 'function'
+  ) {
+    submenuWithInternals.clear();
+    submenu.items.length = 0;
+    if (submenuWithInternals.commandsMap) {
+      submenuWithInternals.commandsMap = {};
+    }
+    nextItems.forEach((nextItem, index) => {
+      submenu.insert(index, nextItem);
+    });
+  } else {
+    submenu.items.splice(0, submenu.items.length, ...nextItems);
+  }
+}
+
+/** Replaces the Edit menu's page-targeting roles; see resolvePageCommandTarget. */
+function configureEditMenu(appMenu: Menu): void {
+  const editSubmenu = appMenu.items?.find(
+    (item) => item.label === 'Edit',
+  )?.submenu;
+  if (!editSubmenu || !Array.isArray(editSubmenu.items)) {
+    return;
+  }
+  const commandFor = (item: MenuItem): PageCommand | undefined => {
+    const role = item.role?.toLowerCase();
+    return role ? PAGE_COMMAND_ROLES[role] : undefined;
+  };
+  if (!editSubmenu.items.some(commandFor)) {
+    return;
+  }
+  replaceSubmenuItems(
+    editSubmenu,
+    editSubmenu.items.map((item) => {
+      const command = commandFor(item);
+      return command ? createPageCommandMenuItem(item, command) : item;
+    }),
+  );
+}
+
 function configureViewZoomMenu(appMenu: Menu): void {
   const viewMenuItem = appMenu.items?.find((item) => item.label === 'View');
   const viewSubmenu = viewMenuItem?.submenu;
   if (!viewSubmenu || !Array.isArray(viewSubmenu.items)) {
     return;
   }
-  const hasBuiltInZoomRole = viewSubmenu.items.some((item) => {
+  // In packaged builds configureDebugConsoleMenu hides the built-in DevTools
+  // item, so it is only replaced where DevTools is enabled.
+  const replaceDevTools = isDebugConsoleEnabled();
+  const hasBuiltInRole = viewSubmenu.items.some((item) => {
     const role = item.role?.toLowerCase();
-    return role === 'resetzoom' || role === 'zoomin' || role === 'zoomout';
+    return (
+      role === 'resetzoom' ||
+      role === 'zoomin' ||
+      role === 'zoomout' ||
+      role === 'reload' ||
+      role === 'forcereload' ||
+      (replaceDevTools && role === 'toggledevtools')
+    );
   });
-  if (!hasBuiltInZoomRole) {
+  if (!hasBuiltInRole) {
     return;
   }
   const nextItems: MenuItem[] = [];
@@ -118,28 +283,15 @@ function configureViewZoomMenu(appMenu: Menu): void {
           visible: item.visible,
         }),
       );
+    } else if (role === 'reload' || role === 'forcereload') {
+      nextItems.push(createPageCommandMenuItem(item, PAGE_COMMAND_ROLES[role]));
+    } else if (replaceDevTools && role === 'toggledevtools') {
+      nextItems.push(createHubToggleDevToolsMenuItem(item));
     } else {
       nextItems.push(item);
     }
   }
-  const submenuWithInternals = viewSubmenu as MenuWithInternals;
-  if (
-    typeof submenuWithInternals.clear === 'function' &&
-    typeof viewSubmenu.insert === 'function'
-  ) {
-    // `Menu.prototype.clear` clears the native C++ MenuModel without emptying
-    // the JS `items` / `commandsMap` mirrors; reset both before re-inserting.
-    submenuWithInternals.clear();
-    viewSubmenu.items.length = 0;
-    if (submenuWithInternals.commandsMap) {
-      submenuWithInternals.commandsMap = {};
-    }
-    nextItems.forEach((nextItem, index) => {
-      viewSubmenu.insert(index, nextItem);
-    });
-  } else {
-    viewSubmenu.items.splice(0, viewSubmenu.items.length, ...nextItems);
-  }
+  replaceSubmenuItems(viewSubmenu, nextItems);
 }
 
 /**
@@ -159,7 +311,19 @@ export function setupApplicationMenu(url: string): void {
       label: 'New Window',
       accelerator: 'CmdOrCtrl+Shift+N',
       click: () => {
-        createWindow(url, undefined, { cascade: true });
+        if (
+          !process.env.DEV_URL &&
+          url.startsWith(`${WINDOW_ORIGIN}:`) &&
+          typeof getActiveLsPort === 'function' &&
+          getActiveLsPort() <= 0
+        ) {
+          return;
+        }
+        const targetUrl =
+          typeof resolveCurrentHubUrl === 'function'
+            ? resolveCurrentHubUrl(url)
+            : url;
+        createWindow(targetUrl, undefined, { cascade: true });
       },
     }),
   );
@@ -192,6 +356,15 @@ export function setupApplicationMenu(url: string): void {
       },
     }),
   );
+  // On macOS, Electron maps built-in Edit roles (`copy`, `paste`, `undo`, etc.)
+  // to Cocoa First Responder selectors rather than calling
+  // `webContents.getFocusedWebContents()`. Leaving them intact keeps
+  // Cmd+C/V/X/A/Z working in native AppKit panels (About dialog, Open/Save
+  // pickers) while Chromium's `RenderWidgetHostViewCocoa` still routes edits
+  // to the focused frame in Hub windows.
+  if (!isMacOS()) {
+    configureEditMenu(menu);
+  }
   configureViewZoomMenu(menu);
   configureDebugConsoleMenu(menu);
   // Re-apply the menu so the change takes effect.

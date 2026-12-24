@@ -1,0 +1,32 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5572d4a (va 0x105572d4a, __TEXT.__rodata), descriptor length 918 B, sha256 af28425b5fe453c7
+// boundary: syntax_end
+
+edition = "2023";
+
+package devtools.jetski.telemetry.extensions;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option (unresolved_option_71304954) = "latest";
+
+export message TrustedCliDecisionEvent {
+  string trajectory_id = 1 [(unresolved_option_40075780) = 2300];
+  string execution_id = 2 [(unresolved_option_40075780) = 2300];
+  int32 step_index = 3 [(unresolved_option_40075780) = 2300];
+  string invocation_id = 4 [(unresolved_option_40075780) = 2300];
+  uint32 decision_seq = 5 [(unresolved_option_40075780) = 2800];
+  string plugin_id = 6 [(unresolved_option_40075780) = 2800];
+  string binary = 7 [(unresolved_option_40075780) = 2800];
+  string action = 8 [(unresolved_option_40075780) = 2800];
+  string rule_id = 9 [(unresolved_option_40075780) = 2800];
+  string mode = 10 [(unresolved_option_40075780) = 2800];
+  string verdict = 11 [(unresolved_option_40075780) = 2800];
+  string reason = 12 [(unresolved_option_40075780) = 1900];
+  string requested_grant = 13 [(unresolved_option_40075780) = 1900];
+  string matched_grant = 14 [(unresolved_option_40075780) = 1900];
+  int64 latency_ms = 15 [(unresolved_option_40075780) = 2801];
+  bool timed_out = 16 [(unresolved_option_40075780) = 2800];
+  bool truncated = 17 [(unresolved_option_40075780) = 2800];
+  string error = 18 [(unresolved_option_40075780) = 9901];
+}

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d608c4 (va 0x103d608c4, __TEXT.__rodata), descriptor length 1043 B, sha256 19b56e808d9f0743
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5582859 (va 0x105582859, __TEXT.__rodata), descriptor length 1070 B, sha256 d546a704dbe7b8c2
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2024";
@@ -36,6 +36,7 @@ message StateUpdate {
     STATE_FULLY_IDLE = 3;
     STATE_CANCELLED = 4;
     STATE_WAITING_FOR_SUBAGENTS = 5;
+    STATE_REQUIRES_ACTION = 6;
   }
 }
 

@@ -1,12 +1,10 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d71442 (va 0x103d71442, __TEXT.__rodata), descriptor length 1278 B, sha256 265103df5127c815
-// boundary: option_dependency_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5592dae (va 0x105592dae, __TEXT.__rodata), descriptor length 1234 B, sha256 276dda94f9a63faf
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools_cog;
-
-import option "third_party/protobuf/cpp_features.proto";
 
 option features.field_presence = IMPLICIT;
 option features.(unresolved_option_1000) = "\020\003";

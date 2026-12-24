@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x4022740 (va 0x104022740, __TEXT.__rodata), descriptor length 15483 B, sha256 21553451298d3a2b
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x590da75 (va 0x10590da75, __TEXT.__rodata), descriptor length 19250 B, sha256 238d45b8193f87e9
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -12,6 +12,8 @@ import "google/api/resource.proto";
 import "google/api/versioning.proto";
 import "google/api/visibility.proto";
 import "google/cloud/aiplatform/v1beta1/environment.proto";
+import "google/cloud/aiplatform/v1beta1/memory_write_mode.proto";
+import "google/cloud/aiplatform/v1beta1/task_router_channel_type.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
@@ -51,6 +53,7 @@ message Task {
   protobuf.Timestamp create_time = 8 [(unresolved_option_1052) = "\003"];
   protobuf.Timestamp update_time = 9 [(unresolved_option_1052) = "\003"];
   protobuf.Timestamp status_update_time = 21 [(unresolved_option_1052) = "\003"];
+  protobuf.Timestamp completion_expire_time = 25 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2100];
   map<string, string> labels = 10 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   StatusDetail status_detail = 13 [(unresolved_option_1052) = "\003"];
   ScheduleState schedule_state = 15 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
@@ -58,6 +61,9 @@ message Task {
   int64 run_count = 17 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
   repeated Goal goals = 18 [(unresolved_option_1052) = "\003", (unresolved_option_143069646) = "\022\020internal,v1beta1"];
   BudgetConsumptionDetail budget_consumption_detail = 19 [(unresolved_option_1052) = "\003", (unresolved_option_143069646) = "\022\020internal,v1beta1"];
+  repeated Participant participants = 26 [(unresolved_option_1052) = "\003", (unresolved_option_143069646) = "\022\020internal,v1beta1"];
+  Surface origin_surface = 27 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\020internal,v1beta1"];
+  CreatorType creator_type = 29 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2800, (unresolved_option_143069646) = "\022\020internal,v1beta1"];
 
   enum Status {
     STATUS_UNSPECIFIED = 0;
@@ -79,9 +85,30 @@ message Task {
     SCHEDULE_FINISHED = 3;
   }
 
+  enum Surface {
+    SURFACE_UNSPECIFIED = 0;
+    GEMINI_ENTERPRISE = 1;
+    WORKSPACE_STUDIO = 2;
+    WORKSPACE_EDITORS = 3;
+    GOOGLE_CHAT = 4;
+    SLACK = 5;
+    GOOGLE_DOCS_COMMENTS = 6;
+    GMAIL = 7;
+    GOOGLE_DRIVE_COMMENTS = 8;
+    GOOGLE_VOICE = 9;
+    GOOGLE_MEET = 10;
+  }
+
+  enum CreatorType {
+    CREATOR_TYPE_UNSPECIFIED = 0;
+    PERSON = 1;
+    AGENT = 2;
+    SCHEDULE = 3;
+  }
+
   message StatusDetail {
-    StatusReason reason = 1 [(unresolved_option_40075780) = 999];
-    string detail = 2 [(unresolved_option_40075780) = 2800];
+    StatusReason reason = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    string detail = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2800];
 
     enum StatusReason {
       STATUS_REASON_UNSPECIFIED = 0;
@@ -93,6 +120,27 @@ message Task {
       DEFERRED = 6;
       CREDENTIALS_EXPIRED = 7;
       BUDGET_EXHAUSTED = 8;
+      CONCURRENCY_LIMIT_REACHED = 9;
+      MAX_QUEUE_WAIT_EXCEEDED = 10;
+      RUNTIME_LOST = 11;
+      USER_SPEND_CAP_REACHED = 12;
+      PREPAY_WALLET_DENIED = 13;
+      POLICY_RESTRICTED = 14;
+      OVERAGE_NOT_ENABLED = 15;
+      TRIGGER_INVALIDATED = 16;
+      COMPLETION_TTL_EXPIRED = 17;
+    }
+  }
+
+  message Participant {
+    string user_id = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+    Role role = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12008];
+    protobuf.Timestamp create_time = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2100];
+
+    enum Role {
+      ROLE_UNSPECIFIED = 0;
+      CREATOR = 1;
+      STEERER = 2;
     }
   }
 }
@@ -114,8 +162,9 @@ message TaskSpec {
   InteractionMode interaction_mode = 12 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
   HitlConfig hitl_config = 24 [(unresolved_option_1052) = "\001\005"];
   ModelConfig model_config = 15 [(unresolved_option_1052) = "\001"];
-  LiveConfig live_config = 17 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  LiveConfig live_config = 17 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL"];
   SubtaskConfig subtask_config = 18 [(unresolved_option_1052) = "\001"];
+  TtlConfig ttl_config = 28 [(unresolved_option_1052) = "\001"];
 
   enum InteractionMode {
     option deprecated = true;
@@ -132,6 +181,7 @@ message TaskSpec {
       APPROVAL_MODE_UNSPECIFIED = 0;
       APPROVAL_MODE_ASK = 1;
       APPROVAL_MODE_AUTO = 2;
+      APPROVAL_MODE_ALWAYS_APPROVE = 3;
     }
   }
 
@@ -146,17 +196,22 @@ message TaskSpec {
       MODEL_SELECTION_MODE_UNSPECIFIED = 0;
       AUTO = 1;
       USER_SELECTED = 2;
+      GEMINI_FLASH_NEXT = 3;
+      GEMINI_PRO_NEXT = 4;
     }
   }
 
   message LiveConfig {
-    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
-    ModelConfig model_config = 1 [(unresolved_option_1052) = "\001"];
-    string system_instruction = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    option (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL";
+    ModelConfig model_config = 1 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    string system_instruction = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
     string voice_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
-    Verbosity verbosity = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+    Verbosity verbosity = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
     bool video_input = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
     NarrationDetail narration_detail = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+    SystemInstructionMergeMode system_instruction_merge_mode = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    repeated genai.Tool client_tools = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    VadConfig vad_config = 9 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
 
     enum Verbosity {
       option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
@@ -166,18 +221,44 @@ message TaskSpec {
     }
 
     enum NarrationDetail {
-      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      option (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL";
       NARRATION_DETAIL_UNSPECIFIED = 0;
       NONE = 10;
       MINIMAL = 20;
       STANDARD = 30;
       DETAILED = 40;
     }
+
+    enum SystemInstructionMergeMode {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      SYSTEM_INSTRUCTION_MERGE_MODE_UNSPECIFIED = 0;
+      MERGE = 1;
+      OVERWRITE = 2;
+    }
+
+    message VadConfig {
+      option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+      VadSensitivity start_of_speech_sensitivity = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+      VadSensitivity end_of_speech_sensitivity = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+      int32 prefix_padding_ms = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+      int32 silence_duration_ms = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+
+      enum VadSensitivity {
+        option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+        VAD_SENSITIVITY_UNSPECIFIED = 0;
+        HIGH = 1;
+        LOW = 2;
+      }
+    }
   }
 
   message SubtaskConfig {
     optional int32 max_depth = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
     optional bool allow_browser_use = 2 [(unresolved_option_1052) = "\001"];
+  }
+
+  message TtlConfig {
+    protobuf.Duration completion_ttl = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12025];
   }
 }
 
@@ -259,6 +340,7 @@ message ContextScope {
   }
   repeated genai.Tool tools = 2 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
   TaskMemoryConfig memory_config = 3 [(unresolved_option_1052) = "\001"];
+  ToolRefs unauthorized_tools = 18 [(unresolved_option_1052) = "\001"];
   DataConnectorConfig data_connector_config = 7 [(unresolved_option_1052) = "\001"];
   ExternalMount external_mount = 11 [(unresolved_option_1052) = "\001"];
   ExternalBrowser external_browser = 14 [(unresolved_option_1052) = "\001"];
@@ -342,6 +424,7 @@ message TaskMemoryConfig {
   option (unresolved_option_143069646) = "\022\020internal,v1beta1";
   KnowledgeCatalogConfig knowledge_catalog_config = 1 [(unresolved_option_1052) = "\001"];
   bool disable_memory = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+  MemoryWriteMode write_mode = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
 }
 
 message KnowledgeCatalogConfig {
@@ -387,7 +470,23 @@ message CronSchedule {
 
 message EventSchedule {
   option (unresolved_option_143069646) = "\022\020internal,v1beta1";
-  string event_source = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100];
+  repeated ChannelMonitor channel_monitors = 2 [(unresolved_option_1052) = "\002", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string event_source = 1 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1100];
+}
+
+message ChannelMonitor {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+  ChannelType channel_type = 1 [(unresolved_option_1052) = "\002"];
+  string scope_key = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
+  protobuf.Struct filter = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  ChildThreadBindingPolicy child_thread_binding_policy = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+
+  enum ChildThreadBindingPolicy {
+    CHILD_THREAD_BINDING_POLICY_UNSPECIFIED = 0;
+    UNBOUND = 1;
+    BIND_TO_EVENT_THREAD = 2;
+  }
 }
 
 message OneOffSchedule {

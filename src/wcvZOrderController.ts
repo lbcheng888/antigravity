@@ -1,9 +1,11 @@
 import {
   nativeImage,
+  screen,
   type Input,
   type MouseInputEvent,
   type Rectangle,
   type View,
+  type WebContents,
 } from 'electron';
 import {
   WCV_CATCHER_RESET_DRAG_CHANNEL,
@@ -51,10 +53,15 @@ import {
 } from './webviewBrowser';
 import {
   DEFAULT_HIDDEN_WCV_BOUNDS,
+  getLiveGuestWebContents,
   wcvBrowserRegistry,
   type WcvLoadError,
   type WcvSize,
 } from './wcvBrowserRegistry';
+import {
+  isGuestAgentControlled,
+  onGuestAgentControlArmed,
+} from './guestAgentControl';
 import { isProtectedIdentityProviderOriginUrl } from './webviewUploadValidation';
 
 export { POPUP_GUARD_ISOLATED_WORLD_ID };
@@ -158,7 +165,7 @@ function buildIsolatedWorldPopupGuardScript(
 }
 
 const MIN_VIEWPORT_DIMENSION = 1;
-const MAX_VIEWPORT_DIMENSION = 8192;
+export const MAX_VIEWPORT_DIMENSION = 8192;
 const VIEWPORT_INVALIDATE_SETTLE_MS = 34;
 
 /**
@@ -206,8 +213,9 @@ function isProtectedViewportOverrideUrl(rawUrl?: string | null): boolean {
 const MAC_EDITING_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   'Meta+KeyA': ['selectAll'],
   'Meta+KeyC': ['copy'],
-  'Meta+KeyV': ['paste'],
-  'Shift+Alt+Meta+KeyV': ['pasteAndMatchStyle'],
+  // Paste commands ('Meta+KeyV', 'Shift+Alt+Meta+KeyV') are intentionally
+  // omitted so synthetic CDP key events cannot paste the OS clipboard into a
+  // guest page; direct human typing still goes through native AppKit.
   'Meta+KeyX': ['cut'],
   'Meta+KeyZ': ['undo'],
   'Shift+Meta+KeyZ': ['redo'],
@@ -320,6 +328,42 @@ export function resolveMacEditingCommands(
   parts.push(code);
   const matched = MAC_EDITING_COMMANDS[parts.join('+')];
   return matched ? [...matched] : undefined;
+}
+
+/**
+ * Reports whether a synthetic CDP `Input.dispatchKeyEvent` payload invokes a
+ * clipboard paste command or shortcut (`Control/Meta+V`, `Shift+Insert`,
+ * `Paste`, or explicit Blink `paste*` editor commands).
+ */
+export function isBlockedAgentPasteKeyEvent(params: WcvCdpKeyParams): boolean {
+  if (
+    Array.isArray(params.commands) &&
+    params.commands.some(
+      (cmd) => typeof cmd === 'string' && /^paste/i.test(cmd.trim()),
+    )
+  ) {
+    return true;
+  }
+  const key = (params.key ?? '').trim().toLowerCase();
+  const code = (params.code ?? '').trim().toLowerCase();
+  if (key === 'paste' || code === 'paste') {
+    return true;
+  }
+  const mods = params.modifiers ?? 0;
+  const hasControlOrMeta = (mods & 6) !== 0;
+  const hasShift = (mods & 8) !== 0;
+  if (
+    hasControlOrMeta &&
+    (code === 'keyv' || key === 'v' || params.windowsVirtualKeyCode === 86)
+  ) {
+    return true;
+  }
+  return (
+    hasShift &&
+    (code === 'insert' ||
+      key === 'insert' ||
+      params.windowsVirtualKeyCode === 45)
+  );
 }
 
 const VALID_CSS_CURSORS = new Set([
@@ -627,8 +671,17 @@ export interface WcvZOrderEntry {
 
 export interface WcvZOrderRegistry {
   getEntry(tabKey: string): WcvZOrderEntry | undefined;
+  getEntryByWebContentsId?(webContentsId: number): WcvZOrderEntry | undefined;
   getEntriesForWindow(win: WcvZOrderWindow): WcvZOrderEntry[];
   isClipEntryRevealed(entry: WcvZOrderEntry): boolean;
+  hasClipSurface?(entry: WcvZOrderEntry): boolean;
+  isRemoteStreamActive?(tabKey: string): boolean;
+  hasActiveFind?(tabKey: string): boolean;
+  stopFind?(
+    tabKey: string,
+    action: 'clearSelection' | 'keepSelection' | 'activateSelection',
+  ): void;
+  requestRemoteControlRevocation?(tabKey: string, reason?: string): void;
   prepareHiddenCapture(tabKey: string): void;
   hide(tabKey: string): void;
   setAgentStepActive(tabKey: string, active: boolean): void;
@@ -789,12 +842,19 @@ interface CatcherState {
   };
   deferredLeave?: boolean;
   externalDrag?: ExternalDragState;
+  needsRecoveryProbe?: boolean;
+  recoveryProbe?: {
+    requestId: number;
+    epoch: number;
+    pt: DipPoint;
+  };
 }
 
 interface TabStateRecord {
   webContentsId: number;
   zOrder: WcvZOrderLevel;
   userElevationLatch: boolean;
+  pendingLeaveBlur?: boolean;
   overlayActive: boolean;
   cdpMouseInFlight: number;
   guestCssCursor: string;
@@ -938,6 +998,16 @@ const toInputMods = (v: unknown): ModName[] =>
 const sameRect = (a: Rectangle | undefined, b: Rectangle): boolean =>
   a?.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 
+const inRect = (p: DipPoint | undefined, r: Rectangle): boolean =>
+  Boolean(p && p.x >= r.x && p.x < r.x + r.width && p.y >= r.y && p.y < r.y + r.height);
+
+const getLiveWc = (
+  entry: WcvZOrderEntry,
+): WcvZOrderWebContents | undefined =>
+  getLiveGuestWebContents(
+    entry as unknown as { view: { webContents: WebContents } },
+  ) as unknown as WcvZOrderWebContents | undefined;
+
 const isNonEmptyStr = (v: unknown): v is string =>
   typeof v === 'string' && v.length > 0;
 
@@ -1027,6 +1097,7 @@ export class WcvZOrderController {
     WcvZOrderWindow,
     string
   >();
+  private readonly windowHubHiddenForFullscreen = new Set<WcvZOrderWindow>();
   private readonly catcherStates = new Map<WcvZOrderWindow, CatcherState>();
   private readonly disposers = new Set<() => void>();
   private readonly trackedWindows = new WeakSet<WcvZOrderWindow>();
@@ -1086,7 +1157,16 @@ export class WcvZOrderController {
         await this.syncDragInterception(entry, existingRec);
       }
     });
-    [u1, u2, u3].forEach((fn) => {
+    // Clears find highlights whenever any source arms agent control (including
+    // this controller's own `setAgentControlling`), so captures never show them.
+    // Arms repeat during one takeover, so only tabs with a live find session stop.
+    const u4 = onGuestAgentControlArmed((webContentsId) => {
+      const entry = this.registry.getEntryByWebContentsId?.(webContentsId);
+      if (entry && this.registry.hasActiveFind?.(entry.tabKey)) {
+        this.registry.stopFind?.(entry.tabKey, 'clearSelection');
+      }
+    });
+    [u1, u2, u3, u4].forEach((fn) => {
       if (fn) {
         this.disposers.add(fn);
       }
@@ -1110,7 +1190,11 @@ export class WcvZOrderController {
     entry: WcvZOrderEntry,
     active: boolean,
   ): void {
-    if (entry.view.webContents.isDestroyed()) {
+    const wc = getLiveWc(entry);
+    if (!wc) {
+      if (!active && !entry.parentWindow.isDestroyed?.()) {
+        this.reconcileWindow(entry.parentWindow, 'leave-html-full-screen');
+      }
       return;
     }
     const rec = this.ensureRecord(entry);
@@ -1119,9 +1203,9 @@ export class WcvZOrderController {
         this.registry.exitHtmlFullscreen?.(entry.tabKey);
         return;
       }
-      rec.userElevationLatch = true;
+      this.setUserElevationLatch(entry, rec, true);
       this.reconcileWindow(entry.parentWindow, 'enter-html-full-screen');
-      entry.view.webContents.focus?.();
+      wc.focus?.();
       return;
     }
     this.reconcileWindow(entry.parentWindow, 'leave-html-full-screen');
@@ -1166,6 +1250,7 @@ export class WcvZOrderController {
       rec.webContentsId = entry.webContentsId;
       rec.zOrder = 0;
       rec.userElevationLatch = false;
+      rec.pendingLeaveBlur = false;
       rec.cdpMouseInFlight = 0;
       rec.guestCssCursor = 'default';
       this.resetTabPinchState(rec);
@@ -1270,14 +1355,20 @@ export class WcvZOrderController {
     const cv = contentViewOf(win);
     const hubView = getHubView(win);
     const clipView = getHubClipView(win);
+    const hasCatcher = Boolean(getHubCatcherView(win));
     const dismissedIds = clipView ? new Set<number>() : undefined;
     let windowDesired: WcvZOrderLevel = 0;
     let anyTabVisible = false;
+    let hasFullscreenClipGuest = false;
+    let focusRevoked = false;
     for (const entry of this.registry.getEntriesForWindow(win)) {
       const rec = this.ensureRecord(entry);
       const skipCrashedClipGuest = this.isCrashedClipEntry(entry);
-      if (!entry.visible || entry.view.webContents.isDestroyed()) {
+      const liveWc = getLiveWc(entry);
+      if (!entry.visible || !liveWc) {
         const prev = rec.zOrder;
+        const rev = hasCatcher && rec.userElevationLatch;
+        focusRevoked = focusRevoked || this.blurOnHide(entry, rec, rev);
         rec.zOrder = 0;
         rec.userElevationLatch = false;
         if (prev === 1) {
@@ -1288,22 +1379,26 @@ export class WcvZOrderController {
           void this.syncPopupSuppression(entry, rec);
         }
         if (
-          clipView &&
-          !skipCrashedClipGuest &&
-          !entry.view.webContents.isDestroyed()
+          !entry.crashed &&
+          (clipView ||
+            rec.focusEmulationEnabled ||
+            this.registry.isRemoteStreamActive?.(entry.tabKey))
         ) {
           this.syncTabFocusEmulation(entry, rec);
         }
         if (
           !skipCrashedClipGuest &&
-          !entry.view.webContents.isDestroyed() &&
+          liveWc &&
           (clipView || this.viewportOverrides.has(entry.tabKey))
         ) {
           void this.applyViewportOverride(entry).catch(() => undefined);
         }
         continue;
       }
-      anyTabVisible = true;
+      anyTabVisible =
+        anyTabVisible ||
+        !clipView ||
+        (this.registry.hasClipSurface?.(entry) ?? true);
       if (
         !skipCrashedClipGuest &&
         (clipView || this.viewportOverrides.has(entry.tabKey))
@@ -1312,16 +1407,27 @@ export class WcvZOrderController {
       }
       const hadUserLatch = rec.userElevationLatch;
       if (clipView && !this.registry.isClipEntryRevealed(entry)) {
+        focusRevoked =
+          focusRevoked ||
+          this.blurOnHide(entry, rec, hasCatcher && hadUserLatch);
         rec.userElevationLatch = false;
       }
-      if (clipView && !skipCrashedClipGuest) {
+      if (
+        !entry.crashed &&
+        (clipView ||
+          rec.focusEmulationEnabled ||
+          this.registry.isRemoteStreamActive?.(entry.tabKey))
+      ) {
         this.syncTabFocusEmulation(entry, rec);
       }
       const desired: WcvZOrderLevel = this.isElevationBlocked(entry, rec)
         ? 0
         : 1;
-      if (clipView && desired === 1) {
+      if (clipView && !hasCatcher && desired === 1) {
         windowDesired = 1;
+      }
+      if (hasCatcher && desired === 1 && entry.htmlFullscreen) {
+        hasFullscreenClipGuest = true;
       }
       const kids = !clipView ? cv?.children : undefined;
       if (cv && hubView && Array.isArray(kids)) {
@@ -1349,18 +1455,22 @@ export class WcvZOrderController {
         this.registry.exitHtmlFullscreen?.(entry.tabKey);
       }
       if (prev === 1 && desired === 0 && !skipCrashedClipGuest) {
-        dismissNativeGuestPopups(entry.view.webContents, {
+        dismissNativeGuestPopups(liveWc, {
           onlyPopupControls: true,
           shouldStillDismiss: () => rec.zOrder === 0,
         });
         dismissedIds?.add(entry.webContentsId);
       }
-      if (clipView && hadUserLatch && desired === 0 && entry.crashed) {
-        const hubContents = getHubWebContents(win);
-        if (hubContents && !hubContents.isDestroyed?.()) {
-          hubContents.focus?.();
-        }
-      }
+      focusRevoked =
+        focusRevoked ||
+        Boolean(clipView && hadUserLatch && desired === 0 && entry.crashed);
+    }
+    const hub =
+      focusRevoked && !this.findFocusGrantedVisibleTab(win)
+        ? getHubWebContents(win)
+        : undefined;
+    if (hub && !hub.isDestroyed?.()) {
+      hub.focus?.();
     }
     if (clipView && cv && hubView && Array.isArray(cv.children)) {
       const hubIdx = cv.children.indexOf(hubView);
@@ -1371,15 +1481,64 @@ export class WcvZOrderController {
         placeAt(cv, clipView, windowDesired === 1 ? idx + 1 : idx);
       }
     }
-    // Keep `hubWcv` see-through only while a tab is visible; an opaque
+    // Keep `hubWcv` see-through only while a tab shows through it; an opaque
     // `hubWcv` saves the OS compositor a full-window blend on every frame.
     setHubSurfaceTransparent(win, anyTabVisible);
+    if (hasFullscreenClipGuest && !this.windowHubHiddenForFullscreen.has(win)) {
+      this.windowHubHiddenForFullscreen.add(win);
+      hubView?.setVisible?.(false);
+    } else if (
+      !hasFullscreenClipGuest &&
+      this.windowHubHiddenForFullscreen.delete(win)
+    ) {
+      hubView?.setVisible?.(true);
+      if (this.liveCatcher(win)) {
+        this.attachWindowHooks(win);
+        let st = this.catcherStates.get(win);
+        if (!st) {
+          st = makeCatcherState();
+          this.catcherStates.set(win, st);
+        }
+        st.lastCursorDip =
+          this.resolveLiveWindowCursorDip(win) ?? st.lastCursorDip;
+        st.needsRecoveryProbe = true;
+      }
+    }
     this.syncCatcher(win, dismissedIds);
     this.syncWindowCatcherCursor(win);
   }
 
   private liveCatcher(w: WcvZOrderWindow | null | undefined): boolean {
-    return !this.disposed && !w?.isDestroyed?.() && Boolean(getHubCatcherView(w));
+    return (
+      !this.disposed && !w?.isDestroyed?.() && Boolean(getHubCatcherView(w))
+    );
+  }
+
+  private clearRecovery(st: CatcherState | undefined): void {
+    if (st) {
+      st.needsRecoveryProbe = false;
+      st.recoveryProbe = undefined;
+    }
+  }
+
+  private resolveLiveWindowCursorDip(w: WcvZOrderWindow): DipPoint | undefined {
+    const getPt = screen?.getCursorScreenPoint;
+    if (w && !w.isDestroyed?.() && typeof getPt === 'function') {
+      try {
+        const c = getPt.call(screen);
+        const cw = w as {
+          getContentBounds?: () => Rectangle;
+          getBounds?: () => Rectangle;
+        };
+        const b = cw.getContentBounds?.() ?? cw.getBounds?.();
+        if (isNum(c?.x) && isNum(c?.y) && isNum(b?.x) && isNum(b?.y)) {
+          return { x: toDip(c.x - b.x), y: toDip(c.y - b.y) };
+        }
+      } catch {
+        // Ignore screen/window coordinate read errors.
+      }
+    }
+    return undefined;
   }
 
   private onWinClosed(win: WcvZOrderWindow, fn: () => void): () => void {
@@ -1409,16 +1568,23 @@ export class WcvZOrderController {
     y: number,
     m?: number,
     oob = false,
+    done?: () => void,
   ): void {
     const e = !this.disposed ? this.registry.getEntry(k) : undefined;
     const isOk = (): boolean =>
-      Boolean(e && !e.crashed && !e.view.webContents.isDestroyed());
+      Boolean(e && !e.crashed && getLiveWc(e));
     if (!e || !isOk() || (!oob && !e.visible)) {
+      if (done) {
+        void Promise.resolve().then(done);
+      }
       return;
     }
     const [rec, wcId] = [this.ensureRecord(e), e.webContentsId];
     if (rec.hoverInFlight) {
       rec.queuedHoverMove = { x, y, modifiers: m, oob };
+      if (done) {
+        void rec.hoverInFlight.then(done);
+      }
       return;
     }
     const send = (
@@ -1468,6 +1634,9 @@ export class WcvZOrderController {
       }
     })();
     rec.hoverInFlight = p;
+    if (done) {
+      void p.then(done);
+    }
   }
 
   private liveHub(w: WcvZOrderWindow) {
@@ -1668,16 +1837,22 @@ export class WcvZOrderController {
     const [leave, hover] = [st.deferredLeave, st.deferredHover];
     [st.deferredLeave, st.deferredHover] = [false, undefined];
     if (leave || !st.lastKnownIsHole) {
+      if (leave) {
+        this.clearRecovery(st);
+      }
       st.lastKnownIsHole = false;
       this.syncCatcher(w);
     } else if (hover) {
       this.applyHoverMove(w, hover.x, hover.y, hover.modifiers);
+    } else if (!st.slotBoundsDip) {
+      this.syncCatcher(w);
     }
   }
 
   private abortProbes(w: WcvZOrderWindow, st: CatcherState): void {
     st.catcherEpoch += 1;
     [st.hoverProbeId, st.queuedHoverDip] = [undefined, undefined];
+    st.recoveryProbe = undefined;
     [st.deferredHover, st.deferredLeave] = [undefined, false];
     st.latestAppliedProbeId = st.probeSeq;
     this.resetPressChain(st);
@@ -1734,20 +1909,37 @@ export class WcvZOrderController {
       this.cancelQueuedHover(k);
     }
     const e = k !== undefined ? this.registry.getEntry(k) : undefined;
-    if (
-      e &&
-      e.webContentsId === id &&
-      !e.crashed &&
-      !e.view.webContents.isDestroyed()
-    ) {
+    const rec = k !== undefined ? this.tabStates.get(k) : undefined;
+    const finishBlur = (): void => {
+      if (e && rec?.pendingLeaveBlur && rec.webContentsId === id) {
+        rec.pendingLeaveBlur = false;
+        const wc = getLiveWc(e);
+        if (!this.disposed && !w.isDestroyed?.() && wc) {
+          const hasGrant = Boolean(this.findFocusGrantedVisibleTab(w));
+          const hub = hasGrant ? null : getHubWebContents(w);
+          if (hub && !hub.isDestroyed?.() && !hub.isFocused?.()) {
+            wc.focus?.();
+            hub.focus?.();
+          }
+          this.syncTabFocusEmulation(e, rec);
+        }
+      }
+    };
+    const liveWc =
+      e && e.webContentsId === id && !e.crashed ? getLiveWc(e) : undefined;
+    if (e && liveWc) {
       if (!o?.noHover && !e.htmlFullscreen) {
-        this.fireHover(e.tabKey, -1, -1, undefined, true);
+        this.fireHover(e.tabKey, -1, -1, undefined, true, finishBlur);
+      } else {
+        finishBlur();
       }
       if (!o?.skip?.has(e.webContentsId)) {
         const shouldStillDismiss = (): boolean => !this.isCatcherVisible(w);
         const popOpts = { onlyPopupControls: true, shouldStillDismiss };
-        dismissNativeGuestPopups(e.view.webContents, popOpts);
+        dismissNativeGuestPopups(liveWc, popOpts);
       }
+    } else if (rec?.pendingLeaveBlur && rec.webContentsId === id) {
+      rec.pendingLeaveBlur = false;
     }
   }
 
@@ -1780,19 +1972,37 @@ export class WcvZOrderController {
     const same =
       tab?.tabKey === st.visibleTabKey &&
       tab?.webContentsId === st.visibleWebContentsId;
+    const cv = contentViewOf(w);
+    const kids = cv?.children;
+    const attached = !Array.isArray(kids) || kids.indexOf(catcher) >= 0;
     const nonHole = !st.lastKnownIsHole && !this.hasActiveHoldOrReplay(st);
     if ((st.slotBoundsDip && !same) || !tab || !slot || nonHole) {
       if (st.slotBoundsDip) {
+        if (!same || !tab || !slot) {
+          st.needsRecoveryProbe = true;
+        }
         this.hideCatcher(w, st, { skip });
+      }
+      const canProbe = attached && tab && slot && this.isPressIdle(st);
+      if (!st.slotBoundsDip && st.needsRecoveryProbe && canProbe) {
+        st.needsRecoveryProbe = false;
+        const pt = this.resolveLiveWindowCursorDip(w) ?? st.lastCursorDip;
+        const hub = pt && inRect(pt, slot) ? getHubWebContents(w) : null;
+        const send = !hub?.isDestroyed?.() ? hub?.send : undefined;
+        if (pt && hub && typeof send === 'function') {
+          const requestId = ++st.probeSeq;
+          st.recoveryProbe = { requestId, epoch: st.catcherEpoch, pt };
+          const msg = { requestId, dipX: pt.x, dipY: pt.y };
+          hub.send(WCV_HUB_PROBE_POINT_CHANNEL, msg);
+        }
       }
       return;
     }
-    const cv = contentViewOf(w);
-    const kids = cv?.children;
     if (cv && Array.isArray(kids)) {
       const idx = kids.indexOf(catcher);
       if (idx < 0) {
         if (st.slotBoundsDip) {
+          st.needsRecoveryProbe = true;
           this.hideCatcher(w, st, { noIpc: true, skip });
         }
         return;
@@ -1849,6 +2059,7 @@ export class WcvZOrderController {
         st.lastCursorDip = pt ?? st.lastCursorDip;
         st.latestAppliedProbeId = st.probeSeq;
         st.lastKnownIsHole = false;
+        this.clearRecovery(st);
         if (this.canPreemptChain(st)) {
           this.syncNonHole(w, st);
         }
@@ -1866,6 +2077,7 @@ export class WcvZOrderController {
       st.latestAppliedProbeId = st.probeSeq;
       st.lastKnownIsHole = true;
       st.deferredLeave = false;
+      this.clearRecovery(st);
       this.syncCatcher(w, undefined, noHover);
       if (
         !noHover &&
@@ -1891,10 +2103,26 @@ export class WcvZOrderController {
     if (st && pending && id) {
       st.pendingProbes.delete(id);
       clearTimeout(pending.timer);
+      if (pending.epoch === st.catcherEpoch && !p.isHole) {
+        this.clearRecovery(st);
+      }
       pending.onSettle(
         pending.epoch === st.catcherEpoch ? p.isHole : null,
         true,
       );
+    } else if (st && id && st.recoveryProbe?.requestId === id) {
+      const recProbe = st.recoveryProbe;
+      st.recoveryProbe = undefined;
+      if (this.isEpochLive(w, st, recProbe.epoch)) {
+        if (id >= st.latestAppliedProbeId) {
+          [st.latestAppliedProbeId, st.lastKnownIsHole] = [id, p.isHole];
+        }
+        st.needsRecoveryProbe = p.isHole ? st.needsRecoveryProbe : false;
+        st.lastCursorDip = p.isHole ? recProbe.pt : st.lastCursorDip;
+        if (p.isHole && this.isPressIdle(st)) {
+          this.syncCatcher(w);
+        }
+      }
     }
   }
 
@@ -2029,6 +2257,10 @@ export class WcvZOrderController {
     const ok = hasXY(p) && isNum(p.deltaX) && isNum(p.deltaY);
     const t = ok ? this.catcherTarget(w) : null;
     if (t && !this.hasActiveHoldOrReplay(t.st)) {
+      this.registry.requestRemoteControlRevocation?.(
+        t.tab.tabKey,
+        'local-user-interaction',
+      );
       const { x, y, deltaX, deltaY } = p;
       const modifiers = toMods(p.modifiers);
       const ev: WcvCdpMouseParams = {
@@ -2046,6 +2278,10 @@ export class WcvZOrderController {
   handleCatcherPinch(w: WcvZOrderWindow, p: CatcherPinchPayload): void {
     const t = hasXY(p) && isNum(p.scaleFactor) ? this.catcherTarget(w) : null;
     if (t && !this.hasActiveHoldOrReplay(t.st)) {
+      this.registry.requestRemoteControlRevocation?.(
+        t.tab.tabKey,
+        'local-user-interaction',
+      );
       const g: WcvPinchGestureParams = {
         x: p.x,
         y: p.y,
@@ -2123,6 +2359,7 @@ export class WcvZOrderController {
         }
         if (!isHole) {
           st.lastKnownIsHole = false;
+          this.clearRecovery(st);
           this.revokeWindowFocusGrants(w);
           this.syncNonHole(w, st);
           return;
@@ -2257,6 +2494,7 @@ export class WcvZOrderController {
       }
       if (!isHole) {
         st.lastKnownIsHole = false;
+        this.clearRecovery(st);
         this.revokeWindowFocusGrants(w);
         const vis = st.visibleTabKey
           ? this.registry.getEntry(st.visibleTabKey)
@@ -2311,6 +2549,10 @@ export class WcvZOrderController {
         drop();
         this.syncCatcher(w);
       } else if (p.button === 'back' || p.button === 'forward') {
+        this.registry.requestRemoteControlRevocation?.(
+          curTab.tabKey,
+          'local-user-interaction',
+        );
         this.navigateGuestHistory(curTab.tabKey, p.button);
       } else if (press && st.presses.get(p.pressId) === press) {
         press.accepted = true;
@@ -2486,6 +2728,7 @@ export class WcvZOrderController {
             clickCount,
             ...m,
           });
+          this.clearRecovery(st);
           st.lastKnownIsHole = false;
           [st.deferredHover, st.deferredLeave] = [undefined, false];
           if (!this.hasActiveHoldOrReplay(st)) {
@@ -2546,6 +2789,7 @@ export class WcvZOrderController {
         );
       }
       if (oob && wasLive && this.isEpochLive(w, st, press.epoch)) {
+        this.clearRecovery(st);
         st.lastKnownIsHole = false;
         [st.deferredHover, st.deferredLeave] = [undefined, false];
       }
@@ -2558,6 +2802,7 @@ export class WcvZOrderController {
       st.deferredLeave = true;
       st.deferredHover = undefined;
     } else if (st) {
+      this.clearRecovery(st);
       st.lastKnownIsHole = false;
       this.syncNonHole(w, st);
     }
@@ -2569,6 +2814,12 @@ export class WcvZOrderController {
         this.hideCatcher(w, st, { noHover: true });
       }
       this.catcherStates.clear();
+      for (const w of [...this.windowHubHiddenForFullscreen]) {
+        if (!w.isDestroyed?.()) {
+          getHubView(w)?.setVisible?.(true);
+        }
+      }
+      this.windowHubHiddenForFullscreen.clear();
       this.disposed = true;
       this.tabStates.forEach((rec) => this.clearTabInputQueues(rec));
       [...this.disposers].forEach((fn) => fn());
@@ -2613,6 +2864,9 @@ export class WcvZOrderController {
         }
         const st = this.catcherStates.get(win);
         if (st) {
+          if (st.slotBoundsDip && getHubCatcherView(win)) {
+            st.needsRecoveryProbe = true;
+          }
           this.hideCatcher(win, st, { noIpc: true });
         }
         if (!getHubCatcherView(win)) {
@@ -2686,12 +2940,43 @@ export class WcvZOrderController {
     }
   }
 
+  private blurOnHide(
+    e: WcvZOrderEntry | undefined,
+    r: TabStateRecord,
+    on: boolean,
+  ): boolean {
+    const w = on ? e?.parentWindow : undefined;
+    const st = w && getHubCatcherView(w) ? this.catcherStates.get(w) : null;
+    const hit =
+      st?.slotBoundsDip &&
+      st.visibleTabKey === e?.tabKey &&
+      st.visibleWebContentsId === e?.webContentsId;
+    const ok = Boolean(
+      e &&
+        !e.htmlFullscreen &&
+        getLiveWc(e) &&
+        !this.isCrashedClipEntry(e),
+    );
+    if (w && e && hit && ok && this.eligibleTab(w)?.tabKey !== e.tabKey) {
+      r.pendingLeaveBlur = true;
+    }
+    return on && !r.pendingLeaveBlur;
+  }
+
   private setUserElevationLatch(
     entry: WcvZOrderEntry | undefined,
     rec: TabStateRecord,
     latched: boolean,
   ): void {
+    this.blurOnHide(entry, rec, !latched && rec.userElevationLatch);
     rec.userElevationLatch = latched;
+    rec.pendingLeaveBlur = latched ? false : rec.pendingLeaveBlur;
+    if (latched && entry) {
+      this.registry.requestRemoteControlRevocation?.(
+        entry.tabKey,
+        'local-user-interaction',
+      );
+    }
     if (entry && getHubClipView(entry.parentWindow)) {
       this.syncTabFocusEmulation(entry, rec);
     }
@@ -2731,6 +3016,11 @@ export class WcvZOrderController {
     if (rec.zOrder === 1 && focusBrowser) {
       this.setUserElevationLatch(entry, rec, true);
       entry.view.webContents.focus?.();
+    } else if (focusBrowser && !entry.isAgentStepActive) {
+      this.registry.requestRemoteControlRevocation?.(
+        tabKey,
+        'local-user-interaction',
+      );
     }
     return this.getState(tabKey);
   }
@@ -2766,6 +3056,33 @@ export class WcvZOrderController {
     const rec = this.ensureRecord(entry);
     this.setUserElevationLatch(entry, rec, false);
     return this.getState(tabKey);
+  }
+
+  /**
+   * Revokes `tabKey`'s guest focus grant and focuses the parent Hub
+   * `WebContents` when `tabKey` is visible and not under agent control.
+   */
+  focusHub(tabKey: string): void {
+    const entry = this.registry.getEntry(tabKey);
+    if (
+      !entry ||
+      !entry.visible ||
+      entry.isAgentStepActive ||
+      isGuestAgentControlled(entry.webContentsId) ||
+      entry.view.webContents.isDestroyed() ||
+      entry.parentWindow.isDestroyed?.()
+    ) {
+      return;
+    }
+    if (entry.htmlFullscreen) {
+      this.registry.exitHtmlFullscreen?.(tabKey);
+    }
+    const rec = this.ensureRecord(entry);
+    this.setUserElevationLatch(entry, rec, false);
+    const hubContents = getHubWebContents(entry.parentWindow);
+    if (hubContents && !hubContents.isDestroyed?.()) {
+      hubContents.focus?.();
+    }
   }
 
   clearWindowElevationBlockers(
@@ -2815,6 +3132,7 @@ export class WcvZOrderController {
       }
     }
     this.reconcileWindow(win, reason);
+    this.clearRecovery(catcherSt);
   }
 
   setOverlayActive(tabKey: string, active: boolean): WcvZOrderState | null {
@@ -2888,7 +3206,7 @@ export class WcvZOrderController {
 
   private async ensureCdpAttached(entry: WcvZOrderEntry): Promise<void> {
     const wc = entry.view.webContents;
-    if (!wc || wc.isDestroyed?.()) {
+    if (!wc || entry.crashed || wc.isDestroyed?.()) {
       return;
     }
     const rec = this.ensureRecord(entry);
@@ -3030,11 +3348,14 @@ export class WcvZOrderController {
     entry: WcvZOrderEntry,
     rec: TabStateRecord,
   ): void {
-    if (entry.view.webContents.isDestroyed() || this.isCrashedClipEntry(entry)) {
+    if (!getLiveWc(entry) || entry.crashed) {
       return;
     }
     if (!rec.cdpAttached) {
-      if (this.shouldRetainUserFocusEmulation(entry, rec)) {
+      if (
+        this.shouldRetainUserFocusEmulation(entry, rec) ||
+        this.registry.isRemoteStreamActive?.(entry.tabKey)
+      ) {
         void this.ensureCdpAttached(entry);
       }
       return;
@@ -3044,25 +3365,27 @@ export class WcvZOrderController {
 
   /**
    * Synchronizes Chromium CDP focus emulation (`Emulation.setFocusEmulationEnabled`)
-   * on `entry` so background agent input, cold unshown clip tabs, and active
-   * user-focused clip tabs maintain guest focus state independent of native OS
-   * view focus.
+   * on `entry` so background agent input, cold unshown clip tabs, active
+   * user-focused clip tabs, and remotely streamed tabs maintain guest focus
+   * state independent of native OS view focus.
    */
   private async syncFocusEmulation(
     entry: WcvZOrderEntry,
     rec: TabStateRecord,
   ): Promise<void> {
     if (
+      rec.pendingLeaveBlur ||
       !rec.cdpAttached ||
-      entry.view.webContents.isDestroyed() ||
-      this.isCrashedClipEntry(entry)
+      !getLiveWc(entry) ||
+      entry.crashed
     ) {
       return;
     }
     const wantEnabled = Boolean(
       entry.isAgentStepActive ||
         (getHubClipView(entry.parentWindow) && !entry.shownInVisibleClip) ||
-        this.shouldRetainUserFocusEmulation(entry, rec),
+        this.shouldRetainUserFocusEmulation(entry, rec) ||
+        this.registry.isRemoteStreamActive?.(entry.tabKey),
     );
     if (!wantEnabled && !rec.focusEmulationEnabled) {
       return;
@@ -3430,7 +3753,7 @@ export class WcvZOrderController {
       return;
     }
     const hasClip = Boolean(getHubClipView(entry.parentWindow));
-    if (this.isCrashedClipEntry(entry)) {
+    if (entry.crashed) {
       const vp =
         update && 'caller' in update
           ? this.viewportOverrides.get(entry.tabKey)
@@ -3490,7 +3813,7 @@ export class WcvZOrderController {
         if (
           wc.isDestroyed?.() ||
           this.viewportOverrides.get(entry.tabKey) !== currentRec ||
-          this.isCrashedClipEntry(entry)
+          entry.crashed
         ) {
           return;
         }
@@ -3519,7 +3842,7 @@ export class WcvZOrderController {
           return;
         }
         await this.ensureCdpAttached(entry);
-        if (this.isCrashedClipEntry(entry)) {
+        if (entry.crashed) {
           return;
         }
         currentRec.fallbackDesired = this.resolveClipFallbackSize(entry);
@@ -4044,6 +4367,14 @@ export class WcvZOrderController {
   }
 
   async dispatchKeyEvent(tabKey: string, params: WcvCdpKeyParams): Promise<void> {
+    // Only synthetic callers invoke dispatchKeyEvent (wcv:send-key and the
+    // remote viewer; local typing uses native Chromium input and remote paste
+    // uses InputKind.PASTE -> insertText). Drop paste shortcuts unconditionally
+    // so neither post-takeControl remote viewers nor ownership races can paste
+    // the Hub host's OS clipboard.
+    if (isBlockedAgentPasteKeyEvent(params)) {
+      return;
+    }
     if (params.type === 'keyDown' || params.type === 'rawKeyDown') {
       await this.ensurePopupSuppressionBeforeInput(tabKey);
     }
@@ -4068,7 +4399,11 @@ export class WcvZOrderController {
     await this.sendCdp(tabKey, 'Input.insertText', { text });
   }
 
-  async capturePage(tabKey: string): Promise<string | null> {
+  /**
+   * Captures the tab's current compositor surface as an unresized
+   * `Electron.NativeImage`, returning `null` when unavailable or empty.
+   */
+  async capturePageImage(tabKey: string): Promise<WcvNativeImageLike | null> {
     const entry = this.registry.getEntry(tabKey);
     if (!entry || entry.view.webContents.isDestroyed()) {
       return null;
@@ -4157,6 +4492,14 @@ export class WcvZOrderController {
       }
     }
     if (!image || image.isEmpty?.()) {
+      return null;
+    }
+    return image;
+  }
+
+  async capturePage(tabKey: string): Promise<string | null> {
+    const image = await this.capturePageImage(tabKey);
+    if (!image) {
       return null;
     }
     const size = image.getSize?.();
@@ -4319,6 +4662,7 @@ export class WcvZOrderController {
       hubContents?.off?.('focus', onHubFocus);
       hubContents?.off?.('did-start-navigation', onHubDidStartNavigation);
       hubContents?.off?.('render-process-gone', onHubRenderProcessGone);
+      this.windowHubHiddenForFullscreen.delete(win);
       this.dropCatcherState(win);
     });
   }
@@ -4534,37 +4878,6 @@ export class WcvZOrderController {
           void this.applyViewportOverride(entry).catch(() => undefined);
         }
       });
-      bind(wcEv, 'render-process-gone', () => {
-        if (
-          !getHubClipView(entry.parentWindow) ||
-          rec.webContentsId !== entry.webContentsId
-        ) {
-          return;
-        }
-        this.bumpClipCommitSeq(entry, rec);
-        rec.cdpMouseInFlight = 0;
-        rec.cdpAttachEpoch = (rec.cdpAttachEpoch ?? 0) + 1;
-        rec.cdpAttachInFlight = undefined;
-        rec.cdpAttached = false;
-        rec.focusEmulationEnabled = undefined;
-        rec.focusEmulationSeq = 0;
-        [rec.dragInterceptionEnabled, rec.dragInterceptionSeq] = [undefined, 0];
-        rec.guestCssCursor = 'default';
-        this.resetTabPinchState(rec);
-        this.clearTabInputQueues(rec);
-        if (getHubCatcherView(entry.parentWindow)) {
-          this.syncWindowCatcherCursor(entry.parentWindow);
-        }
-        rec.popupCssGeneration = (rec.popupCssGeneration ?? 0) + 1;
-        rec.popupSuppressionCssKey = undefined;
-        rec.popupSuppressionCssInFlight = undefined;
-        rec.isolatedGuardSuppressed = undefined;
-        const vpRec = this.viewportOverrides.get(entry.tabKey);
-        if (vpRec && vpRec.webContentsId === entry.webContentsId) {
-          vpRec.appliedKey = undefined;
-          vpRec.pipeDirty = false;
-        }
-      });
     }
     if (
       (getHubClipView(entry.parentWindow) ||
@@ -4587,6 +4900,40 @@ export class WcvZOrderController {
       ev: string,
       fn: (...args: Args) => void,
     ): void => bind(wcEv, ev, fn);
+    onWc('render-process-gone', () => {
+      if (rec.webContentsId !== entry.webContentsId) {
+        return;
+      }
+      const hasClip = Boolean(getHubClipView(entry.parentWindow));
+      if (hasClip) {
+        this.bumpClipCommitSeq(entry, rec);
+      }
+      rec.cdpMouseInFlight = 0;
+      rec.cdpAttachEpoch = (rec.cdpAttachEpoch ?? 0) + 1;
+      rec.cdpAttachInFlight = undefined;
+      rec.cdpAttached = false;
+      rec.pendingLeaveBlur = false;
+      rec.focusEmulationEnabled = undefined;
+      rec.focusEmulationSeq = 0;
+      [rec.dragInterceptionEnabled, rec.dragInterceptionSeq] = [undefined, 0];
+      rec.guestCssCursor = 'default';
+      this.resetTabPinchState(rec);
+      this.clearTabInputQueues(rec);
+      if (hasClip && getHubCatcherView(entry.parentWindow)) {
+        this.syncWindowCatcherCursor(entry.parentWindow);
+      }
+      rec.popupCssGeneration = (rec.popupCssGeneration ?? 0) + 1;
+      rec.popupSuppressionCssKey = undefined;
+      rec.popupSuppressionCssInFlight = undefined;
+      rec.isolatedGuardSuppressed = undefined;
+      const vpRec = this.viewportOverrides.get(entry.tabKey);
+      if (vpRec && vpRec.webContentsId === entry.webContentsId) {
+        vpRec.appliedKey = undefined;
+        if (hasClip) {
+          vpRec.pipeDirty = false;
+        }
+      }
+    });
     onWc<[_event: unknown, mouse?: { type?: string }]>(
       'before-mouse-event',
       (_event, mouse) => {
@@ -4827,8 +5174,10 @@ export class WcvZOrderController {
         }
       }
       if (
+        !entry.crashed &&
         (entry.isAgentStepActive ||
-          this.shouldRetainUserFocusEmulation(entry, rec)) &&
+          this.shouldRetainUserFocusEmulation(entry, rec) ||
+          this.registry.isRemoteStreamActive?.(entry.tabKey)) &&
         !rec.cdpAttached
       ) {
         void this.ensureCdpAttached(entry);
@@ -4886,6 +5235,18 @@ export class WcvZOrderController {
       },
     );
     const dbg = getCdpDebugger(wc);
+    onWc('devtools-closed', () => {
+      if (
+        rec.webContentsId === entry.webContentsId &&
+        !entry.crashed &&
+        !wc.isDestroyed?.() &&
+        (entry.isAgentStepActive ||
+          this.registry.isRemoteStreamActive?.(entry.tabKey)) &&
+        (!rec.cdpAttached || !dbg?.isAttached?.())
+      ) {
+        void this.ensureCdpAttached(entry);
+      }
+    });
     this.dialogController.registerGuest(wc, entry.hubSender, () => ({
       tabKey: entry.tabKey,
       isAgentStepActive: entry.isAgentStepActive,

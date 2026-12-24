@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d8e8b4 (va 0x103d8e8b4, __TEXT.__rodata), descriptor length 1653 B, sha256 2a628a548b673932
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55f4195 (va 0x1055f4195, __TEXT.__rodata), descriptor length 2382 B, sha256 4c3b5db572309967
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -9,6 +9,13 @@ package exa.computer_viewer_pb;
 import "third_party/jetski/cortex/ext/plugins/computer/computerpb/computer_viewer.proto";
 
 option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+enum SubagentTurnOutcome {
+  SUBAGENT_TURN_OUTCOME_UNSPECIFIED = 0;
+  SUBAGENT_TURN_OUTCOME_COMPLETED = 1;
+  SUBAGENT_TURN_OUTCOME_FAILED = 2;
+  SUBAGENT_TURN_OUTCOME_BLOCKED = 3;
+}
 
 message ListDesktopsRequest {
 }
@@ -60,10 +67,28 @@ message WatchViewResponse {
   string closed_reason = 1;
 }
 
+message GetSubagentTurnOutcomeRequest {
+  string cascade_id = 1;
+  string root_conversation_id = 2;
+}
+
+message GetSubagentTurnOutcomeResponse {
+  SubagentTurnOutcome outcome = 1;
+  bool idle = 2;
+  int32 step_count = 3;
+  int32 turn_index = 4;
+  int64 last_modified_time_ms = 5;
+  repeated string touched_app_ids = 6;
+}
+
 service ComputerViewerService {
   rpc ListDesktops(ListDesktopsRequest) returns (ListDesktopsResponse);
   rpc OpenView(OpenViewRequest) returns (OpenViewResponse);
   rpc RenewView(RenewViewRequest) returns (RenewViewResponse);
   rpc CloseView(CloseViewRequest) returns (CloseViewResponse);
   rpc WatchView(WatchViewRequest) returns (stream WatchViewResponse);
+}
+
+service ComputerOutcomeService {
+  rpc GetSubagentTurnOutcome(GetSubagentTurnOutcomeRequest) returns (GetSubagentTurnOutcomeResponse);
 }

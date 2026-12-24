@@ -1,15 +1,14 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d4eccc (va 0x103d4eccc, __TEXT.__rodata), descriptor length 804 B, sha256 7958c690ab455dca
-// boundary: option_dependency_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55679de (va 0x1055679de, __TEXT.__rodata), descriptor length 751 B, sha256 1aaf1fa04bc25dff
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools.jetski.telemetry.extensions;
 
 import "devtools/jetski/telemetry/extensions/common.proto";
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
 import "third_party/jetski/codeium_common_pb/codeium_common.proto";
-import option "third_party/java/protobuf/java_features.proto";
 
 option java_outer_classname = "AnalyticsEventMetadataOuterClass";
 option (unresolved_option_71304954) = "latest";

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d550cd (va 0x103d550cd, __TEXT.__rodata), descriptor length 898 B, sha256 195596c894976148
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x556ff3b (va 0x10556ff3b, __TEXT.__rodata), descriptor length 898 B, sha256 195596c894976148
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";

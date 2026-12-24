@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3fce53e (va 0x103fce53e, __TEXT.__rodata), descriptor length 12470 B, sha256 368ade0d05d667d4
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x584036c (va 0x10584036c, __TEXT.__rodata), descriptor length 12740 B, sha256 21f72e0ba68d8912
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -70,6 +70,7 @@ enum DataUsage {
   DATA_USAGE_NEGATIVE_TARGETING_CARVEOUT = 48 [(unresolved_option_204438976) = "Data Usage Negative Targeting Carveouts", (unresolved_option_321358229) = "go/user-data-accessor-usage-enum?#DataUsage.DATA_USAGE_NEGATIVE_TARGETING_CARVEOUT"];
   DATA_USAGE_YOUTUBE_SHARE_EXTERNALLY_TO_THIRD_PARTY_AD_SERVING = 49 [(unresolved_option_204438976) = "Data Usage for YouTube Sharing Externally to 3PAS", (unresolved_option_321358229) = "go/user-data-accessor-usage-enum?#DataUsage.DATA_USAGE_YOUTUBE_SHARE_EXTERNALLY_TO_THIRD_PARTY_AD_SERVING"];
   DATA_USAGE_GOOGLE_OPINION_REWARDS_SURVEY = 50 [(unresolved_option_204438976) = "Data Usage for Google Opinion Rewards Survey", (unresolved_option_321358229) = "go/user-data-accessor-usage-enum?#DataUsage.DATA_USAGE_GOOGLE_OPINION_REWARDS_SURVEY"];
+  DATA_USAGE_ADVERTISER_TRIGGERED_DATA_DELETION_NEEDS_PRIVACY_APPROVAL = 51 [(unresolved_option_204438976) = "Data Usage Advertiser Triggered Data Deletion Needs Privacy Approval", (unresolved_option_321358229) = "go/user-data-accessor-usage-enum?#DataUsage.DATA_USAGE_ADVERTISER_TRIGGERED_DATA_DELETION_NEEDS_PRIVACY_APPROVAL"];
 }
 
 message DataUsageBitvector {

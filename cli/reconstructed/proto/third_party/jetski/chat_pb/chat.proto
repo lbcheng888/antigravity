@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3fbf8a3 (va 0x103fbf8a3, __TEXT.__rodata), descriptor length 11781 B, sha256 0497cd0d77957c6b
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x582b0f4 (va 0x10582b0f4, __TEXT.__rodata), descriptor length 12048 B, sha256 978b8cb898056082
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -9,6 +9,7 @@ package exa.chat_pb;
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
 import "learning/genai/api/interactions/proto/content.proto";
+import "learning/genai/api/interactions/proto/steps.proto";
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
 import "third_party/jetski/codeium_common_pb/codeium_common.proto";
 import "third_party/jetski/cortex_pb/model_native_tool_type.proto";
@@ -179,6 +180,7 @@ message ChatMessagePrompt {
   reserved "output_id", "thinking_id";
   string message_id = 1 [(unresolved_option_40075780) = 2300];
   codeium_common_pb.ChatMessageSource source = 2 [(unresolved_option_40075780) = 2800];
+  repeated genai.Step steps = 28 [(unresolved_option_40075780) = 1900];
   string prompt = 3 [(unresolved_option_40075780) = 1900];
   genai.Struct prompt_struct = 25 [(unresolved_option_40075780) = 1900];
   uint32 num_tokens = 4 [(unresolved_option_40075780) = 2801];
@@ -190,7 +192,7 @@ message ChatMessagePrompt {
   repeated codeium_common_pb.ImageData images = 10 [deprecated = true];
   repeated codeium_common_pb.Media media = 19;
   string thinking = 11 [(unresolved_option_40075780) = 1900];
-  string raw_thinking = 17 [(unresolved_option_40075780) = 1900];
+  optional string raw_thinking = 17 [(unresolved_option_40075780) = 1900];
   string signature = 12 [deprecated = true, (unresolved_option_40075780) = 1900];
   bytes thinking_signature = 20 [(unresolved_option_40075780) = 1900];
   bool thinking_redacted = 13 [(unresolved_option_40075780) = 2800];
@@ -201,6 +203,9 @@ message ChatMessagePrompt {
   repeated google.protobuf.Any side_channels = 22 [(unresolved_option_40075780) = 1900];
   repeated google.protobuf.Any passback_context = 24 [(unresolved_option_40075780) = 1900];
   bool telemetry_redacted = 27 [(unresolved_option_40075780) = 2800];
+  repeated ChatToolDefinition mid_conversation_tool_declarations = 29;
+  repeated string mid_conversation_tool_removals = 30 [(unresolved_option_40075780) = 1900];
+  codeium_common_pb.GroundingMetadata grounding_metadata = 31;
 }
 
 message ChatMessagePrompts {
@@ -263,11 +268,6 @@ message GetChatMessageRequest {
     int32 max_output_tokens = 2 [(unresolved_option_40075780) = 2800];
     int32 max_input_tokens = 3 [(unresolved_option_40075780) = 2800];
   }
-}
-
-message ChatExperimentStatus {
-  codeium_common_pb.ExperimentKey experiment_key = 1;
-  bool enabled = 2;
 }
 
 message FormattedChatMessage {

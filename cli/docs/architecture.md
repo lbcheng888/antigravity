@@ -1,19 +1,19 @@
 # Antigravity CLI (`agy`) 离线二进制架构分析
 
-本文基于对 `/Users/mac/.local/bin/agy`（版本 `1.5.9`，`223,424,816` 字节，`Mach-O 64-bit executable arm64`）的无损结构解析与 `gopclntab` 符号表还原，结合桌面端（[docs/反重力授权请求.md](file:///Users/mac/antigravity/docs/%E5%8F%8D%E9%87%8D%E5%8A%9B%E6%8E%88%E6%9D%83%E8%AF%B7%E6%B1%82.md)）做对照说明。
+本文基于对 `/Users/mac/.local/bin/agy`（版本 **`1.6.4`**，`315,470,000` 字节，`Mach-O 64-bit executable arm64`）的无损结构解析与 `gopclntab` 符号表还原（由纯 Go 零依赖工具 [agy-analyzer](file:///Users/mac/antigravity/cli/tools/agy-analyzer) 产出），结合桌面端做对照说明。
 
 ---
 
-## 1. 二进制总体解剖
+## 1. 二进制总体解剖（`v1.6.4`）
 
 | 属性 | 实测值 | 说明 |
 | :--- | :--- | :--- |
-| 文件路径 | `/Users/mac/.local/bin/agy` | 独立终端二进制 |
-| 版本 | `1.5.9` | `agy --version` 输出 |
-| SHA-256 | `fad3628ad91fe8613a72f074a1c5fde7cd816517788a5b9be96703f7d256741a` | 快照记录于 [agy-info.json](file:///Users/mac/antigravity/cli/bin/agy-info.json) |
-| Go 构建信息 | `ego1.28-20261102-RC00 cl/1012564305 +298f53e483 X:fieldtrack,boringcrypto,simd,nogolistexportnewformat` | Google 内部 Go 1.28 工具链，启用 BoringCrypto 与 FIPS 信息 |
-| Mach-O 段布局 | `__PAGEZERO` + `__TEXT` (`144.88 MB`) + `__DATA_CONST` (`24.94 MB`) + `__DATA` (`41.78 MB`) + `__LINKEDIT` (`1.48 MB`) | 4 段字节总和刚好等于文件总长 `223,424,816`，无 `app.asar` 或 `NODE_SEA` |
-| macOS 动态库 | `libresolv.9.dylib`、`CoreFoundation`、`Security`、`AVFoundation`、`AudioToolbox`、`CoreAudio`、`IOKit`、`CoreServices`、`libc++.1.dylib` | 用于钥匙串鉴权、语音采集/播放、本地证书与系统接口 |
+| 文件路径 | `/Users/mac/.local/bin/agy` | 独立终端二进制（严格只读分析） |
+| 版本 | `1.6.4` | `agy --version` 输出（较 `1.5.10` 增加 `90,660,752 B`） |
+| SHA-256 | `13582618a5470511c1fdecfb77f725757076785defb807e6803a06413e43f926` | 快照记录于 [agy-info.json](file:///Users/mac/antigravity/cli/bin/agy-info.json) |
+| Go 构建信息 | `sgo1.28-20261220-RC00 cl/1049412699 +0066243b49 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego` | Google 内部 Go 1.28 工具链，启用 BoringCrypto 与 FIPS 信息 |
+| Mach-O 段布局 | `__PAGEZERO` + `__TEXT` (`226,525,184 B` / `216.03 MB`) + `__DATA_CONST` (`37,109,760 B` / `35.39 MB`) + `__DATA` (`49,709,056 B` / `47.41 MB`) + `__LINKEDIT` (`2,126,000 B` / `2.03 MB`) | 四段文件总长精确等于 `315,470,000 B`，无 `app.asar` 或 `NODE_SEA` |
+| macOS 动态库 | `libresolv.9.dylib`、`CoreFoundation`、`Security`、`AVFoundation`、`AudioToolbox`、`CoreAudio`、`ApplicationServices`、`CoreGraphics`、`CoreServices`、`Foundation`、`IOKit`、`libc++.1.dylib` | 钥匙串鉴权、语音采集、桌面权限与系统接口 |
 
 ---
 
@@ -21,59 +21,48 @@
 
 桌面版 `Antigravity.app` 采用 **Electron 主进程/渲染进程（TS/JS） + 外部独立子进程 `language_server`（Go）** 的进程隔离架构；而 CLI (`agy`) 则是**纯 Go 单体编译产物**，直接把 `language_server` 与 `cortex` 核心引擎静态链接在同一进程中。
 
-从 [jetski-packages.json](file:///Users/mac/antigravity/cli/metadata/jetski-packages.json) 与 [cliAnalyzer.ts](file:///Users/mac/antigravity/cli/src/cliAnalyzer.ts) 按代码段统计结果如下：
+按 [jetski-packages.json](file:///Users/mac/antigravity/cli/metadata/jetski-packages.json)（`555` 个 jetski 包、`8,215` 个 Go 文件、`122,442` 个 jetski 函数 / `265,637` 全量二进制函数）分层统计：
 
-| 架构层级 | Go 包数量 | 函数数量 | 机器码体积（`__text`） | 核心职责 |
-| :--- | ---: | ---: | ---: | :--- |
-| `cortex-engine` | 190 | 11,368 | `5.32 MB` | 核心 Agent 执行循环、Tools、Customizations（Skills/Hooks/Plugins）、PolicyGuardian、SandboxProxy、Native Swarm |
-| `cli-frontend` | 64 | 8,000 | `4.49 MB` | TUI 终端模型与渲染（`cli/model`、`cli/render`）、Swarm TUI、ACP stdio 服务器、本地状态库、认证链与 CLI 入口 |
-| `protobuf-rpc` | 65 | 33,032 | `4.46 MB` | `LanguageServerService`、`ApiServerService`、`SeatManagementService`、`ExtensionServerService`、`HostBridgeService`、`RemotingService` 等 19 个服务的 Protobuf/gRPC/Connect 定义 |
-| `language-server` | 74 | 6,504 | `3.13 MB` | `codeassistclient`、`cloudproxy`、`remotecontrol`、会话检索、语音服务与鉴权客户端 |
-| `other` | 81 | 12,852 | `3.06 MB` | 公共基础库、Prompt 模板系统（`prompt/template_provider`）等辅助模块 |
-| `telemetry-devtools` | 5 | 199 | `70.2 KB` | `devtools/jetski/telemetry` 脱敏与上报客户端 |
-
-注意一个关键符号细节：`third_party/jetski/cli/backend/language_server.go` 中仅包含一个函数 `backend.unsupported`（`208 B`），而同目录下的 `server.go` 定义了 `NewServerBackend`（`4,512 B`）与 `ServerBackend` 方法族——说明 `agy` 通过 `ServerBackend` **进程内直连** `language_server` / `cortex`，而非像桌面端那样通过 HTTPS/CSRF 子进程通信。
+| 架构层级 | Go 包数量 | 文件数量 | 函数数量 | 机器码体积（`__text`） | 核心职责 |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| `cortex-engine` | 210 | 1,080 | 20,466 | `11,070,288 B` (`10.56 MB`) | Agent 执行循环、Tools、Customizations、PolicyGuardian、Memory、Computer/Browser 插件、SandboxProxy、Native Swarm |
+| `cli-frontend` | 94 | 857 | 14,421 | `8,394,048 B` (`8.01 MB`) | TUI（`cli/model`、`cli/render`）、**新增 `cli/agentview`**、`cli/conversations`、`cli/sharedserver`、Swarm TUI、ACP stdio、认证链与入口 |
+| `language-server` | 96 | 678 | 15,425 | `7,581,712 B` (`7.23 MB`) | `codeassistclient`、`cloudproxy`、`remotecontrol`（Mesh/WebRTC）、`browserviewerpb`、会话检索、语音、鉴权客户端 |
+| `other` | 100 | 268 | 36,385 | `7,363,600 B` (`7.02 MB`) | `connectrpc` 泛型展开、公共基础库、Prompt 模板、`models/defaults`、`model_api/{codecs,common,transports}` 等 |
+| `protobuf-rpc` | 48 | 48 | 34,763 | `5,043,904 B` (`4.81 MB`) | `LanguageServerService` 等 `20` 个服务（`437` 方法于 `LanguageServerService`）的 Protobuf/gRPC/Connect 定义 |
+| `telemetry-devtools` | 7 | 37 | 982 | `156,096 B` (`152.4 KB`) | `devtools/jetski/telemetry`（含 `usertags`、`latency_profile`、`sandbox_proxy_summary` 等新扩展） |
 
 ---
 
-## 3. CLI 认证与配置链（`cli/backend/auth` 与 `cli/acp/acpauth`）
+## 3. `1.6.4` 新增核心子系统与模型目录
 
-从 `gopclntab` 还原的 `third_party/jetski/cli/backend/auth/`（11 个文件，91 个函数）揭示了 CLI 的 `ChainedAuth` 多级认证链：
-
-1. **环境变量直连（`gemini_api_key.go`）**：`(*geminiAPIKeyAuth)` 支持无头环境直接使用 `GEMINI_API_KEY`；
-2. **Gateway / 企业代理（`gateway.go`）**：`(*gatewayAuth)` 与 `acpauth` 中的 `ResolveAdminGatewayDisposition`、`loadMDMAdminSettings` 支持企业网关及 Vertex 配置（`ResolveVertexConfig`）；
-3. **Google ADC（`adc_auth.go`）**：`(*adcAuth)` 支持本地 Application Default Credentials 探测与用户信息拉取（`fetchAdcUserInfo`）；
-4. **系统钥匙串缓存（`keyring.go` / `token_storage.go`）**：`(*keyringAuth)`、`defaultTokenStorage` 与 `refreshAndSaveStoredToken` 管理持久化 OAuth Token；
-5. **浏览器 OAuth 回调与 WIF（`browser.go` / `wif_browser.go`）**：`(*oauthMethod)` 启动本地回环监听并拉起浏览器完成 OAuth 授权（`OpenBrowser`、`completeOAuth`、`savingTokenSource`）；在内部代码中保留的 `corplogin_external.go`（`externalCorpLoginAuth`）均为 `16 B` 外部构建占位空实现；
-6. **ACP 终端登录与授权（`cli/acp/acpauth/`）**：当作为 IDE/编辑器的 ACP（Agent Client Protocol）stdio 后端启动（`agy acp`）时，通过 `oauth_loopback.go` 与 `login.go` 处理交互认证。
-
-配置文件路径（见 [extracted/assets](file:///Users/mac/antigravity/cli/extracted/assets) 与 `strings` 分析）：
-- CLI 专属设置与缓存：`~/.gemini/antigravity-cli/settings.json`、`~/.gemini/antigravity-cli/hooks.json`、`~/.gemini/antigravity-cli/cache/projects.json`；
-- 与桌面端共用的扩展生态：`~/.gemini/antigravity/` 下的插件、Skills、Rules 与 MCP 配置（对应 `cli/plugins/plugins`、`cli/mcp/mcp`）。
-
-> [!NOTE]
-> CLI 与桌面端在 OAuth 客户端、上游 `CodeAssistClient` 请求以及本地进程通信/认证链上的完整逐项对比，请参阅 [auth-and-requests.md](file:///Users/mac/antigravity/cli/docs/auth-and-requests.md)。
+1. **Agent View (`cli/agentview/*`)**：新增 `digest`、`domain`、`search`、`source`、`tui` 完整多会话总览 TUI，对应 `agy agentview [search] [--needs-you] [--remote-agent]`。
+2. **共享本地 CLI Server (`cli/sharedserver/*`)**：新增 `agy server [start|status|stop|restart|run]`，支持跨终端共享会话与 Agent View 状态；含目录属主校验（`EnsureOwnerOnlyDaemonDir`）、文件锁（`AcquireServerLock`）与版本偏斜检测（`EvaluateSkew`）。
+3. **会话磁盘管理 (`cli/conversations/*`)**：新增 `agy conversations [list|clean|compact]`，支持安全树清理、SQLite 压缩与撤销备份（`ListBackups`、`UndoCompact`）。
+4. **用量查询 (`cli/entrypoints/usage.go`)**：新增 `agy usage [--json] [--output-format text|json|stream-json]` 及 ACP `/usage` 命令（`cli/acp/server/usage_command.go`）。
+5. **统一认证与分槽存储 (`cli/backend/auth/{cli_login,cli_logout,token_storage_unified,unified_oauth}.go`)**：新增 `RunCLILogin`/`RunCLILogout`、`newSlottedTokenStorage`、`CLIUnifiedTokenFilePath`（`-oauth-token-unified`）。
+6. **Memory 与 PolicyGuardian 重构**：新增 `cortex/memory/{filestore,generate,retrieve/sqlite,scope,store}`、`cortex/policyguardian/{policyguardian_core,adapters,guardian,guardiancache,trajectoryscan}`。
+7. **模型默认目录 (`models/defaults/gemini_models.go`)**：反编译实测包含 `Gemini36Flash`、`Gemini37Flash`、`Gemini38Flash`、`Gemini4Argon`、`Gemini4Carbon`、`Gemini4Hydrogen`、`Gemini4Neon`、`GeminiHelium`。
 
 ---
 
-## 4. 四种运行模式
+## 4. 四种主要运行形态（扩展共享守护态）
 
-从入口包 `third_party/jetski/cli/entrypoints/` 与 `cli/acp/`、`cli/printmode/`、`cli/remotecontrol/` 可见 `agy` 支持四类主要运行形态：
-
-1. **交互式 TUI 模式（默认 `agy`）**：由 `cli/model`（130 个 Go 文件、`1.90 MB` 机器码）、`cli/render`（38 个文件）、`cli/editing` / `cli/editing/vim`、`cli/swarm/tui` 驱动终端全屏交互界面、斜杠命令与多代理监控看板。
-2. **脚本 / 无头打印模式（`agy -p` / `--print`）**：由 `cli/printmode` 实现，支持 `--input-format text|stream-json` 与 `--output-format text|json|stream-json`、结构化 `--json-schema` 校验及 `--print-timeout`。
-3. **Agent Client Protocol（`agy acp`）**：通过 `--stdio` JSON-RPC 暴露标准 Agent 服务，支持 `--process-per-session`（按会话隔离 `--worker` 子进程）及 `--ide-mcp-port` 桥接宿主 IDE 工具。
-4. **远程控制与音频桥接（`agy remote-control` / `agy mic-serve`）**：
-   - `remotecontrol/daemon_darwin.go` 在 macOS 注册后台守护进程，配合 `exa.remoting.RemotingService` 与 WebRTC/Signaling 实现远程会话接入；
-   - `audio/miniaudio` + `audio/micserve` 在本地环回地址（默认 `127.0.0.1:4713`）向远端 CLI 转发麦克风音频流。
+1. **交互式 TUI / Agent View 模式（`agy` / `agy agentview`）**：默认接入共享 CLI server（`--no-server` 切回内嵌 LS，`--server` 强制附着），支持 `--hub` / `--hub-port` 本地 Web UI。
+2. **脚本 / 无头打印模式（`agy -p` / `--print`）**：由 `cli/printmode` 驱动，支持 `text|json|stream-json` 与 `--json-schema`、`--print-timeout`。
+3. **Agent Client Protocol（`agy acp`）**：`--stdio` JSON-RPC 服务端，新增 `acp/legacyimport`、`acp/session/questions.go`（待审批/提问队列）与 `acp/server/usage_command.go`。
+4. **远程控制与音频桥接（`agy remote-control` / `agy mic-serve`）**：通过 `language_server/remotecontrol/meshclient` 与 `remotecontrol/baic_signaling.go` 实现（注意 `1.6.4` 已移除旧版 `exa.remoting.RemotingService` 与 `exa.extension_server_pb.ExtensionServerService`）。
 
 ---
 
-## 5. 为什么 `agy` 也内嵌了 `Jetski Web` 与语言服务压缩包？
+## 5. 内嵌静态资源（含 `1.6.4` 新增 4 张 `embed.FS` 表）
 
-因为 `agy` 静态编译进了 `language_server` 与 `cortex` 代码包，所以二进制中同时带入了它们的 Go `//go:embed` 静态资源（已全部无损解包到 [extracted](file:///Users/mac/antigravity/cli/extracted)）：
-
-- **`web-bundle`（540 个文件，解压 `18.88 MB`）**：[index.html](file:///Users/mac/antigravity/cli/extracted/web-bundle/index.html) 标题为 `Jetski Web`，包含桌面/Web 界面所需的 `main.js`（`12.3 MB`）、浏览器 DOM 代理 `page_agent_bundle.js`、`page_facade_bundle.js`、`diff_worker.js`、`audio_processor.js` 等；
-- **`prompts`（16 个 `.tmpl` 文件）**：`google3/third_party/jetski/prompt/template_provider/templates/` 下的系统提示词（`identity.tmpl`、`guidelines.tmpl`、`slash_commands.tmpl`、`skills.tmpl`、`artifacts.tmpl` 等）与步骤输出模板；
-- **`assets`（42 个文件）**：内置 Skills（`antigravity_guide`、`agy-customizations`、`native_swarm`、`swarm_monitor`、`swarm_narrator` 等）以及完整的 **Swarm Board Sidecar**（[main.mjs](file:///Users/mac/antigravity/cli/extracted/assets/assets/shared/plugins/swarm/sidecars/swarm_board/main.mjs)、[channels.mjs](file:///Users/mac/antigravity/cli/extracted/assets/assets/shared/plugins/swarm/sidecars/swarm_board/channels.mjs)、[app.js](file:///Users/mac/antigravity/cli/extracted/assets/assets/shared/plugins/swarm/sidecars/swarm_board/app.js)）；
-- **语言运行时压缩包**：`lib/_tsserver.js` + `.d.ts`（`12.37 MB`）与独立 `Python 3.13` 发行版（`55.39 MB`，用于部分插件/沙箱工具环境）。
+已无损解包至 [extracted/](file:///Users/mac/antigravity/cli/extracted)：
+- **`web-bundle`（`570` 文件，`49.90 MB` / `52,319,069 B` 解压）**：较 `1.5.10` 增加 `30` 个文件；
+- **`assets`（`54` 文件，`894.4 KB`）**：较 `1.5.10` 增加 `12` 个文件（含内置 Skills 与 `swarm_board` Sidecar）；
+- **新增 4 个 `embed.FS`**：
+  - `embed_composite_prompts_`（`3` 文件，`2.2 KB`）：语音复合工具模板（`call_thinker_agent.tmpl`、`cancel_thinker_agent.tmpl`、`hang_up.tmpl`）；
+  - `embed_mixed_tape_prompts_`（`9` 文件，`10.0 KB`）：Mixed-tape 实时语音系统提示与双向交接模板；
+  - `embed_scenes_`（`6` 个 PNG，`9.2 KB`）：`cabin`/`fireside`/`sleigh`/`snowman`/`terminal`/`tree.png`（配合 `cli/theme/winter/` 冬季主题）；
+  - `embed_shared_`（`1` 文件，`0 B`）：`shared/keep.txt` 占位符。
+- **其余静态资产保持稳定**：`prompts`（`16`）、`metaschemas`（`35`）、`chroma-lexers`（`279`）、`chroma-styles`（`74`）、`tzdata`（`598`）、`tsserver`（`113`）、`python`（`1,366` + `8` symlinks）、`fonts`（`5`）、`proto-descriptors`（`17`）。

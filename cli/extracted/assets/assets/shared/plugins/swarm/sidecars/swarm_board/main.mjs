@@ -12,23 +12,87 @@
  * Nothing here writes a file or messages an agent.
  */
 import { execFile, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { accessSync, constants as fsConstants, existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, isAbsolute, join, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, resolve as resolvePath, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SidecarApp, Response } from 'sidecar_sdk';
-import { activeAt, ALL, channelMentions, channelOf, channelRegistry, channelsAt, controlOf, currentChannels, effectiveChannels, MAIN, memberView, mentionsOf, visibleUnread } from './channels.mjs';
+import { activeAt, ALL, channelMentions, channelsAt, currentChannels, effectiveChannels, MAIN, memberView, visibleUnread } from './channels.mjs';
+import { buildPinnedMessages, buildTailFields, computeDerivedBoard, findFirstUnreadSeq, narratorRefSeqs, NO_TRANSCRIPT, parsePositiveInt, prefixViewKey, readBoardCached, readTranscriptCached, sliceEarlierMessages, statOf } from './board_cache.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const STATIC = {
   '/styles.css': ['styles.css', 'text/css'],
   '/app.js': ['app.js', 'application/javascript'],
+  '/gif.js': ['gif.js', 'application/javascript'],
   '/hive.js': ['hive.js', 'application/javascript'],
   '/hive.css': ['hive.css', 'text/css'],
   // Inlined by app.js into the narrator frame's srcdoc; served as text.
   '/narrator_bootstrap.js': ['narrator_bootstrap.js', 'text/plain'],
 };
 const ID_RE = /^[0-9a-f-]{8,}$/i;
+const V1_REALM_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const V2_HINT_RE = /^[A-Za-z0-9_-]{1,255}$/;
+const V1_ACTOR_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}(?:@[A-Za-z0-9][A-Za-z0-9_.-]{0,63})?$/;
+const V1_LEAF_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+
+function isQualifiedId(id) {
+  if (typeof id !== 'string' || id.includes('..')) return false;
+  const parts = id.split('/');
+  if (parts[0] === 'v1' && parts.length === 4) {
+    return V1_REALM_RE.test(parts[1]) && V1_ACTOR_RE.test(parts[2]) && V1_LEAF_RE.test(parts[3]);
+  }
+  if (parts[0] === 'v2' && parts.length === 5) {
+    return V1_REALM_RE.test(parts[1]) && V1_ACTOR_RE.test(parts[2]) && V2_HINT_RE.test(parts[3]) && V1_LEAF_RE.test(parts[4]);
+  }
+  return false;
+}
+
+const isValidId = (id) => typeof id === 'string' && (ID_RE.test(id) || isQualifiedId(id));
+const FS_META_TTL_MS = 2000;
+const brainPrefixes = new Map(); // appData -> {prefix, at}
+const safeBrainPaths = new Map(); // `${prefix}\0${targetPath}` -> {dev, ino, isFile, at}
+
+function lruSet(map, key, val, limit) {
+  map.delete(key);
+  map.set(key, val);
+  if (map.size > limit) map.delete(map.keys().next().value);
+}
+
+function brainPrefix(appData) {
+  const now = Date.now(), hit = brainPrefixes.get(appData);
+  if (hit && now - hit.at < FS_META_TTL_MS) return hit.prefix;
+  try {
+    const real = realpathSync(join(appData, 'brain'));
+    const prefix = real.endsWith(sep) ? real : real + sep;
+    lruSet(brainPrefixes, appData, { prefix, at: now }, 64);
+    return prefix;
+  } catch { brainPrefixes.delete(appData); return ''; }
+}
+
+function withinBrain(appData, targetPath, fileOnly = false) {
+  const prefix = appData && targetPath ? brainPrefix(appData) : '';
+  if (!prefix) return false;
+  const ck = `${prefix}\0${targetPath}`;
+  let s;
+  try { s = statSync(targetPath); } catch { safeBrainPaths.delete(ck); return false; }
+  const isFile = s.isFile(), now = Date.now(), hit = safeBrainPaths.get(ck);
+  if (fileOnly && !isFile) { safeBrainPaths.delete(ck); return false; }
+  if (hit && hit.dev === s.dev && hit.ino === s.ino && now - hit.at < FS_META_TTL_MS) { lruSet(safeBrainPaths, ck, hit, 4096); return true; }
+  try {
+    if (!realpathSync(targetPath).startsWith(prefix)) { safeBrainPaths.delete(ck); return false; }
+  } catch { safeBrainPaths.delete(ck); return false; }
+  lruSet(safeBrainPaths, ck, { dev: s.dev, ino: s.ino, at: now }, 4096);
+  return true;
+}
+
+function brainPath(appData, id, ...rel) {
+  if (!appData || !isValidId(id)) return null;
+  const root = resolvePath(appData, 'brain');
+  const sub = resolvePath(root, ...id.split('/'));
+  return sub.startsWith(root.endsWith(sep) ? root : root + sep) ? join(sub, ...rel) : null;
+}
 // The narrator is any member with role "narrator", or (on older boards where
 // role was "worker") named "narrator" or "narrator-<N>" (a killed name stays
 // reserved, so a replacement gets the next suffix). Role workers (system
@@ -64,17 +128,19 @@ const QUOTA_RE = /RESOURCE_EXHAUSTED|quota|\b429\b|exhausted your capacity|rate.
 const HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const URL_HOSTS = ['docs.google.com', ...readUrlHosts(join(__dirname, 'url_hosts.json'))];
 
+const boolEnv = (name) => process.env[name] === 'true' || process.env[name] === '1';
+
 // The Overview drawn without a narrator (from the coordinator's plan.json and
 // screenshots workers flag) is on where the language server sets
 // SWARM_OVERVIEW=true, from the enable-swarm-overview flag (see sidecar.json).
 // Without it the pane keeps the narrator's Overview.
-const BUILTIN_OVERVIEW = process.env.SWARM_OVERVIEW === 'true';
+const BUILTIN_OVERVIEW = boolEnv('SWARM_OVERVIEW');
 
 // The Graph and Raw tabs are shown only where the language server sets
 // SWARM_GRAPH_TAB=true / SWARM_RAW_TAB=true, from the enable-swarm-graph-tab
 // and enable-swarm-raw-tab flags (see sidecar.json).
-const GRAPH_TAB = process.env.SWARM_GRAPH_TAB === 'true';
-const RAW_TAB = process.env.SWARM_RAW_TAB === 'true';
+const GRAPH_TAB = boolEnv('SWARM_GRAPH_TAB');
+const RAW_TAB = boolEnv('SWARM_RAW_TAB');
 
 // Boards that live outside the swarm dir (members on several machines). A
 // build that has them describes them in remote_board.json next to this file:
@@ -104,11 +170,23 @@ function readUrlHosts(path) {
 
 // ---------------------------------------------------------------------------
 // Locating app data dirs. Under a language server the board reads only the app
-// data dir this sidecar runs under, found from ANTIGRAVITY_EXECUTABLE_DATA_DIR.
-// Opened standalone, it reads every ~/.gemini/<product> dir that has a brain/.
+// data dir from ANTIGRAVITY_SIDECAR_APP_DATA_DIR (when set, without fallback),
+// else from ANTIGRAVITY_EXECUTABLE_DATA_DIR. Opened standalone, it reads every
+// ~/.gemini/<product> dir that has a brain/.
 // ---------------------------------------------------------------------------
 
-function findAppDataDirs() {
+function sidecarAppDataDir() {
+  const raw = process.env.ANTIGRAVITY_SIDECAR_APP_DATA_DIR;
+  if (!raw) return null;
+  if (raw.trim() !== raw || /[\0,;]/.test(raw) || !isAbsolute(raw)) return '';
+  const rest = /^[A-Za-z]:[\\/]/.test(raw) ? raw.slice(2) : raw;
+  return rest.includes(':') ? '' : resolvePath(raw);
+}
+
+let appDataCache = { key: '', at: 0, dirs: [] };
+function resolveAppDataDirs() {
+  const override = sidecarAppDataDir();
+  if (override !== null) return override && existsSync(join(override, 'brain')) ? [override] : [];
   const dataDir = process.env.ANTIGRAVITY_EXECUTABLE_DATA_DIR;
   if (dataDir) {
     // <appData>/sidecar_data/<plugin>/<sidecar>/data. Until a fresh app data
@@ -125,11 +203,20 @@ function findAppDataDirs() {
   return dirs.filter((c) => existsSync(join(c, 'brain')));
 }
 
+function findAppDataDirs() {
+  const now = Date.now();
+  const key = `${process.env.ANTIGRAVITY_SIDECAR_APP_DATA_DIR || ''}\0${process.env.ANTIGRAVITY_EXECUTABLE_DATA_DIR || ''}`;
+  if (appDataCache.key === key && now - appDataCache.at < FS_META_TTL_MS) return appDataCache.dirs;
+  const dirs = resolveAppDataDirs();
+  if (dirs.length) appDataCache = { key, at: now, dirs };
+  return dirs;
+}
+
 // Re-evaluated on every use (a few stats): a fresh app data dir may get its
 // brain/ only after the sidecar has started.
 console.log(`[swarm_board] app data dirs: ${findAppDataDirs().join(', ')}`);
 
-const swarmDir = (appData, conv) => join(appData, 'brain', conv, '.system_generated', 'swarm');
+const swarmDir = (appData, conv) => brainPath(appData, conv, '.system_generated', 'swarm');
 
 function safeReaddir(path) {
   try {
@@ -139,33 +226,30 @@ function safeReaddir(path) {
   }
 }
 
-function statOf(path) {
-  try {
-    const s = statSync(path);
-    return { mtime: s.mtimeMs, size: s.size };
-  } catch {
-    return { mtime: 0, size: -1 };
-  }
-}
-
-// File text cache keyed by path, invalidated on mtime/size change. With
+// File text cache keyed by path, invalidated on mtime/size/inode change. With
 // maxBytes, a larger file is not read and comes back as {text: null,
 // tooLarge: true}.
 const fileCache = new Map(); // path -> {key, text}
 function readCached(path, maxBytes = Infinity) {
   const s = statOf(path);
-  if (s.size < 0) return { text: null, ...s };
-  if (s.size > maxBytes) return { text: null, tooLarge: true, ...s };
-  const key = `${s.mtime}:${s.size}`;
+  if (s.size < 0) { fileCache.delete(path); return { text: null, ...s }; }
+  if (s.size > maxBytes) { fileCache.delete(path); return { text: null, tooLarge: true, ...s }; }
+  const key = `${s.mtime}:${s.size}:${s.ino}`;
   const hit = fileCache.get(path);
-  if (hit && hit.key === key) return { text: hit.text, ...s };
+  if (hit && hit.key === key) {
+    fileCache.delete(path);
+    fileCache.set(path, hit);
+    return { text: hit.text, ...s };
+  }
   let text = null;
   try {
     text = readFileSync(path, 'utf-8');
   } catch {
     return { text: null, ...s };
   }
+  fileCache.delete(path);
   fileCache.set(path, { key, text });
+  if (fileCache.size > 512) fileCache.delete(fileCache.keys().next().value);
   return { text, ...s };
 }
 
@@ -177,21 +261,6 @@ function parseRoster(text) {
   } catch {
     return null;
   }
-}
-
-// Mirrors board.parse: skip blank and unparseable lines.
-function parseBoard(text) {
-  const out = [];
-  for (const line of (text || '').split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      const m = JSON.parse(line);
-      if (m && typeof m === 'object') out.push(m);
-    } catch {
-      // A torn final line is picked up on the next read.
-    }
-  }
-  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -221,6 +290,7 @@ function fetchTitle(conv) {
   });
 }
 function convTitle(conv) {
+  if (!isValidId(conv)) return '';
   const cached = titleCache.get(conv);
   if (typeof cached === 'string') return cached;
   if (!cached) titleCache.set(conv, fetchTitle(conv).then((t) => titleCache.set(conv, t)));
@@ -233,15 +303,76 @@ function convTitle(conv) {
 // lives under its parent conversation).
 // ---------------------------------------------------------------------------
 
-function locate(id) {
-  for (const appData of findAppDataDirs()) {
-    if (existsSync(join(swarmDir(appData, id), 'members.json'))) return appData;
+const okBrainFile = (appData, path) => withinBrain(appData, path, true);
+const readBrainFile = (appData, path, max = Infinity) =>
+  okBrainFile(appData, path) ? readCached(path, max) : { text: null, mtime: 0, size: -1, ino: 0 };
+const readBrainBoard = (appData, path) =>
+  okBrainFile(appData, path) ? readBoardCached(path) : { msgs: [], mtime: 0, size: -1, ino: 0, epoch: 0 };
+const hasSwarmFile = (appData, id, name) =>
+  okBrainFile(appData, brainPath(appData, id, '.system_generated', 'swarm', name));
+
+const scopeCache = new Map(); // appData -> {at, scopes: [{prefix, dir}]}
+function listQualifiedScopes(appData) {
+  const now = Date.now(), hit = scopeCache.get(appData);
+  if (hit && now - hit.at < FS_META_TTL_MS) return hit.scopes;
+  const scopes = [];
+  for (const version of ['v1', 'v2']) {
+    const versionDir = join(appData, 'brain', version);
+    if (!withinBrain(appData, versionDir)) continue;
+    for (const realm of safeReaddir(versionDir)) {
+      const realmDir = join(versionDir, realm);
+      if (!V1_REALM_RE.test(realm) || !withinBrain(appData, realmDir)) continue;
+      for (const actor of safeReaddir(realmDir)) {
+        const actorDir = join(realmDir, actor);
+        if (actor.includes('..') || !V1_ACTOR_RE.test(actor) || !withinBrain(appData, actorDir)) continue;
+        if (version === 'v1') {
+          scopes.push({ prefix: `v1/${realm}/${actor}`, dir: actorDir });
+          continue;
+        }
+        for (const hint of safeReaddir(actorDir)) {
+          const dir = join(actorDir, hint);
+          if (V2_HINT_RE.test(hint) && withinBrain(appData, dir)) {
+            scopes.push({ prefix: `v2/${realm}/${actor}/${hint}`, dir });
+          }
+        }
+      }
+    }
   }
-  return null;
+  if (scopes.length) lruSet(scopeCache, appData, { at: now, scopes }, 64);
+  else scopeCache.delete(appData);
+  return scopes;
+}
+
+function listQualifiedIds(appData, matchLeaf = null) {
+  const out = [];
+  for (const { prefix, dir } of listQualifiedScopes(appData)) {
+    for (const leaf of matchLeaf ? [matchLeaf] : safeReaddir(dir)) {
+      if (V1_LEAF_RE.test(leaf)) out.push(`${prefix}/${leaf}`);
+    }
+  }
+  return out;
+}
+
+function locate(id) {
+  const dirs = findAppDataDirs();
+  for (const appData of dirs) {
+    if (hasSwarmFile(appData, id, 'members.json')) return { appData, id };
+  }
+  if (!ID_RE.test(id)) return null;
+  let found = null;
+  for (const appData of dirs) {
+    for (const qid of listQualifiedIds(appData, id)) {
+      if (!hasSwarmFile(appData, qid, 'members.json')) continue;
+      if (found) return { ambiguous: true };
+      found = { appData, id: qid };
+    }
+  }
+  return found;
 }
 
 function rosterAt(appData, id) {
-  const { text } = readCached(join(swarmDir(appData, id), 'members.json'));
+  const dir = swarmDir(appData, id);
+  const { text } = readBrainFile(appData, dir && join(dir, 'members.json'));
   return text == null ? null : parseRoster(text);
 }
 
@@ -261,12 +392,13 @@ function scanSwarmDirs() {
   const list = [];
   const remote = [];
   for (const appData of findAppDataDirs()) {
-    for (const id of safeReaddir(join(appData, 'brain'))) {
+    const flat = safeReaddir(join(appData, 'brain')).filter((id) => ID_RE.test(id));
+    for (const id of [...flat, ...listQualifiedIds(appData)]) {
       if (seen.has(id)) continue;
-      if (existsSync(join(swarmDir(appData, id), 'members.json'))) {
+      if (hasSwarmFile(appData, id, 'members.json')) {
         seen.add(id);
         list.push({ appData, id });
-      } else if (existsSync(join(swarmDir(appData, id), ANCHOR_FILE))) {
+      } else if (REMOTE && ID_RE.test(id) && hasSwarmFile(appData, id, ANCHOR_FILE)) {
         seen.add(id);
         remote.push({ appData, id, mtime: statOf(join(swarmDir(appData, id), ANCHOR_FILE)).mtime });
       }
@@ -283,7 +415,11 @@ const listSwarmDirs = () => scanSwarmDirs().list;
 // swarm. remote is set (the swarm's anchor) for a remote swarm.
 function resolve(conv) {
   const own = locate(conv);
-  if (own) return { appData: own, swarm: conv, member: memberNamed(rosterAt(own, conv), conv) };
+  if (own?.ambiguous) return { appData: null, swarm: null, member: null };
+  if (own) {
+    const roster = rosterAt(own.appData, own.id);
+    return { appData: own.appData, swarm: own.id, member: memberNamed(roster, own.id) || memberNamed(roster, conv) };
+  }
   // A remote swarm's dir holds only the anchor: in the coordinator's
   // conversation, or (on another node) in that node's never-run swarm root.
   const anchored = locateRemote(conv);
@@ -310,8 +446,10 @@ function resolve(conv) {
 // `tool_calls` [{name, args}] whose string args are JSON-quoted.
 // ---------------------------------------------------------------------------
 
-const transcriptPath = (appData, conv) =>
-  join(appData, 'brain', conv, '.system_generated', 'logs', 'transcript.jsonl');
+const transcriptPath = (appData, conv) => brainPath(appData, conv, '.system_generated', 'logs', 'transcript.jsonl');
+const messagesDir = (appData, conv) => brainPath(appData, conv, '.system_generated', 'messages');
+const UNDELIVERED_MSG_MAX_BYTES = 512 * 1024;
+const undeliveredMsgCache = new Map(); // path -> {key, all, taskId}
 
 // Board tools say what a member is doing on the board, not in its own work.
 const BOARD_ACTIVITY = {
@@ -367,33 +505,36 @@ function thinkingHeading(thinking) {
   return hs.length ? oneLine(hs[hs.length - 1][1]) : '';
 }
 
-// {steps, activity, activityKind: 'tool'|'thinking'|'', last, idle, mtime} for
-// a member, cached on the transcript's mtime+size (also returned as `key` so
-// the snapshot etag changes as members work).
-const transcriptCache = new Map(); // path -> {key, summary}
-const NO_TRANSCRIPT = { key: '-', summary: null };
-function summarizeTranscript(appData, conv) {
-  if (!appData || !conv || !ID_RE.test(conv)) return NO_TRANSCRIPT;
-  const path = transcriptPath(appData, conv);
-  const s = statOf(path);
-  if (s.size < 0) return NO_TRANSCRIPT;
-  const key = `${s.mtime}:${s.size}`;
-  const hit = transcriptCache.get(path);
-  if (hit && hit.key === key) return hit;
-  let text;
-  try {
-    text = readFileSync(path, 'utf-8');
-  } catch {
-    return NO_TRANSCRIPT;
-  }
-  const lines = text.split('\n').filter((l) => l.trim());
-  let steps = lines.length;
+// Whether a transcript step is a render-only hook/SDK SYSTEM_MESSAGE carrying
+// no model-facing payload (no content, no media, no error). PostInvocation
+// hooks append these UI cards after a turn ends; they do not wake a parked
+// member, reopen the turn, or mask a preceding final reply or step failure.
+function isUiOnlySystemMessage(step) {
+  return step.type === 'SYSTEM_MESSAGE'
+    && step.source === 'SYSTEM_SDK'
+    && step.status === 'DONE'
+    && !step.error
+    && (step.content === undefined || step.content === null || step.content === '')
+    && (!Array.isArray(step.media) || step.media.length === 0);
+}
+
+// {steps, activity, activityKind: 'tool'|'thinking'|'', last, idle,
+// replied, replyAsk, mtime, bgCommands} for a member, incrementally tailed via
+// board_cache.mjs. summarizeTranscript resolves bgCommands against undelivered
+// messages and sets background/idle/activity accordingly.
+// When isPartial is true (only a tail slice of the transcript is in memory),
+// returns null if the current turn boundary is not inside the window,
+// prompting board_cache.mjs to widen the window or fall back to a full read.
+function summarizeLines(lines, totalLines, mtime, isPartial = false) {
+  let steps = totalLines;
   let activity = '';
   let activityKind = '';
-  // The newest parseable step: its status and error say whether the member
-  // stopped on an error (a model error is an ERROR_MESSAGE step; a failed
-  // tool step has status ERROR).
+  // The newest parseable non-UI-only step: its status and error say whether
+  // the member stopped on an error (a model error is an ERROR_MESSAGE step; a
+  // failed tool step has status ERROR).
   let last = null;
+  let sawStepIndex = false;
+  let bounded = !isPartial;
   // Walk back to the newest planner step of the current turn that says what
   // the member is doing. A turn starts after user input or after a swarm_wait
   // batch; until the new turn's first planner step lands (the planner step is
@@ -408,7 +549,11 @@ function summarizeTranscript(appData, conv) {
       continue; // A torn final line is picked up on the next read.
     }
     if (!step || typeof step !== 'object') continue;
-    if (i === lines.length - 1 && Number.isFinite(step.step_index)) steps = Math.max(steps, step.step_index + 1);
+    if (!sawStepIndex && Number.isFinite(step.step_index) && step.step_index >= 0) {
+      steps = Math.max(steps, Math.floor(step.step_index) + 1 + (lines.length - 1 - i));
+      sawStepIndex = true;
+    }
+    if (isUiOnlySystemMessage(step)) continue;
     if (!last) {
       last = {
         type: String(step.type || ''),
@@ -416,10 +561,10 @@ function summarizeTranscript(appData, conv) {
         error: typeof step.error === 'string' ? oneLine(step.error, 240) : '',
       };
     }
-    if (step.type === 'USER_INPUT') break;
+    if (step.type === 'USER_INPUT') { bounded = true; break; }
     if (step.type !== 'PLANNER_RESPONSE') continue;
     const calls = Array.isArray(step.tool_calls) ? step.tool_calls : [];
-    if (calls.some((tc) => tc?.name === 'swarm_wait')) break;
+    if (calls.some((tc) => tc?.name === 'swarm_wait')) { bounded = true; break; }
     const labeled = calls.filter((tc) => describeToolCall(tc)).pop();
     const label = labeled ? describeToolCall(labeled) : '';
     const heading = thinkingHeading(step.thinking);
@@ -432,16 +577,107 @@ function summarizeTranscript(appData, conv) {
     } else {
       continue;
     }
+    bounded = true;
     break;
   }
-  const idle = turnEnded(lines);
+  if (!bounded) return null;
+  const ended = turnEnded(lines);
   const reply = finalReply(lines);
   const replied = reply !== null;
   const replyAsk = replied ? replyQuestion(reply) : '';
-  const entry = { key, summary: { steps, activity, activityKind, last, idle, replied, replyAsk, mtime: s.mtime } };
-  if (transcriptCache.size > 500) transcriptCache.clear();
-  transcriptCache.set(path, entry);
+  // A member whose turn ended with its own command still running is at work:
+  // the command keeps the conversation busy and wakes it when it finishes. A
+  // reply that asks the user something still waits on the user.
+  const bgCommands = ended && !replyAsk ? backgroundCommands(lines) : [];
+  return { steps, activity, activityKind, last, idle: ended, replied, replyAsk, mtime, bgCommands };
+}
+
+function stopFromMessage(sender, content) {
+  return {
+    all: sender === 'system' && TASKS_STOPPED_RE.test(content),
+    taskId: sender && content.startsWith(`Task id "${sender}" `) ? sender : '',
+  };
+}
+
+function stopFromSystemStep(stepContent) {
+  let body = stepContent;
+  if (body.startsWith('The following is a <SYSTEM_MESSAGE>')) {
+    const tag = body.indexOf(SYSTEM_MSG_TAG);
+    if (tag >= 0) body = body.slice(tag + SYSTEM_MSG_TAG.length);
+  }
+  const m = MESSAGE_ENVELOPE_RE.exec(body);
+  return m ? stopFromMessage(m[1], m[2]) : null;
+}
+
+function readUndeliveredStop(appData, path) {
+  if (!okBrainFile(appData, path)) {
+    undeliveredMsgCache.delete(path);
+    return null;
+  }
+  const s = statOf(path);
+  if (s.size < 0 || s.size > UNDELIVERED_MSG_MAX_BYTES) {
+    undeliveredMsgCache.delete(path);
+    return null;
+  }
+  const key = `${s.mtime}:${s.size}:${s.ino}`;
+  const hit = undeliveredMsgCache.get(path);
+  if (hit && hit.key === key) {
+    lruSet(undeliveredMsgCache, path, hit, 512);
+    return hit;
+  }
+  let msg;
+  try {
+    msg = JSON.parse(readFileSync(path, 'utf-8'));
+  } catch {
+    undeliveredMsgCache.delete(path);
+    return null;
+  }
+  if (!msg || typeof msg !== 'object') {
+    undeliveredMsgCache.delete(path);
+    return null;
+  }
+  const sender = typeof msg.sender === 'string' ? msg.sender : '';
+  const content = typeof msg.content === 'string' ? msg.content : '';
+  const entry = { key, ...stopFromMessage(sender, content) };
+  lruSet(undeliveredMsgCache, path, entry, 512);
   return entry;
+}
+
+// Drops background commands whose end notice is waiting in undelivered/ (such
+// as a low-priority cancellation or force-stop notice that does not wake the
+// member).
+function activeBackgroundCommands(appData, conv, commands) {
+  const dir = messagesDir(appData, conv);
+  const undelivered = dir && join(dir, 'undelivered');
+  if (!undelivered || !withinBrain(appData, undelivered)) return commands;
+  const ids = safeReaddir(undelivered);
+  if (!ids.length) return commands;
+  const active = new Set(commands.map(([taskId]) => taskId));
+  for (const id of ids) {
+    if (!id || id.startsWith('.') || id.includes('/') || id.includes('\\')) continue;
+    const stop = readUndeliveredStop(appData, join(dir, `${id}.json`));
+    if (!stop) continue;
+    if (stop.all) return [];
+    if (stop.taskId && active.delete(stop.taskId) && !active.size) return [];
+  }
+  return active.size === commands.length ? commands : commands.filter(([taskId]) => active.has(taskId));
+}
+
+function summarizeTranscript(appData, conv, opts) {
+  const path = transcriptPath(appData, conv);
+  if (!okBrainFile(appData, path)) return NO_TRANSCRIPT;
+  const tr = readTranscriptCached(path, summarizeLines, opts);
+  const s = tr.summary;
+  if (!s?.bgCommands?.length) return tr;
+  const commands = activeBackgroundCommands(appData, conv, s.bgCommands);
+  if (!commands.length) return { ...tr, key: `${tr.key}:bg:` };
+  const activity = commands[commands.length - 1][1];
+  const bgKey = commands.map(([id]) => id).join(',');
+  return {
+    ...tr,
+    key: `${tr.key}:bg:${bgKey}`,
+    summary: { ...s, idle: false, background: true, activity, activityKind: 'tool' },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -455,10 +691,12 @@ function summarizeTranscript(appData, conv) {
 // the turn go on). The other results in the batch do not matter: a tool sent
 // to the background is logged RUNNING and does not hold the turn, and a failed
 // sibling does not stop the wait. Results are logged in call order, so
-// swarm_wait's is the one at its index. Anything newer (a system message from
-// a background task, user input, a model error the planner is retrying) means
-// the member is mid-turn; a model error it stopped on is reported by
-// stepFailure. A torn final line counts as mid-turn; the next read settles it.
+// swarm_wait's is the one at its index. Trailing render-only SYSTEM_SDK
+// SYSTEM_MESSAGE cards (e.g. PostInvocation UI summaries with no content) do
+// not reopen the turn. Anything else newer (a waking system message with
+// content, user input, a model error the planner is retrying) means the member
+// is mid-turn; a model error it stopped on is reported by stepFailure. A torn
+// final line counts as mid-turn; the next read settles it.
 function turnEnded(lines) {
   const results = []; // tool results after the newest planner step, newest first
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -469,6 +707,7 @@ function turnEnded(lines) {
       return false;
     }
     if (!step || typeof step !== 'object') return false;
+    if (isUiOnlySystemMessage(step)) continue;
     if (step.type === 'GENERIC') {
       results.unshift(step);
       continue;
@@ -482,8 +721,64 @@ function turnEnded(lines) {
   return false;
 }
 
-// The text of the newest step when it is a final reply with no tool calls,
-// else null.
+// [taskId, label] pairs of the non-daemon run_command calls still running in
+// the background, oldest first. A backgrounded tool is logged RUNNING with its
+// task id after its planner step. Its end arrives as a system message naming
+// that id, as a manage_task kill of that id, or as the server's notice that
+// every background task was stopped, which restart auto-resume delivers.
+// `lines` may be only the transcript's tail, so a command started before it is
+// not seen.
+const BACKGROUND_TASK_RE = /background task with task id: (\S+)/;
+const TASKS_STOPPED_RE = /^\[Notice\] All your (?:subagents and )?background tasks have been stopped/;
+const SYSTEM_MSG_TAG = '\n<SYSTEM_MESSAGE>\n';
+const MESSAGE_ENVELOPE_RE = /^\[Message\] (?:timestamp=\S+ )?sender=(\S+) (?:priority=\S+ )?content=([\s\S]*)$/;
+function backgroundCommands(lines) {
+  if (!lines.some((line) => BACKGROUND_TASK_RE.test(line))) return [];
+  const running = new Map(); // task id -> label
+  let calls = [];
+  let plannerIndex = NaN;
+  let results = 0;
+  for (const line of lines) {
+    let step;
+    try {
+      step = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (!step || typeof step !== 'object') continue;
+    const content = typeof step.content === 'string' ? step.content : '';
+    if (step.type === 'PLANNER_RESPONSE') {
+      calls = Array.isArray(step.tool_calls) ? step.tool_calls : [];
+      plannerIndex = step.step_index;
+      results = 0;
+    } else if (step.type === 'GENERIC') {
+      // An invalid call is logged ahead of its valid siblings, so pair a
+      // result with its call by step index where the transcript has one.
+      const byIndex = Number.isInteger(step.step_index) && Number.isInteger(plannerIndex);
+      const call = calls[byIndex ? step.step_index - plannerIndex - 1 : results];
+      results++;
+      if (call?.name === 'manage_task' && step.status === 'DONE' && unquote(call.args?.Action) === 'kill') {
+        // A kill may name the task without its conversation prefix.
+        const killed = unquote(call.args?.TaskId);
+        for (const id of running.keys()) {
+          if (id === killed || id.endsWith(`/${killed}`)) running.delete(id);
+        }
+      }
+      const id = step.status === 'RUNNING' ? BACKGROUND_TASK_RE.exec(content)?.[1] : '';
+      if (id && call?.name === 'run_command' && unquote(call.args?.IsDaemon) !== 'true') {
+        running.set(id, describeToolCall(call));
+      }
+    } else if (step.type === 'SYSTEM_MESSAGE') {
+      const stop = stopFromSystemStep(content);
+      if (stop?.all) running.clear();
+      if (stop?.taskId) running.delete(stop.taskId);
+    }
+  }
+  return [...running.entries()];
+}
+
+// The text of the newest non-UI-only step when it is a final reply with no
+// tool calls, else null.
 function finalReply(lines) {
   for (let i = lines.length - 1; i >= 0; i--) {
     let step;
@@ -493,6 +788,7 @@ function finalReply(lines) {
       return null;
     }
     if (!step || typeof step !== 'object') return null;
+    if (isUiOnlySystemMessage(step)) continue;
     const calls = Array.isArray(step.tool_calls) ? step.tool_calls : [];
     return step.type === 'PLANNER_RESPONSE' && calls.length === 0 ? String(step.content || '') : null;
   }
@@ -501,17 +797,23 @@ function finalReply(lines) {
 
 // The last question a final reply asks the user, or ''. A coordinator ends
 // most turns on a report ("The stack is back up."); only a reply that asks
-// something waits on the user. Links, code and quoted text are dropped first
-// so a "?" in a URL or a quote does not count.
+// something waits on the user. Links, code, blockquotes, tables, headings,
+// collapsed details and quoted text are dropped first so a "?" inside them
+// does not count.
 function replyQuestion(text) {
   const plain = String(text || '')
     .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/^[ \t]*<details\b[\s\S]*?<\/details>/gim, ' ')
+    .replace(/^[ \t]*>.*$/gm, ' ')
+    .replace(/^[ \t]*\|.*\|[ \t]*$/gm, ' ')
+    .replace(/^[ \t]*#{1,6}\s+.*$/gm, ' ')
     .replace(/`([^`\n]*)`/g, (_, s) => s.replace(/\?/g, ''))
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/"[^"\n]*"|“[^”\n]*”/g, ' ')
+    .replace(/(^|[\s(])'([^'\n]*)'(?=[\s.,;:!?)]|$)/g, (_, pre, s) => `${pre}'${s.replace(/\?/g, '')}'`)
     .replace(/\*\*|__/g, '');
-  const qs = plain.split(/\n+|(?<=[.!?])\s+/).map((x) => x.replace(/^[\s>*-]+/, '').trim()).filter((x) => /\?$/.test(x) && x.length > 3);
+  const qs = plain.split(/\n+|(?<=[.!?])\s+/).map((x) => x.replace(/^[\s*-]+/, '').trim()).filter((x) => /\?$/.test(x) && x.length > 3);
   return qs.length ? oneLine(qs[qs.length - 1], 200) : '';
 }
 
@@ -521,6 +823,8 @@ function replyQuestion(text) {
 // woken by something other than a board post (a background task, a subagent,
 // the user) is working while wake_mode still says `mentions`; and a member a
 // post has rung (wake_mode `working`) is still waiting until its run resumes.
+// Unlike `manage_swarm status`, a member whose turn ended with its own command
+// still running in the background is working (see summarizeTranscript).
 // Without a transcript to go on, fall back to wake_mode.
 function statusOf(m, tr) {
   if (m.killed) return 'killed';
@@ -585,7 +889,7 @@ function stepFailure(tr, now) {
 // transcripts only (never from narrator files): members whose newest step
 // failed (error or quota), and members that are neither parked nor moving
 // (stuck for more than STUCK_MS). The narrator is reported by narratorState.
-function systemAttention(members, now) {
+function systemAttention(members, transcripts, now) {
   const out = [];
   for (const m of members) {
     if (m.killed || m.narrator || m.roleWorker) continue;
@@ -598,7 +902,7 @@ function systemAttention(members, now) {
         text: `${m.name}: last step failed (${m.failure.kind === 'quota' ? 'quota' : 'error'})`,
         detail: m.failure.text,
       });
-    } else if (m.status === 'working' && m.transcriptMtime && now - m.transcriptMtime > STUCK_MS) {
+    } else if (m.status === 'working' && !transcripts.get(m.name)?.summary?.background && m.transcriptMtime && now - m.transcriptMtime > STUCK_MS) {
       // The UI renders "for N min" from `since`, so the text (and the etag)
       // doesn't change every minute.
       out.push({
@@ -625,13 +929,13 @@ function narratorStateOf(m) {
 
 // Parsed view.json per swarm, keeping the last good parse while the file is
 // torn, invalid or too large. A deleted file forgets it.
-const viewJsonCache = new Map(); // swarm id -> {key, error, good: {json, mtime} | null}
+const viewJsonCache = new Map(); // swarm id -> {key, error, good: {json, mtime, refs} | null}
 function parseViewJson(id, f) {
   if (f.size < 0) {
     viewJsonCache.delete(id);
-    return { json: null, mtime: 0, error: '' };
+    return { json: null, mtime: 0, error: '', refs: [] };
   }
-  const key = `${f.mtime}:${f.size}`;
+  const key = `${f.mtime}:${f.size}:${f.ino}`;
   let c = viewJsonCache.get(id);
   if (!c || c.key !== key) {
     let parsed = null;
@@ -647,10 +951,13 @@ function parseViewJson(id, f) {
         error = 'invalid';
       }
     }
-    c = { key, error, good: parsed ? { json: parsed, mtime: f.mtime } : c?.good || null };
+    const good = parsed
+      ? { json: parsed, mtime: f.mtime, refs: narratorRefSeqs(parsed.attention) }
+      : c?.good || null;
+    c = { key, error, good };
     viewJsonCache.set(id, c);
   }
-  return { json: c.good?.json || null, mtime: c.good?.mtime || 0, error: c.error };
+  return { json: c.good?.json || null, mtime: c.good?.mtime || 0, error: c.error, refs: c.good?.refs || [] };
 }
 
 // The narrator's files live next to board.jsonl; if there is no view.json
@@ -658,24 +965,25 @@ function parseViewJson(id, f) {
 function readView(appData, id, dir, narrator) {
   let vdir = dir;
   let source = 'swarm';
-  let jf = readCached(join(dir, 'view.json'), VIEW_MAX_BYTES);
+  let jf = readBrainFile(appData, join(dir, 'view.json'), VIEW_MAX_BYTES);
   const conv = narrator?.conversation_id;
-  if (jf.size < 0 && typeof conv === 'string' && ID_RE.test(conv)) {
-    const alt = join(appData, 'brain', conv, 'swarm_view');
-    const altJson = readCached(join(alt, 'view.json'), VIEW_MAX_BYTES);
+  if (jf.size < 0 && isValidId(conv)) {
+    const alt = brainPath(appData, conv, 'swarm_view');
+    const altJson = alt ? readBrainFile(appData, join(alt, 'view.json'), VIEW_MAX_BYTES) : jf;
     if (altJson.size >= 0) {
       vdir = alt;
       source = 'narrator';
       jf = altJson;
     }
   }
-  const hf = readCached(join(vdir, 'view.html'), VIEW_MAX_BYTES);
-  const { json, mtime, error } = parseViewJson(id, jf);
+  const hf = readBrainFile(appData, join(vdir, 'view.html'), VIEW_MAX_BYTES);
+  const { json, mtime, error, refs } = parseViewJson(id, jf);
   let htmlError = '';
   if (hf.tooLarge) htmlError = 'too_large';
   else if (hf.size >= 0 && !hf.text?.trim()) htmlError = 'empty';
   return {
-    etag: `${vdir}|${jf.mtime}:${jf.size}|${hf.mtime}:${hf.size}`,
+    etag: `${vdir}|${jf.mtime}:${jf.size}:${jf.ino}|${hf.mtime}:${hf.size}:${hf.ino}`,
+    refs,
     view: {
       // Whether the narrator has written anything (view.json or view.html).
       // Without either, the UI shows no Overview at all.
@@ -705,13 +1013,8 @@ const MAX_FILE_ACTIONS = 64;
 function allowedFilesOf(appData, json) {
   const out = {};
   if (!json) return out;
-  let brainReal;
-  try {
-    brainReal = realpathSync(join(appData, 'brain'));
-  } catch {
-    return out;
-  }
-  const root = brainReal.endsWith(sep) ? brainReal : brainReal + sep;
+  const root = brainPrefix(appData);
+  if (!root) return out;
   let seen = 0;
   for (const list of VIEW_LISTS) {
     if (!Array.isArray(json[list])) continue;
@@ -743,13 +1046,14 @@ function canonicalFile(target, root) {
 // A file board: members.json and board.jsonl in the swarm dir.
 function snapshot(appData, id) {
   const dir = swarmDir(appData, id);
-  const membersFile = readCached(join(dir, 'members.json'));
-  const boardFile = readCached(join(dir, 'board.jsonl'));
+  const membersFile = readBrainFile(appData, dir && join(dir, 'members.json'));
+  const board = readBrainBoard(appData, dir && join(dir, 'board.jsonl'));
   return buildSnapshot(appData, id, dir, {
     roster: parseRoster(membersFile.text || '') || { title: '', members: {} },
-    msgs: parseBoard(boardFile.text),
-    sourceKey: `${membersFile.mtime}:${membersFile.size}|${boardFile.mtime}:${boardFile.size}`,
-    raw: { members: membersFile.text || '', board: boardFile.text || '' },
+    msgs: board.msgs,
+    sourceKey: `${membersFile.mtime}:${membersFile.size}:${membersFile.ino}|${board.mtime}:${board.size}:${board.ino}:${board.epoch}`,
+    boardKey: `${board.mtime}:${board.size}:${board.ino}`,
+    boardEpoch: board.epoch,
   });
 }
 
@@ -777,24 +1081,58 @@ function channelAddressees(roster, names, msgs, channels) {
   };
 }
 
+const rosterNames = (roster) =>
+  Object.keys(roster.members).filter((n) => roster.members[n] && typeof roster.members[n] === 'object');
+
+function derivedBoardOf(appData, id, { roster, names = rosterNames(roster), msgs, boardKey, boardEpoch = 0, remote = null }) {
+  return computeDerivedBoard(`${appData}\0${id}\0${remote ? 'r' : 'f'}`, boardKey, boardEpoch, roster, names, msgs, remote, {
+    roleOf, isRoleWorker, boardTimeMs, channelAddressees,
+    appendPostedFrames: BUILTIN_OVERVIEW ? appendPostedFrames : null,
+    maxPostedFrames: MAX_POSTED_FRAMES,
+  });
+}
+
+// Board-only cache lookup for `/api/swarm/messages` (skips transcript, view, plan, and unread scans).
+function derivedBoard(appData, id, anchor) {
+  if (anchor) {
+    const w = remoteWatch(anchor);
+    return derivedBoardOf(appData, id, {
+      roster: w.roster, msgs: w.messages, boardKey: `remote:${w.messages.length}`,
+      boardEpoch: w.msgEpoch, remote: { channels: w.channels || null },
+    });
+  }
+  const dir = swarmDir(appData, id);
+  const membersFile = readBrainFile(appData, dir && join(dir, 'members.json'));
+  const board = readBrainBoard(appData, dir && join(dir, 'board.jsonl'));
+  return derivedBoardOf(appData, id, {
+    roster: parseRoster(membersFile.text || '') || { title: '', members: {} },
+    msgs: board.msgs, boardKey: `${board.mtime}:${board.size}:${board.ino}`, boardEpoch: board.epoch,
+  });
+}
+
 // The snapshot of one swarm from its roster ({title, members} in the
 // members.json shape) and board messages, whichever backend they came from.
 // remote (remote boards only) adds owner badges, phases and last-seen; a file
 // board's snapshot has exactly the fields it always had.
-function buildSnapshot(appData, id, dir, { roster, msgs, sourceKey, raw, remote = null }) {
+function buildSnapshot(appData, id, dir, { roster, msgs, sourceKey, boardKey = sourceKey, boardEpoch = 0, remote = null }) {
   // The title can arrive later from agentapi, so it is part of the etag.
   const title = roster.title || convTitle(id);
   const head = msgs.length ? Number(msgs[msgs.length - 1].seq) || msgs.length : 0;
-  const names = Object.keys(roster.members).filter((n) => roster.members[n] && typeof roster.members[n] === 'object');
+  const names = rosterNames(roster);
   // Member transcripts change as members work, so their stats are in the etag.
-  const transcripts = new Map(names.map((n) => [n, summarizeTranscript(appData, roster.members[n].conversation_id)]));
+  // Drop raw tail lines for killed members (keeping only lightweight stat-hit records).
+  const transcripts = new Map(names.map((n) => {
+    const m = roster.members[n];
+    return [n, summarizeTranscript(appData, m.conversation_id, { retainTail: !m.killed })];
+  }));
   const trKeys = names.map((n) => `${n}:${transcripts.get(n).key}`).join(',');
   const narratorName = pickNarrator(roster);
   const vf = readView(appData, id, dir, narratorName ? roster.members[narratorName] : null);
+  const derived = derivedBoardOf(appData, id, { roster, names, msgs, boardKey, boardEpoch, remote });
+  const { messages, posts, edgeList, channels, posted, rosterToken, summary } = derived;
   // The coordinator's plan (goal, threads, task names), used when no narrator
   // has written a view.json.
-  const posted = BUILTIN_OVERVIEW ? postedFrames(roster, msgs) : [];
-  const pf = BUILTIN_OVERVIEW ? readCached(join(dir, 'plan.json'), VIEW_MAX_BYTES) : { size: -1 };
+  const pf = BUILTIN_OVERVIEW ? readBrainFile(appData, join(dir, 'plan.json'), VIEW_MAX_BYTES) : { mtime: 0, size: -1, ino: 0 };
   let plan = null;
   if (pf.size >= 0 && !pf.tooLarge) {
     try {
@@ -811,52 +1149,7 @@ function buildSnapshot(appData, id, dir, { roster, msgs, sourceKey, raw, remote 
     const mt = transcripts.get(n).summary?.mtime || 0;
     return `${f ? f.kind : ''}${mt && now - mt > STUCK_MS ? 's' : ''}`;
   }).join(',');
-  const etag = `${sourceKey}|${title}|${trKeys}|${vf.etag}|${pf.mtime}:${pf.size}|${Object.keys(allowedFiles).join('\0')}|${stuckKeys}`;
-
-  const posts = new Map();
-  const edges = new Map(); // "from\0to" -> edge
-  // Channels exist only once a member created one; until then every new
-  // field below is left out, so a one-channel swarm's snapshot is unchanged.
-  const channels = remote?.channels || channelRegistry(msgs);
-  // "@#channel" calls on the members whose set as of the message holds the
-  // channel (or "*"), while it is active then (channels.mjs mentionsIn).
-  const byChannel = channelAddressees(roster, names, msgs, channels);
-  const messages = msgs.map((m, i) => {
-    const seq = Number(m.seq) || 0;
-    const agent = String(m.agent ?? '');
-    const text = String(m.text ?? '');
-    const time = m.time || '';
-    const ts = boardTimeMs(time);
-    const channel = channelOf(m);
-    const control = controlOf(m);
-    const chanFields = { ...(channel !== MAIN ? { channel } : {}), ...(control ? { control } : {}) };
-    // A channel change is a system line, not a post: no mentions, no counts.
-    if (control) return { seq, agent, text, time, ts, mentions: [], all: false, ...chanFields };
-    const { mentions, all } = mentionsOf(text, names);
-    // channel_mentions: the active channels it addresses; via_channel: the
-    // members they call on that it does not name.
-    const ch = byChannel ? byChannel(i, text) : null;
-    const viaChannel = ch ? ch.members.filter((n) => n !== agent && !mentions.includes(n)) : [];
-    const chanMentionFields = ch?.channels.length ? { channel_mentions: ch.channels, via_channel: viaChannel } : {};
-    const p = posts.get(agent) || { posts: 0, lastPostSeq: 0, lastPostTime: '', lastPostTs: null };
-    posts.set(agent, { posts: p.posts + 1, lastPostSeq: seq, lastPostTime: time, lastPostTs: ts });
-    if (!isRoleWorker(agent, roster.members[agent])) {
-      const direct = new Set([...mentions, ...viaChannel]);
-      const targets = new Set(all ? names : mentions);
-      for (const n of direct) targets.add(n);
-      targets.delete(agent);
-      for (const to of targets) {
-        if (isRoleWorker(to, roster.members[to])) continue;
-        const key = `${agent}\0${to}`;
-        const e = edges.get(key) || { from: agent, to, count: 0, direct: 0, viaAll: 0 };
-        e.count++;
-        if (direct.has(to)) e.direct++;
-        else e.viaAll++;
-        edges.set(key, e);
-      }
-    }
-    return { seq, agent, text, time, ts, mentions, all, ...chanFields, ...chanMentionFields };
-  });
+  const etag = `${sourceKey}|${title}|${trKeys}|${vf.etag}|${pf.mtime}:${pf.size}:${pf.ino}|${Object.keys(allowedFiles).join('\0')}|${stuckKeys}`;
 
   const members = names.map((name) => {
     const m = roster.members[name];
@@ -898,6 +1191,8 @@ function buildSnapshot(appData, id, dir, { roster, msgs, sourceKey, raw, remote 
       roleWorker: isRoleWorker(name, m),
       failure: failures.get(name),
       transcriptMtime: tr?.mtime || 0,
+      ...(typeof m.workspace_mode === 'string' && m.workspace_mode ? { workspace_mode: m.workspace_mode } : {}),
+      ...(typeof m.workspace === 'string' && m.workspace ? { workspace: m.workspace } : {}),
       ...(posts.get(name) || { posts: 0, lastPostSeq: 0, lastPostTime: '', lastPostTs: null }),
       ...chanFields,
       ...(remote ? remoteMemberFields(m, posts.get(name)?.lastPostTs) : {}),
@@ -908,7 +1203,7 @@ function buildSnapshot(appData, id, dir, { roster, msgs, sourceKey, raw, remote 
 
   const nm = narratorName ? members.find((m) => m.name === narratorName) : null;
   const narratorState = narratorStateOf(nm);
-  return {
+  const out = {
     id,
     title,
     appData,
@@ -918,7 +1213,7 @@ function buildSnapshot(appData, id, dir, { roster, msgs, sourceKey, raw, remote 
     members,
     messages,
     ...(channels.length ? { channels } : {}),
-    edges: [...edges.values()],
+    edges: edgeList,
     narrator: nm ? {
       name: nm.name,
       conversation_id: nm.conversation_id,
@@ -937,10 +1232,13 @@ function buildSnapshot(appData, id, dir, { roster, msgs, sourceKey, raw, remote 
     ...(RAW_TAB ? { rawTab: true } : {}),
     allowedFiles,
     urlHosts: URL_HOSTS,
-    systemAttention: systemAttention(members, now),
-    raw: { ...raw, view: vf.rawJson },
+    systemAttention: systemAttention(members, transcripts, now),
     ...(remote ? { source: remote.source } : {}),
   };
+  Object.defineProperty(out, '_rosterKey', { value: rosterToken });
+  Object.defineProperty(out, '_summary', { value: summary });
+  Object.defineProperty(out, '_viewRefs', { value: vf.refs });
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -978,11 +1276,12 @@ const PROBE_MAX_MS = 15 * 60 * 1000;
 const MAX_PROBES = 8;
 
 function readAnchor(appData, id) {
-  const { text } = readCached(join(swarmDir(appData, id), ANCHOR_FILE), 4096);
+  if (!REMOTE || !ID_RE.test(id)) return null;
+  const { text } = readBrainFile(appData, join(swarmDir(appData, id), ANCHOR_FILE), 4096);
   if (text == null) return null;
   try {
     const a = JSON.parse(text);
-    if (!REMOTE || a?.backend !== REMOTE.backend || typeof a.swarm_id !== 'string' || !ID_RE.test(a.swarm_id)) return null;
+    if (a?.backend !== REMOTE.backend || typeof a.swarm_id !== 'string' || !ID_RE.test(a.swarm_id)) return null;
     return { swarmId: a.swarm_id, db: typeof a.db === 'string' ? a.db : '' };
   } catch {
     return null;
@@ -990,6 +1289,7 @@ function readAnchor(appData, id) {
 }
 
 function locateRemote(id) {
+  if (!REMOTE || !ID_RE.test(id)) return null;
   for (const appData of findAppDataDirs()) {
     const anchor = readAnchor(appData, id);
     if (anchor) return { appData, anchor };
@@ -1073,6 +1373,8 @@ function normalizeChannels(raw) {
 // the messages we hold (a line was lost or unreadable) is not applied: the
 // watcher is restarted, so its first line is a full snapshot again. Returns
 // false when the line was rejected.
+let nextRemoteEpoch = 0;
+
 function applyDoc(w, doc) {
   if (!doc || typeof doc !== 'object' || doc.swarm_id !== w.anchor.swarmId) return false;
   const msgs = Array.isArray(doc.messages) ? doc.messages.filter((m) => m && typeof m === 'object') : [];
@@ -1080,13 +1382,18 @@ function applyDoc(w, doc) {
   const held = w.messages.length ? Number(w.messages[w.messages.length - 1].seq) || 0 : 0;
   if (since === 0) {
     w.messages = msgs;
+    w.msgEpoch = ++nextRemoteEpoch;
   } else if (since <= held) {
     w.messages = w.messages.concat(msgs.filter((m) => (Number(m.seq) || 0) > held));
   } else {
     return false;
   }
+  const nextChannels = normalizeChannels(doc.channels);
+  if (JSON.stringify(nextChannels) !== JSON.stringify(w.channels || null)) {
+    w.msgEpoch = ++nextRemoteEpoch;
+  }
   w.roster = { title: typeof doc.title === 'string' ? doc.title : '', members: normalizeMembers(doc.members) };
-  w.channels = normalizeChannels(doc.channels);
+  w.channels = nextChannels;
   w.loaded = true;
   w.error = '';
   w.version++;
@@ -1110,7 +1417,7 @@ function remoteWatch(anchor) {
   let w = watches.get(anchor.swarmId);
   if (!w) {
     w = { anchor, child: null, roster: { title: '', members: {} }, messages: [], loaded: false,
-      error: '', version: 0, lastUsed: 0, exitedAt: 0 };
+      error: '', version: 0, msgEpoch: ++nextRemoteEpoch, lastUsed: 0, exitedAt: 0 };
     watches.set(anchor.swarmId, w);
   }
   w.lastUsed = Date.now();
@@ -1228,6 +1535,7 @@ function probeRosters(dirs) {
 }
 
 function remoteMemberOf(conv) {
+  if (!REMOTE || !ID_RE.test(conv)) return null;
   const cached = convSwarm.get(conv);
   if (cached) {
     const roster = remoteWatch(cached.anchor).roster;
@@ -1322,13 +1630,33 @@ function remoteSnapshot(appData, id, anchor) {
   return buildSnapshot(appData, id, swarmDir(appData, id), {
     roster: w.roster,
     msgs: w.messages,
-    sourceKey: `remote:${w.version}:${source.state}`,
-    raw: {
-      members: JSON.stringify(w.roster, null, 2),
-      board: w.messages.map((m) => JSON.stringify(m)).join('\n') + (w.messages.length ? '\n' : ''),
-    },
+    sourceKey: `remote:${w.msgEpoch}:${w.version}:${source.state}`,
+    boardKey: `remote:${w.messages.length}`,
+    boardEpoch: w.msgEpoch,
     remote: { source, channels: w.channels || null },
   });
+}
+
+function readRawBoard(appData, path) {
+  if (!okBrainFile(appData, path)) return '';
+  try { return readFileSync(path, 'utf-8'); } catch { return ''; }
+}
+
+function readRawFiles(appData, id, remote) {
+  const dir = swarmDir(appData, id);
+  const w = remote ? remoteWatch(remote) : null;
+  const roster = w ? w.roster : rosterAt(appData, id);
+  const narratorName = roster ? pickNarrator(roster) : null;
+  const view = dir ? readView(appData, id, dir, narratorName ? roster.members[narratorName] : null).rawJson : '';
+  return w ? {
+    members: JSON.stringify(w.roster, null, 2),
+    board: w.messages.map((m) => JSON.stringify(m)).join('\n') + (w.messages.length ? '\n' : ''),
+    view,
+  } : {
+    members: readBrainFile(appData, dir && join(dir, 'members.json')).text || '',
+    board: readRawBoard(appData, dir && join(dir, 'board.jsonl')),
+    view,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1350,10 +1678,11 @@ for (const [route, [file, type]] of Object.entries(STATIC)) {
 // The pane builds the progress timeline from these when no narrator lists
 // frames. Only workers' posts count, and /api/frame still checks each path is
 // an image under <appData>/brain/.
+// LINT.IfChange(swarm_screenshot_re)
 const SHOT_RE = /^\s*(?:[-*]\s*)?screenshot:\s*`?(\/[^\s`|]+\.(?:png|jpe?g|webp))`?\s*(?:\|\s*(.+?))?\s*$/gim;
+// LINT.ThenChange(../../../../../../../../core/native_swarm/kill_cleanup.go:swarm_screenshot_re)
 const MAX_POSTED_FRAMES = 24;
-function postedFrames(roster, msgs) {
-  const out = new Map(); // path -> frame (a re-posted path moves to its latest post)
+function appendPostedFrames(out, roster, msgs) {
   for (const m of msgs) {
     // Workers only: not the coordinator (its briefs quote the format), nor a
     // narrator or monitor, whatever role string it was added with.
@@ -1364,6 +1693,10 @@ function postedFrames(roster, msgs) {
       out.set(g[1], { path: g[1], seq: Number(m.seq) || 0, caption: String(g[2] || '').slice(0, 80) });
     }
   }
+}
+function postedFrames(roster, msgs) {
+  const out = new Map(); // path -> frame (a re-posted path moves to its latest post)
+  appendPostedFrames(out, roster, msgs);
   return [...out.values()].slice(-MAX_POSTED_FRAMES);
 }
 
@@ -1373,24 +1706,24 @@ app.api('/api/frame', (data) => {
   const notFound = () => new Response('not found', { status: 404 });
   const conv = data.conversationId || app.config.conversationId || '';
   const target = typeof data.path === 'string' ? data.path : '';
-  if (!conv || !ID_RE.test(conv) || !target) return notFound();
+  if (!isValidId(conv) || !target) return notFound();
   const { appData, swarm, remote } = resolve(conv);
-  if (!swarm) return notFound();
+  const dir = swarm ? swarmDir(appData, swarm) : null;
+  if (!dir) return notFound();
   // The same view.json /api/swarm shows: the narrator's fallback dir and the
   // last good parse while the file is being rewritten, for file and remote
   // boards. Only the roster is read, not the whole board.
   const roster = remote ? remoteWatch(remote).roster : rosterAt(appData, swarm);
   const narratorName = roster ? pickNarrator(roster) : null;
-  const view = readView(appData, swarm, swarmDir(appData, swarm), narratorName ? roster.members[narratorName] : null).view?.json;
+  const view = readView(appData, swarm, dir, narratorName ? roster.members[narratorName] : null).view?.json;
   const frames = Array.isArray(view?.reel?.frames) ? view.reel.frames : [];
   const listed = frames.some((f) => f && f.path === target) || (BUILTIN_OVERVIEW && !frames.length &&
       postedFrames(roster || { members: {} }, remote ? remoteWatch(remote).messages :
-        parseBoard(readCached(join(swarmDir(appData, swarm), 'board.jsonl')).text)).some((f) => f.path === target));
+        readBrainBoard(appData, join(dir, 'board.jsonl')).msgs).some((f) => f.path === target));
   if (!listed) return notFound();
   const type = FRAME_EXT[(target.match(/\.[a-z]+$/i)?.[0] || '').toLowerCase()];
-  let brainReal;
-  try { brainReal = realpathSync(join(appData, 'brain')); } catch { return notFound(); }
-  const real = type && canonicalFile(target, brainReal.endsWith(sep) ? brainReal : brainReal + sep);
+  const root = brainPrefix(appData);
+  const real = type && root && canonicalFile(target, root);
   if (!real) return notFound();
   try {
     if (statSync(real).size > MAX_FRAME_BYTES) return notFound();
@@ -1400,19 +1733,78 @@ app.api('/api/frame', (data) => {
   }
 }, 'GET');
 
-// The only data route: the swarm of one conversation (the pane's own unless
+// Lazy raw-file route for the Raw tab so /api/swarm polls with omitRaw=1 do
+// not re-serialize board.jsonl on every member transcript update.
+app.api('/api/swarm/raw', (data) => {
+  const conv = data.conversationId || app.config.conversationId || '';
+  if (!isValidId(conv)) return { conversationId: conv || null, swarm: null, raw: null };
+  const { appData, swarm, remote } = resolve(conv);
+  if (!swarm) return { conversationId: conv, swarm: null, raw: null };
+  return { conversationId: conv, swarm, raw: readRawFiles(appData, swarm, remote) };
+}, 'GET');
+
+// Paged older-history route for clients that opened `/api/swarm` with `?tail=N`:
+// returns `[offset, before)` validated against `rosterKey` and `beforeSeq`, or
+// `{stale: true}` / `{notFound: true}` when the board or target seq disagrees.
+app.api('/api/swarm/messages', (data) => {
+  const conv = data.conversationId || app.config.conversationId || '';
+  if (!isValidId(conv)) return { conversationId: conv || null, swarm: null, messages: [] };
+  const { appData, swarm, remote } = resolve(conv);
+  if (!swarm) return { conversationId: conv, swarm: null, messages: [] };
+  return { conversationId: conv, swarm, ...sliceEarlierMessages(derivedBoard(appData, swarm, remote), data) };
+}, 'GET');
+
+// Primary data route: the swarm of one conversation (the pane's own unless
 // ?conversationId= overrides it, for standalone use). Resolving on every poll
 // is what makes a swarm started after the pane opened show up by itself.
+// Supports optional ?omitRaw=1 (drops raw.{board,members,view}), ?tail=<N>
+// (caps non-delta snapshots to the newest N posts plus compact pinned key posts
+// for Overview/Members), and ?since=<headSeq>&known=<totalMsgCount>&rosterKey=<key>
+// (returns delta:true with only newly appended messages when prefix and roster match).
 app.api('/api/swarm', (data) => {
   const conv = data.conversationId || app.config.conversationId || '';
-  if (!conv || !ID_RE.test(conv)) return { conversationId: conv || null, swarm: null, member: null };
+  if (!isValidId(conv)) return { conversationId: conv || null, swarm: null, member: null };
   const { appData, swarm, member, remote } = resolve(conv);
   if (!swarm) return { conversationId: conv, swarm: null, member: null };
   const snap = remote ? remoteSnapshot(appData, swarm, remote) : snapshot(appData, swarm);
   // Who "you" are is part of the response, so it is part of the etag.
-  const etag = `${swarm}|${member || ''}|${snap.etag}`;
+  // Hash to a fixed-size opaque token so large rosters never exceed HTTP
+  // request-line / header limits when echoed back in ?etag=.
+  const etag = createHash('sha256').update(`${swarm}|${member || ''}|${snap.etag}`).digest('hex').slice(0, 32);
   if (data.etag && data.etag === etag) return { conversationId: conv, swarm, member, unchanged: true, etag };
-  return { conversationId: conv, swarm, member, ...snap, ...unseenBy(snap, member), etag };
+  const omitRaw = data.omitRaw === '1' || data.omitRaw === 'true';
+  const tailCount = parsePositiveInt(data.tail);
+  const unseenObj = unseenBy(snap, member);
+  const base = {
+    conversationId: conv, swarm, member, ...snap,
+    ...(omitRaw ? {} : { raw: readRawFiles(appData, swarm, remote) }),
+    ...unseenObj, etag,
+  };
+  const hasCursor = data.since !== undefined && data.since !== '' && data.known !== undefined && data.known !== '';
+  if (!hasCursor && !omitRaw && !tailCount) return base;
+  const since = Number(data.since), known = Number(data.known);
+  const prefixOk = hasCursor && Boolean(data.rosterKey) && data.rosterKey === snap._rosterKey &&
+    Number.isInteger(since) && Number.isInteger(known) && since >= 0 && known >= 0 && (
+      (known === 0 && since === 0 && snap.messages.length === 0) ||
+      (known > 0 && known <= snap.messages.length && snap.messages[known - 1]?.seq === since)
+    );
+  const appendTail = prefixOk ? snap.messages.slice(known) : null;
+  const canDelta = Boolean(appendTail) && !appendTail.some((m) => m.control);
+  const prefixLen = canDelta ? known : snap.messages.length;
+  const endOffset = tailCount > 0 && prefixLen > tailCount ? prefixLen - tailCount : 0;
+  const isTailed = endOffset > 0;
+  const viewKey = isTailed ? prefixViewKey(snap, endOffset) : '';
+  const tailFields = !canDelta && isTailed ? buildTailFields(snap, tailCount) : null;
+  const deltaPins = canDelta && isTailed && (data.viewKey ?? '') !== viewKey
+    ? { pinnedMessages: buildPinnedMessages(snap, endOffset) } : null;
+  const firstUnread = isTailed ? findFirstUnreadSeq(snap, member, unseenObj.unseen, endOffset) : 0;
+  return {
+    ...base,
+    rosterKey: snap._rosterKey,
+    ...(viewKey ? { viewKey } : {}),
+    ...(firstUnread > 0 ? { firstUnreadSeq: firstUnread } : {}),
+    ...(canDelta ? { messages: appendTail, delta: true, since, ...deltaPins } : (tailFields || {})),
+  };
 }, 'GET');
 
 // With channels, the seqs of the snapshot's messages that member does not

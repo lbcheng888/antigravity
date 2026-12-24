@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3fb6f3c (va 0x103fb6f3c, __TEXT.__rodata), descriptor length 11710 B, sha256 59a3d8cfb47f46ea
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5843530 (va 0x105843530, __TEXT.__rodata), descriptor length 12788 B, sha256 a89c71406908034a
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -50,9 +50,15 @@ message Environment {
   string environment_template = 11 [(unresolved_option_1052) = "\001\005", (unresolved_option_1055) = "\n-aiplatform.googleapis.com/EnvironmentTemplate", (unresolved_option_40075780) = 1119];
   rpc.Status error = 12 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12017];
   protobuf.Timestamp expire_time = 13 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2100];
-  EnvironmentMode mode = 14 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  EnvironmentMode mode = 14 [(unresolved_option_1052) = "\001\005", (unresolved_option_40075780) = 12028, (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL"];
   string placement_location = 15 [(unresolved_option_1052) = "\003", (unresolved_option_1055) = "\n!locations.googleapis.com/Location", (unresolved_option_40075780) = 1119];
   TrustTier trust_tier = 16 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
+  map<string, string> labels = 20 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022-isValidUserLabels($) ?: [INVALID_USER_LABELS]", (unresolved_option_143069646) = "\022\020internal,v1beta1"];
+  string owner = 21 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100, (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\023internal,ui,v1beta1"];
+  string etag = 23 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1000, (unresolved_option_143069646) = "\022\023internal,ui,v1beta1"];
+  string agent = 25 [(unresolved_option_1052) = "\001\005", (unresolved_option_1055) = "\n\037aiplatform.googleapis.com/Agent", (unresolved_option_40075780) = 1119, (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\020internal,v1beta1"];
+  string capsule_id = 26 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100, (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\020internal,v1beta1"];
+  string ai_application = 27 [(unresolved_option_1052) = "\001\005", (unresolved_option_1055) = "\n*agentregistry.googleapis.com/AiApplication", (unresolved_option_40075780) = 1119, (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\020internal,v1beta1"];
 
   enum EnvironmentState {
     ENVIRONMENT_STATE_UNSPECIFIED = 0;
@@ -62,14 +68,17 @@ message Environment {
     DEPROVISIONING = 4;
     TERMINATED = 5;
     DELETED = 6;
+    SUSPENDING = 7 [(unresolved_option_143069646) = "\022\023internal,ui,v1beta1"];
+    SUSPENDED = 8 [(unresolved_option_143069646) = "\022\023internal,ui,v1beta1"];
+    RESUMING = 9 [(unresolved_option_143069646) = "\022\023internal,ui,v1beta1"];
   }
 
   enum EnvironmentMode {
-    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    option (unresolved_option_72295727) = "\022,TASK_TRUSTED_TESTER,TASK_EAP,GOOGLE_INTERNAL";
     ENVIRONMENT_MODE_UNSPECIFIED = 0;
     ON_DEMAND = 1;
     ALWAYS_ON = 2;
-    SELF_HOSTED = 3;
+    SELF_HOSTED = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
   }
 
   enum TrustTier {

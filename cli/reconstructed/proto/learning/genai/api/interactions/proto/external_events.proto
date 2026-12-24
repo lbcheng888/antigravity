@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3dddb4e (va 0x103dddb4e, __TEXT.__rodata), descriptor length 2682 B, sha256 cfa62c92c355b28b
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56d8ac0 (va 0x1056d8ac0, __TEXT.__rodata), descriptor length 4881 B, sha256 a2f3eb2831e64844
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2024";
@@ -9,9 +9,11 @@ package genai;
 import "learning/genai/api/interactions/proto/events.proto";
 import "learning/genai/api/interactions/proto/hooks.proto";
 import "learning/genai/api/interactions/proto/interaction.proto";
+import "learning/genai/api/interactions/proto/interaction_config_update.proto";
 import "learning/genai/api/interactions/proto/media_stream_steps.proto";
 import "learning/genai/api/interactions/proto/sse_events.proto";
 import "learning/genai/api/interactions/proto/state_update.proto";
+import "learning/genai/api/interactions/proto/user_action_input.proto";
 import "learning/genai/api/parsing/genai_json_annotations.proto";
 
 option features.field_presence = IMPLICIT;
@@ -28,9 +30,28 @@ message ExternalClientEvent {
     DisconnectEvent disconnect = 9 [(unresolved_option_525000216) = "interaction.disconnect"];
     InputEvent input = 11 [(unresolved_option_525000216) = "input"];
     MediaStreamAppend media_stream_append = 12;
+    MediaStreamStop media_stream_stop = 19;
+    AudioActivityStart audio_activity_start = 20 [(unresolved_option_525000216) = "input.audio.activity_start"];
+    AudioActivityEnd audio_activity_end = 21 [(unresolved_option_525000216) = "input.audio.activity_end"];
+    InputCommitEvent input_commit = 13 [(unresolved_option_525000216) = "input.commit"];
     CallHookResponse call_hook_response = 14;
+    UserActionInput user_action = 28 [(unresolved_option_525000216) = "user_action"];
+    WorldSetupEvent world_setup = 29 [(unresolved_option_525000216) = "world_setup"];
     FunctionResultEvent function_result = 15 [(unresolved_option_525000216) = "function_result"];
     ElicitationResultEvent elicitation_result = 16 [(unresolved_option_525000216) = "elicitation_result"];
+    InteractionConfigUpdate interaction_config_update = 17 [(unresolved_option_525000216) = "interaction.update"];
+  }
+}
+
+message ExternalClientEventList {
+  repeated ExternalClientEvent events = 1;
+}
+
+message ExternalClientEventBatch {
+  oneof event_type {
+    option (unresolved_option_525000030) = 1;
+    ExternalClientEvent event = 1 [(unresolved_option_525000215) = "event_type"];
+    ExternalClientEventList event_list = 2 [(unresolved_option_525000215) = "events"];
   }
 }
 
@@ -46,9 +67,20 @@ message ExternalServerEvent {
     ErrorEvent error = 8 [(unresolved_option_525000216) = "error"];
     StateUpdate state_update = 9;
     Interaction.Usage usage_update = 10;
-    FunctionInvocation function_invocation = 11;
+    FunctionInvocation function_invocation = 11 [(unresolved_option_525000216) = "function_call"];
     CallHookRequest call_hook_request = 12;
     InteractionCancelledEvent interaction_cancelled = 13 [(unresolved_option_525000216) = "interaction.cancelled"];
+    OutputMediaStreamStart output_media_stream_start = 14;
+    OutputMediaStreamAppend output_media_stream_append = 15;
+    OutputMediaStreamStop output_media_stream_stop = 16;
+    TranscriptEventStart transcript_start = 17 [(unresolved_option_525000216) = "output.transcript.start"];
+    TranscriptEventDelta transcript_delta = 18 [(unresolved_option_525000216) = "output.transcript.delta"];
+    TranscriptEventStop transcript_stop = 19 [(unresolved_option_525000216) = "output.transcript.stop"];
+    InteractionStatusUpdate interaction_status_update = 20 [(unresolved_option_525000216) = "interaction.status_update"];
+    OutputInterruptedEvent output_interrupted = 21 [(unresolved_option_525000216) = "output.interrupted"];
+    ReconnectionRequiredEvent reconnection_required = 22 [(unresolved_option_525000216) = "interaction.requires_reconnection"];
+    MediaStandbyEvent media_standby = 23 [(unresolved_option_525000216) = "media.standby"];
+    MediaActiveEvent media_active = 24 [(unresolved_option_525000216) = "media.active"];
   }
   Interaction.Usage usage = 50;
   string sub_interaction_id = 51;

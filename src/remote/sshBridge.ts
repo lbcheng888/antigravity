@@ -76,6 +76,9 @@ export interface SshBridgeBackend {
   listHosts(
     options?: SshListHostsOptions,
   ): Promise<SshListHostsResult> | SshListHostsResult;
+  forgetRecentHost(
+    entry: SshConnectedEntry,
+  ): Promise<void> | void;
   chooseConfigFile(
     sender: WebContents,
   ):
@@ -115,6 +118,24 @@ function configFileOption(
     Buffer.byteLength(value) <= MAX_CONFIG_FILE_INPUT
     ? { configFile: value }
     : undefined;
+}
+
+/** The page's `{host, configFile?}`; throws if it isn't one. */
+function hostEntryOf(entry: unknown): SshConnectedEntry {
+  const host =
+    typeof entry === 'object' && entry !== null && 'host' in entry
+      ? entry.host
+      : undefined;
+  const file = configFileOption(entry);
+  if (
+    typeof host !== 'string' ||
+    host === '' ||
+    host.length > MAX_HOST_INPUT ||
+    !file
+  ) {
+    throw new Error('Invalid SSH host entry');
+  }
+  return { host, ...file };
 }
 
 function parseConnectOptions(options: unknown): ParsedConnectOptions {
@@ -166,6 +187,14 @@ export function registerSshBridgeIpc(backend: SshBridgeBackend): void {
         throw new RemoteError('INVALID_DESTINATION', BAD_CONFIG_FILE);
       }
       return backend.listHosts(file);
+    },
+  );
+
+  ipcMain.handle(
+    'ssh:forget-recent-host',
+    (event: IpcMainInvokeEvent, entry: unknown) => {
+      localOnly('ssh:forget-recent-host', event);
+      return backend.forgetRecentHost(hostEntryOf(entry));
     },
   );
 

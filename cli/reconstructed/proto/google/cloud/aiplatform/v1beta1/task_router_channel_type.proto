@@ -1,0 +1,40 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5580f70 (va 0x105580f70, __TEXT.__rodata), descriptor length 1057 B, sha256 4add6dde7ec38f20
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.cloud.aiplatform.v1beta1;
+
+option java_package = "com.google.cloud.aiplatform.v1beta1";
+option java_outer_classname = "TaskRouterChannelTypeProto";
+option java_multiple_files = true;
+option csharp_namespace = "Google.Cloud.AIPlatform.V1Beta1";
+option php_namespace = "Google\\Cloud\\AIPlatform\\V1beta1";
+option ruby_package = "Google::Cloud::AIPlatform::V1beta1";
+
+enum ChannelType {
+  CHANNEL_TYPE_UNSPECIFIED = 0;
+  CHANNEL_TYPE_UNKNOWN = 1;
+  CHANNEL_TYPE_GMAIL = 2;
+  CHANNEL_TYPE_GOOGLE_CHAT = 3;
+  CHANNEL_TYPE_GOOGLE_DRIVE = 4;
+  CHANNEL_TYPE_GOOGLE_VOICE = 5;
+  CHANNEL_TYPE_GOOGLE_DOCS_COMMENTS = 6;
+  CHANNEL_TYPE_AUTO_CLOUD = 7;
+  CHANNEL_TYPE_GOOGLE_MEET = 8;
+  CHANNEL_TYPE_SLACK = 9;
+  CHANNEL_TYPE_WHATSAPP_AGENT = 10;
+  CHANNEL_TYPE_STUDIO_SKILL_CANVAS = 11;
+  CHANNEL_TYPE_GEMINI_ENTERPRISE = 12;
+  CHANNEL_TYPE_GOOGLE_DRIVE_COMMENTS = 13;
+  CHANNEL_TYPE_STUDIO_ASK_MCP_STEPS = 14;
+  CHANNEL_TYPE_STUDIO_AGENT_STEPS = 15;
+  CHANNEL_TYPE_GOOGLE_SHEETS_COMMENTS = 16;
+  CHANNEL_TYPE_ENTERPRISE_DATA = 17;
+  CHANNEL_TYPE_GECX_GATEWAY = 18;
+  CHANNEL_TYPE_PROBE = 19;
+  CHANNEL_TYPE_SCIENCE_WORKBENCH = 20;
+  CHANNEL_TYPE_GOOGLE_SLIDES_COMMENTS = 21;
+  CHANNEL_TYPE_GOOGLE_MEET_EVENTS = 22;
+}

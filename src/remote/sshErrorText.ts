@@ -1,14 +1,13 @@
 /** The Hub's words for a failed connection: what went wrong, what to do. */
 import log from 'electron-log/main';
-import { getAppDataDirName } from '../paths';
-import { discoveryFileNameFor } from './bootstrapProtocol';
-import { describeRemoteError, type PromptSupport } from './sshArgs';
-import { canPrompt } from './sshAskpass';
 import {
-  REMOTE_LS_WORKSPACE_ID,
-  type RemoteError,
-  sanitizeRemoteText,
-} from './types';
+  LINUX_HOST_NEEDED,
+  describeRemoteError,
+  isWindowsShellLine,
+  type PromptSupport,
+} from './sshArgs';
+import { canPrompt } from './sshAskpass';
+import { type RemoteError, sanitizeRemoteText } from './types';
 
 function logPath(): string {
   return log.transports.file.getFile().path;
@@ -22,6 +21,12 @@ export function detailOf(err: RemoteError, label: string): string {
   const text = sanitizeRemoteText(err.message);
   return err.reportedByRemote ? `${label} reported: ${text}` : text;
 }
+
+/**
+ * `uname -s` on Windows: its POSIX layers (Cygwin, MSYS2, Git Bash) and
+ * busybox-w32.
+ */
+const WINDOWS_UNAME = /\b(?:CYGWIN|MINGW|MSYS)\w*_NT\b|\bWindows_NT\b/;
 
 /** Automatic reconnects can't ask, but Reconnect can; Windows can't yet. */
 function promptSupportOf(err: RemoteError): PromptSupport {
@@ -42,13 +47,16 @@ export function explanationOf(err: RemoteError, label: string): string {
   if (err.explainsItself) {
     return detailOf(err, label);
   }
-  const what = describeRemoteError(err.code, promptSupportOf(err));
-  if (err.code !== 'SHARED_HOME_UNSUPPORTED') {
-    return what;
+  // The host is Windows: its uname says so (a POSIX layer), or its own shell
+  // (cmd.exe, PowerShell, as Windows' OpenSSH server runs) has no sh. Say
+  // just that: its words stay the detail.
+  const windows = err.reportedByRemote
+    ? WINDOWS_UNAME.test(err.message)
+    : isWindowsShellLine(err.message);
+  if (err.code === 'UNSUPPORTED_HOST' && windows) {
+    return `Windows SSH hosts aren't supported yet. ${LINUX_HOST_NEEDED}`;
   }
-  // Named here, not by the host: its text could name any file.
-  const note = `~/.gemini/${getAppDataDirName()}/daemon/${discoveryFileNameFor(REMOTE_LS_WORKSPACE_ID)}.host`;
-  return `${what}\nFile: ${note} on ${label}`;
+  return describeRemoteError(err.code, promptSupportOf(err));
 }
 
 export function userMessage(err: RemoteError, label: string): string {
@@ -58,5 +66,10 @@ export function userMessage(err: RemoteError, label: string): string {
   }
   const detail = detailOf(err, label);
   const text = detail && detail !== what ? `${what}\n${detail}` : what;
-  return err.code === 'UNKNOWN' ? `${text}\nLogs: ${logPath()}` : text;
+  // For ssh's own config errors, the log has all of ssh's lines; the
+  // detail only one.
+  const pointsToLog =
+    err.code === 'UNKNOWN' ||
+    (err.code === 'SSH_CONFIG_INVALID' && !err.explainsItself);
+  return pointsToLog ? `${text}\nLogs: ${logPath()}` : text;
 }

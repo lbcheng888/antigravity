@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e17bc5 (va 0x103e17bc5, __TEXT.__rodata), descriptor length 3463 B, sha256 d09c4273cac97df6
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56683b3 (va 0x1056683b3, __TEXT.__rodata), descriptor length 3725 B, sha256 3e5792925da35690
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -49,10 +49,12 @@ message ImageResponseFormat {
   Delivery delivery = 2;
   AspectRatio aspect_ratio = 3;
   ImageSize image_size = 4;
+  Background background = 6;
 
   enum MimeType {
     TYPE_UNSPECIFIED = 0;
     TYPE_JPEG = 1 [(unresolved_option_535802949) = "image/jpeg"];
+    TYPE_PNG = 2 [(unresolved_option_535802949) = "image/png"];
   }
 
   enum Delivery {
@@ -85,6 +87,14 @@ message ImageResponseFormat {
     IMAGE_SIZE_ONE_K = 2 [(unresolved_option_535802949) = "1K"];
     IMAGE_SIZE_TWO_K = 3 [(unresolved_option_535802949) = "2K"];
     IMAGE_SIZE_FOUR_K = 4 [(unresolved_option_535802949) = "4K"];
+    IMAGE_SIZE_EIGHT_K = 5 [(unresolved_option_535802949) = "8K"];
+  }
+
+  enum Background {
+    BACKGROUND_UNSPECIFIED = 0;
+    AUTO = 1 [(unresolved_option_535802949) = "auto"];
+    TRANSPARENT = 2 [(unresolved_option_535802949) = "transparent"];
+    OPAQUE = 3 [(unresolved_option_535802949) = "opaque"];
   }
 }
 

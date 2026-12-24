@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d83cef (va 0x103d83cef, __TEXT.__rodata), descriptor length 1504 B, sha256 73b7ab978df97ffb
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55cfde9 (va 0x1055cfde9, __TEXT.__rodata), descriptor length 1963 B, sha256 71cf592a5f9cdc22
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -10,6 +10,13 @@ import "google/protobuf/duration.proto";
 import "learning/genai/api/interactions/proto/content.proto";
 
 message UserTimeout {
+}
+
+message ElicitationCancelled {
+}
+
+message ElicitationResolutionPolicy {
+  bool disallow_auto_approve = 1;
 }
 
 message ElicitationPreamble {
@@ -33,6 +40,7 @@ message MultipleChoiceRequest {
 
 message ConfirmationResponse {
   bool is_confirmed = 1;
+  repeated Content feedback = 2;
 }
 
 message MultipleChoiceResponse {
@@ -48,6 +56,8 @@ message ElicitationCallStep {
     MultipleChoiceRequest multiple_choice_request = 5;
   }
   google.protobuf.Duration timeout_duration = 4;
+  string tool_call_id = 8;
+  ElicitationResolutionPolicy resolution_policy = 9;
 }
 
 message ElicitationResultStep {
@@ -57,5 +67,14 @@ message ElicitationResultStep {
     UserTimeout user_timeout = 3;
     ConfirmationResponse confirmation = 4;
     MultipleChoiceResponse multiple_choice = 5;
+  }
+  Outcome outcome = 7;
+
+  enum Outcome {
+    OUTCOME_UNSPECIFIED = 0;
+    OUTCOME_RESPONDED = 1;
+    OUTCOME_SUPERSEDED = 2;
+    OUTCOME_CANCELLED = 3;
+    OUTCOME_TIMED_OUT = 4;
   }
 }

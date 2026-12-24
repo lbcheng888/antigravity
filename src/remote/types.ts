@@ -7,15 +7,29 @@ export type RemoteErrorCode =
   | 'AUTH_FAILED'
   | 'HOSTKEY_REJECTED'
   | 'CONNECTION_FAILED'
+  | 'SSH_CONFIG_INVALID'
   | 'FORWARDING_PROHIBITED'
   | 'UNSUPPORTED_HOST'
   | 'SHARED_HOME_UNSUPPORTED'
   | 'INSTALL_FAILED'
   | 'LS_START_FAILED'
+  | 'SERVER_TOO_OLD'
   | 'LS_STOPPED'
   | 'CONNECTION_CLOSED'
   | 'CANCELLED'
   | 'UNKNOWN';
+
+export interface OtherHostServer {
+  state: 'live' | 'unknown';
+  pid: number;
+  host: string;
+  here: string;
+}
+
+export interface ServerIdentity {
+  version: string;
+  pid: number;
+}
 
 export interface RemoteErrorOptions {
   reportedByRemote?: boolean;
@@ -23,6 +37,8 @@ export interface RemoteErrorOptions {
   userCancelled?: boolean;
   couldPrompt?: boolean;
   explainsItself?: boolean;
+  otherHost?: OtherHostServer;
+  olderServer?: ServerIdentity;
 }
 
 export class RemoteError extends Error {
@@ -32,6 +48,8 @@ export class RemoteError extends Error {
   readonly userCancelled: boolean;
   readonly couldPrompt: boolean;
   readonly explainsItself: boolean;
+  readonly otherHost: OtherHostServer | undefined;
+  readonly olderServer: ServerIdentity | undefined;
 
   constructor(
     code: RemoteErrorCode,
@@ -46,6 +64,8 @@ export class RemoteError extends Error {
     this.userCancelled = options.userCancelled ?? false;
     this.couldPrompt = options.couldPrompt ?? false;
     this.explainsItself = options.explainsItself ?? false;
+    this.otherHost = options.otherHost;
+    this.olderServer = options.olderServer;
   }
 }
 

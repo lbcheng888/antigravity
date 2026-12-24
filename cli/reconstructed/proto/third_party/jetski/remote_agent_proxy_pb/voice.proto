@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ecb7fe (va 0x103ecb7fe, __TEXT.__rodata), descriptor length 5686 B, sha256 0075020a48361536
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5733869 (va 0x105733869, __TEXT.__rodata), descriptor length 6201 B, sha256 adb176982f7cb700
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -27,6 +27,7 @@ message VoiceClientMessage {
     UserTranscript user_transcript = 5;
     AskQuestionProgress ask_question_progress = 6;
   }
+  int64 mic_seq = 7 [(unresolved_option_40075780) = 999];
 
   message Setup {
     string cascade_id = 1 [(unresolved_option_40075780) = 2300];
@@ -43,6 +44,11 @@ message VoiceClientMessage {
     optional bool speak_progress = 12 [(unresolved_option_40075780) = 999];
     repeated AsrHint asr_hints = 13;
     Drop drop = 14;
+    string call_id = 15 [(unresolved_option_40075780) = 2300];
+    bool hosted_on_proxy = 16 [(unresolved_option_40075780) = 999];
+    string agent_name = 20 [(unresolved_option_40075780) = 1900];
+    string persona_instructions = 21 [(unresolved_option_40075780) = 1900];
+    bool business_hybrid = 22 [(unresolved_option_40075780) = 999];
 
     message Drop {
       int32 gap_ms = 1 [(unresolved_option_40075780) = 999];
@@ -82,7 +88,9 @@ message VoiceServerMessage {
     ClearAudio clear_audio = 9;
     AudioTiming audio_timing = 10;
     AskQuestionProgress ask_question_progress = 11;
+    AgentVoiceConversation agent_voice_conversation = 13;
   }
+  int64 ack_mic_seq = 12 [(unresolved_option_40075780) = 999];
 
   message SessionStatus {
     State state = 1 [(unresolved_option_40075780) = 999];
@@ -134,6 +142,10 @@ message VoiceServerMessage {
   }
 
   message ClearAudio {
+  }
+
+  message AgentVoiceConversation {
+    string conversation_id = 1 [(unresolved_option_40075780) = 2300];
   }
 }
 

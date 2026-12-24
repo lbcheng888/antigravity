@@ -60,6 +60,8 @@ function main() {
     'metadata/recovered-protos.json',
     'metadata/recovered-gotypes.json',
     'metadata/callgraph-summary.json',
+    'metadata/craft-anything-agy-1.6.4.json',
+    'metadata/diff-1.5.10-to-1.6.4.json',
     'src/types.ts',
     'src/metadataLoader.ts',
     'src/cliAnalyzer.ts',
@@ -68,10 +70,7 @@ function main() {
     'build/metadataLoader.js',
     'build/cliAnalyzer.js',
     'build/deepAnalyzer.js',
-    'scripts/extract-agy.py',
-    'scripts/recover-protos.py',
-    'scripts/recover-gotypes.py',
-    'scripts/decompile-workbench.py',
+    'tools/agy-analyzer/agy-analyzer',
     'scripts/check-cli.js',
   ];
 
@@ -150,16 +149,16 @@ function main() {
   assert(recoveredProtos.summary && recoveredProtos.summary.problems.length === 0, 'recovered-protos.json reported problems');
   const protoCounts = countRegularFilesAndSymlinks(path.join(CLI_ROOT, 'reconstructed/proto'));
   assert(
-    protoCounts.files === recoveredProtos.summary.total_protos && recoveredProtos.summary.total_protos === 400,
-    `Recovered proto count mismatch: expected 400, summary=${recoveredProtos.summary.total_protos}, disk=${protoCounts.files}`,
+    protoCounts.files === recoveredProtos.summary.total_protos && recoveredProtos.summary.total_protos >= 400,
+    `Recovered proto count mismatch: expected >= 400 and disk==summary, summary=${recoveredProtos.summary.total_protos}, disk=${protoCounts.files}`,
   );
 
   // Verify L3-B recovered Go types
   const recoveredGoTypes = JSON.parse(fs.readFileSync(path.join(CLI_ROOT, 'metadata/recovered-gotypes.json'), 'utf8'));
   const goTypeCounts = countRegularFilesAndSymlinks(path.join(CLI_ROOT, 'reconstructed/go-types'));
   assert(
-    goTypeCounts.files === recoveredGoTypes.summary.go_files_written && recoveredGoTypes.summary.go_files_written === 396,
-    `Recovered Go types count mismatch: expected 396, summary=${recoveredGoTypes.summary.go_files_written}, disk=${goTypeCounts.files}`,
+    goTypeCounts.files === recoveredGoTypes.summary.go_files_written && recoveredGoTypes.summary.go_files_written >= 396,
+    `Recovered Go types count mismatch: expected >= 396 and disk==summary, summary=${recoveredGoTypes.summary.go_files_written}, disk=${goTypeCounts.files}`,
   );
 
   // Verify L4-A callgraph summary

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3eb9e2b (va 0x103eb9e2b, __TEXT.__rodata), descriptor length 5449 B, sha256 67abc7fd33eb2168
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5719755 (va 0x105719755, __TEXT.__rodata), descriptor length 5702 B, sha256 246ee56fd9abb348
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -82,9 +82,11 @@ message HookArgsCommon {
   string agent_name = 9 [(unresolved_option_535815292) = 1];
   string parent_conversation_id = 10 [(unresolved_option_535815292) = 1];
   string caller_context = 11 [(unresolved_option_535815292) = 1];
-  string root_conversation_id = 12 [(unresolved_option_535815292) = 1];
+  string root_conversation_id = 12 [(unresolved_option_40075780) = 2300];
   string hook_event_name = 13;
   string cwd = 14;
+  string trajectory_source = 15 [(unresolved_option_535815292) = 1];
+  string last_response_model = 16 [(unresolved_option_40075780) = 2800, (unresolved_option_535815292) = 1];
 }
 
 message HookArgs {
@@ -102,6 +104,7 @@ message HookArgs {
 message PreToolHookArgs {
   HookToolCall tool_call = 1;
   int32 step_idx = 2;
+  optional string invoked_by = 3 [(unresolved_option_40075780) = 2800];
 }
 
 message PreToolHookResult {
@@ -109,7 +112,7 @@ message PreToolHookResult {
   string reason = 5 [(unresolved_option_40075780) = 1900];
   google.protobuf.Struct overwrite = 3 [(unresolved_option_40075780) = 1900];
   repeated string permission_overrides = 6 [(unresolved_option_40075780) = 1900];
-  bool allow_tool = 1 [deprecated = true, (unresolved_option_40075780) = 2800];
+  optional bool allow_tool = 1 [deprecated = true, (unresolved_option_40075780) = 2800];
   string deny_reason = 2 [deprecated = true, (unresolved_option_40075780) = 1900];
 }
 
@@ -117,11 +120,12 @@ message PostToolHookArgs {
   int32 step_idx = 1;
   HookToolCall tool_call = 2;
   string error = 3;
-  string result = 4 [(unresolved_option_535815292) = 1];
+  string result = 4 [(unresolved_option_40075780) = 1900];
+  optional string invoked_by = 5 [(unresolved_option_40075780) = 2800];
 }
 
 message PostToolHookResult {
-  optional string overwrite_result = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_535815292) = 1];
+  optional string overwrite_result = 1 [(unresolved_option_40075780) = 1900];
 }
 
 message PreInvocationHookArgs {

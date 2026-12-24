@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d6e7ea (va 0x103d6e7ea, __TEXT.__rodata), descriptor length 1235 B, sha256 25fb955c9f1e1dd3
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x562b36c (va 0x10562b36c, __TEXT.__rodata), descriptor length 3000 B, sha256 7cef5a84df73d7c9
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -7,6 +7,7 @@ syntax = "proto3";
 package google.internal.cloud.code.v1internal;
 
 import "google/api/field_behavior.proto";
+import "google/api/field_info.proto";
 import "google/api/policy.proto";
 import "google/protobuf/timestamp.proto";
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
@@ -14,6 +15,19 @@ import "storage/datapol/annotations/proto/semantic_annotations.proto";
 option java_package = "com.google.internal.cloud.code.v1internal";
 option java_outer_classname = "QuotaSummaryProto";
 option java_multiple_files = true;
+
+enum QuotaSummaryBankedResetIneligibleReason {
+  QUOTA_SUMMARY_BANKED_RESET_INELIGIBLE_REASON_UNSPECIFIED = 0;
+  QUOTA_SUMMARY_BANKED_RESET_INELIGIBLE_REASON_USAGE_BELOW_THRESHOLD = 1;
+  QUOTA_SUMMARY_BANKED_RESET_INELIGIBLE_REASON_PLAN_MANAGER_ONLY = 2;
+}
+
+enum ModelAvailabilityState {
+  MODEL_AVAILABILITY_STATE_UNSPECIFIED = 0;
+  MODEL_AVAILABILITY_STATE_OPERATIONAL = 1;
+  MODEL_AVAILABILITY_STATE_HIGH_TRAFFIC = 2;
+  MODEL_AVAILABILITY_STATE_CONGESTED = 3;
+}
 
 message RetrieveUserQuotaSummaryRequest {
   string project = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_158361448) = "\032\010RESOURCE"];
@@ -38,8 +52,35 @@ message QuotaSummaryGroup {
   repeated QuotaSummaryBucket buckets = 1;
 }
 
+message QuotaSummaryModelAvailability {
+  ModelAvailabilityState state = 1 [(unresolved_option_40075780) = 999];
+  string explanation = 2 [(unresolved_option_40075780) = 999];
+}
+
 message RetrieveUserQuotaSummaryResponse {
   repeated QuotaSummaryBucket buckets = 1 [deprecated = true];
   repeated QuotaSummaryGroup groups = 2;
   string description = 3;
+  map<string, QuotaSummaryModelAvailability> model_availabilities = 4;
+  repeated QuotaSummaryBankedReset banked_resets = 5;
+}
+
+message QuotaSummaryBankedReset {
+  string reset_id = 1 [(unresolved_option_40075780) = 2800];
+  string display_label = 2 [(unresolved_option_40075780) = 2800];
+  protobuf.Timestamp expire_time = 3;
+  bool claimable = 4;
+  QuotaSummaryBankedResetIneligibleReason ineligible_reason = 5;
+  int32 remaining_count = 6;
+  repeated string bucket_ids = 7 [(unresolved_option_40075780) = 999];
+}
+
+message ClaimBankedQuotaResetRequest {
+  string project = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_158361448) = "\032\010RESOURCE"];
+  string reset_id = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2800];
+  string request_id = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2800, (unresolved_option_291403980) = "\010\001"];
+}
+
+message ClaimBankedQuotaResetResponse {
+  RetrieveUserQuotaSummaryResponse quota_summary = 1;
 }

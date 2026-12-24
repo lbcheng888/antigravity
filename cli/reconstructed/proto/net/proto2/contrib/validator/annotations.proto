@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d557d2 (va 0x103d557d2, __TEXT.__rodata), descriptor length 908 B, sha256 fc69e3877c8f4109
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55710d0 (va 0x1055710d0, __TEXT.__rodata), descriptor length 905 B, sha256 ba956b850d4793b7
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -8,7 +8,6 @@ package validator;
 
 import "net/proto2/proto/descriptor.proto";
 
-option cc_enable_arenas = true;
 option objc_class_prefix = "PBV";
 
 message Definitions {

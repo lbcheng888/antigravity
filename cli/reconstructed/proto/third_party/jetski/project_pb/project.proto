@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e599a3 (va 0x103e599a3, __TEXT.__rodata), descriptor length 4141 B, sha256 29c1b27acfbc1c59
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x569ce68 (va 0x10569ce68, __TEXT.__rodata), descriptor length 4219 B, sha256 a446d95d02970949
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -23,6 +23,7 @@ enum BackendType {
   BACKEND_TYPE_LOCAL = 1;
   BACKEND_TYPE_REMOTE_AICODE = 2;
   BACKEND_TYPE_REMOTE_ENTERPRISE = 3;
+  BACKEND_TYPE_REMOTE_CONTROL = 4;
 }
 
 message Resource {
@@ -94,6 +95,7 @@ message PermissionGrants {
   reserved 1;
   codeium_common_pb.PermissionGrantsConfig permission_grants = 2;
   bool v2_migrated = 3;
+  bool v2_ge_cleanup_done = 4;
 }
 
 message SecurityPluginSettings {

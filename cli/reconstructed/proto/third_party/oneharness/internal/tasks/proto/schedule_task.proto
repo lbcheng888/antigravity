@@ -1,0 +1,35 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5561d4f (va 0x105561d4f, __TEXT.__rodata), descriptor length 736 B, sha256 0876a00953875cc3
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package oneharness.internal.tasks;
+
+export message ScheduleTaskSpec {
+  string task_id = 1;
+  string prompt = 2;
+  oneof schedule {
+    Timer timer = 3;
+    Cron cron = 4;
+  }
+
+  message Timer {
+    int64 duration_seconds = 1;
+    oneof early_cancel {
+      AnyMessage any_message = 2;
+      string sender_id = 3;
+    }
+
+    message AnyMessage {
+    }
+  }
+
+  message Cron {
+    string cron_expression = 1;
+    int64 max_iterations = 2;
+    bool is_daemon = 3;
+    bool exact_timing = 4;
+    string jitter_key = 5;
+  }
+}

@@ -1,17 +1,25 @@
 {
   "binary_path": "/Users/mac/.local/bin/agy",
-  "version": "1.5.10",
-  "size_bytes": 224809248,
-  "sha256": "780ee763a9938a37b45c7f9d6ae31747d7c574358fd10c64d3a1cdc36faf2798",
+  "version": "1.6.4",
+  "size_bytes": 315470000,
+  "sha256": "13582618a5470511c1fdecfb77f725757076785defb807e6803a06413e43f926",
   "format": "Mach-O 64-bit executable arm64",
   "go_buildinfo": {
-    "offset": 179408912,
+    "offset": 263638560,
     "raw_strings": [
-      "ego1.28-20261102-RC01 cl/1012564305 +298f53e483 X:fieldtrack,boringcrypto,simd,nogolistexportnewformat",
-      " Go fipsinfo "
+      "sgo1.28-20261220-RC00 cl/1049412699 +0066243b49 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+      "path",
+      "google3/third_party/jetski/cmd/cli/cli",
+      "google3",
+      "(devel)",
+      "build",
+      "-buildmode=pie",
+      "build",
+      "-compiler=gc",
+      "build"
     ],
-    "go_version": "ego1.28-20261102-RC01 cl/1012564305 +298f53e483 X:fieldtrack,boringcrypto,simd,nogolistexportnewformat",
-    "build_flags": " Go fipsinfo "
+    "go_version": "sgo1.28-20261220-RC00 cl/1049412699 +0066243b49 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+    "build_flags": "path"
   },
   "linked_libraries": [
     "/usr/lib/libresolv.9.dylib",
@@ -20,11 +28,13 @@
     "/System/Library/Frameworks/Security.framework/Versions/A/Security",
     "/usr/lib/libc++.1.dylib",
     "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation",
-    "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
     "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox",
     "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio",
-    "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+    "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices",
+    "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
     "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+    "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+    "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
     "/usr/lib/libSystem.B.dylib"
   ],
   "node_sea_present": false,

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e518e2 (va 0x103e518e2, __TEXT.__rodata), descriptor length 4114 B, sha256 92b441d6e2863a83
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56a9646 (va 0x1056a9646, __TEXT.__rodata), descriptor length 4373 B, sha256 651a92af1723505f
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -31,6 +31,12 @@ enum ServiceTier {
   SERVICE_TIER_FLEX = 1;
   SERVICE_TIER_STANDARD = 2;
   SERVICE_TIER_PRIORITY = 3;
+}
+
+enum InputMode {
+  INPUT_MODE_UNSPECIFIED = 0;
+  INPUT_MODE_IMMEDIATE = 1;
+  INPUT_MODE_SILENT = 2;
 }
 
 message Interaction {
@@ -88,6 +94,7 @@ message Interaction {
     CANCELLED = 10;
     INCOMPLETE = 11;
     BUDGET_EXCEEDED = 12;
+    IDLE = 14;
     REQUIRES_CONTINUATION = 17;
   }
 
@@ -104,6 +111,9 @@ message Interaction {
     int32 total_thought_tokens = 16;
     int32 total_tokens = 6;
     repeated GroundingToolCount grounding_tool_count = 17;
+    int32 total_audio_seconds = 29;
+    int32 total_audio_video_seconds = 30;
+    int32 total_standby_seconds = 31;
 
     message ModalityTokens {
       ResponseModality modality = 1;

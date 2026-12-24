@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d3c16b (va 0x103d3c16b, __TEXT.__rodata), descriptor length 561 B, sha256 677d5400b2ca515d
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5552901 (va 0x105552901, __TEXT.__rodata), descriptor length 597 B, sha256 e79b34eb2f2e214a
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2024";
@@ -27,4 +27,5 @@ message UserInputContent {
 
 message SlashCommand {
   string name = 1;
+  string instructions = 2;
 }

@@ -1,0 +1,3613 @@
+{
+  "schema_version": 1,
+  "app_version": "2.43.1",
+  "generated_at_utc": "2026-12-24T14:38:08.931Z",
+  "mode": "offline-static-read-only",
+  "tools": {
+    "craft_anything": {
+      "path": "/tmp/craft_anything_080",
+      "version": "0.8.0",
+      "implementation": "pure-cheng",
+      "tool_count": 345
+    },
+    "go": "go1.27.4 darwin/arm64",
+    "go_inspector": "/Users/mac/antigravity/scripts/native-go-inspect/main.go"
+  },
+  "targets": {
+    "Assets.car": {
+      "path": "/Applications/Antigravity.app/Contents/Resources/Assets.car",
+      "size_bytes": 1912360,
+      "sha256": "19f88474f6bcc11398b40ba8dbd68bc2b19f24bee95a7de6afb3da4d37af630d",
+      "analysis_method": "craft_anything_0.8.0 apple_assets_list",
+      "header": {
+        "coreui_version": 1010,
+        "storage_version": 17,
+        "storage_timestamp": 0,
+        "rendition_count": 21,
+        "main_version": "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-1010 [LAR]",
+        "version": "Xcode 27.0 (27A266a) via AssetCatalogAgent-AssetRuntime",
+        "uuid": "00000000000000000000000000000000",
+        "associated_checksum": 0,
+        "schema_version": 2,
+        "color_space_id": 1,
+        "key_semantics": 1
+      },
+      "bom": {
+        "version": 1,
+        "block_count": 85,
+        "vars": [
+          {
+            "name": "CARHEADER",
+            "block": 1
+          },
+          {
+            "name": "RENDITIONS",
+            "block": 2
+          },
+          {
+            "name": "FACETKEYS",
+            "block": 4
+          },
+          {
+            "name": "APPEARANCEKEYS",
+            "block": 6
+          },
+          {
+            "name": "KEYFORMAT",
+            "block": 32
+          },
+          {
+            "name": "EXTENDED_METADATA",
+            "block": 75
+          },
+          {
+            "name": "BITMAPKEYS",
+            "block": 76
+          }
+        ]
+      },
+      "key_format": [
+        "appearance",
+        "localization",
+        "element",
+        "part",
+        "size",
+        "identifier",
+        "dimension2",
+        "layer",
+        "scale"
+      ],
+      "facets": [
+        {
+          "name": "AppIcon",
+          "attributes": {
+            "element": 85,
+            "part": 245,
+            "identifier": 6849
+          }
+        },
+        {
+          "name": "AppIcon/Group",
+          "attributes": {
+            "element": 85,
+            "part": 246,
+            "identifier": 55059
+          }
+        },
+        {
+          "name": "AppIcon_Assets/Color-1",
+          "attributes": {
+            "element": 85,
+            "part": 217,
+            "identifier": 27972
+          }
+        },
+        {
+          "name": "AppIcon_Assets/Color-2",
+          "attributes": {
+            "element": 85,
+            "part": 217,
+            "identifier": 63909
+          }
+        },
+        {
+          "name": "AppIcon_Assets/Color-3",
+          "attributes": {
+            "element": 85,
+            "part": 217,
+            "identifier": 34310
+          }
+        },
+        {
+          "name": "AppIcon_Assets/Color-4",
+          "attributes": {
+            "element": 85,
+            "part": 217,
+            "identifier": 4711
+          }
+        },
+        {
+          "name": "AppIcon_Assets/antigravity_mark",
+          "attributes": {
+            "element": 85,
+            "part": 181,
+            "identifier": 12563
+          }
+        },
+        {
+          "name": "AppIcon_Assets/system-dark",
+          "attributes": {
+            "element": 85,
+            "part": 247,
+            "identifier": 58630
+          }
+        }
+      ],
+      "appearances": [
+        {
+          "name": "ISAppearanceTintable",
+          "id": 10
+        },
+        {
+          "name": "NSAppearanceNameAqua",
+          "id": 8
+        },
+        {
+          "name": "NSAppearanceNameDarkAqua",
+          "id": 1
+        },
+        {
+          "name": "NSAppearanceNameSystem",
+          "id": 0
+        }
+      ],
+      "renditions_count": 21,
+      "renditions": [
+        {
+          "key": {
+            "element": 9,
+            "part": 181,
+            "scale": 2
+          },
+          "facet": "",
+          "name": "ZZZZPackedAsset-2.0.0-gamut0",
+          "width": 198,
+          "height": 132,
+          "scale": 2,
+          "pixel_format": "BGRA",
+          "layout": 1004,
+          "payload_bytes": 23884,
+          "value_bytes": 24136,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 181,
+            "identifier": 12563,
+            "scale": 1
+          },
+          "facet": "AppIcon_Assets/antigravity_mark",
+          "name": "image.png",
+          "width": 1024,
+          "height": 1024,
+          "scale": 1,
+          "pixel_format": "BGRA",
+          "layout": 12,
+          "payload_bytes": 139771,
+          "value_bytes": 140059,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 217,
+            "identifier": 34310,
+            "scale": 1
+          },
+          "facet": "AppIcon_Assets/Color-3",
+          "name": "AppIcon_Assets/Color-3",
+          "width": 0,
+          "height": 0,
+          "scale": 0,
+          "pixel_format": "????",
+          "layout": 1009,
+          "payload_bytes": 32,
+          "value_bytes": 244,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 217,
+            "identifier": 27972,
+            "scale": 1
+          },
+          "facet": "AppIcon_Assets/Color-1",
+          "name": "AppIcon_Assets/Color-1",
+          "width": 0,
+          "height": 0,
+          "scale": 0,
+          "pixel_format": "????",
+          "layout": 1009,
+          "payload_bytes": 32,
+          "value_bytes": 244,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 217,
+            "identifier": 4711,
+            "scale": 1
+          },
+          "facet": "AppIcon_Assets/Color-4",
+          "name": "AppIcon_Assets/Color-4",
+          "width": 0,
+          "height": 0,
+          "scale": 0,
+          "pixel_format": "????",
+          "layout": 1009,
+          "payload_bytes": 32,
+          "value_bytes": 244,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 217,
+            "identifier": 63909,
+            "scale": 1
+          },
+          "facet": "AppIcon_Assets/Color-2",
+          "name": "AppIcon_Assets/Color-2",
+          "width": 0,
+          "height": 0,
+          "scale": 0,
+          "pixel_format": "????",
+          "layout": 1009,
+          "payload_bytes": 48,
+          "value_bytes": 260,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 218,
+            "identifier": 6849,
+            "scale": 1
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon",
+          "width": 0,
+          "height": 0,
+          "scale": 0,
+          "pixel_format": "????",
+          "layout": 1010,
+          "payload_bytes": 96,
+          "value_bytes": 308,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 220,
+            "identifier": 6849,
+            "dimension2": 1,
+            "scale": 2
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon16x16_NSAppearanceNameSystem_A0B0A508-B50C-4385-A132-51061F434016-6288-000000071C87016E.png",
+          "width": 32,
+          "height": 32,
+          "scale": 2,
+          "pixel_format": "BGRA",
+          "layout": 1003,
+          "payload_bytes": 0,
+          "value_bytes": 330,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 220,
+            "identifier": 6849,
+            "dimension2": 2,
+            "scale": 2
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon32x32_NSAppearanceNameSystem_2D5EF97C-8DA5-43BD-A781-303850B50EE9-6288-000000071C89017F.png",
+          "width": 64,
+          "height": 64,
+          "scale": 2,
+          "pixel_format": "BGRA",
+          "layout": 1003,
+          "payload_bytes": 0,
+          "value_bytes": 330,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 220,
+            "identifier": 6849,
+            "dimension2": 3,
+            "scale": 2
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon64x64_NSAppearanceNameSystem_37404DFA-87E1-4825-852C-6689310CC68C-6288-000000071C89708D.png",
+          "width": 128,
+          "height": 128,
+          "scale": 2,
+          "pixel_format": "BGRA",
+          "layout": 1003,
+          "payload_bytes": 0,
+          "value_bytes": 330,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 220,
+            "identifier": 6849,
+            "dimension2": 4,
+            "scale": 2
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon128x128_NSAppearanceNameSystem_1F18A532-D237-444B-BB5A-3E46A85CA66C-6288-000000071C8A4CE2.png",
+          "width": 256,
+          "height": 256,
+          "scale": 2,
+          "pixel_format": "BGRA",
+          "layout": 12,
+          "payload_bytes": 58473,
+          "value_bytes": 58761,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 220,
+            "identifier": 6849,
+            "dimension2": 5,
+            "scale": 2
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon256x256_NSAppearanceNameSystem_393D111B-DF14-43A0-BC92-14AD5D6651DF-6288-000000071C8CF624.png",
+          "width": 512,
+          "height": 512,
+          "scale": 2,
+          "pixel_format": "BGRA",
+          "layout": 12,
+          "payload_bytes": 203056,
+          "value_bytes": 203344,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 220,
+            "identifier": 6849,
+            "dimension2": 6,
+            "scale": 2
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon512x512_NSAppearanceNameSystem_3CF33339-0659-4D99-AB8D-1D3934708458-6288-000000071C9646B7.png",
+          "width": 1024,
+          "height": 1024,
+          "scale": 2,
+          "pixel_format": "BGRA",
+          "layout": 12,
+          "payload_bytes": 730075,
+          "value_bytes": 730363,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 220,
+            "identifier": 6849,
+            "dimension2": 7,
+            "scale": 1
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon1024x1024_NSAppearanceNameSystem_645D07CB-59CE-44E3-A34D-FFF5326702FB-6288-000000071CBB3E31.png",
+          "width": 1024,
+          "height": 1024,
+          "scale": 1,
+          "pixel_format": "BGRA",
+          "layout": 12,
+          "payload_bytes": 730075,
+          "value_bytes": 730363,
+          "csi": true
+        },
+        {
+          "key": {
+            "element": 85,
+            "part": 247,
+            "identifier": 58630,
+            "scale": 1
+          },
+          "facet": "AppIcon_Assets/system-dark",
+          "name": "AppIcon_Assets/system-dark",
+          "width": 0,
+          "height": 0,
+          "scale": 0,
+          "pixel_format": "????",
+          "layout": 1021,
+          "payload_bytes": 94,
+          "value_bytes": 306,
+          "csi": true
+        },
+        {
+          "key": {
+            "appearance": 1,
+            "element": 85,
+            "part": 245,
+            "identifier": 6849,
+            "scale": 1
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon.iconstack",
+          "width": 1024,
+          "height": 1024,
+          "scale": 1,
+          "pixel_format": "ATAD",
+          "layout": 1019,
+          "payload_bytes": 12,
+          "value_bytes": 510,
+          "csi": true
+        },
+        {
+          "key": {
+            "appearance": 1,
+            "element": 85,
+            "part": 246,
+            "identifier": 55059,
+            "scale": 1
+          },
+          "facet": "AppIcon/Group",
+          "name": "IconGroup",
+          "width": 0,
+          "height": 0,
+          "scale": 1,
+          "pixel_format": "ATAD",
+          "layout": 1020,
+          "payload_bytes": 12,
+          "value_bytes": 381,
+          "csi": true
+        },
+        {
+          "key": {
+            "appearance": 8,
+            "element": 85,
+            "part": 245,
+            "identifier": 6849,
+            "scale": 1
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon.iconstack",
+          "width": 1024,
+          "height": 1024,
+          "scale": 1,
+          "pixel_format": "ATAD",
+          "layout": 1019,
+          "payload_bytes": 12,
+          "value_bytes": 510,
+          "csi": true
+        },
+        {
+          "key": {
+            "appearance": 8,
+            "element": 85,
+            "part": 246,
+            "identifier": 55059,
+            "scale": 1
+          },
+          "facet": "AppIcon/Group",
+          "name": "IconGroup",
+          "width": 0,
+          "height": 0,
+          "scale": 1,
+          "pixel_format": "ATAD",
+          "layout": 1020,
+          "payload_bytes": 12,
+          "value_bytes": 381,
+          "csi": true
+        },
+        {
+          "key": {
+            "appearance": 10,
+            "element": 85,
+            "part": 245,
+            "identifier": 6849,
+            "scale": 1
+          },
+          "facet": "AppIcon",
+          "name": "AppIcon.iconstack",
+          "width": 1024,
+          "height": 1024,
+          "scale": 1,
+          "pixel_format": "ATAD",
+          "layout": 1019,
+          "payload_bytes": 12,
+          "value_bytes": 510,
+          "csi": true
+        },
+        {
+          "key": {
+            "appearance": 10,
+            "element": 85,
+            "part": 246,
+            "identifier": 55059,
+            "scale": 1
+          },
+          "facet": "AppIcon/Group",
+          "name": "IconGroup",
+          "width": 0,
+          "height": 0,
+          "scale": 1,
+          "pixel_format": "ATAD",
+          "layout": 1020,
+          "payload_bytes": 12,
+          "value_bytes": 381,
+          "csi": true
+        }
+      ]
+    },
+    "hub_window_space.node": {
+      "path": "/Applications/Antigravity.app/Contents/Resources/bin/hub_window_space.node",
+      "size_bytes": 71392,
+      "sha256": "bf27ef4aab4eed9d91aa080875305e29cb30619a62f3a2a47b368656e73128c5",
+      "analysis_method": "craft_anything_0.8.0_deep",
+      "codesign": {
+        "identifier": "hub_window_space",
+        "format": "Mach-O thin (arm64)",
+        "flags": "0x10000(runtime)",
+        "cdhash_sha256": "f5ea964fe1f19291fefabdca010e673e7001ac42",
+        "authority": [
+          "Developer ID Application: Google LLC (EQHXZ8M8AV)",
+          "Developer ID Certification Authority",
+          "Apple Root CA"
+        ],
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "27.0.0",
+        "timestamp": "Dec 24, 2026 at 10:22:51",
+        "entitlements": []
+      },
+      "craft_anything": {
+        "target_id": "tgt_d0274c212ac4fae1",
+        "format": "macho",
+        "cputype": "arm64",
+        "filetype": "DYLIB",
+        "ncmds": 17,
+        "entry_offset": "",
+        "segments": [
+          {
+            "name": "__TEXT",
+            "vmaddr": "0x0",
+            "vmsize": 16384,
+            "fileoff": 0,
+            "filesize": 16384
+          },
+          {
+            "name": "__DATA_CONST",
+            "vmaddr": "0x4000",
+            "vmsize": 16384,
+            "fileoff": 16384,
+            "filesize": 16384
+          },
+          {
+            "name": "__DATA",
+            "vmaddr": "0x8000",
+            "vmsize": 16384,
+            "fileoff": 32768,
+            "filesize": 16384
+          },
+          {
+            "name": "__LINKEDIT",
+            "vmaddr": "0xc000",
+            "vmsize": 32768,
+            "fileoff": 49152,
+            "filesize": 22240
+          }
+        ],
+        "signed": true,
+        "ad_hoc": false,
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "27.0.0",
+        "cdhash": "f5ea964fe1f19291fefabdca010e673e7001ac42",
+        "pages_matched": 4,
+        "pages_mismatched": [],
+        "exports": [
+          {
+            "name": "_node_api_module_get_api_version_v1",
+            "address": "0x710",
+            "flags": 0
+          },
+          {
+            "name": "_napi_register_module_v1",
+            "address": "0x718",
+            "flags": 0
+          }
+        ],
+        "export_source": "export_trie",
+        "libraries": [
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+          "/usr/lib/libSystem.B.dylib"
+        ],
+        "import_count": 43,
+        "imports": [
+          "_CFArrayCreate",
+          "_CFArrayGetCount",
+          "_CFArrayGetTypeID",
+          "_CFArrayGetValueAtIndex",
+          "_CFDictionaryGetTypeID",
+          "_CFDictionaryGetValue",
+          "_CFGetTypeID",
+          "_CFNumberCreate",
+          "_CFNumberGetTypeID",
+          "_CFNumberGetValue",
+          "_CFRelease",
+          "_CFStringGetCString",
+          "_CFStringGetLength",
+          "_CFStringGetMaximumSizeForEncoding",
+          "_CFStringGetTypeID",
+          "_CGWindowListCopyWindowInfo",
+          "___CFConstantStringClassReference",
+          "___stack_chk_fail",
+          "___stack_chk_guard",
+          "_dlclose",
+          "_dlerror",
+          "_dlopen",
+          "_dlsym",
+          "_getpid",
+          "_kCFAllocatorDefault",
+          "_kCFTypeArrayCallBacks",
+          "_kCGWindowNumber",
+          "_kCGWindowOwnerPID",
+          "_napi_create_array",
+          "_napi_create_array_with_length",
+          "_napi_create_double",
+          "_napi_create_function",
+          "_napi_create_int32",
+          "_napi_create_object",
+          "_napi_create_string_utf8",
+          "_napi_get_boolean",
+          "_napi_get_cb_info",
+          "_napi_get_value_double",
+          "_napi_set_element",
+          "_napi_set_named_property",
+          "_napi_typeof",
+          "_pthread_once",
+          "dyld_stub_binder"
+        ],
+        "function_count": 29,
+        "functions_sample": [
+          {
+            "addr": "0x8f4",
+            "name": "_js_is_available"
+          },
+          {
+            "addr": "0x970",
+            "name": "_js_disclosed_symbols"
+          },
+          {
+            "addr": "0xaf0",
+            "name": "_js_get_active_space_id"
+          },
+          {
+            "addr": "0xb9c",
+            "name": "_js_get_managed_spaces"
+          },
+          {
+            "addr": "0x1058",
+            "name": "_js_get_window_space_ids"
+          },
+          {
+            "addr": "0x1260",
+            "name": "_js_move_own_window_to_space"
+          },
+          {
+            "addr": "0x16c8",
+            "name": "_load_sls_once"
+          },
+          {
+            "addr": "0x17b4",
+            "name": "_dict_space_id"
+          },
+          {
+            "addr": "0x18ac",
+            "name": "_cf_number_to_i32"
+          },
+          {
+            "addr": "0x1928",
+            "name": "_create_single_wid_array"
+          },
+          {
+            "addr": "0x19d8",
+            "name": "_copy_window_space_ids_js"
+          },
+          {
+            "addr": "0x1b88",
+            "name": "_make_move_result"
+          },
+          {
+            "addr": "0x1cf4",
+            "name": "_is_live_user_desktop_space"
+          },
+          {
+            "addr": "0x718",
+            "name": "_napi_register_module_v1"
+          },
+          {
+            "addr": "0x710",
+            "name": "_node_api_module_get_api_version_v1"
+          },
+          {
+            "addr": "0x720",
+            "name": "sub_0x720"
+          },
+          {
+            "addr": "0x8fc",
+            "name": "sub_0x8fc"
+          },
+          {
+            "addr": "0x978",
+            "name": "sub_0x978"
+          },
+          {
+            "addr": "0xafc",
+            "name": "sub_0xafc"
+          },
+          {
+            "addr": "0xbb4",
+            "name": "sub_0xbb4"
+          },
+          {
+            "addr": "0x1064",
+            "name": "sub_0x1064"
+          },
+          {
+            "addr": "0x1278",
+            "name": "sub_0x1278"
+          },
+          {
+            "addr": "0x16d4",
+            "name": "sub_0x16d4"
+          },
+          {
+            "addr": "0x17c0",
+            "name": "sub_0x17c0"
+          },
+          {
+            "addr": "0x18bc",
+            "name": "sub_0x18bc"
+          },
+          {
+            "addr": "0x1930",
+            "name": "sub_0x1930"
+          },
+          {
+            "addr": "0x19f0",
+            "name": "sub_0x19f0"
+          },
+          {
+            "addr": "0x1b98",
+            "name": "sub_0x1b98"
+          },
+          {
+            "addr": "0x1d1c",
+            "name": "sub_0x1d1c"
+          }
+        ],
+        "strings_sample_count": 64,
+        "strings_truncated": true
+      },
+      "js_exports": [
+        "isAvailable",
+        "disclosedSymbols",
+        "getActiveSpaceId",
+        "getManagedSpaces",
+        "getWindowSpaceIds",
+        "moveOwnWindowToSpace"
+      ],
+      "private_framework_dlopen": "/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight",
+      "skylight_symbols": [
+        "SLSMainConnectionID",
+        "SLSGetActiveSpace",
+        "SLSCopyManagedDisplaySpaces",
+        "SLSCopySpacesForWindows",
+        "SLSMoveWindowsToManagedSpace"
+      ],
+      "move_result_reasons": [
+        "invalid_args",
+        "not_own_pid",
+        "unavailable",
+        "invalid_target_space",
+        "alloc_failed",
+        "readback_failed",
+        "readback_mismatch",
+        "verified"
+      ],
+      "pseudocode_probe": {
+        "_napi_register_module_v1_lines": 4,
+        "_js_disclosed_symbols_lines": 4,
+        "_js_move_own_window_to_space_lines": 8,
+        "_is_live_user_desktop_space_lines": 13,
+        "note": "Truncated immediately after prologue because function boundary detector splits at sub-block symbol labels (sub_0x720 etc.). Verified via otool -tV (1,531 lines)."
+      }
+    },
+    "agy-desktop-script": {
+      "path": "/Applications/Antigravity.app/Contents/Resources/bin/agy-desktop-script",
+      "size_bytes": 212944,
+      "sha256": "acdcfe2025bf8901efa64f08902e02d40ad6222dadde9f047f85d624294f5543",
+      "analysis_method": "craft_anything_0.8.0_deep",
+      "codesign": {
+        "identifier": "agy-desktop-script",
+        "format": "Mach-O thin (arm64)",
+        "flags": "0x10000(runtime)",
+        "cdhash_sha256": "73a4999b518f0aef8553ff54b1089392379e8db6",
+        "authority": [
+          "Developer ID Application: Google LLC (EQHXZ8M8AV)",
+          "Developer ID Certification Authority",
+          "Apple Root CA"
+        ],
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "27.0.0",
+        "timestamp": "Dec 24, 2026 at 10:22:51",
+        "entitlements": []
+      },
+      "craft_anything": {
+        "target_id": "tgt_e696983e9140149b",
+        "format": "macho",
+        "cputype": "arm64",
+        "filetype": "EXECUTE",
+        "ncmds": 30,
+        "entry_offset": "0xfac",
+        "segments": [
+          {
+            "name": "__PAGEZERO",
+            "vmaddr": "0x0",
+            "vmsize": 4294967296,
+            "fileoff": 0,
+            "filesize": 0
+          },
+          {
+            "name": "__TEXT",
+            "vmaddr": "0x100000000",
+            "vmsize": 131072,
+            "fileoff": 0,
+            "filesize": 131072
+          },
+          {
+            "name": "__DATA_CONST",
+            "vmaddr": "0x100020000",
+            "vmsize": 16384,
+            "fileoff": 131072,
+            "filesize": 16384
+          },
+          {
+            "name": "__DATA",
+            "vmaddr": "0x100024000",
+            "vmsize": 16384,
+            "fileoff": 147456,
+            "filesize": 16384
+          },
+          {
+            "name": "__LINKEDIT",
+            "vmaddr": "0x100028000",
+            "vmsize": 49152,
+            "fileoff": 163840,
+            "filesize": 49104
+          }
+        ],
+        "signed": true,
+        "ad_hoc": false,
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "27.0.0",
+        "cdhash": "73a4999b518f0aef8553ff54b1089392379e8db6",
+        "pages_matched": 12,
+        "pages_mismatched": [],
+        "exports": [
+          {
+            "name": "_main",
+            "address": "0x100000fac",
+            "flags": 0
+          },
+          {
+            "name": "__mh_execute_header",
+            "address": "0x100000000",
+            "flags": 0
+          }
+        ],
+        "export_source": "export_trie",
+        "libraries": [
+          "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/JavaScriptCore",
+          "/usr/lib/libSystem.B.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+          "/usr/lib/libobjc.A.dylib",
+          "/usr/lib/swift/libswiftCore.dylib",
+          "/usr/lib/swift/libswiftCoreFoundation.dylib",
+          "/usr/lib/swift/libswiftDarwin.dylib",
+          "/usr/lib/swift/libswiftDispatch.dylib",
+          "/usr/lib/swift/libswiftIOKit.dylib",
+          "/usr/lib/swift/libswiftObjectiveC.dylib",
+          "/usr/lib/swift/libswiftXPC.dylib"
+        ],
+        "import_count": 192,
+        "imports": [
+          "_$s10Foundation22_convertNSErrorToErrorys0E0_pSo0C0CSgF",
+          "_$s10Foundation4DataV36_unconditionallyBridgeFromObjectiveCyACSo6NSDataCSgFZ",
+          "_$s19ArrayLiteralElements013ExpressibleByaB0PTl",
+          "_$s6Darwin5errnos5Int32Vvg",
+          "_$s7Elements10SetAlgebraPTl",
+          "_$s8Dispatch0A13WorkItemFlagsVMa",
+          "_$s8Dispatch0A13WorkItemFlagsVMn",
+          "_$s8Dispatch0A13WorkItemFlagsVs10SetAlgebraAAMc",
+          "_$s8Dispatch0A3QoSV11unspecifiedACvgZ",
+          "_$s8Dispatch0A3QoSVMa",
+          "_$s8RawValueSYTl",
+          "_$sBi64_WV",
+          "_$sBoWV",
+          "_$sSD10FoundationE19_bridgeToObjectiveCSo12NSDictionaryCyF",
+          "_$sSQ2eeoiySbx_xtFZTq",
+          "_$sSQMp",
+          "_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+          "_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+          "_$sSS10FoundationE4data8encodingSSSgAA4DataVh_SSAAE8EncodingVtcfC",
+          "_$sSS10FoundationE8EncodingV4utf8ACvgZ",
+          "_$sSS10FoundationE8EncodingVMa",
+          "_$sSS11utf8CStrings15ContiguousArrayVys4Int8VGvg",
+          "_$sSS18_fromUTF8RepairingySS6result_Sb11repairsMadetSRys5UInt8VGFZ",
+          "_$sSS4hash4intoys6HasherVz_tF",
+          "_$sSS6appendyySSF",
+          "_$sSS8UTF8ViewV13_foreignCountSiyF",
+          "_$sSSN",
+          "_$sSSSHsWP",
+          "_$sSY8rawValue03RawB0QzvgTq",
+          "_$sSY8rawValuexSg03RawB0Qz_tcfCTq",
+          "_$sSYMp",
+          "_$sSa10FoundationE19_bridgeToObjectiveCSo7NSArrayCyF",
+          "_$sSa28_allocateBufferUninitialized15minimumCapacitys06_ArrayB0VyxGSi_tFZ",
+          "_$sSayxGSTsMc",
+          "_$sSbN",
+          "_$sSiN",
+          "_$sSo17OS_dispatch_queueC8DispatchE4mainABvgZ",
+          "_$sSo18OS_dispatch_sourceC8DispatchE14makeReadSource14fileDescriptor5queueSo0a1_b1_C5_read_ps5Int32V_So0a1_b1_J0CSgtFZ",
+          "_$sSo18OS_dispatch_sourceP8DispatchE15setEventHandler3qos5flags7handleryAC0D3QoSV_AC0D13WorkItemFlagsVyyXBSgtF",
+          "_$sSo18OS_dispatch_sourceP8DispatchE6resumeyyF",
+          "_$ss10SetAlgebraMp",
+          "_$ss10SetAlgebraP10isDisjoint4withSbx_tFTq",
+          "_$ss10SetAlgebraP10isSuperset2ofSbx_tFTq",
+          "_$ss10SetAlgebraP11subtractingyxxFTq",
+          "_$ss10SetAlgebraP12intersectionyxxFTq",
+          "_$ss10SetAlgebraP16formIntersectionyyxFTq",
+          "_$ss10SetAlgebraP19symmetricDifferenceyxxnFTq",
+          "_$ss10SetAlgebraP23formSymmetricDifferenceyyxnFTq",
+          "_$ss10SetAlgebraP5unionyxxnFTq",
+          "_$ss10SetAlgebraP6insertySb8inserted_7ElementQz17memberAfterInserttAFnFTq",
+          "_$ss10SetAlgebraP6removey7ElementQzSgAEFTq",
+          "_$ss10SetAlgebraP6update4with7ElementQzSgAFn_tFTq",
+          "_$ss10SetAlgebraP7isEmptySbvgTq",
+          "_$ss10SetAlgebraP8containsySb7ElementQzFTq",
+          "_$ss10SetAlgebraP8isSubset2ofSbx_tFTq",
+          "_$ss10SetAlgebraP8subtractyyxFTq",
+          "_$ss10SetAlgebraP9formUnionyyxnFTq",
+          "_$ss10SetAlgebraPSQTb",
+          "_$ss10SetAlgebraPs25ExpressibleByArrayLiteralTb",
+          "_$ss10SetAlgebraPsEyxqd__ncSTRd__7ElementQyd__ACRtzlufC",
+          "_$ss10SetAlgebraPxycfCTq",
+          "_$ss10SetAlgebraPyxqd__ncSTRd__7ElementQyd__ACRtzlufCTj",
+          "_$ss10SetAlgebraPyxqd__ncSTRd__7ElementQyd__ACRtzlufCTq",
+          "_$ss11CommandLineO9argumentsSaySSGvgZ",
+          "_$ss11_StringGutsV8copyUTF84intoSiSgSrys5UInt8VG_tF",
+          "_$ss18_DictionaryStorageC4copy8originalAByxq_Gs05__RawaB0C_tFZ",
+          "_$ss18_DictionaryStorageC6resize8original8capacity4moveAByxq_Gs05__RawaB0C_SiSbtFZ",
+          "_$ss18_DictionaryStorageC8allocate8capacityAByxq_GSi_tFZ",
+          "_$ss18_DictionaryStorageCMn",
+          "_$ss23_ContiguousArrayStorageCMn",
+          "_$ss25ExpressibleByArrayLiteralMp",
+          "_$ss25ExpressibleByArrayLiteralP05arrayD0x0cD7ElementQzd_tcfCTq",
+          "_$ss27_bridgeAnythingToObjectiveCyyXlxlF",
+          "_$ss27_stringCompareWithSmolCheck__9expectingSbs11_StringGutsV_ADs01_G16ComparisonResultOtF",
+          "_$ss53KEY_TYPE_OF_DICTIONARY_VIOLATES_HASHABLE_REQUIREMENTSys5NeverOypXpF",
+          "_$ss5UInt8VMn",
+          "_$ss5UInt8VN",
+          "_$ss6HasherV5_seedABSi_tcfC",
+          "_$ss6HasherV9_finalizeSiyF",
+          "_$ss9OptionSetMp",
+          "_$ss9OptionSetP8rawValuex03RawD0Qz_tcfCTq",
+          "_$ss9OptionSetPSYTb",
+          "_$ss9OptionSetPs0B7AlgebraTb",
+          "_$sypN",
+          "_NSHomeDirectory",
+          "_OBJC_CLASS_$_JSContext",
+          "_OBJC_CLASS_$_JSValue",
+          "_OBJC_CLASS_$_JSVirtualMachine",
+          "_OBJC_CLASS_$_NSJSONSerialization",
+          "_OBJC_CLASS_$_NSRunLoop",
+          "_OBJC_CLASS_$_OS_dispatch_queue",
+          "_OBJC_CLASS_$_OS_dispatch_source",
+          "_OBJC_CLASS_$__TtCs12_SwiftObject",
+          "_OBJC_METACLASS_$__TtCs12_SwiftObject",
+          "__Block_copy",
+          "__Block_release",
+          "__NSConcreteStackBlock",
+          "___chkstk_darwin",
+          "___error",
+          "___memcpy_chk",
+          "___stack_chk_fail",
+          "___stack_chk_guard",
+          "__exit",
+          "__objc_empty_cache",
+          "__swiftEmptyArrayStorage",
+          "__swiftEmptyDictionarySingleton",
+          "__swift_FORCE_LOAD_$_swiftCoreFoundation",
+          "__swift_FORCE_LOAD_$_swiftDispatch",
+          "__swift_FORCE_LOAD_$_swiftFoundation",
+          "__swift_FORCE_LOAD_$_swiftIOKit",
+          "__swift_FORCE_LOAD_$_swiftObjectiveC",
+          "__swift_FORCE_LOAD_$_swiftXPC",
+          "__swift_FORCE_LOAD_$_swift_Builtin_float",
+          "_bootstrap_look_up",
+          "_bootstrap_port",
+          "_bzero",
+          "_close",
+          "_closedir",
+          "_connect",
+          "_dirfd",
+          "_environ",
+          "_execve",
+          "_exit",
+          "_fcntl",
+          "_fork",
+          "_getdtablesize",
+          "_getpid",
+          "_getppid",
+          "_kill",
+          "_mach_port_deallocate",
+          "_mach_task_self_",
+          "_malloc_size",
+          "_memcpy",
+          "_memmove",
+          "_objc_allocWithZone",
+          "_objc_msgSend",
+          "_objc_opt_self",
+          "_objc_release",
+          "_objc_retain",
+          "_objc_retainAutoreleasedReturnValue",
+          "_open",
+          "_opendir",
+          "_posix_spawn",
+          "_read",
+          "_readdir",
+          "_sandbox_check",
+          "_sandbox_free_error",
+          "_sandbox_init",
+          "_sem_close",
+          "_sem_open",
+          "_sem_unlink",
+          "_setenv",
+          "_setrlimit",
+          "_shm_open",
+          "_shm_unlink",
+          "_signal",
+          "_socket",
+          "_strchr",
+          "_strlen",
+          "_strncmp",
+          "_strtol",
+          "_swift_allocObject",
+          "_swift_arrayDestroy",
+          "_swift_beginAccess",
+          "_swift_bridgeObjectRelease",
+          "_swift_bridgeObjectRetain",
+          "_swift_deallocClassInstance",
+          "_swift_deallocObject",
+          "_swift_deallocPartialClassInstance",
+          "_swift_endAccess",
+          "_swift_errorRelease",
+          "_swift_getForeignTypeMetadata",
+          "_swift_getObjCClassMetadata",
+          "_swift_getObjectType",
+          "_swift_getTypeByMangledNameInContext2",
+          "_swift_getTypeByMangledNameInContextInMetadataState2",
+          "_swift_getWitnessTable",
+          "_swift_initStackObject",
+          "_swift_isUniquelyReferenced_nonNull_native",
+          "_swift_release",
+          "_swift_retain",
+          "_swift_setDeallocating",
+          "_swift_unknownObjectRelease",
+          "_swift_weakDestroy",
+          "_swift_weakInit",
+          "_swift_weakLoadStrong",
+          "_swift_willThrow",
+          "_sysctlbyname",
+          "_unlink",
+          "_unsetenv",
+          "_waitpid",
+          "_write"
+        ],
+        "function_count": 128,
+        "functions_sample": [
+          {
+            "addr": "0x100000fa0",
+            "name": "_$s4main12kBootstrapJSSSvau"
+          },
+          {
+            "addr": "0x1000024ec",
+            "name": "_$s4main6RunnerCMa"
+          },
+          {
+            "addr": "0x10000250c",
+            "name": "_$s4main3dieys5NeverOs5Int32V_SStF"
+          },
+          {
+            "addr": "0x1000025dc",
+            "name": "_$s4main6RunnerCACSgycfC"
+          },
+          {
+            "addr": "0x10000260c",
+            "name": "_$s4main6RunnerC9readStdinyyF"
+          },
+          {
+            "addr": "0x10000291c",
+            "name": "_$sIeg_IeyB_TR"
+          },
+          {
+            "addr": "0x100002948",
+            "name": "_$sSo18OS_dispatch_sourceP8DispatchE15setEventHandler3qos5flags7handleryAC0D3QoSV_AC0D13WorkItemFlagsVyyXBSgtFfA0_"
+          },
+          {
+            "addr": "0x1000029e4",
+            "name": "_$s4main8writeOutyySSF"
+          },
+          {
+            "addr": "0x100002aec",
+            "name": "_$s4main6RunnerC3ctxSo9JSContextCvg"
+          },
+          {
+            "addr": "0x100002af4",
+            "name": "_$s4main6RunnerC6onLineSo7JSValueCvg"
+          },
+          {
+            "addr": "0x100002afc",
+            "name": "_$s4main6RunnerC12checkStalledSo7JSValueCvg"
+          },
+          {
+            "addr": "0x100002b04",
+            "name": "_$s4main6RunnerC9violationSo7JSValueCvg"
+          },
+          {
+            "addr": "0x100002b0c",
+            "name": "_$s4main6RunnerC6failedSbvpfi"
+          },
+          {
+            "addr": "0x100002b14",
+            "name": "_$s4main6RunnerC6failedSbvg"
+          },
+          {
+            "addr": "0x100002b44",
+            "name": "_$s4main6RunnerC6failedSbvs"
+          },
+          {
+            "addr": "0x100002b80",
+            "name": "_$s4main6RunnerC6failedSbvM"
+          },
+          {
+            "addr": "0x100002bb0",
+            "name": "_$s4main6RunnerC6bufferSays5UInt8VGvpfi"
+          },
+          {
+            "addr": "0x100002bbc",
+            "name": "_$s4main6RunnerC6bufferSays5UInt8VGvg"
+          },
+          {
+            "addr": "0x100002bf0",
+            "name": "_$s4main6RunnerC6bufferSays5UInt8VGvs"
+          },
+          {
+            "addr": "0x100002c34",
+            "name": "_$s4main6RunnerC6bufferSays5UInt8VGvM"
+          },
+          {
+            "addr": "0x100002c64",
+            "name": "_$s4main6RunnerC6bufferSays5UInt8VGvM.resume.0"
+          },
+          {
+            "addr": "0x100002c68",
+            "name": "_$s4main6RunnerCACSgycfc"
+          },
+          {
+            "addr": "0x100003618",
+            "name": "_$s4mainyycfU1_TA"
+          },
+          {
+            "addr": "0x10000361c",
+            "name": "_block_copy_helper"
+          },
+          {
+            "addr": "0x100003630",
+            "name": "_block_destroy_helper"
+          },
+          {
+            "addr": "0x100003638",
+            "name": "_$sSo9JSContextCSgSo7JSValueCSgIeggg_AcFIeyByy_TR"
+          },
+          {
+            "addr": "0x1000036b0",
+            "name": "_$s4main6RunnerCACSgycfcySScfU0_"
+          },
+          {
+            "addr": "0x1000036fc",
+            "name": "_$sSSIegg_So8NSStringCIeyBy_TR"
+          },
+          {
+            "addr": "0x100003750",
+            "name": "_$s4main6RunnerCACSgycfcys5Int32VcfU1_"
+          },
+          {
+            "addr": "0x10000375c",
+            "name": "_$ss5Int32VIegy_ABIeyBy_TR"
+          },
+          {
+            "addr": "0x100003798",
+            "name": "_$s4main6RunnerC7deliveryySSF"
+          },
+          {
+            "addr": "0x100003904",
+            "name": "_$sSa6append10contentsOfyqd__n_t7ElementQyd__RszSTRd__lFs5UInt8V_s10ArraySliceVyAFGTg5"
+          },
+          {
+            "addr": "0x100003a10",
+            "name": "_$s4main6RunnerCfd"
+          },
+          {
+            "addr": "0x100003a4c",
+            "name": "_$s4main6RunnerCfD"
+          },
+          {
+            "addr": "0x100003a90",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACPxycfCTW"
+          },
+          {
+            "addr": "0x100003a98",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP5unionyxxnFTW"
+          },
+          {
+            "addr": "0x100003aac",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP12intersectionyxxFTW"
+          },
+          {
+            "addr": "0x100003ac0",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP19symmetricDifferenceyxxnFTW"
+          },
+          {
+            "addr": "0x100003ad4",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP6insertySb8inserted_7ElementQz17memberAfterInserttAHnFTW"
+          },
+          {
+            "addr": "0x100003af4",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP6removey7ElementQzSgAGFTW"
+          },
+          {
+            "addr": "0x100003b24",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP6update4with7ElementQzSgAHn_tFTW"
+          },
+          {
+            "addr": "0x100003b48",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP9formUnionyyxnFTW"
+          },
+          {
+            "addr": "0x100003b5c",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP16formIntersectionyyxFTW"
+          },
+          {
+            "addr": "0x100003b70",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP23formSymmetricDifferenceyyxnFTW"
+          },
+          {
+            "addr": "0x100003b84",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP11subtractingyxxFTW"
+          },
+          {
+            "addr": "0x100003b98",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP8isSubset2ofSbx_tFTW"
+          },
+          {
+            "addr": "0x100003bac",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP10isDisjoint4withSbx_tFTW"
+          },
+          {
+            "addr": "0x100003bd4",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP7isEmptySbvgTW"
+          },
+          {
+            "addr": "0x100003be4",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACPyxqd__ncSTRd__7ElementQyd__AERtzlufCTW"
+          },
+          {
+            "addr": "0x100003bfc",
+            "name": "_$sSo20NSJSONWritingOptionsVs10SetAlgebraSCsACP8subtractyyxFTW"
+          },
+          {
+            "addr": "0x100003c10",
+            "name": "_$sSo20NSJSONWritingOptionsVSQSCSQ2eeoiySbx_xtFZTW"
+          },
+          {
+            "addr": "0x100003c24",
+            "name": "_$sSo20NSJSONWritingOptionsVs25ExpressibleByArrayLiteralSCsACP05arrayF0x0eF7ElementQzd_tcfCTW"
+          },
+          {
+            "addr": "0x100003ce8",
+            "name": "_$sSo20NSJSONWritingOptionsVs9OptionSetSCsACP8rawValuex03RawF0Qz_tcfCTW"
+          },
+          {
+            "addr": "0x100003cf4",
+            "name": "_$sSo20NSJSONWritingOptionsVSYSCSY8rawValuexSg03RawD0Qz_tcfCTW"
+          },
+          {
+            "addr": "0x100003d04",
+            "name": "_$sSo20NSJSONWritingOptionsVSYSCSY8rawValue03RawD0QzvgTW"
+          },
+          {
+            "addr": "0x100003d10",
+            "name": "_$ss11_StringGutsV16_slowWithCStringyxxSPys4Int8VGq_YKXEq_YKs5ErrorR_r0_lFyt_s5NeverOTg5014$s4main3dieys5h20Os5Int32V_SStFySPys4"
+          },
+          {
+            "addr": "0x100003d58",
+            "name": "_$ss22__RawDictionaryStorageC4findys10_HashTableV6BucketV6bucket_Sb5foundtxSHRzlFSS_Tg5"
+          },
+          {
+            "addr": "0x100003dbc",
+            "name": "_$ss22__RawDictionaryStorageC4find_9hashValues10_HashTableV6BucketV6bucket_Sb5foundtx_SitSHRzlFSS_Tg5"
+          },
+          {
+            "addr": "0x100003e68",
+            "name": "_$ss17_NativeDictionaryV4copyyyFSS_SbTg5"
+          },
+          {
+            "addr": "0x100003fcc",
+            "name": "_$ss17_NativeDictionaryV4copyyyFSS_SiTg5"
+          }
+        ],
+        "strings_sample_count": 64,
+        "strings_truncated": true,
+        "swift_types": [
+          {
+            "name": "Runner",
+            "path": "main.Runner",
+            "kind": "class",
+            "source": "record",
+            "addr": "0x10001d6fc",
+            "field_count": 6,
+            "fields": [
+              "ctx",
+              "onLine",
+              "checkStalled",
+              "violation",
+              "failed",
+              "buffer"
+            ]
+          },
+          {
+            "name": "WritingOptions",
+            "path": "__C.WritingOptions",
+            "kind": "struct",
+            "source": "record",
+            "addr": "0x10001d744",
+            "field_count": 1,
+            "fields": [
+              "rawValue"
+            ]
+          },
+          {
+            "name": "main.Runner",
+            "path": "main.Runner",
+            "kind": "class",
+            "role": "metadata accessor",
+            "source": "symbol",
+            "addr": "0x1000024ec",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "__C.NSJSONWritingOptions",
+            "path": "__C.NSJSONWritingOptions",
+            "kind": "struct",
+            "role": "metadata accessor",
+            "source": "symbol",
+            "addr": "0x1000053c4",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "main.Runner",
+            "path": "main.Runner",
+            "kind": "class",
+            "role": "type descriptor",
+            "source": "symbol",
+            "addr": "0x10001d6fc",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "__C.NSJSONWritingOptions",
+            "path": "__C.NSJSONWritingOptions",
+            "kind": "struct",
+            "role": "type descriptor",
+            "source": "symbol",
+            "addr": "0x10001d744",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "__C.NSJSONWritingOptions",
+            "path": "__C.NSJSONWritingOptions",
+            "kind": "struct",
+            "role": "full type metadata",
+            "source": "symbol",
+            "addr": "0x100020310",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "main.Runner",
+            "path": "main.Runner",
+            "kind": "class",
+            "role": "metaclass",
+            "source": "symbol",
+            "addr": "0x1000242b0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "main.Runner",
+            "path": "main.Runner",
+            "kind": "class",
+            "role": "full type metadata",
+            "source": "symbol",
+            "addr": "0x1000242d8",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "main.Runner",
+            "path": "main.Runner",
+            "kind": "class",
+            "role": "type metadata",
+            "source": "symbol",
+            "addr": "0x1000242f0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Dispatch.DispatchWorkItemFlags",
+            "path": "Dispatch.DispatchWorkItemFlags",
+            "kind": "struct",
+            "role": "metadata accessor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Dispatch.DispatchWorkItemFlags",
+            "path": "Dispatch.DispatchWorkItemFlags",
+            "kind": "struct",
+            "role": "type descriptor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Dispatch.DispatchQoS",
+            "path": "Dispatch.DispatchQoS",
+            "kind": "struct",
+            "role": "metadata accessor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Swift.Equatable",
+            "path": "Swift.Equatable",
+            "kind": "protocol",
+            "role": "protocol descriptor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "(extension in Swift.String):Foundation.Encoding",
+            "path": "(extension in Swift.String):Foundation.Encoding",
+            "kind": "struct",
+            "role": "metadata accessor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Swift.RawRepresentable",
+            "path": "Swift.RawRepresentable",
+            "kind": "protocol",
+            "role": "protocol descriptor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          }
+        ],
+        "swift_reader_notes": [
+          "5 Swift type record(s) can't be read, so types may be missing from the list"
+        ],
+        "objc_classes": [
+          {
+            "name": "_TtC4main6Runner",
+            "addr": "0x1000242f0",
+            "superclass": "",
+            "swift": true,
+            "method_count": 0,
+            "methods": []
+          }
+        ],
+        "objc_protocols": []
+      },
+      "embedded_bootstrap_js": {
+        "file_offset": "0x5d20",
+        "length_bytes": 93778,
+        "line_count": 2366,
+        "rpc_methods": [
+          "axKey",
+          "axMenu",
+          "axPress",
+          "axScroll",
+          "axSelect",
+          "axSetValue",
+          "axSnapshot",
+          "axType",
+          "bindApp",
+          "clickRef",
+          "drag",
+          "focusApp",
+          "keyCombo",
+          "openFile",
+          "releaseForeground",
+          "requestConfirmation",
+          "screenshot",
+          "scroll",
+          "sleep",
+          "typeText",
+          "windowScreenshot"
+        ],
+        "desktop_error_codes": [
+          "ACTION_NOT_SUPPORTED",
+          "ELEMENT_NOT_FOUND",
+          "INVALID_ARGUMENT",
+          "SCRIPT_FINISHED",
+          "STALE_REF",
+          "TIMEOUT"
+        ],
+        "limits": {
+          "max_value_bytes": 262144,
+          "max_message": 2048,
+          "max_stack": 2048,
+          "max_query_results": 2000
+        },
+        "hardening": [
+          "strict mode",
+          "deletes and locks globalThis.WebAssembly",
+          "deepFreeze(desktop, intentDesktop, App, Snapshot, AxNode, globalThis)"
+        ]
+      },
+      "pseudocode_probe": {
+        "Runner_init_lines": 9,
+        "Runner_readStdin_lines": 8,
+        "Runner_delivery_lines": 97
+      }
+    },
+    "cable_ble_scanner": {
+      "path": "/Applications/Antigravity.app/Contents/Resources/bin/cable_ble_scanner",
+      "size_bytes": 114624,
+      "sha256": "238040d8652b6ae46d63f8cd404e5859a959c210d04814bd4e493b8cf55856ba",
+      "analysis_method": "craft_anything_0.8.0_deep",
+      "codesign": {
+        "identifier": "cable_ble_scanner",
+        "format": "Mach-O thin (arm64)",
+        "flags": "0x10000(runtime)",
+        "cdhash_sha256": "b4867634e1c925c39fb4a1e5f04010ce92dfdb58",
+        "authority": [
+          "Developer ID Application: Google LLC (EQHXZ8M8AV)",
+          "Developer ID Certification Authority",
+          "Apple Root CA"
+        ],
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "27.0.0",
+        "timestamp": "Dec 24, 2026 at 10:22:51",
+        "entitlements": [
+          "com.apple.security.cs.allow-jit"
+        ]
+      },
+      "craft_anything": {
+        "target_id": "tgt_4289ce0a7c307cb6",
+        "format": "macho",
+        "cputype": "arm64",
+        "filetype": "EXECUTE",
+        "ncmds": 31,
+        "entry_offset": "0x2fdc",
+        "segments": [
+          {
+            "name": "__PAGEZERO",
+            "vmaddr": "0x0",
+            "vmsize": 4294967296,
+            "fileoff": 0,
+            "filesize": 0
+          },
+          {
+            "name": "__TEXT",
+            "vmaddr": "0x100000000",
+            "vmsize": 32768,
+            "fileoff": 0,
+            "filesize": 32768
+          },
+          {
+            "name": "__DATA_CONST",
+            "vmaddr": "0x100008000",
+            "vmsize": 16384,
+            "fileoff": 32768,
+            "filesize": 16384
+          },
+          {
+            "name": "__DATA",
+            "vmaddr": "0x10000c000",
+            "vmsize": 16384,
+            "fileoff": 49152,
+            "filesize": 16384
+          },
+          {
+            "name": "__LINKEDIT",
+            "vmaddr": "0x100010000",
+            "vmsize": 49152,
+            "fileoff": 65536,
+            "filesize": 49088
+          }
+        ],
+        "signed": true,
+        "ad_hoc": false,
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "27.0.0",
+        "cdhash": "b4867634e1c925c39fb4a1e5f04010ce92dfdb58",
+        "pages_matched": 6,
+        "pages_mismatched": [],
+        "exports": [
+          {
+            "name": "_main",
+            "address": "0x100002fdc",
+            "flags": 0
+          },
+          {
+            "name": "__mh_execute_header",
+            "address": "0x100000000",
+            "flags": 0
+          }
+        ],
+        "export_source": "export_trie",
+        "libraries": [
+          "/System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth",
+          "/usr/lib/libSystem.B.dylib",
+          "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+          "/usr/lib/libc++.1.dylib",
+          "/usr/lib/libobjc.A.dylib",
+          "/usr/lib/swift/libswiftCore.dylib",
+          "/usr/lib/swift/libswiftCoreFoundation.dylib",
+          "/usr/lib/swift/libswiftDarwin.dylib",
+          "/usr/lib/swift/libswiftDispatch.dylib",
+          "/usr/lib/swift/libswiftIOKit.dylib",
+          "/usr/lib/swift/libswiftObjectiveC.dylib",
+          "/usr/lib/swift/libswiftXPC.dylib",
+          "/usr/lib/swift/libswiftFoundation.dylib"
+        ],
+        "import_count": 155,
+        "imports": [
+          "_$s10Foundation13__DataStorageC6_bytesSvSgvg",
+          "_$s10Foundation13__DataStorageC7_offsetSivg",
+          "_$s10Foundation4DataVMn",
+          "_$s6Darwin6stdoutSpySo7__sFILEVGvg",
+          "_$s8Dispatch0A13WorkItemFlagsVMa",
+          "_$s8Dispatch0A13WorkItemFlagsVMn",
+          "_$s8Dispatch0A13WorkItemFlagsVs10SetAlgebraAAMc",
+          "_$s8Dispatch0A3QoSV11unspecifiedACvgZ",
+          "_$s8Dispatch0A3QoSVMa",
+          "_$sBOWV",
+          "_$sSD10FoundationE19_bridgeToObjectiveCSo12NSDictionaryCyF",
+          "_$sSD10FoundationE36_unconditionallyBridgeFromObjectiveCySDyxq_GSo12NSDictionaryCSgFZ",
+          "_$sSKsSS7ElementRtzrlE6joined9separatorS2S_tF",
+          "_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+          "_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+          "_$sSS10FoundationE6format_S2Sh_s7CVarArg_pdtcfC",
+          "_$sSS11utf8CStrings15ContiguousArrayVys4Int8VGvg",
+          "_$sSS4hash4intoys6HasherVz_tF",
+          "_$sSS6appendyySSF",
+          "_$sSSN",
+          "_$sSSSHsWP",
+          "_$sSa28_allocateBufferUninitialized15minimumCapacitys06_ArrayB0VyxGSi_tFZ",
+          "_$sSayxGSKsMc",
+          "_$sSayxGSTsMc",
+          "_$sSbN",
+          "_$sSiN",
+          "_$sSis23CustomStringConvertiblesWP",
+          "_$sSo17OS_dispatch_queueC8DispatchE4mainABvgZ",
+          "_$sSo18OS_dispatch_sourceC8DispatchE14makeReadSource14fileDescriptor5queueSo0a1_b1_C5_read_ps5Int32V_So0a1_b1_J0CSgtFZ",
+          "_$sSo18OS_dispatch_sourceP8DispatchE15setEventHandler3qos5flags7handleryAC0D3QoSV_AC0D13WorkItemFlagsVyyXBSgtF",
+          "_$sSo18OS_dispatch_sourceP8DispatchE6resumeyyF",
+          "_$sSo8NSObjectC10ObjectiveCE13_rawHashValue4seedS2i_tF",
+          "_$sSo8NSObjectC10ObjectiveCE2eeoiySbAB_ABtFZ",
+          "_$ss042_stdlib_isOSVersionAtLeastOrVariantVersiondE0yBi1_Bw_BwBwBwBwBwtF",
+          "_$ss10SetAlgebraPyxqd__ncSTRd__7ElementQyd__ACRtzlufCTj",
+          "_$ss11_SetStorageC4copy8originalAByxGs05__RawaB0C_tFZ",
+          "_$ss11_SetStorageC6resize8original8capacity4moveAByxGs05__RawaB0C_SiSbtFZ",
+          "_$ss11_SetStorageCMn",
+          "_$ss11_StringGutsV4growyySiF",
+          "_$ss17_assertionFailure__5flagss5NeverOs12StaticStringV_SSs6UInt32VtF",
+          "_$ss18_CocoaArrayWrapperV8endIndexSivg",
+          "_$ss18_CocoaArrayWrapperVyyXlSicig",
+          "_$ss18_DictionaryStorageC8allocate8capacityAByxq_GSi_tFZ",
+          "_$ss18_DictionaryStorageCMn",
+          "_$ss23CustomStringConvertibleP11descriptionSSvgTj",
+          "_$ss23_ContiguousArrayStorageCMn",
+          "_$ss27_stringCompareWithSmolCheck__9expectingSbs11_StringGutsV_ADs01_G16ComparisonResultOtF",
+          "_$ss50ELEMENT_TYPE_OF_SET_VIOLATES_HASHABLE_REQUIREMENTSys5NeverOypXpF",
+          "_$ss5UInt8VN",
+          "_$ss5UInt8Vs7CVarArgsWP",
+          "_$ss6HasherV5_seedABSi_tcfC",
+          "_$ss6HasherV9_finalizeSiyF",
+          "_$ss7CVarArgMp",
+          "_$ss9_typeName_9qualifiedSSypXp_SbtF",
+          "_$sypN",
+          "_CBAdvertisementDataServiceDataKey",
+          "_CBCentralManagerScanOptionAllowDuplicatesKey",
+          "_OBJC_CLASS_$_CBCentralManager",
+          "_OBJC_CLASS_$_CBUUID",
+          "_OBJC_CLASS_$_NSObject",
+          "_OBJC_CLASS_$_NSRunLoop",
+          "_OBJC_CLASS_$_OS_dispatch_queue",
+          "_OBJC_CLASS_$_OS_dispatch_source",
+          "_OBJC_METACLASS_$_NSObject",
+          "__Block_copy",
+          "__Block_release",
+          "__NSConcreteStackBlock",
+          "__ZdlPv",
+          "__Znwm",
+          "___chkstk_darwin",
+          "___cxa_atexit",
+          "___cxa_guard_acquire",
+          "___cxa_guard_release",
+          "___stack_chk_fail",
+          "___stack_chk_guard",
+          "__objc_empty_cache",
+          "__swiftEmptyArrayStorage",
+          "__swiftEmptyDictionarySingleton",
+          "__swiftEmptySetSingleton",
+          "__swift_FORCE_LOAD_$_swiftCoreFoundation",
+          "__swift_FORCE_LOAD_$_swiftDispatch",
+          "__swift_FORCE_LOAD_$_swiftFoundation",
+          "__swift_FORCE_LOAD_$_swiftIOKit",
+          "__swift_FORCE_LOAD_$_swiftObjectiveC",
+          "__swift_FORCE_LOAD_$_swiftXPC",
+          "__swift_FORCE_LOAD_$_swift_Builtin_float",
+          "__swift_stdlib_operatingSystemVersion",
+          "_abort",
+          "_bzero",
+          "_dispatch_once_f",
+          "_dlsym",
+          "_exit",
+          "_fflush",
+          "_fputs",
+          "_free",
+          "_malloc",
+          "_malloc_size",
+          "_memmove",
+          "_memset_s",
+          "_objc_allocWithZone",
+          "_objc_msgSend",
+          "_objc_msgSendSuper2",
+          "_objc_opt_self",
+          "_objc_release",
+          "_objc_retain",
+          "_objc_retainAutoreleasedReturnValue",
+          "_os_release",
+          "_os_unfair_lock_lock",
+          "_os_unfair_lock_trylock",
+          "_os_unfair_lock_unlock",
+          "_pthread_cond_broadcast",
+          "_pthread_cond_destroy",
+          "_pthread_cond_init",
+          "_pthread_cond_signal",
+          "_pthread_cond_wait",
+          "_pthread_getspecific",
+          "_pthread_mutex_destroy",
+          "_pthread_mutex_init",
+          "_pthread_mutex_lock",
+          "_pthread_mutex_trylock",
+          "_pthread_mutex_unlock",
+          "_pthread_mutexattr_destroy",
+          "_pthread_mutexattr_init",
+          "_pthread_mutexattr_settype",
+          "_pthread_rwlock_destroy",
+          "_pthread_rwlock_init",
+          "_pthread_rwlock_rdlock",
+          "_pthread_rwlock_tryrdlock",
+          "_pthread_rwlock_trywrlock",
+          "_pthread_rwlock_unlock",
+          "_pthread_rwlock_wrlock",
+          "_pthread_setspecific",
+          "_read",
+          "_swift_allocObject",
+          "_swift_arrayInitWithCopy",
+          "_swift_beginAccess",
+          "_swift_bridgeObjectRelease",
+          "_swift_bridgeObjectRetain",
+          "_swift_dynamicCast",
+          "_swift_dynamicCastObjCClass",
+          "_swift_endAccess",
+          "_swift_errorRetain",
+          "_swift_getObjCClassMetadata",
+          "_swift_getObjectType",
+          "_swift_getTypeByMangledNameInContext",
+          "_swift_getTypeByMangledNameInContextInMetadataState",
+          "_swift_getWitnessTable",
+          "_swift_initStackObject",
+          "_swift_isUniquelyReferenced_nonNull_native",
+          "_swift_once",
+          "_swift_release",
+          "_swift_retain",
+          "_swift_setDeallocating",
+          "_swift_unknownObjectRetain",
+          "_voucher_adopt"
+        ],
+        "function_count": 128,
+        "functions_sample": [
+          {
+            "addr": "0x1000010a0",
+            "name": "__ZN5swift9AsyncTask10waitFutureEPS0_PNS_12AsyncContextEPU14swiftasynccallFvU19swift_async_contextS3_ES3_PNS_11OpaqueValueE"
+          },
+          {
+            "addr": "0x10000128c",
+            "name": "__ZN5swift38swift56override_swift_task_future_waitEPNS_11OpaqueValueEPNS_12AsyncContextEPNS_9AsyncTaskEPU14swiftasynccallFvU19sw"
+          },
+          {
+            "addr": "0x100001374",
+            "name": "__ZL31task_future_wait_resume_adapterPN5swift12AsyncContextE"
+          },
+          {
+            "addr": "0x10000137c",
+            "name": "__ZN5swift47swift56override_swift_task_future_wait_throwingEPNS_11OpaqueValueEPNS_12AsyncContextEPNS_9AsyncTaskEPU14swiftasyncca"
+          },
+          {
+            "addr": "0x10000148c",
+            "name": "__ZL33task_wait_throwing_resume_adapterPN5swift12AsyncContextE"
+          },
+          {
+            "addr": "0x10000149c",
+            "name": "__ZN5swift40swift56override_swift_task_create_commonEmPNS_16TaskOptionRecordEPKNS_14TargetMetadataINS_9InProcessEEEPU14swiftasyn"
+          },
+          {
+            "addr": "0x1000014ac",
+            "name": "__ZN5swift9TaskLocal7Storage20initializeLinkParentEPNS_9AsyncTaskES3_"
+          },
+          {
+            "addr": "0x100001510",
+            "name": "__ZN5swift9TaskLocal4Item16createParentLinkEPNS_9AsyncTaskES3_"
+          },
+          {
+            "addr": "0x100001568",
+            "name": "__ZN5swift9TaskLocal4Item10createLinkEPNS_9AsyncTaskEPKNS_10HeapObjectEPKNS_14TargetMetadataINS_9InProcessEEE"
+          },
+          {
+            "addr": "0x1000015fc",
+            "name": "__ZN5swift9TaskLocal4Item6copyToEPNS_9AsyncTaskE"
+          },
+          {
+            "addr": "0x1000016e0",
+            "name": "__ZN5swift9TaskLocal4Item7destroyEPNS_9AsyncTaskE"
+          },
+          {
+            "addr": "0x100001740",
+            "name": "__ZN5swift9TaskLocal7Storage7destroyEPNS_9AsyncTaskE"
+          },
+          {
+            "addr": "0x10000182c",
+            "name": "__ZN5swift9TaskLocal7Storage9pushValueEPNS_9AsyncTaskEPKNS_10HeapObjectEPNS_11OpaqueValueEPKNS_14TargetMetadataINS_9InProcessEEE"
+          },
+          {
+            "addr": "0x100001910",
+            "name": "__ZN5swift9TaskLocal7Storage8popValueEPNS_9AsyncTaskE"
+          },
+          {
+            "addr": "0x100001994",
+            "name": "__ZN5swift9TaskLocal7Storage8getValueEPNS_9AsyncTaskEPKNS_10HeapObjectE"
+          },
+          {
+            "addr": "0x1000019e8",
+            "name": "__ZN5swift9TaskLocal7Storage6copyToEPNS_9AsyncTaskE"
+          },
+          {
+            "addr": "0x100001af0",
+            "name": "__ZNSt3__16__treeIPKN5swift10HeapObjectENS_4lessIS4_EENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE"
+          },
+          {
+            "addr": "0x100001b34",
+            "name": "__ZNSt3__127__tree_balance_after_insertB8nn190102IPNS_16__tree_node_baseIPvEEEEvT_S5_"
+          },
+          {
+            "addr": "0x100001d00",
+            "name": "__ZN5swift9AsyncTask18flagAsRunning_slowEv"
+          },
+          {
+            "addr": "0x100001e30",
+            "name": "__ZN5swift9AsyncTask20flagAsSuspended_slowEv"
+          },
+          {
+            "addr": "0x100001f60",
+            "name": "__ZN5swift31swift_task_escalateBackdeploy56EPNS_9AsyncTaskENS_11JobPriorityE"
+          },
+          {
+            "addr": "0x100001fb0",
+            "name": "__ZZZN5swift31swift_task_escalateBackdeploy56EPNS_9AsyncTaskENS_11JobPriorityEENK3$_0clEvENUlPvE_8__invokeES4_"
+          },
+          {
+            "addr": "0x100001fe0",
+            "name": "__ZN5swiftL25waitForStatusRecordUnlockEPNS_9AsyncTaskERNS_16ActiveTaskStatusE"
+          },
+          {
+            "addr": "0x1000020b0",
+            "name": "__ZN5swift31swift_task_escalateBackdeploy56EPNS_9AsyncTaskENS_11JobPriorityE.cold.1"
+          },
+          {
+            "addr": "0x1000020c8",
+            "name": "__ZN5swift21swift_task_getCurrentEv"
+          },
+          {
+            "addr": "0x1000020d0",
+            "name": "__ZN5swift24_swift_task_clearCurrentEv"
+          },
+          {
+            "addr": "0x100002104",
+            "name": "__ZN5swift16adoptTaskVoucherEPNS_9AsyncTaskE"
+          },
+          {
+            "addr": "0x100002130",
+            "name": "__ZN5swift18restoreTaskVoucherEPNS_9AsyncTaskE"
+          },
+          {
+            "addr": "0x1000021e0",
+            "name": "__ZN5swift14VoucherManager19vouchersAreDisabledEv"
+          },
+          {
+            "addr": "0x100002210",
+            "name": "__ZL27_initializeVouchersDisabledPv"
+          },
+          {
+            "addr": "0x100002248",
+            "name": "__ZN5swift14VoucherManager9swapToJobEPNS_3JobE"
+          },
+          {
+            "addr": "0x10000230c",
+            "name": "__ZZZL25swift_voucher_needs_adoptP9voucher_sENKUlvE_clEvENUlPvE_8__invokeES2_"
+          },
+          {
+            "addr": "0x10000233c",
+            "name": "_OUTLINED_FUNCTION_0"
+          },
+          {
+            "addr": "0x100002354",
+            "name": "__ZN5swift14VoucherManager9swapToJobEPNS_3JobE.cold.1"
+          },
+          {
+            "addr": "0x100002358",
+            "name": "__ZN5swift19_swift_tsan_acquireEPv"
+          },
+          {
+            "addr": "0x1000023a0",
+            "name": "__ZN5swift19_swift_tsan_releaseEPv"
+          },
+          {
+            "addr": "0x1000023e8",
+            "name": "__ZZZN5swift19_swift_tsan_acquireEPvENK3$_0clEvENUlS0_E_8__invokeES0_"
+          },
+          {
+            "addr": "0x100002418",
+            "name": "__ZZZN5swift19_swift_tsan_releaseEPvENK3$_0clEvENUlS0_E_8__invokeES0_"
+          },
+          {
+            "addr": "0x100002448",
+            "name": "__ZN5swift19_swift_tsan_acquireEPv.cold.1"
+          },
+          {
+            "addr": "0x100002460",
+            "name": "__ZN5swift19_swift_tsan_releaseEPv.cold.1"
+          },
+          {
+            "addr": "0x100002478",
+            "name": "__ZN5swift26_swift_task_alloc_specificEPNS_9AsyncTaskEm"
+          },
+          {
+            "addr": "0x100002508",
+            "name": "__ZN5swift28_swift_task_dealloc_specificEPNS_9AsyncTaskEPv"
+          },
+          {
+            "addr": "0x10000258c",
+            "name": "__ZN12_GLOBAL__N_115GlobalAllocatorD1Ev"
+          },
+          {
+            "addr": "0x100002590",
+            "name": "__ZN5swift14StackAllocatorILm1000EXadL_ZNS_25TaskAllocatorSlabMetadataEEEED2Ev"
+          },
+          {
+            "addr": "0x100002640",
+            "name": "__ZN5swift14StackAllocatorILm1000EXadL_ZNS_25TaskAllocatorSlabMetadataEEEE20getSlabForAllocationEm"
+          },
+          {
+            "addr": "0x10000274c",
+            "name": "_OUTLINED_FUNCTION_0"
+          },
+          {
+            "addr": "0x100002794",
+            "name": "_OUTLINED_FUNCTION_1"
+          },
+          {
+            "addr": "0x1000027a8",
+            "name": "__ZN5swift28_swift_task_dealloc_specificEPNS_9AsyncTaskEPv.cold.1"
+          },
+          {
+            "addr": "0x1000027e0",
+            "name": "__ZN5swift23ConditionPlatformHelper4initER22_opaque_pthread_cond_t"
+          },
+          {
+            "addr": "0x100002834",
+            "name": "__ZL9errorNamei"
+          },
+          {
+            "addr": "0x1000028c0",
+            "name": "__ZN5swift23ConditionPlatformHelper7destroyER22_opaque_pthread_cond_t"
+          },
+          {
+            "addr": "0x100002910",
+            "name": "__ZN5swift23ConditionPlatformHelper9notifyOneER22_opaque_pthread_cond_t"
+          },
+          {
+            "addr": "0x100002960",
+            "name": "__ZN5swift23ConditionPlatformHelper9notifyAllER22_opaque_pthread_cond_t"
+          },
+          {
+            "addr": "0x1000029b0",
+            "name": "__ZN5swift23ConditionPlatformHelper4waitER22_opaque_pthread_cond_tR23_opaque_pthread_mutex_t"
+          },
+          {
+            "addr": "0x100002a00",
+            "name": "__ZN5swift19MutexPlatformHelper4initER23_opaque_pthread_mutex_tb"
+          },
+          {
+            "addr": "0x100002ad0",
+            "name": "__ZN5swift19MutexPlatformHelper7destroyER23_opaque_pthread_mutex_t"
+          },
+          {
+            "addr": "0x100002b20",
+            "name": "__ZN5swift19MutexPlatformHelper4lockER23_opaque_pthread_mutex_t"
+          },
+          {
+            "addr": "0x100002b70",
+            "name": "__ZN5swift19MutexPlatformHelper6unlockER23_opaque_pthread_mutex_t"
+          },
+          {
+            "addr": "0x100002bc0",
+            "name": "__ZN5swift19MutexPlatformHelper8try_lockER23_opaque_pthread_mutex_t"
+          },
+          {
+            "addr": "0x100002c20",
+            "name": "__ZN5swift19MutexPlatformHelper4initER16os_unfair_lock_sb"
+          }
+        ],
+        "strings_sample_count": 64,
+        "strings_truncated": true,
+        "swift_types": [
+          {
+            "name": "CableBleScanner",
+            "path": "cable_ble_scanner.CableBleScanner",
+            "kind": "class",
+            "source": "record",
+            "addr": "0x100006850",
+            "field_count": 3,
+            "fields": [
+              "central",
+              "seen",
+              "targetUuids"
+            ]
+          },
+          {
+            "name": "cable_ble_scanner.CableBleScanner",
+            "path": "cable_ble_scanner.CableBleScanner",
+            "kind": "class",
+            "role": "metadata accessor",
+            "source": "symbol",
+            "addr": "0x10000333c",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "cable_ble_scanner.CableBleScanner",
+            "path": "cable_ble_scanner.CableBleScanner",
+            "kind": "class",
+            "role": "type descriptor",
+            "source": "symbol",
+            "addr": "0x100006850",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "cable_ble_scanner.CableBleScanner",
+            "path": "cable_ble_scanner.CableBleScanner",
+            "kind": "class",
+            "role": "full type metadata",
+            "source": "symbol",
+            "addr": "0x10000c4e0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "cable_ble_scanner.CableBleScanner",
+            "path": "cable_ble_scanner.CableBleScanner",
+            "kind": "class",
+            "role": "type metadata",
+            "source": "symbol",
+            "addr": "0x10000c4f8",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Foundation.Data",
+            "path": "Foundation.Data",
+            "kind": "struct",
+            "role": "type descriptor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Dispatch.DispatchWorkItemFlags",
+            "path": "Dispatch.DispatchWorkItemFlags",
+            "kind": "struct",
+            "role": "metadata accessor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Dispatch.DispatchWorkItemFlags",
+            "path": "Dispatch.DispatchWorkItemFlags",
+            "kind": "struct",
+            "role": "type descriptor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          },
+          {
+            "name": "Dispatch.DispatchQoS",
+            "path": "Dispatch.DispatchQoS",
+            "kind": "struct",
+            "role": "metadata accessor",
+            "source": "symbol",
+            "addr": "0x0",
+            "field_count": 0,
+            "fields": []
+          }
+        ],
+        "swift_reader_notes": [],
+        "objc_classes": [
+          {
+            "name": "_TtC17cable_ble_scanner15CableBleScanner",
+            "addr": "0x10000c4f8",
+            "superclass": "",
+            "swift": true,
+            "method_count": 4,
+            "methods": [
+              {
+                "selector": "init",
+                "kind": "-",
+                "imp": "0x10000366c",
+                "types": "@16@0:8"
+              },
+              {
+                "selector": "centralManagerDidUpdateState:",
+                "kind": "-",
+                "imp": "0x100003690",
+                "types": "v24@0:8@16"
+              },
+              {
+                "selector": "centralManager:didDiscoverPeripheral:advertisementData:RSSI:",
+                "kind": "-",
+                "imp": "0x1000036e0",
+                "types": "v48@0:8@16@24@32@40"
+              },
+              {
+                "selector": ".cxx_destruct",
+                "kind": "-",
+                "imp": "0x1000037d0",
+                "types": "v16@0:8"
+              }
+            ]
+          }
+        ],
+        "objc_protocols": [
+          {
+            "name": "CBCentralManagerDelegate",
+            "addr": "0x10000c000",
+            "method_count": 14,
+            "methods": [
+              {
+                "selector": "centralManagerDidUpdateState:",
+                "kind": "-",
+                "imp": "0x1000058e8",
+                "types": "v24@0:8@16"
+              },
+              {
+                "selector": "centralManager:willRestoreState:",
+                "kind": "-",
+                "imp": "0x100005a40",
+                "types": "v32@0:8@16@24"
+              },
+              {
+                "selector": "centralManager:didDiscoverPeripheral:advertisementData:RSSI:",
+                "kind": "-",
+                "imp": "0x100005a4c",
+                "types": "v48@0:8@16@24@32@40"
+              },
+              {
+                "selector": "centralManager:didDiscoverPeripheral:advertisementData:RSSI:",
+                "kind": "-",
+                "imp": "0x100005a58",
+                "types": "v48@0:8@16@24@32@40"
+              },
+              {
+                "selector": "centralManager:didConnectPeripheral:",
+                "kind": "-",
+                "imp": "0x100005a64",
+                "types": "v32@0:8@16@24"
+              },
+              {
+                "selector": "centralManager:didConnectPeripheral:",
+                "kind": "-",
+                "imp": "0x100005a70",
+                "types": "v32@0:8@16@24"
+              },
+              {
+                "selector": "centralManager:didFailToConnectPeripheral:error:",
+                "kind": "-",
+                "imp": "0x100005a7c",
+                "types": "v40@0:8@16@24@32"
+              },
+              {
+                "selector": "centralManager:didFailToConnectPeripheral:error:",
+                "kind": "-",
+                "imp": "0x100005a88",
+                "types": "v40@0:8@16@24@32"
+              },
+              {
+                "selector": "centralManager:didDisconnectPeripheral:error:",
+                "kind": "-",
+                "imp": "0x100005a94",
+                "types": "v40@0:8@16@24@32"
+              },
+              {
+                "selector": "centralManager:didDisconnectPeripheral:timestamp:isReconnecting:error:",
+                "kind": "-",
+                "imp": "0x100005aa0",
+                "types": "v52@0:8@16@24d32B40@44"
+              },
+              {
+                "selector": "centralManager:connectionEventDidOccur:forPeripheral:",
+                "kind": "-",
+                "imp": "0x100005aac",
+                "types": "v40@0:8@16q24@32"
+              },
+              {
+                "selector": "centralManager:connectionEventDidOccur:forPeripheral:",
+                "kind": "-",
+                "imp": "0x100005ab8",
+                "types": "v40@0:8@16q24@32"
+              },
+              {
+                "selector": "centralManager:didUpdateANCSAuthorizationForPeripheral:",
+                "kind": "-",
+                "imp": "0x100005ac4",
+                "types": "v32@0:8@16@24"
+              },
+              {
+                "selector": "centralManager:didUpdateANCSAuthorizationForPeripheral:",
+                "kind": "-",
+                "imp": "0x100005ad0",
+                "types": "v32@0:8@16@24"
+              }
+            ]
+          },
+          {
+            "name": "NSObject",
+            "addr": "0x10000c130",
+            "method_count": 27,
+            "methods": [
+              {
+                "selector": "isEqual:",
+                "kind": "-",
+                "imp": "0x100005900",
+                "types": "B24@0:8@16"
+              },
+              {
+                "selector": "hash",
+                "kind": "-",
+                "imp": "0x10000590c",
+                "types": "q16@0:8"
+              },
+              {
+                "selector": "superclass",
+                "kind": "-",
+                "imp": "0x100005918",
+                "types": "#16@0:8"
+              },
+              {
+                "selector": "class",
+                "kind": "-",
+                "imp": "0x100005924",
+                "types": "#16@0:8"
+              },
+              {
+                "selector": "self",
+                "kind": "-",
+                "imp": "0x100005930",
+                "types": "@16@0:8"
+              },
+              {
+                "selector": "performSelector:",
+                "kind": "-",
+                "imp": "0x10000593c",
+                "types": "@24@0:8:16"
+              },
+              {
+                "selector": "performSelector:",
+                "kind": "-",
+                "imp": "0x100005948",
+                "types": "@24@0:8:16"
+              },
+              {
+                "selector": "performSelector:withObject:",
+                "kind": "-",
+                "imp": "0x100005954",
+                "types": "@32@0:8:16@24"
+              },
+              {
+                "selector": "performSelector:withObject:",
+                "kind": "-",
+                "imp": "0x100005960",
+                "types": "@32@0:8:16@24"
+              },
+              {
+                "selector": "performSelector:withObject:withObject:",
+                "kind": "-",
+                "imp": "0x10000596c",
+                "types": "@40@0:8:16@24@32"
+              },
+              {
+                "selector": "performSelector:withObject:withObject:",
+                "kind": "-",
+                "imp": "0x100005978",
+                "types": "@40@0:8:16@24@32"
+              },
+              {
+                "selector": "isProxy",
+                "kind": "-",
+                "imp": "0x100005984",
+                "types": "B16@0:8"
+              },
+              {
+                "selector": "isKindOfClass:",
+                "kind": "-",
+                "imp": "0x100005990",
+                "types": "B24@0:8#16"
+              },
+              {
+                "selector": "isKindOfClass:",
+                "kind": "-",
+                "imp": "0x10000599c",
+                "types": "B24@0:8#16"
+              },
+              {
+                "selector": "isMemberOfClass:",
+                "kind": "-",
+                "imp": "0x1000059a8",
+                "types": "B24@0:8#16"
+              },
+              {
+                "selector": "isMemberOfClass:",
+                "kind": "-",
+                "imp": "0x1000059b4",
+                "types": "B24@0:8#16"
+              },
+              {
+                "selector": "conformsToProtocol:",
+                "kind": "-",
+                "imp": "0x1000059c0",
+                "types": "B24@0:8@16"
+              },
+              {
+                "selector": "conformsToProtocol:",
+                "kind": "-",
+                "imp": "0x1000059cc",
+                "types": "B24@0:8@16"
+              },
+              {
+                "selector": "respondsToSelector:",
+                "kind": "-",
+                "imp": "0x1000059d8",
+                "types": "B24@0:8:16"
+              },
+              {
+                "selector": "respondsToSelector:",
+                "kind": "-",
+                "imp": "0x1000059e4",
+                "types": "B24@0:8:16"
+              },
+              {
+                "selector": "retain",
+                "kind": "-",
+                "imp": "0x1000059f0",
+                "types": "@16@0:8"
+              },
+              {
+                "selector": "release",
+                "kind": "-",
+                "imp": "0x1000059fc",
+                "types": "Vv16@0:8"
+              },
+              {
+                "selector": "autorelease",
+                "kind": "-",
+                "imp": "0x100005a08",
+                "types": "@16@0:8"
+              },
+              {
+                "selector": "retainCount",
+                "kind": "-",
+                "imp": "0x100005a14",
+                "types": "Q16@0:8"
+              },
+              {
+                "selector": "zone",
+                "kind": "-",
+                "imp": "0x100005a20",
+                "types": "^{_NSZone=}16@0:8"
+              },
+              {
+                "selector": "description",
+                "kind": "-",
+                "imp": "0x100005a2c",
+                "types": "@16@0:8"
+              },
+              {
+                "selector": "debugDescription",
+                "kind": "-",
+                "imp": "0x100005ae8",
+                "types": "@16@0:8"
+              }
+            ]
+          }
+        ]
+      },
+      "protocol_clue": "Prints READY\\n on stdout; implements CBCentralManagerDelegate scanning CoreBluetooth peripherals with CBCentralManagerScanOptionAllowDuplicatesKey and CBAdvertisementDataServiceDataKey filtered by targetUuids."
+    },
+    "agy-desktop-helper": {
+      "path": "/Applications/Antigravity.app/Contents/Resources/bin/agy-desktop-helper",
+      "size_bytes": 11861856,
+      "sha256": "78e06b141431e81ba5d5ee5f669787d09d95bed2270ac5938117cb06aec02c70",
+      "analysis_method": "otool + nm + xcrun swift-demangle + strings + codesign (exceeds CraftAnything 4 MiB internal read cap)",
+      "language_toolchain": "Swift (with AppKit/ObjC bridging & Metal shaders); NOT Go",
+      "codesign": {
+        "identifier": "agy-desktop-helper",
+        "format": "Mach-O thin (arm64)",
+        "flags": "0x10000(runtime)",
+        "cdhash_sha256": "935522e891c400d42c1ff771e4686ef3f0aacd03",
+        "authority": [
+          "Developer ID Application: Google LLC (EQHXZ8M8AV)",
+          "Developer ID Certification Authority",
+          "Apple Root CA"
+        ],
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "27.0.0",
+        "timestamp": "Dec 24, 2026 at 10:22:50",
+        "entitlements": []
+      },
+      "usage": "usage: agy-desktop-helper [probe [--no-tcc]|serve|perm-guide]",
+      "perm_guide_flags": [
+        "--pane <accessibility|screenRecording>",
+        "--app <absolute .app bundle>",
+        "--name <display name <=256B>",
+        "--state <add|enable>"
+      ],
+      "env_vars": [
+        "AGY_DESKTOP_SELFTEST",
+        "AGY_DESKTOP_TAKEOVER",
+        "AGY_DESKTOP_TEST_HARD_BLOCK",
+        "AGY_DESKTOP_TYPE_ANIMATION",
+        "AGY_HELPER_TRACE"
+      ],
+      "linked_dylibs": [
+        "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit",
+        "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices",
+        "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon",
+        "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+        "/System/Library/Frameworks/ScreenCaptureKit.framework/Versions/A/ScreenCaptureKit",
+        "/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia",
+        "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo",
+        "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox",
+        "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+        "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+        "/System/Library/Frameworks/Metal.framework/Versions/A/Metal",
+        "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
+        "/usr/lib/libSystem.B.dylib",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+        "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText",
+        "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit",
+        "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+        "/usr/lib/libobjc.A.dylib",
+        "/usr/lib/swift/libswiftAVFoundation.dylib",
+        "/usr/lib/swift/libswiftCore.dylib",
+        "/usr/lib/swift/libswiftCoreAudio.dylib",
+        "/usr/lib/swift/libswiftCoreFoundation.dylib",
+        "/usr/lib/swift/libswiftCoreImage.dylib",
+        "/usr/lib/swift/libswiftCoreMIDI.dylib",
+        "/usr/lib/swift/libswiftDarwin.dylib",
+        "/usr/lib/swift/libswiftDispatch.dylib",
+        "/usr/lib/swift/libswiftIOKit.dylib",
+        "/usr/lib/swift/libswiftMetal.dylib",
+        "/usr/lib/swift/libswiftOSLog.dylib",
+        "/usr/lib/swift/libswiftObjectiveC.dylib",
+        "/usr/lib/swift/libswiftQuartzCore.dylib",
+        "/usr/lib/swift/libswiftSpatial.dylib",
+        "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+        "/usr/lib/swift/libswiftXPC.dylib",
+        "/usr/lib/swift/libswift_Concurrency.dylib",
+        "/usr/lib/swift/libswiftos.dylib",
+        "/usr/lib/swift/libswiftsimd.dylib",
+        "/usr/lib/swift/libswiftCoreMedia.dylib",
+        "/usr/lib/swift/libswiftCoreGraphics.dylib"
+      ],
+      "swift_metrics": {
+        "unique_mangled_main_symbols": 19227,
+        "approx_swift_source_files": 36,
+        "nominal_types_count": 233,
+        "unique_top_level_functions": 1890,
+        "top_types": [
+          {
+            "name": "GateFacts",
+            "symbols": 109
+          },
+          {
+            "name": "PreviewStream",
+            "symbols": 91
+          },
+          {
+            "name": "WalkNode",
+            "symbols": 84
+          },
+          {
+            "name": "WalkQueue",
+            "symbols": 63
+          },
+          {
+            "name": "AXWalk",
+            "symbols": 59
+          },
+          {
+            "name": "BgOp",
+            "symbols": 47
+          },
+          {
+            "name": "AXNode",
+            "symbols": 42
+          },
+          {
+            "name": "PreviewJudgeState",
+            "symbols": 41
+          },
+          {
+            "name": "PreviewStreamHealthTracker",
+            "symbols": 40
+          },
+          {
+            "name": "InstalledAppDiscoveryEnvironment",
+            "symbols": 40
+          },
+          {
+            "name": "HeldKeyController",
+            "symbols": 38
+          },
+          {
+            "name": "EnergyGlowUniforms",
+            "symbols": 37
+          },
+          {
+            "name": "PreviewOversizeDropState",
+            "symbols": 35
+          },
+          {
+            "name": "AppLockPillPanel",
+            "symbols": 34
+          },
+          {
+            "name": "PermGuideTick",
+            "symbols": 32
+          },
+          {
+            "name": "FgIndicatorHudPanel",
+            "symbols": 32
+          },
+          {
+            "name": "WalkShape",
+            "symbols": 32
+          },
+          {
+            "name": "PermGuideTile",
+            "symbols": 31
+          },
+          {
+            "name": "HelperError",
+            "symbols": 30
+          },
+          {
+            "name": "FgStageUserPointerSnapshot",
+            "symbols": 29
+          },
+          {
+            "name": "BgZOrderState",
+            "symbols": 27
+          },
+          {
+            "name": "GateXcodeCodeSignatureFacts",
+            "symbols": 26
+          },
+          {
+            "name": "AppLockCursorView",
+            "symbols": 25
+          },
+          {
+            "name": "FgStageWindowFacts",
+            "symbols": 23
+          },
+          {
+            "name": "SnapPlanNode",
+            "symbols": 22
+          },
+          {
+            "name": "IdentityFacts",
+            "symbols": 22
+          },
+          {
+            "name": "EnergyGlowStyle",
+            "symbols": 22
+          },
+          {
+            "name": "PermGuideController",
+            "symbols": 22
+          },
+          {
+            "name": "BgSameAppOverlayFacts",
+            "symbols": 22
+          },
+          {
+            "name": "AgentCursorPanel",
+            "symbols": 21
+          }
+        ],
+        "handlers": [
+          "main.handle(_: [Swift.String : Any], fgRestoreStageEnqueueEpoch: Swift.UInt64?) throws -> [Swift.String : Any]",
+          "main.handleAgentColors([Swift.String : Any]) -> [Swift.String : Any]",
+          "main.handleAppLockSet([Swift.String : Any]) -> [Swift.String : Any]",
+          "main.handleBackground(Swift.String, [Swift.String : Any], main.OpContext) throws -> [Swift.String : Any]",
+          "main.handleHeldKeyAppActivation(__C.NSRunningApplication?) -> ()",
+          "main.handlePairingOp(Swift.String, [Swift.String : Any]) throws -> [Swift.String : Any]",
+          "main.handlePermGuideOp(Swift.String, [Swift.String : Any]) throws -> [Swift.String : Any]",
+          "main.handlePreviewOp(Swift.String, [Swift.String : Any]) throws -> [Swift.String : Any]",
+          "main.handleTakeoverTapEvent(type: __C.CGEventType, event: __C.CGEventRef, tapGen: Swift.UInt64?) -> Swift.Unmanaged<__C.CGEventRef>?",
+          "main.handleTakeoverTapSelftest([Swift.String : Any]) throws -> [Swift.String : Any]"
+        ]
+      },
+      "nominal_types": [
+        "AXElementCaps",
+        "AXHit",
+        "AXHitResult",
+        "AXNode",
+        "AXNormalizedBounds",
+        "AXPinnedBaseline",
+        "AXPinnedItem",
+        "AXPseudo",
+        "AXRefKey",
+        "AXRendererFlushLimiter",
+        "AXRendererWebAreaTracker",
+        "AXSnapshotRecord",
+        "AXTarget",
+        "AXWalk",
+        "ActiveMouseDownResult",
+        "ActiveMouseHold",
+        "ActiveTypingShiftHold",
+        "ActiveTypingShiftResult",
+        "AgentCursorDragTracker",
+        "AgentCursorPanel",
+        "AgentCursorRipplePanel",
+        "AgentCursorView",
+        "AppLockButton",
+        "AppLockCursorView",
+        "AppLockFastSyncMCStep",
+        "AppLockMissionControlStep",
+        "AppLockPanel",
+        "AppLockPillPanel",
+        "AppLockRole",
+        "AppLockSpec",
+        "AppLockWin",
+        "BgAXWindowSubtreeHit",
+        "BgAncestor",
+        "BgElementEnabledState",
+        "BgExactOwnerWindowID",
+        "BgFocusMode",
+        "BgFocusSecureDecision",
+        "BgHostedCanvasCandidate",
+        "BgHostedCanvasMatch",
+        "BgKeyLeaseDecision",
+        "BgKeyTranslateResult",
+        "BgKeyWindowLease",
+        "BgLayer0Win",
+        "BgModifierTransition",
+        "BgOp",
+        "BgPointerTapDisposition",
+        "BgPopoverFocusLease",
+        "BgPopoverLeaseAction",
+        "BgPreTuckEffectBox",
+        "BgPressPath",
+        "BgSameAppOverlayFacts",
+        "BgScene",
+        "BgSecureFieldScanResult",
+        "BgSecureInputCachedBundle",
+        "BgSecureScanResult",
+        "BgSelectApprovedCandidate",
+        "BgSetValueFallbackFailure",
+        "BgSibling",
+        "BgSideEffectState",
+        "BgTargetCrop",
+        "BgTargetIdentity",
+        "BgTrackedCursor",
+        "BgTypeFallbackPostVerdict",
+        "BgTypeStep",
+        "BgViewportTargetCheck",
+        "BgWin",
+        "BgWindowSessionState",
+        "BgZ",
+        "BgZOrderState",
+        "BgZOrderViolation",
+        "BrowserWindowVerdict",
+        "CGWinCandidate",
+        "ClickRefStep",
+        "ClickTarget",
+        "CodeSignAuthority",
+        "ConfirmScene",
+        "CursorActor",
+        "CursorLayout",
+        "CursorMorphKind",
+        "CursorOccluderOwnerKind",
+        "CursorSession",
+        "DetachedPopoverAncestor",
+        "DragButtonSpec",
+        "EmbeddedChromiumKind",
+        "EnergyGlowMetal",
+        "EnergyGlowStyle",
+        "EnergyGlowUniforms",
+        "EnergyGlowView",
+        "FailClosedEnforcePolicy",
+        "FgIndicatorGlowPanel",
+        "FgIndicatorHudPanel",
+        "FgIndicatorSpec",
+        "FgOverlayInvariantSnapshot",
+        "FgSession",
+        "FgSessionObservedSnapshot",
+        "FgStageBackdropPanel",
+        "FgStageClosedOverlay",
+        "FgStageColocationCheck",
+        "FgStageDialogPlacement",
+        "FgStageDisplaySnapshot",
+        "FgStageDynamicFlexPlan",
+        "FgStageManagedRole",
+        "FgStagePreCommitShrinkFloorOutcome",
+        "FgStageResolvedDisplay",
+        "FgStageResolvedRestoreTarget",
+        "FgStageSequencedTileResult",
+        "FgStageSpec",
+        "FgStageTargetBoundsVerdict",
+        "FgStageUserPointerPress",
+        "FgStageUserPointerSnapshot",
+        "FgStageVerifiedRestoreResult",
+        "FgStageWedgeResolvedTarget",
+        "FgStageWedgeWaitStep",
+        "FgStageWindowFacts",
+        "FgStageWindowFrameIO",
+        "FgStageWindowPlan",
+        "FgTypeAction",
+        "FirstClickButton",
+        "FramePipe",
+        "GateCGWindowEntry",
+        "GateContainedBundleInfo",
+        "GateFacts",
+        "GateTier",
+        "GateUploadPanelDetection",
+        "GateVerdict",
+        "GateWindowOverride",
+        "GateXcodeCodeSignatureFacts",
+        "GateXcodeCompanionExemption",
+        "H264Encoder",
+        "HardDenyPagePolicy",
+        "HeldKeyBoundaryRelease",
+        "HeldKeyController",
+        "HeldKeyDriftInfo",
+        "HeldKeyEntry",
+        "HeldKeyRecordedEvent",
+        "HeldKeysSnapshot",
+        "HelperError",
+        "IdentityFacts",
+        "IdentityVerdict",
+        "InBundleChildWindow",
+        "InstalledAppDiscoveryEnvironment",
+        "InstalledAppDiscoveryTier",
+        "InstalledAppLookupResult",
+        "InstalledAppMatch",
+        "KeyResolution",
+        "MoveMethod",
+        "NoWindowReason",
+        "OpActor",
+        "OpContext",
+        "OpenFileFinderAXNodeInfo",
+        "OpenFileValidatedTarget",
+        "OverlayCaptureCooldownCache",
+        "OverlayCaptureCooldownKey",
+        "PackageManagerScanKind",
+        "PackageManagerScanRoot",
+        "PageURL",
+        "PageVerdict",
+        "PairingPanel",
+        "PairingPrompt",
+        "ParsedHoldKey",
+        "ParsedKeyCombo",
+        "PassiveAXSlotResult",
+        "PassiveAddressBarCheckResult",
+        "PassiveOutsideWebChromeTracker",
+        "PassiveSecureNodeInspection",
+        "PassiveSecureScanVerdict",
+        "PassiveSiblingNodeRead",
+        "PassiveWebAreaURLSample",
+        "PassiveWebURLClassification",
+        "PassiveWindowCaptureOptions",
+        "PermGuideActions",
+        "PermGuideArgs",
+        "PermGuideButton",
+        "PermGuideCommand",
+        "PermGuideController",
+        "PermGuidePanel",
+        "PermGuidePlacement",
+        "PermGuideTick",
+        "PermGuideTile",
+        "PermGuideWin",
+        "PopoverWindowCandidate",
+        "PreparedKeyDown",
+        "PressAXDelta",
+        "PressAXState",
+        "PressBatchFailureAction",
+        "PreviewActiveOccludedFreeze",
+        "PreviewAsyncJudgeAction",
+        "PreviewDynamicSurfaceKind",
+        "PreviewDynamicSurfaceProbeResult",
+        "PreviewFailureBox",
+        "PreviewGate",
+        "PreviewHostRuntimeKind",
+        "PreviewJudgeState",
+        "PreviewOcclusionWindow",
+        "PreviewOversizeDropState",
+        "PreviewStartOutcome",
+        "PreviewStream",
+        "PreviewStreamConfig",
+        "PreviewStreamHealthObservation",
+        "PreviewStreamHealthTracker",
+        "PreviewVerdict",
+        "PreviewWindowCandidate",
+        "PreviewWindowCheck",
+        "PreviewWindowJudgeSnapshot",
+        "RedactRect",
+        "ScopedWindow",
+        "ScreenRecordingGate",
+        "SecureEventInputClassification",
+        "SecureEventInputDecisionReason",
+        "SecureEventInputOwnerInfo",
+        "SelectOutcome",
+        "SelectPressLanding",
+        "SelectWriteAXOutcome",
+        "SelectWriteDisposition",
+        "SetValueReadBack",
+        "SnapPlanNode",
+        "SnapRow",
+        "SpotlightAppEntry",
+        "TableCellWriteStrategy",
+        "ToolkitSRGB8",
+        "TripwireActivationDecision",
+        "TripwireFgExemptionReason",
+        "TripwireWindow",
+        "TypeCheck",
+        "TypedKeyStep",
+        "UnlaunchedAppResolution",
+        "UnlaunchedBundleMetadata",
+        "WalkNode",
+        "WalkQueue",
+        "WalkShape",
+        "WebAreaCacheEntry",
+        "WinInfo",
+        "WindowCaptureAttachmentPolicy"
+      ],
+      "capabilities": [
+        "ScreenCaptureKit (SCStream)",
+        "CoreMedia / CoreVideo",
+        "VideoToolbox (H264Encoder / VTCompressionSession)",
+        "Metal + QuartzCore (EnergyGlowMetal)",
+        "ApplicationServices / AXUIElement (AXWalk, WebAreaTracker)",
+        "Carbon / CGEvent / CGEventSource / HeldKeyController",
+        "Private SkyLight (SLSMainConnectionID)",
+        "CryptoKit / Security (CodeSignAuthority)",
+        "Spotlight / PackageManager app discovery",
+        "TCC Permission Guide UI & Pairing Panel",
+        "HardDenyPagePolicy & FailClosedEnforcePolicy (browsers, password managers, security apps)"
+      ]
+    },
+    "agy-desktop-rtc": {
+      "path": "/Applications/Antigravity.app/Contents/Resources/bin/agy-desktop-rtc",
+      "size_bytes": 14957344,
+      "sha256": "f52a24adc42551e35a12a9521ee47868ee237ddd729061161e989826531b3a56",
+      "analysis_method": "go version -m + pure-Go debug/macho gopclntab parser + nm + strings + codesign (exceeds CraftAnything 4 MiB internal read cap)",
+      "codesign": {
+        "identifier": "agy-desktop-rtc",
+        "format": "Mach-O thin (arm64)",
+        "flags": "0x10000(runtime)",
+        "cdhash_sha256": "2cc7c4070782d99909e3b8355f2a2abe05a06a39",
+        "authority": [
+          "Developer ID Application: Google LLC (EQHXZ8M8AV)",
+          "Developer ID Certification Authority",
+          "Apple Root CA"
+        ],
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "26.2.0",
+        "timestamp": "Dec 24, 2026 at 10:22:51",
+        "entitlements": []
+      },
+      "go_buildinfo": [
+        "/Applications/Antigravity.app/Contents/Resources/bin/agy-desktop-rtc: go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+        "\tpath\tgoogle3/third_party/jetski/cortex/ext/plugins/computer/desktoprtc/cmd/agy-desktop-rtc",
+        "\tmod\tgoogle3\t(devel)\t",
+        "\tbuild\t-buildmode=pie",
+        "\tbuild\t-compiler=gc",
+        "\tbuild\tDefaultGODEBUG=cryptocustomrand=1,httpservecontentkeepheaders=1,randseednop=0,rsa1024min=0,x509negativeserial=1,x509usepolicies=0",
+        "\tbuild\tCGO_ENABLED=1",
+        "\tbuild\tGOARCH=arm64",
+        "\tbuild\tGOEXPERIMENT=fieldtrack,boringcrypto,greenteagc,mapsplitgroup,nogolistexportnewformat,noruntimecgopurego,randomizedheapbase64",
+        "\tbuild\tGOOS=darwin"
+      ],
+      "segments": [
+        {
+          "name": "__PAGEZERO",
+          "vmaddr": "0x0",
+          "vmsize": 4294967296,
+          "fileoff": 0,
+          "filesize": 0
+        },
+        {
+          "name": "__TEXT",
+          "vmaddr": "0x100000000",
+          "vmsize": 8241152,
+          "fileoff": 0,
+          "filesize": 8241152
+        },
+        {
+          "name": "__DATA_CONST",
+          "vmaddr": "0x1007dc000",
+          "vmsize": 1117072,
+          "fileoff": 8241152,
+          "filesize": 1117072
+        },
+        {
+          "name": "__DATA",
+          "vmaddr": "0x1008f0000",
+          "vmsize": 511224,
+          "fileoff": 9371648,
+          "filesize": 282144
+        },
+        {
+          "name": "__DWARF",
+          "vmaddr": "0x100970000",
+          "vmsize": 0,
+          "fileoff": 9666560,
+          "filesize": 4044130
+        },
+        {
+          "name": "__LINKEDIT",
+          "vmaddr": "0x100970000",
+          "vmsize": 1245184,
+          "fileoff": 13713408,
+          "filesize": 1243936
+        }
+      ],
+      "linked_dylibs": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libresolv.9.dylib",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/System/Library/Frameworks/Security.framework/Versions/A/Security"
+      ],
+      "pcln_metrics": {
+        "section": "__TEXT.__lrodata_gopcln",
+        "nfunc": 10681,
+        "nfiles": 1225,
+        "total_packages": 280,
+        "jetski_packages": 1,
+        "jetski_funcs": 74,
+        "jetski_code_bytes": 33920,
+        "jetski_files": [
+          "third_party/jetski/cortex/ext/plugins/computer/desktoprtc/cmd/main.go",
+          "third_party/jetski/cortex/ext/plugins/computer/desktoprtc/cmd/media_unix.go",
+          "third_party/jetski/cortex/ext/plugins/computer/desktoprtc/frames.go",
+          "third_party/jetski/cortex/ext/plugins/computer/desktoprtc/server.go"
+        ]
+      },
+      "dwarf_present_bytes": 4044130,
+      "frame_magic_hex": "41475946",
+      "frame_magic_ascii": "AGYF",
+      "signaling_json_fields": [
+        "session_id",
+        "offer_sdp",
+        "ice_servers",
+        "sdp",
+        "sdpMid",
+        "sdpMLineIndex",
+        "slots",
+        "ts_ms",
+        "type",
+        "kind",
+        "id",
+        "fingerprints",
+        "payloadType",
+        "rid",
+        "tcpType"
+      ],
+      "error_codes": [
+        "UNKNOWN_SESSION",
+        "INVALID_SDP"
+      ],
+      "top_third_party_packages": [
+        {
+          "package": "google3/third_party/golang/github_com/pion/webrtc/v/v4/webrtc",
+          "func_count": 550,
+          "code_bytes": 258048
+        },
+        {
+          "package": "google3/third_party/golang/pion/sctp/sctp",
+          "func_count": 461,
+          "code_bytes": 187216
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/ice/v/v4/ice",
+          "func_count": 439,
+          "code_bytes": 187904
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/dtls/v/v3/dtls",
+          "func_count": 237,
+          "code_bytes": 135056
+        },
+        {
+          "package": "google3/third_party/golang/pion/rtcp/rtcp",
+          "func_count": 171,
+          "code_bytes": 62080
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/srtp/v/v3/srtp",
+          "func_count": 160,
+          "code_bytes": 55936
+        },
+        {
+          "package": "google3/third_party/golang/pion/sdp_v3/sdp",
+          "func_count": 133,
+          "code_bytes": 46272
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/mdns/v/v2/mdns",
+          "func_count": 131,
+          "code_bytes": 72608
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/turn/v/v5/internal/client/client",
+          "func_count": 114,
+          "code_bytes": 31008
+        },
+        {
+          "package": "google3/third_party/golang/go_net/dns/dnsmessage/dnsmessage",
+          "func_count": 93,
+          "code_bytes": 45344
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/stun/v/v4/stun",
+          "func_count": 92,
+          "code_bytes": 24432
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/dtls/v/v3/internal/ciphersuite/ciphersuite",
+          "func_count": 89,
+          "code_bytes": 8624
+        },
+        {
+          "package": "google3/third_party/jetski/cortex/ext/plugins/computer/desktoprtc/desktoprtc",
+          "func_count": 74,
+          "code_bytes": 33920
+        },
+        {
+          "package": "google3/third_party/golang/pion/interceptor/pkg/stats/stats",
+          "func_count": 60,
+          "code_bytes": 24448
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/dtls/v/v3/pkg/protocol/handshake/handshake",
+          "func_count": 49,
+          "code_bytes": 19264
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/dtls/v/v3/pkg/protocol/extension/extension",
+          "func_count": 48,
+          "code_bytes": 26144
+        },
+        {
+          "package": "google3/third_party/golang/go_net/ipv4/ipv4",
+          "func_count": 47,
+          "code_bytes": 14720
+        },
+        {
+          "package": "google3/third_party/golang/pion/interceptor/pkg/report/report",
+          "func_count": 46,
+          "code_bytes": 11264
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/turn/v/v5/internal/proto/proto",
+          "func_count": 45,
+          "code_bytes": 6560
+        },
+        {
+          "package": "google3/third_party/golang/go_net/ipv6/ipv6",
+          "func_count": 44,
+          "code_bytes": 13936
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/ice/v/v4/ice..embed.1.0.google3/third_party/golang/github_com/pion/ice/v/v4/ice",
+          "func_count": 39,
+          "code_bytes": 1168
+        },
+        {
+          "package": "google3/third_party/golang/pion/interceptor/pkg/nack/nack",
+          "func_count": 38,
+          "code_bytes": 15760
+        },
+        {
+          "package": "vendor/golang.org/x/crypto/cryptobyte",
+          "func_count": 35,
+          "code_bytes": 13840
+        },
+        {
+          "package": "google3/third_party/golang/github_com/pion/turn/v/v5/turn",
+          "func_count": 33,
+          "code_bytes": 16768
+        },
+        {
+          "package": "google3/third_party/golang/pion/interceptor/pkg/twcc/twcc",
+          "func_count": 30,
+          "code_bytes": 10048
+        }
+      ],
+      "jetski_sample_functions": [
+        "google3/third_party/jetski/cortex/ext/plugins/computer/desktoprtc/desktoprtc.init",
+        "google3/third_party/jetski/cortex/ext/plugins/computer/desktoprtc/desktoprtc.(*recordReader).next",
+        "google3/third_party/jetski/cortex/ext/plugins/computer/desktoprtc/desktoprtc.(*recordReader).sync",
+        "google3/third_party/jetski/cortex/ext/plugins/computer/desktoprtc/desktoprtc.(*Server).readMedia",
+        "google3/third_party/jetski/cortex/ext/plugins/computer/desktoprtc/desktoprtc.New",
+        "google3/third_party/jetski/cortex/ext/plugins/computer/desktoprtc/desktoprtc.(*Server).Serve"
+      ]
+    },
+    "language_server": {
+      "path": "/Applications/Antigravity.app/Contents/Resources/bin/language_server",
+      "size_bytes": 232557200,
+      "sha256": "fe6d2adcf92165d09ac06f29d162daf8e2155f562f061e4b79e10e82d5aa0669",
+      "analysis_method": "go version -m + pure-Go debug/macho gopclntab parser + strings + codesign (exceeds CraftAnything 4 MiB internal read cap)",
+      "codesign": {
+        "identifier": "language_server",
+        "format": "Mach-O thin (arm64)",
+        "flags": "0x10000(runtime)",
+        "cdhash_sha256": "bfe6353e1585dec401a6c79436de62eafd086e76",
+        "authority": [
+          "Developer ID Application: Google LLC (EQHXZ8M8AV)",
+          "Developer ID Certification Authority",
+          "Apple Root CA"
+        ],
+        "team_id": "EQHXZ8M8AV",
+        "runtime_version": "27.0.0",
+        "timestamp": "Dec 24, 2026 at 10:22:51",
+        "entitlements": [
+          "com.apple.security.cs.allow-jit"
+        ]
+      },
+      "go_buildinfo": [
+        "/Applications/Antigravity.app/Contents/Resources/bin/language_server: go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+        "\tpath\tgoogle3/third_party/jetski/cmd/language_server/language_server",
+        "\tmod\tgoogle3\t(devel)\t",
+        "\tbuild\t-buildmode=pie",
+        "\tbuild\t-compiler=gc",
+        "\tbuild\t-tags=external,include_agyhub_bundle",
+        "\tbuild\tDefaultGODEBUG=cryptocustomrand=1,httpservecontentkeepheaders=1,randseednop=0,rsa1024min=0,x509negativeserial=1,x509usepolicies=0",
+        "\tbuild\tCGO_ENABLED=1",
+        "\tbuild\tGOARCH=arm64",
+        "\tbuild\tGOEXPERIMENT=fieldtrack,boringcrypto,greenteagc,mapsplitgroup,nogolistexportnewformat,noruntimecgopurego,randomizedheapbase64",
+        "\tbuild\tGOOS=darwin"
+      ],
+      "segments": [
+        {
+          "name": "__PAGEZERO",
+          "vmaddr": "0x0",
+          "vmsize": 4294967296,
+          "fileoff": 0,
+          "filesize": 0
+        },
+        {
+          "name": "__TEXT",
+          "vmaddr": "0x100000000",
+          "vmsize": 153600000,
+          "fileoff": 0,
+          "filesize": 153600000
+        },
+        {
+          "name": "__DATA_CONST",
+          "vmaddr": "0x10927c000",
+          "vmsize": 31621120,
+          "fileoff": 153600000,
+          "filesize": 31621120
+        },
+        {
+          "name": "__DATA",
+          "vmaddr": "0x10b0a4000",
+          "vmsize": 46088192,
+          "fileoff": 185221120,
+          "filesize": 45580288
+        },
+        {
+          "name": "__LINKEDIT",
+          "vmaddr": "0x10dc98000",
+          "vmsize": 1769472,
+          "fileoff": 230801408,
+          "filesize": 1755792
+        }
+      ],
+      "linked_dylibs": [
+        "/usr/lib/libresolv.9.dylib",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/usr/lib/libobjc.A.dylib",
+        "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+        "/usr/lib/libc++.1.dylib",
+        "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+        "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+        "/usr/lib/libSystem.B.dylib",
+        "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
+      ],
+      "pcln_metrics": {
+        "section": "__TEXT.__lrodata_gopcln",
+        "nfunc": 229525,
+        "nfiles": 7080,
+        "total_packages": 4491,
+        "jetski_packages": 439,
+        "jetski_funcs": 71687,
+        "jetski_code_bytes": 24197024,
+        "jetski_file_count": 2158
+      },
+      "comparison_vs_cli": {
+        "baseline_note": "Compared against /Users/mac/antigravity/cli/metadata/jetski-packages.json which is agy CLI 1.5.10 (NOT 1.6.4)",
+        "baseline_version": "1.5.10",
+        "baseline_sha256": "780ee763a9938a37b45c7f9d6ae31747d7c574358fd10c64d3a1cdc36faf2798",
+        "baseline_go": "ego1.28-20261102-RC01 cl/1012564305 +298f53e483 X:fieldtrack,boringcrypto,simd,nogolistexportnewformat",
+        "baseline_nfunc": 189648,
+        "baseline_nfiles": 7237,
+        "baseline_jetski_pkgs": 495,
+        "baseline_jetski_funcs": 73099,
+        "baseline_jetski_files": 2390,
+        "only_in_ls_2_43_1_count": 93,
+        "only_in_cli_1_5_10_count": 149,
+        "top_new_in_ls": [
+          {
+            "package": "google3/third_party/jetski/language_server/backend/remotecontrol/remotecontrol",
+            "func_count": 557,
+            "code_bytes": 188208
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/policyguardian/policyguardian_core/policyguardiancore",
+            "func_count": 303,
+            "code_bytes": 287952
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/remotecontrol/meshclient/meshclient",
+            "func_count": 176,
+            "code_bytes": 81600
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/browserviewerpb/browser_viewer_service_go_proto",
+            "func_count": 161,
+            "code_bytes": 24560
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/browserviewerpb/browser_viewer_go_proto",
+            "func_count": 160,
+            "code_bytes": 13184
+          },
+          {
+            "package": "google3/third_party/jetski/external_migration/externalmigration",
+            "func_count": 145,
+            "code_bytes": 154576
+          },
+          {
+            "package": "google3/third_party/jetski/model_api/codecs/genaisdk/genaisdk",
+            "func_count": 132,
+            "code_bytes": 105568
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/otel/otel",
+            "func_count": 125,
+            "code_bytes": 63904
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/remotecontrol/client/client",
+            "func_count": 125,
+            "code_bytes": 63360
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/remotecontrolcache/remotecontrolcache",
+            "func_count": 113,
+            "code_bytes": 46528
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/memory/generate/consolidate/consolidate",
+            "func_count": 112,
+            "code_bytes": 83456
+          },
+          {
+            "package": "google3/third_party/jetski/model_api/codecs/ccpa/ccpa",
+            "func_count": 109,
+            "code_bytes": 108512
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/customizations/policy/policy",
+            "func_count": 107,
+            "code_bytes": 68144
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/policyguardian/guardian/guardian",
+            "func_count": 107,
+            "code_bytes": 15504
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/browser/viewerhost/viewerhost",
+            "func_count": 95,
+            "code_bytes": 47344
+          },
+          {
+            "package": "google3/third_party/jetski/product_api_pb/v1/conversation_group_service_go_proto",
+            "func_count": 76,
+            "code_bytes": 13712
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/memory/retrieve/sqlite/sqlite",
+            "func_count": 73,
+            "code_bytes": 43952
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/portablesettings/portablesettings",
+            "func_count": 71,
+            "code_bytes": 50224
+          },
+          {
+            "package": "google3/third_party/jetski/mediastore/mediastore",
+            "func_count": 62,
+            "code_bytes": 26976
+          },
+          {
+            "package": "google3/third_party/jetski/admin_controls/pluginpolicy/pluginpolicy",
+            "func_count": 61,
+            "code_bytes": 29696
+          },
+          {
+            "package": "google3/third_party/jetski/model_api/common/mediaresolve/mediaresolve",
+            "func_count": 60,
+            "code_bytes": 34944
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/policyguardian/hooks/hooks",
+            "func_count": 53,
+            "code_bytes": 28352
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/trajectory/trajectory..embed.1.0.google3/third_party/jetski/cortex/trajectory/trajectory",
+            "func_count": 49,
+            "code_bytes": 832
+          },
+          {
+            "package": "google3/third_party/jetski/mediastore/localcas/localcas",
+            "func_count": 47,
+            "code_bytes": 27552
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/memory/memory",
+            "func_count": 46,
+            "code_bytes": 17984
+          }
+        ],
+        "desktop_packages_diff": [
+          {
+            "package": "google3/third_party/jetski/actuator_pb/actuator_go_proto",
+            "ls_funcs": 208,
+            "ls_code_bytes": 21424,
+            "cli_1_5_10_funcs": 207
+          },
+          {
+            "package": "google3/third_party/jetski/actuator_pb/actuator_go_proto_connect",
+            "ls_funcs": 6,
+            "ls_code_bytes": 2800,
+            "cli_1_5_10_funcs": 6
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/browser/viewerhost/viewerhost",
+            "ls_funcs": 95,
+            "ls_code_bytes": 47344,
+            "cli_1_5_10_funcs": null
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/computer/actuatorhost/actuatorhost",
+            "ls_funcs": 167,
+            "ls_code_bytes": 106160,
+            "cli_1_5_10_funcs": 98
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/computer/agent/agent",
+            "ls_funcs": 15,
+            "ls_code_bytes": 15216,
+            "cli_1_5_10_funcs": 1
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/computer/computer",
+            "ls_funcs": 1550,
+            "ls_code_bytes": 1395488,
+            "cli_1_5_10_funcs": 266
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/computer/computeriface/computeriface",
+            "ls_funcs": 104,
+            "ls_code_bytes": 37568,
+            "cli_1_5_10_funcs": 19
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/computer/computerpb/computer_payload_go_proto",
+            "ls_funcs": 507,
+            "ls_code_bytes": 40848,
+            "cli_1_5_10_funcs": 253
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/computer/viewerhost/viewerhost",
+            "ls_funcs": 54,
+            "ls_code_bytes": 24496,
+            "cli_1_5_10_funcs": 52
+          },
+          {
+            "package": "google3/third_party/jetski/cortex/ext/plugins/shared/actuatorsandbox/actuatorsandbox",
+            "ls_funcs": 25,
+            "ls_code_bytes": 20512,
+            "cli_1_5_10_funcs": 11
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/actuatorserver/actuatorserver",
+            "ls_funcs": 71,
+            "ls_code_bytes": 38624,
+            "cli_1_5_10_funcs": 71
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/agy_hub_web_bundle/agy_hub_web_bundle",
+            "ls_funcs": 1,
+            "ls_code_bytes": 240,
+            "cli_1_5_10_funcs": 1
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/browserviewerpb/browser_viewer_go_proto",
+            "ls_funcs": 160,
+            "ls_code_bytes": 13184,
+            "cli_1_5_10_funcs": null
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/browserviewerpb/browser_viewer_service_go_proto",
+            "ls_funcs": 161,
+            "ls_code_bytes": 24560,
+            "cli_1_5_10_funcs": null
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/browserviewerpb/browser_viewer_service_go_proto_connect",
+            "ls_funcs": 11,
+            "ls_code_bytes": 5792,
+            "cli_1_5_10_funcs": null
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/computerviewerpb/computer_viewer_service_go_proto",
+            "ls_funcs": 121,
+            "ls_code_bytes": 18400,
+            "cli_1_5_10_funcs": 87
+          },
+          {
+            "package": "google3/third_party/jetski/language_server/computerviewerpb/computer_viewer_service_go_proto_connect",
+            "ls_funcs": 10,
+            "ls_code_bytes": 4336,
+            "cli_1_5_10_funcs": 7
+          }
+        ]
+      },
+      "binary_refs_seen": [
+        "agy-desktop-helper.exe",
+        "agy-desktop-rc-keys-"
+      ]
+    }
+  },
+  "craft_anything_080_gaps": [
+    {
+      "id": "tool_name_mismatch_assets",
+      "detail": "Brief referenced apple_assets_car_show, which returns not_found in CraftAnything 0.8.0. Real tool id is apple_assets_list (worked cleanly on Assets.car)."
+    },
+    {
+      "id": "tool_name_mismatch_engines",
+      "detail": "engines toolset exposes only engines_list, native_objdump_run, native_rizin_command_run. native_otool_run, native_nm_run, native_strings_run do not exist in 0.8.0 (engines_list does detect otool/nm/strings/objdump on PATH)."
+    },
+    {
+      "id": "apple_dylibs_resolve_runtime_trap",
+      "detail": "apple_dylibs_resolve crashes with rc=70 C0FAIL1 5 [byte_fabric] trap code=53 name=OWNERSHIP phase=RUNTIME site=0 on all 3 small ARM64 Mach-O targets (hub_window_space.node, agy-desktop-script, cable_ble_scanner)."
+    },
+    {
+      "id": "file_read_cap_4mib",
+      "detail": "Internal file-read cap of 4 MiB prevents direct deep parsing of agy-desktop-helper (11.8 MB), agy-desktop-rtc (14.9 MB), and language_server (232.5 MB)."
+    },
+    {
+      "id": "pseudocode_truncation_on_subblocks",
+      "detail": "native_function_pseudocode returns ok=true but truncates hub_window_space.node functions immediately after prologue (4-13 lines, 0 calls, 0 strings) because function boundary detection splits at adjacent sub_0x* symbols."
+    },
+    {
+      "id": "arm64_lifter_undecoded_insns",
+      "detail": "native_function_pseudocode on cable_ble_scanner _main emits undecoded .word comments for ARM64 ldur (0xf85f801a/0xf85f801b) and bitmask and (0x927ced08)."
+    },
+    {
+      "id": "swift_type_records_partial",
+      "detail": "apple_swift_types_list on agy-desktop-script reports warning: 5 Swift type record(s) cannot be read, so types may be missing from the list."
+    }
+  ]
+}

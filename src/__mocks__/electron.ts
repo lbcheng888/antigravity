@@ -40,6 +40,8 @@ export interface MockContainerView {
   setVisible: MockFn<[next: boolean], void>;
   getVisible: MockFn<[], boolean>;
   setBackgroundColor: MockFn;
+  on: MockFn;
+  off: MockFn;
 }
 
 export interface MockWindowWebContents {
@@ -66,6 +68,7 @@ export interface MockBrowserWindowInstance {
   once: MockFn;
   close: MockFn;
   show: MockFn;
+  showInactive: MockFn;
   focus: MockFn;
   setTitle: MockFn;
   isMinimized: MockFn<[], boolean>;
@@ -156,6 +159,7 @@ export interface MockEmptyNativeImage {
 export interface MockTray {
   setToolTip: MockFn;
   setContextMenu: MockFn;
+  setTitle: MockFn;
   on: MockFn;
   destroy: MockFn;
 }
@@ -199,6 +203,7 @@ export interface MockPreloadScript {
 
 export interface MockPartitionSession {
   on: MockFn;
+  removeAllListeners: MockFn;
   setProxy: MockFn<unknown[], Promise<void>>;
   getPreloadScripts: MockFn<[], MockPreloadScript[]>;
   registerPreloadScript: MockFn<[script: MockPreloadScriptRegistration], string>;
@@ -207,6 +212,10 @@ export interface MockPartitionSession {
   setPreloads: MockFn<[preloads: string[]], void>;
   setPermissionRequestHandler: MockFn;
   setPermissionCheckHandler: MockFn;
+  setDevicePermissionHandler: MockFn;
+  setDisplayMediaRequestHandler: MockFn;
+  setCertificateVerifyProc: MockFn;
+  setBluetoothPairingHandler: MockFn;
   webRequest: {
     onBeforeRequest: MockFn;
   };
@@ -252,6 +261,7 @@ export const app = {
     setIcon: vi.fn(),
     setMenu: vi.fn(),
   },
+  setActivationPolicy: vi.fn(),
   requestSingleInstanceLock: vi.fn<[], boolean>().mockReturnValue(true),
   isDefaultProtocolClient: vi.fn<unknown[], boolean>().mockReturnValue(false),
   setAsDefaultProtocolClient: vi.fn<unknown[], boolean>().mockReturnValue(true),
@@ -292,6 +302,8 @@ function createMockContainerView(): MockContainerView {
     }),
     getVisible: vi.fn((): boolean => visible),
     setBackgroundColor: vi.fn(),
+    on: vi.fn(),
+    off: vi.fn(),
   };
 }
 
@@ -300,6 +312,7 @@ const _mockBrowserWindowInstance: MockBrowserWindowInstance = {
   once: vi.fn(),
   close: vi.fn(),
   show: vi.fn(),
+  showInactive: vi.fn(),
   focus: vi.fn(),
   setTitle: vi.fn(),
   isMinimized: vi.fn<[], boolean>().mockReturnValue(false),
@@ -325,7 +338,7 @@ const _mockBrowserWindowInstance: MockBrowserWindowInstance = {
     id: 1,
     isDestroyed: vi.fn<[], boolean>().mockReturnValue(false),
     getType: vi.fn<[], string>().mockReturnValue('window'),
-    getURL: vi.fn<[], string>().mockReturnValue('https://127.0.0.1:1234/'),
+    getURL: vi.fn<[], string>().mockReturnValue('http://127.0.0.1:1234/'),
     send: vi.fn(),
     postMessage: vi.fn(),
     on: vi.fn(),
@@ -407,7 +420,7 @@ export const WebContentsView = vi
         once: vi.fn(),
         removeListener: vi.fn(),
         getType: vi.fn<[], string>().mockReturnValue('window'),
-        getURL: vi.fn<[], string>().mockReturnValue('https://127.0.0.1:1234/'),
+        getURL: vi.fn<[], string>().mockReturnValue('http://127.0.0.1:1234/'),
         setWebRTCIPHandlingPolicy: vi.fn(),
         setWindowOpenHandler: vi.fn(),
         setIgnoreMenuShortcuts: vi.fn(),
@@ -496,6 +509,7 @@ export const Tray = vi
     return {
       setToolTip: vi.fn(),
       setContextMenu: vi.fn(),
+      setTitle: vi.fn(),
       on: vi.fn(),
       destroy: vi.fn(),
     };
@@ -568,6 +582,7 @@ export const shell = {
 
 export const systemPreferences = {
   getMediaAccessStatus: vi.fn<[mediaType: string], string>().mockReturnValue('granted'),
+  isTrustedAccessibilityClient: vi.fn<[], boolean>().mockReturnValue(true),
   askForMediaAccess: vi.fn<[mediaType: string], Promise<boolean>>().mockResolvedValue(true),
 };
 
@@ -587,6 +602,7 @@ export const session = {
   defaultSession: {
     on: vi.fn(),
     setProxy: vi.fn<unknown[], Promise<void>>().mockResolvedValue(undefined),
+    resolveProxy: vi.fn<unknown[], Promise<string>>().mockResolvedValue('DIRECT'),
     closeAllConnections: vi.fn<unknown[], Promise<void>>().mockResolvedValue(undefined),
     setCertificateVerifyProc: vi.fn(),
   },
@@ -597,6 +613,7 @@ export const session = {
       let legacyPreloads: string[] = [];
       return {
         on: vi.fn(),
+        removeAllListeners: vi.fn(),
         setProxy: vi.fn<unknown[], Promise<void>>().mockResolvedValue(undefined),
         getPreloadScripts: vi.fn((): MockPreloadScript[] => [...preloadScripts]),
         registerPreloadScript: vi.fn(
@@ -619,6 +636,10 @@ export const session = {
         }),
         setPermissionRequestHandler: vi.fn(),
         setPermissionCheckHandler: vi.fn(),
+        setDevicePermissionHandler: vi.fn(),
+        setDisplayMediaRequestHandler: vi.fn(),
+        setCertificateVerifyProc: vi.fn(),
+        setBluetoothPairingHandler: vi.fn(),
         webRequest: {
           onBeforeRequest: vi.fn(),
         },
@@ -631,6 +652,7 @@ export const session = {
 
 export const webContents = {
   fromId: vi.fn(),
+  getAllWebContents: vi.fn<[], unknown[]>(() => []),
 };
 
 export const webFrame = {
@@ -654,4 +676,23 @@ export const screen = {
 
 export const webUtils = {
   getPathForFile: vi.fn<[file: unknown], string>().mockReturnValue('/mock/file/path'),
+};
+
+/** Electron's own updater; electron-updater emits 'before-quit-for-update' on it. */
+export const autoUpdater = {
+  on: vi.fn(),
+  once: vi.fn(),
+  off: vi.fn(),
+  emit: vi.fn(),
+};
+
+export const globalShortcut = {
+  register: vi.fn<unknown[], boolean>().mockReturnValue(true),
+  unregister: vi.fn(),
+  isRegistered: vi.fn<unknown[], boolean>().mockReturnValue(false),
+};
+
+export const net = {
+  fetch: vi.fn((...args: Parameters<typeof fetch>) => fetch(...args)),
+  request: vi.fn(),
 };

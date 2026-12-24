@@ -1,0 +1,189 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5795b4e (va 0x105795b4e, __TEXT.__rodata), descriptor length 7878 B, sha256 e0ee3e211cd8e5bc
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.cloud.businessaicode.v1alpha;
+
+import "google/api/field_behavior.proto";
+import "google/api/policy.proto";
+import "google/api/resource.proto";
+import "google/api/versioning.proto";
+import "google/cloud/businessaicode/v1main/entitlement.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.cloud.businessaicode.v1alpha";
+option java_outer_classname = "RemoteControlProto";
+option java_multiple_files = true;
+option (unresolved_option_244132745) = "\n7google/cloud/businessaicode/v1main/remote_control.proto\022\"google.cloud.businessaicode.v1main\032\007v1alpha\">\n&com.google.cloud.businessaicode.v1mainB\022RemoteControlProtoP\001";
+
+message RegisterRemoteControlInstanceRequest {
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1111, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  v1main.Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  string instance_id = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  string display_name = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 12005];
+  string version = 5 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1500];
+  string host_public_key = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2601];
+  bytes host_proof_signature = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2600];
+  protobuf.Timestamp host_proof_time = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2100];
+}
+
+message RegisterRemoteControlInstanceResponse {
+  protobuf.Duration signaling_timeout = 1 [(unresolved_option_40075780) = 12025];
+}
+
+message QueryRemoteControlInstancesRequest {
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1111, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  v1main.Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  int32 page_size = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  string page_token = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+}
+
+message QueryRemoteControlInstancesResponse {
+  repeated RemoteControlInstance instances = 1;
+  string next_page_token = 2 [(unresolved_option_40075780) = 3000];
+}
+
+message RemoteControlInstance {
+  string instance_id = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1000];
+  string display_name = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12005];
+  string version = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1500];
+  protobuf.Timestamp last_heartbeat_time = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2100];
+}
+
+message RemoteControlDeviceProof {
+  bytes signature = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2600];
+  protobuf.Timestamp proof_time = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2100];
+}
+
+message InitiateRemoteControlSessionRequest {
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1111, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  v1main.Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  string target_instance_id = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  string web_crypto_public_key = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2601];
+  string client_instance_id = 5 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  string pairing_secret = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2600];
+  string device_label = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12005];
+  RemoteControlDeviceProof device_proof = 9 [(unresolved_option_1052) = "\001"];
+}
+
+message InitiateRemoteControlSessionResponse {
+  string session_id = 1 [(unresolved_option_40075780) = 2300];
+  repeated string stun_servers = 2 [(unresolved_option_40075780) = 1300];
+  repeated string turn_servers = 3 [(unresolved_option_40075780) = 2600];
+  protobuf.Duration signaling_timeout = 4 [(unresolved_option_40075780) = 12025];
+  string host_public_key = 5 [(unresolved_option_40075780) = 2601];
+}
+
+message SendRemoteControlSignalingMessageRequest {
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1111, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  v1main.Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  string session_id = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2300];
+  string payload = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 9900, (unresolved_option_40093572) = "\010\225\n\010\250\024"];
+  string message_id = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1000];
+  string sender_id = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1000];
+  string recipient_id = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1000];
+  PayloadType payload_type = 8 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 12027];
+  RemoteControlDeviceProof device_proof = 9 [(unresolved_option_1052) = "\001"];
+
+  enum PayloadType {
+    PAYLOAD_TYPE_UNSPECIFIED = 0;
+    OFFER = 1;
+    ANSWER = 2;
+    CANDIDATE = 3;
+  }
+}
+
+message SendRemoteControlSignalingMessageResponse {
+}
+
+message PollRemoteControlSignalingMessagesRequest {
+  oneof poll_target {
+    string session_id = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2300];
+    string instance_id = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1000];
+  }
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1111, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  v1main.Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  protobuf.Timestamp min_create_time = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2100];
+  int32 page_size = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  string page_token = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  bool include_authorized_keys = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  RemoteControlDeviceProof device_proof = 9 [(unresolved_option_1052) = "\001"];
+}
+
+message PollRemoteControlSignalingMessagesResponse {
+  repeated RemoteControlSignalingMessage messages = 1;
+  string next_page_token = 2 [(unresolved_option_40075780) = 3000];
+  RemoteControlAuthorizedKeyBundle authorized_key_bundle = 3;
+}
+
+message RemoteControlSignalingMessage {
+  string session_id = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 9900, (unresolved_option_40093572) = "\010\374\021\010\350\007"];
+  string payload = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 9900, (unresolved_option_40093572) = "\010\225\n\010\350\007\010\251\024\010\250\024\010\264\020\010\345]"];
+  protobuf.Timestamp create_time = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2100];
+  string message_id = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1000];
+}
+
+message ApproveRemoteControlPairingRequest {
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1111, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  v1main.Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  string target_instance_id = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  string pairing_id = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  string client_instance_id = 5 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  Decision decision = 6 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 12027, (unresolved_option_158361448) = "\"\005AUDIT"];
+  bytes host_signature = 7 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2600];
+
+  enum Decision {
+    DECISION_UNSPECIFIED = 0;
+    APPROVE = 1;
+    DENY = 2;
+  }
+}
+
+message ApproveRemoteControlPairingResponse {
+}
+
+message RemoteControlAuthorizedKeyBundle {
+  repeated string web_crypto_public_keys = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2601];
+  bool delivered = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2800];
+}
+
+message QueryRemoteControlAuthorizedDevicesRequest {
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1111, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  v1main.Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  string target_instance_id = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  int32 page_size = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  string page_token = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+}
+
+message QueryRemoteControlAuthorizedDevicesResponse {
+  repeated RemoteControlAuthorizedDevice devices = 1;
+  string next_page_token = 2 [(unresolved_option_40075780) = 3000];
+}
+
+message RemoteControlAuthorizedDevice {
+  string client_instance_id = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1000];
+  string target_instance_id = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1000];
+  protobuf.Timestamp create_time = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2100];
+  protobuf.Timestamp last_use_time = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2100];
+}
+
+message RevokeRemoteControlAuthorizedDeviceRequest {
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1111, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  v1main.Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  string target_instance_id = 3 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  string client_instance_id = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1000, (unresolved_option_158361448) = "\"\005AUDIT"];
+  RevocationScope scope = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027, (unresolved_option_158361448) = "\"\005AUDIT"];
+
+  enum RevocationScope {
+    REVOCATION_SCOPE_UNSPECIFIED = 0;
+    THIS_INSTANCE = 1;
+    ALL_INSTANCES = 2;
+  }
+}
+
+message RevokeRemoteControlAuthorizedDeviceResponse {
+}

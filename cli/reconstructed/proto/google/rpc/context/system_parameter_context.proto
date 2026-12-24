@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d424b6 (va 0x103d424b6, __TEXT.__rodata), descriptor length 651 B, sha256 3c42290ab86eece7
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x555d424 (va 0x10555d424, __TEXT.__rodata), descriptor length 697 B, sha256 a8588e329975d353
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -27,4 +27,5 @@ message SystemParameterContext {
   string first_party_reauth = 13;
   string allowed_resources = 14;
   string api_version = 15;
+  string loas_project_shard = 16;
 }

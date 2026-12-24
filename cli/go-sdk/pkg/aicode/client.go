@@ -23,7 +23,7 @@ const (
 	DefaultCloudCodeFallbackEndpoint = "https://cloudcode-pa.googleapis.com"
 	DefaultAICodeEndpoint            = "https://aicode.googleapis.com"
 	DefaultGeminiAPIEndpoint         = "https://generativelanguage.googleapis.com"
-	DefaultClientVersion             = "1.5.10"
+	DefaultClientVersion             = "1.6.4"
 )
 
 // Client calls CloudCode PA, AICode, Gemini Developer API, or an OpenAI-compatible Gateway.

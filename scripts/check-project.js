@@ -71,6 +71,11 @@ function verifyJsTree(treeRoot, label) {
     for (const match of content.matchAll(requirePattern)) {
       const spec = match[1];
       if (spec.startsWith('.')) {
+        // Optional external native addon loaded from Contents/Resources/bin/ outside app.asar.
+        if (spec === '../../../bin/hub_window_space.node' || spec === '../../bin/hub_window_space.node') {
+          runtimeExternals.add(spec);
+          continue;
+        }
         try {
           require.resolve(spec, { paths: [path.dirname(filePath)] });
         } catch {

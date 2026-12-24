@@ -16,6 +16,8 @@ export type BootstrapErrorCode =
   | 'LS_START_FAILED'
   | 'LS_STOPPED';
 
+export type ServerFeature = 'ui-bootstrap';
+
 export interface BootstrapDiscovery {
   pid: number;
   httpsPort: number;
@@ -23,6 +25,14 @@ export interface BootstrapDiscovery {
   lspPort: number;
   lsVersion: string;
   csrfToken: string;
+  credentialImportToken?: string;
+}
+
+export interface BootstrapOtherHost {
+  state: 'live' | 'unknown';
+  pid: number;
+  host: string;
+  here: string;
 }
 
 export type BootstrapEvent =
@@ -30,6 +40,9 @@ export type BootstrapEvent =
   | { type: 'needUpload'; arch: BootstrapArch; reason: string }
   | { type: 'ready'; discovery: BootstrapDiscovery }
   | { type: 'openUrl'; url: string }
+  | { type: 'features'; features: ServerFeature[] }
+  | { type: 'serverGone' }
+  | { type: 'otherHost'; otherHost: BootstrapOtherHost }
   | { type: 'error'; code: BootstrapErrorCode | 'UNKNOWN'; message: string };
 
 /** The codes the script reports (agy_fail); any other is UNKNOWN. */
@@ -40,6 +53,9 @@ const BOOTSTRAP_ERROR_CODES: readonly BootstrapErrorCode[] = [
   'LS_START_FAILED',
   'LS_STOPPED',
 ];
+
+/** The features the script reports (FEATURES); it drops others. */
+const SERVER_FEATURES: readonly ServerFeature[] = ['ui-bootstrap'];
 
 /** Markers accepted by buildBootstrapScript(); newMarker() produces them. */
 export const MARKER_PATTERN = /^[a-f0-9]{16,128}$/;
@@ -56,8 +72,9 @@ export function discoveryFileNameFor(workspaceId: string): string {
 
 /**
  * Null for non-protocol lines, unknown events, OPEN_URL payloads that aren't
- * one token and NEED_UPLOAD without `<x64|arm64> <reason>`. A bad READY's
- * error never echoes it: it has the token.
+ * one token and NEED_UPLOAD without `<x64|arm64> <reason>`; FEATURES keeps
+ * the features it knows. A bad READY's error never echoes it: it has the
+ * token.
  */
 export function parseBootstrapLine(
   line: string,
@@ -85,6 +102,31 @@ export function parseBootstrapLine(
       return parseReady(payload);
     case 'OPEN_URL':
       return /^\S+$/.test(payload) ? { type: 'openUrl', url: payload } : null;
+    case 'FEATURES':
+      return {
+        type: 'features',
+        features: SERVER_FEATURES.filter((f) => payload.split(' ').includes(f)),
+      };
+    case 'SERVER_GONE':
+      return { type: 'serverGone' };
+    case 'OTHER_HOST': {
+      const m =
+        /^(live|unknown) ([1-9]\d{0,9}) ([A-Za-z0-9._/@+:,~-]{1,255}) ([A-Za-z0-9._/@+:,~-]{1,255})$/.exec(
+          payload,
+        );
+      const pid = m ? Number(m[2]) : 0;
+      return m && pid <= 0x7fffffff
+        ? {
+            type: 'otherHost',
+            otherHost: {
+              state: m[1] === 'live' ? 'live' : 'unknown',
+              pid,
+              host: m[3],
+              here: m[4],
+            },
+          }
+        : null;
+    }
     case 'ERROR':
       return parseError(payload);
     default:
@@ -108,6 +150,12 @@ function nonEmptyString(v: unknown): string | undefined {
   return typeof v === 'string' && v !== '' ? v : undefined;
 }
 
+/**
+ * A credential import token as the LS writes it. Shorter or odder values are
+ * dropped: every log line of the connection redacts the token's text.
+ */
+const IMPORT_TOKEN = /^[A-Za-z0-9_-]{16,512}$/;
+
 function parseReady(payload: string): BootstrapEvent {
   let parsed: unknown;
   try {
@@ -121,13 +169,15 @@ function parseReady(payload: string): BootstrapEvent {
   const d = parsed as Record<string, unknown>;
   const fields = {
     pid: intInRange(d.pid, 1, 0x7fffffff),
-    httpsPort: intInRange(d.httpsPort, 1, 65535),
-    httpPort: intInRange(d.httpPort, 0, 65535),
+    httpsPort: intInRange(d.httpsPort, 0, 65535),
+    httpPort: intInRange(d.httpPort, 1, 65535),
     lspPort: intInRange(d.lspPort, 0, 65535),
     lsVersion: nonEmptyString(d.lsVersion),
     csrfToken: nonEmptyString(d.csrfToken),
   };
   const { pid, httpsPort, httpPort, lspPort, lsVersion, csrfToken } = fields;
+  // Optional: only servers that allow credential import write it.
+  const importToken = nonEmptyString(d.credentialImportToken);
   if (
     pid !== undefined &&
     httpsPort !== undefined &&
@@ -138,7 +188,17 @@ function parseReady(payload: string): BootstrapEvent {
   ) {
     return {
       type: 'ready',
-      discovery: { pid, httpsPort, httpPort, lspPort, lsVersion, csrfToken },
+      discovery: {
+        pid,
+        httpsPort,
+        httpPort,
+        lspPort,
+        lsVersion,
+        csrfToken,
+        ...(importToken !== undefined && IMPORT_TOKEN.test(importToken)
+          ? { credentialImportToken: importToken }
+          : {}),
+      },
     };
   }
   const invalid = Object.entries(fields)

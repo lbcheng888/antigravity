@@ -56,6 +56,7 @@ export interface TrackableWindow {
 
 export interface ResolveInitialWindowStateOptions {
   stateFilePath?: string;
+  state?: Partial<WindowState>;
   cascadeFromWindow?: TrackableWindow | null;
 }
 
@@ -63,10 +64,33 @@ interface WindowTracker {
   win: TrackableWindow;
   clearTimer: () => void;
   captureAndSave: () => void;
+  flushBeforeTransient: () => void;
   dispose: () => void;
 }
 
 const activeTrackers = new Map<TrackableWindow, WindowTracker>();
+const transientBoundsWindows = new Set<TrackableWindow>();
+
+/**
+ * Marks whether a window is currently displaying transient programmatic bounds
+ * (such as Foreground Side-by-Side Stage Mode). While active, resize/move
+ * events will not overwrite the user's saved normal bounds, and closing or
+ * flushing persists the preserved pre-stage bounds.
+ */
+export function setTransientWindowBoundsActive(
+  win: TrackableWindow,
+  active: boolean,
+): void {
+  const tracker = activeTrackers.get(win);
+  if (active) {
+    if (!transientBoundsWindows.has(win)) {
+      tracker?.flushBeforeTransient();
+      transientBoundsWindows.add(win);
+    }
+  } else {
+    transientBoundsWindows.delete(win);
+  }
+}
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -350,7 +374,8 @@ function getConnectedDisplays(): {
 export function resolveInitialWindowState(
   options?: ResolveInitialWindowStateOptions,
 ): WindowState {
-  const persisted = readPersistedWindowState(options?.stateFilePath);
+  const persisted =
+    options?.state ?? readPersistedWindowState(options?.stateFilePath);
   const { displays, primaryDisplay } = getConnectedDisplays();
   const resolved = resolveWindowStateForDisplays(
     persisted,
@@ -434,6 +459,10 @@ export function trackWindowState(
     if (win.isDestroyed?.() || win.isMinimized?.()) {
       return false;
     }
+    if (transientBoundsWindows.has(win)) {
+      // Preserve pre-stage normal bounds on close / app-quit flush.
+      return true;
+    }
     const isFullScreen = Boolean(win.isFullScreen?.());
     const isMaximized = isFullScreen
       ? Boolean(state.isMaximized)
@@ -500,7 +529,17 @@ export function trackWindowState(
   };
   const scheduleSave = (): void => {
     clearTimer();
+    if (transientBoundsWindows.has(win)) {
+      return;
+    }
     debounceTimer = setTimeout(captureAndSave, SAVE_DEBOUNCE_MS);
+  };
+  const flushBeforeTransient = (): void => {
+    if (debounceTimer !== undefined) {
+      captureAndSave();
+    } else {
+      captureCurrentState();
+    }
   };
   win.on?.('resize', scheduleSave);
   win.on?.('move', scheduleSave);
@@ -513,6 +552,7 @@ export function trackWindowState(
   };
   const dispose = (): void => {
     clearTimer();
+    transientBoundsWindows.delete(win);
     win.off?.('resize', scheduleSave);
     win.off?.('move', scheduleSave);
     win.off?.('maximize', scheduleSave);
@@ -529,6 +569,7 @@ export function trackWindowState(
     win,
     clearTimer,
     captureAndSave,
+    flushBeforeTransient,
     dispose,
   };
   activeTrackers.set(win, tracker);

@@ -2,6 +2,7 @@
  * ssh's prompts on a Hub window: a modal window for secrets, sheets for yes/no
  * questions and security key touches.
  */
+import { execFile } from 'child_process';
 import {
   type BaseWindow,
   BrowserWindow,
@@ -13,12 +14,19 @@ import log from 'electron-log/main';
 import * as path from 'path';
 import { isLightTheme, markWebviewPopupWindow } from '../utils';
 import { removeSessionPreloads } from './remoteWindowSecurity';
+import { resolveSshBinary } from './sshArgs';
 import type { AskpassAnswer, AskpassPrompt, PromptKind } from './sshAskpass';
+import { sanitizeRemoteText } from './types';
 
 interface SecretPromptText {
   label: string;
+  title: string;
   message: string;
   retry: boolean;
+}
+
+export interface AskOnWindowPrompt extends AskpassPrompt {
+  hostPromptsMarked?: boolean;
 }
 
 const LOGGED: Record<PromptKind, string> = {
@@ -31,41 +39,397 @@ const CANCEL: AskpassAnswer = { kind: 'cancel' };
 const PROMPT_PARTITION = 'ssh-prompt';
 /** The secret windows open now. */
 const promptWindows = new Set<BrowserWindow>();
-/** The Hub's colors (utils.ts's createWindow). */
-const COLORS = {
-  dark: { background: '#131313', text: '#FAFAFA' },
-  light: { background: '#FAFAFA', text: '#383A42' },
+const TOUCH_TITLE = 'Touch your security key';
+/** Longer titles are cut: a host can name itself at length. */
+const MAX_TITLE_CHARS = 100;
+
+/** A path's last part: a key's file name. */
+function baseName(file: string): string {
+  return (
+    file.slice(Math.max(file.lastIndexOf('/'), file.lastIndexOf('\\')) + 1) ||
+    file
+  );
+}
+
+/** `[host]:port`, as ssh names a host on another port, as host:port. */
+function hostName(host: string): string {
+  const [, name, port] = /^\[([^\]]+)\]:(\d+)$/.exec(host) ?? [];
+  return name && port ? `${name}:${port}` : host;
+}
+
+/** What's between `prefix` and `suffix`, if `text` is only that. */
+function between(
+  text: string,
+  prefix: string,
+  suffix: string,
+): string | undefined {
+  return text.length > prefix.length + suffix.length &&
+    text.startsWith(prefix) &&
+    text.endsWith(suffix)
+    ? text.slice(prefix.length, text.length - suffix.length)
+    : undefined;
+}
+
+/** What `text` quotes right after `lead`. */
+function quotedAfter(text: string, lead: string): string | undefined {
+  const start = text.indexOf(lead);
+  const end = start < 0 ? -1 : text.indexOf("'", start + lead.length);
+  return end < 0 ? undefined : text.slice(start + lead.length, end);
+}
+
+const isAccount = (who: string): boolean => who.includes('@') && !/\s/.test(who);
+
+/**
+ * ssh's own secret prompts (sshconnect2.c, ssh-pkcs11.c): its prefix and
+ * suffix, and what's asked for and whose, from what's between.
+ */
+const SSH_SECRETS: ReadonlyArray<
+  readonly [string, string, (part: string) => [string, string] | undefined]
+> = [
+  [
+    '',
+    "'s password:",
+    (who) => (isAccount(who) ? ['Password', who] : undefined),
+  ],
+  [
+    'Enter ',
+    "'s old password:",
+    (who) => (isAccount(who) ? ['Current password', who] : undefined),
+  ],
+  [
+    'Enter ',
+    "'s new password:",
+    (who) => (isAccount(who) ? ['New password', who] : undefined),
+  ],
+  [
+    'Retype ',
+    "'s new password:",
+    (who) => (isAccount(who) ? ['Confirm new password', who] : undefined),
+  ],
+  ["Enter passphrase for key '", "':", (key) => ['Passphrase', baseName(key)]],
+  [
+    'Enter PIN for ',
+    ':',
+    (what) => {
+      // A PKCS#11 token's label, quoted.
+      if (what.length > 2 && what.startsWith("'") && what.endsWith("'")) {
+        return ['PIN', what.slice(1, -1)];
+      }
+      // A FIDO key's type and file.
+      const key = what.indexOf(' key ');
+      return key < 0 ? undefined : ['PIN', baseName(what.slice(key + 5))];
+    },
+  ],
+];
+
+/** What the first of SSH_SECRETS that `text` is asks for, and whose. */
+function sshSecretAsked(text: string): [string, string] | undefined {
+  for (const [prefix, suffix, asked] of SSH_SECRETS) {
+    const part = between(text, prefix, suffix);
+    const found = part === undefined ? undefined : asked(part);
+    if (found) {
+      return found;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * ssh's own yes/no questions (sshconnect.c, clientloop.c) as titles. Unless
+ * `hostPromptsMarked`, none names a host: one of a host's prompts that ends
+ * in "(yes/no)?" passes for ssh's question too.
+ */
+function sshQuestionTitle(
+  text: string,
+  hostPromptsMarked: boolean | undefined,
+): string | undefined {
+  if (text.startsWith("The authenticity of host '")) {
+    // '%.200s (%s)': the host, then its address.
+    const host = quotedAfter(text, "The authenticity of host '");
+    return host && hostPromptsMarked
+      ? `Trust ${hostName(host.split(' (')[0])}?`
+      : undefined;
+  }
+  if (
+    text.startsWith('Warning: the ') &&
+    text.includes(' differs from the key for the IP address ')
+  ) {
+    const host = quotedAfter(text, " host key for '");
+    return host && hostPromptsMarked
+      ? `Connect to ${hostName(host)} anyway?`
+      : undefined;
+  }
+  if (text.startsWith('Accept updated hostkeys?')) {
+    return 'Accept updated host keys?';
+  }
+  // 'Add key %s (%s) to agent?': the key's file, then its comment. Only ssh's
+  // `confirm` hint makes it a question, so no host words it.
+  const key = between(text, 'Add key ', ' to agent?');
+  return key ? `Add ${baseName(key.split(' (')[0])} to ssh-agent?` : undefined;
+}
+
+/**
+ * For a one-time code, by its wording; no bare "code", which a host name
+ * can hold. Linear: a host words it.
+ */
+const CODE_WORDS =
+  /verif(?:y|ication)|one[- ]time|passcode|\botp\b|two[- ](?:factor|step)|\b2fa\b|authenticator|\btoken\b/i;
+
+/** By its words alone: a host's prompt, or ssh's own in another wording. */
+function wordedTitle(kind: PromptKind, text: string, who: string): string {
+  if (kind === 'confirm') {
+    return `Question from ${who}`;
+  }
+  if (CODE_WORDS.test(text)) {
+    return `Verification code for ${who}`;
+  }
+  if (/password/i.test(text)) {
+    return `Password for ${who}`;
+  }
+  return /\bpin\b/i.test(text) ? `PIN for ${who}` : `Sign in to ${who}`;
+}
+
+/**
+ * The title for ssh's prompt `message` (sanitized): what it asks for, and
+ * for whom, e.g. "Password for me@devbox". `label` (the host as the user gave
+ * it) stands in when the prompt names no one. Unless `hostPromptsMarked`
+ * (sshMarksHostPrompts), it also stands in for any key, account or host a
+ * prompt in ssh's own words names: a host's prompt may pose as one.
+ */
+export function promptTitle(
+  kind: PromptKind,
+  message: string,
+  label: string,
+  hostPromptsMarked?: boolean,
+): string {
+  if (kind === 'notice') {
+    return TOUCH_TITLE;
+  }
+  const text = message.trim();
+  // ssh's own `(user@host) ` before a keyboard-interactive prompt: the rest
+  // is the host's.
+  const prefix = hostPromptsMarked ? /^\(([^\s()]+)\) /.exec(text) : null;
+  let title: string;
+  if (prefix && prefix[1].includes('@')) {
+    title = wordedTitle(kind, text.slice(prefix[0].length), prefix[1]);
+  } else if (kind === 'confirm') {
+    title =
+      sshQuestionTitle(text, hostPromptsMarked) ??
+      wordedTitle(kind, text, label);
+  } else {
+    const asked = sshSecretAsked(text);
+    title = asked
+      ? `${asked[0]} for ${hostPromptsMarked ? asked[1] : label}`
+      : wordedTitle(kind, text, label);
+  }
+  return sanitizeRemoteText(title, MAX_TITLE_CHARS);
+}
+
+/** For `ssh -V`: then it's killed, and soon after taken as no answer. */
+const VERSION_TIMEOUT_MS = 3000;
+const VERSION_SETTLE_MS = VERSION_TIMEOUT_MS + 500;
+
+/** `binary -V`'s OpenSSH version, [major, minor], if it tells in time. */
+function openSshVersion(
+  binary: string,
+  env: NodeJS.ProcessEnv,
+): Promise<[number, number] | undefined> {
+  return new Promise((resolve) => {
+    const settle = (output: string): void => {
+      clearTimeout(timer);
+      const [, major, minor] =
+        /OpenSSH_(?:for_Windows_)?(\d+)\.(\d+)/.exec(output) ?? [];
+      resolve(major ? [Number(major), Number(minor)] : undefined);
+    };
+    // execFile calls back only once ssh's pipes close, which a stuck ssh (or
+    // a child holding them) may never let happen.
+    const timer = setTimeout(() => settle(''), VERSION_SETTLE_MS);
+    try {
+      execFile(
+        binary,
+        ['-V'],
+        // env's PATH finds `binary`, as it does for the connection.
+        {
+          env,
+          timeout: VERSION_TIMEOUT_MS,
+          killSignal: 'SIGKILL',
+          windowsHide: true,
+        },
+        (_error, stdout, stderr) => settle(`${stdout}${stderr}`),
+      );
+    } catch {
+      settle('');
+    }
+  });
+}
+
+/**
+ * Whether the ssh that `env` runs (resolveSshBinary, found on its PATH) puts
+ * its own `(user@host) ` before each keyboard-interactive prompt, which the
+ * host words: OpenSSH 8.5 on does. An older ssh, or one whose `ssh -V`
+ * doesn't tell in time, passes a host's prompt on as it is. Never rejects.
+ *
+ * TODO: a ProxyCommand that runs another, older ssh (by its path) asks
+ * unmarked too. Trusting ssh's own words only in prompts from this ssh's pid
+ * (the askpass helper sends its ppid) would cover it.
+ */
+export async function sshMarksHostPrompts(
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<boolean> {
+  const version = await openSshVersion(resolveSshBinary(env), env);
+  if (!version) {
+    return false;
+  }
+  const [major, minor] = version;
+  return major > 8 || (major === 8 && minor >= 5);
+}
+
+/**
+ * The Hub's design tokens as its dialogs use them: the window is the dialog,
+ * on --card. They're the toolkit's Onyx theme (agent_ui_toolkit's
+ * themeUtils.ts), the Hub's default, but for two that the page needs to
+ * read: --border is Onyx's stronger-contrast one, so the one field shows, and
+ * light --error is the toolkit's red-600. Text has 4.5:1 or more on --card.
+ */
+const TOKENS = {
+  light: {
+    '--card': '#FFFFFF',
+    '--background': '#FFFFFF',
+    '--foreground': '#0A0A0C',
+    '--secondary-foreground': '#3F3F46',
+    '--muted-foreground': '#71717A',
+    '--primary': '#2F75C3',
+    '--primary-foreground': '#FFFFFF',
+    '--secondary': 'rgb(10 10 12 / 0.06)',
+    '--border': 'rgb(10 10 12 / 0.11)',
+    '--error': '#CB3D3D',
+  },
+  dark: {
+    '--card': '#131317',
+    '--background': '#070708',
+    '--foreground': '#FFFFFF',
+    '--secondary-foreground': '#BCBDC6',
+    '--muted-foreground': '#87888F',
+    '--primary': '#2F71E3',
+    '--primary-foreground': '#FFFFFF',
+    '--secondary': 'rgb(255 255 255 / 0.075)',
+    '--border': 'rgb(255 255 255 / 0.11)',
+    '--error': '#DE5555',
+  },
 } as const;
+
+const cssVars = (tokens: Record<string, string>): string =>
+  Object.entries(tokens)
+    .map(([name, value]) => `${name}: ${value};`)
+    .join(' ');
+
+const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 /** In the Hub's theme, not the OS's: the page has it as it first paints. */
 const page = (dark: boolean): string => `<!doctype html>
-<html${dark ? ' class="dark"' : ''}>
+<html lang="en"${dark ? ' class="dark"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <style>
-:root { color-scheme: light; background: ${COLORS.light.background};
-  color: ${COLORS.light.text}; font: 13px system-ui, sans-serif; }
-:root.dark { color-scheme: dark; background: ${COLORS.dark.background};
-  color: ${COLORS.dark.text}; }
-body { margin: 0; padding: 16px 20px; box-sizing: border-box; height: 100vh;
-  display: flex; flex-direction: column; gap: 8px; }
-#message { flex: 1; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-.note { color: #c5221f; }
-.dark .note { color: #f28b82; }
-input { font: inherit; padding: 4px 6px; }
-.buttons { display: flex; justify-content: flex-end; gap: 8px; }
+:root { color-scheme: light; ${cssVars(TOKENS.light)}
+  --focus-ring: color-mix(in srgb, var(--primary) 55%, transparent); }
+:root.dark { color-scheme: dark; ${cssVars(TOKENS.dark)} }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; padding: 20px 24px; display: flex;
+  flex-direction: column; background: var(--card); color: var(--foreground);
+  font: 14px/20px ${FONT}; -webkit-font-smoothing: antialiased; }
+.context { flex: none; margin: 0 0 2px; font-size: 12px; line-height: 16px;
+  color: var(--muted-foreground); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+h1 { flex: none; margin: 0; font-size: 16px; line-height: 22px;
+  font-weight: 600; overflow-wrap: anywhere; }
+#message { margin-top: 6px; min-height: 0; overflow: auto; font-size: 13px;
+  line-height: 18px; color: var(--secondary-foreground); white-space: pre-wrap;
+  overflow-wrap: anywhere; }
+input { flex: none; margin-top: 16px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 9999px;
+  background: var(--background); color: var(--foreground); font: inherit; }
+.note { flex: none; margin-top: 8px; font-size: 12px; line-height: 16px;
+  color: var(--error); }
+.buttons { flex: none; margin-top: auto; padding-top: 20px; display: flex;
+  justify-content: flex-end; gap: 8px; }
+button { min-width: 76px; height: 32px; padding: 0 14px; border: 0;
+  border-radius: 9999px; font: 500 14px/20px ${FONT}; }
+.primary { background: var(--primary); color: var(--primary-foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.primary:hover { opacity: 0.9; }
+.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.secondary:hover { color: var(--foreground); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<strong id="asks"></strong>
+<p class="context">Connecting to <span id="label"></span></p>
+<h1 id="title"></h1>
 <div id="message"></div>
+<input id="answer" type="password" maxlength="1023" autocomplete="off" aria-labelledby="title" aria-describedby="message">
 <div id="retry" class="note" hidden>Asked again: your last answer may not have worked.</div>
-<div id="long" class="note" hidden>That's too long.</div>
-<input id="answer" type="password" maxlength="1023" autocomplete="off" aria-labelledby="asks">
-<div class="buttons"><button id="cancel">Cancel</button><button id="continue">Continue</button></div>
+<div id="long" class="note" role="alert" hidden>That's too long.</div>
+<div class="buttons"><button id="cancel" class="secondary">Cancel</button><button id="continue" class="primary">Continue</button></div>
 </body>
 </html>`;
+
+/** The page's width; its height fits ssh's text (pageHeight). */
+const PAGE_WIDTH = 440;
+/** Past it, ssh's text scrolls. */
+const MAX_PAGE_HEIGHT = 420;
+/** East Asian wide and fullwidth characters: two columns each. */
+const WIDE_CHARS =
+  /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/g;
+
+/**
+ * Lines `text` takes at `perLine` columns a line, wrapped as the page wraps
+ * it: at spaces, and a word too long for a line (a key's path, say) on lines
+ * of its own, broken anywhere.
+ */
+function lineCount(text: string, perLine: number): number {
+  let lines = 0;
+  for (const line of text.split('\n')) {
+    lines += 1;
+    let used = 0;
+    for (const word of line.split(' ')) {
+      const width = word.length + (word.match(WIDE_CHARS)?.length ?? 0);
+      const needed = used === 0 ? width : used + 1 + width;
+      if (needed <= perLine) {
+        used = needed;
+        continue;
+      }
+      const spans = Math.max(1, Math.ceil(width / perLine));
+      lines += (used === 0 ? 0 : 1) + spans - 1;
+      used = width - (spans - 1) * perLine;
+    }
+  }
+  return lines;
+}
+
+/**
+ * The page's height for `text`, from its CSS and a low estimate of the
+ * columns a line holds: a long text gets room to spare rather than too
+ * little, and what doesn't fit scrolls.
+ */
+function pageHeight({ title, message, retry }: SecretPromptText): number {
+  const rows = [
+    20, // padding
+    16 + 2, // "Connecting to"
+    lineCount(title, 38) * 22,
+    message ? 6 + lineCount(message, 52) * 18 : 0,
+    16 + 32, // the field
+    retry ? 8 + 16 : 0,
+    20 + 32, // the buttons
+    20, // padding
+  ];
+  return Math.min(
+    rows.reduce((sum, row) => sum + row),
+    MAX_PAGE_HEIGHT,
+  );
+}
 
 /**
  * Destroys the open secret windows: their prompts end as Cancel. On quit, call
@@ -80,12 +444,13 @@ export function destroyPromptWindows(): void {
 
 /**
  * Shows `prompt` on `parent`; a parent that's gone, or starts to close, means
- * Cancel. Rejects if the prompt can't show.
+ * Cancel. Rejects if the prompt can't show. Nothing is awaited before a
+ * secret's window guards against its parent's close.
  */
 export async function askOnWindow(
   parent: BaseWindow,
   label: string,
-  { kind, message, retry, signal }: AskpassPrompt,
+  { kind, message, retry, signal, hostPromptsMarked }: AskOnWindowPrompt,
 ): Promise<AskpassAnswer> {
   log.info(`[SSH] ${label} ${LOGGED[kind]}.`);
   if (parent.isDestroyed() || signal.aborted) {
@@ -97,9 +462,16 @@ export async function askOnWindow(
   }
   parent.show();
   parent.focus();
+  const title = promptTitle(kind, message, label, hostPromptsMarked);
+  // ssh ends its prompts with a space, and a host its text with anything.
+  const text = message.trim();
   if (kind === 'secret') {
-    const text = await askSecret(parent, { label, message, retry }, signal);
-    return text === null ? CANCEL : { kind: 'secret', text };
+    const answer = await askSecret(
+      parent,
+      { label, title, message: text, retry },
+      signal,
+    );
+    return answer === null ? CANCEL : { kind: 'secret', text: answer };
   }
   // A message box may outlive its parent.
   const stop = new AbortController();
@@ -111,8 +483,8 @@ export async function askOnWindow(
     const { response } = await dialog.showMessageBox(parent, {
       type: confirm ? 'question' : 'info',
       title: `SSH: ${label}`,
-      message: confirm ? `${label} asks:` : 'Touch your security key',
-      detail: message,
+      message: title,
+      detail: text,
       buttons: confirm ? ['Yes', 'No'] : ['Cancel'],
       defaultId: confirm ? 1 : 0,
       cancelId: confirm ? 1 : 0,
@@ -142,14 +514,16 @@ function askSecret(
     parent,
     modal: true,
     show: false,
-    width: 440,
-    height: 260,
+    width: PAGE_WIDTH,
+    height: pageHeight(text),
+    // The page's size, whatever frame the platform adds.
+    useContentSize: true,
     resizable: false,
     minimizable: false,
     maximizable: false,
     fullscreenable: false,
     title: `SSH: ${text.label}`,
-    backgroundColor: COLORS[dark ? 'dark' : 'light'].background,
+    backgroundColor: TOKENS[dark ? 'dark' : 'light']['--card'],
     webPreferences: {
       preload: path.join(__dirname, 'sshPromptPreload.js'),
       contextIsolation: true,
@@ -213,6 +587,7 @@ function askSecret(
       }
     });
     win
+      // eslint-disable-next-line no-restricted-syntax -- native-frame SSH prompt window
       .loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(page(dark))}`)
       .catch(() => {
         // It couldn't show: no answer, but no Cancel of the user's either.

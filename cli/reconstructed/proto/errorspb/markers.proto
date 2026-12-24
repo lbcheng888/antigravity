@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: gzip @ file offset 0xab2bc81 (va 0x10ab2bc81, __DATA.__noptrdata), descriptor length 237 B, sha256 0939ebfc5426eba6
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: gzip @ file offset 0xfb832e6 (va 0x10fb832e6, __DATA.__noptrdata), descriptor length 237 B, sha256 0939ebfc5426eba6
 // boundary: syntax_end
 
 syntax = "proto3";
@@ -10,16 +10,16 @@ import "errorspb/errors.proto";
 import "gogoproto/gogo.proto";
 
 option go_package = "errorspb";
-option (unresolved_option_63001) = 0;
-option (unresolved_option_63017) = 1;
-option (unresolved_option_63018) = 1;
-option (unresolved_option_63019) = 1;
-option (unresolved_option_63020) = 1;
-option (unresolved_option_63026) = 0;
-option (unresolved_option_63034) = 0;
-option (unresolved_option_63035) = 0;
+option (gogoproto.goproto_getters_all) = false;
+option (gogoproto.marshaler_all) = true;
+option (gogoproto.unmarshaler_all) = true;
+option (gogoproto.stable_marshaler_all) = true;
+option (gogoproto.sizer_all) = true;
+option (gogoproto.goproto_unrecognized_all) = false;
+option (gogoproto.goproto_sizecache_all) = false;
+option (gogoproto.goproto_unkeyed_all) = false;
 
 message MarkPayload {
   string msg = 1;
-  repeated ErrorTypeMark types = 2 [(unresolved_option_65001) = 0];
+  repeated ErrorTypeMark types = 2 [(gogoproto.nullable) = false];
 }

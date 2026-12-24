@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ef3e0e (va 0x103ef3e0e, __TEXT.__rodata), descriptor length 6477 B, sha256 8040bd3540538e2c
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x57598ed (va 0x1057598ed, __TEXT.__rodata), descriptor length 6752 B, sha256 fa6198e68c08913f
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -29,6 +29,7 @@ enum Voice {
   VOICE_NENO = 7;
   VOICE_OLIN = 8;
   VOICE_TARI = 9;
+  VOICE_ZEPHYR = 10;
 }
 
 enum VoiceTrajectoryStatus {
@@ -116,6 +117,11 @@ message VoiceTrajectory {
   VoiceError error = 7;
   repeated VoiceStep steps = 8;
   VoiceTrajectoryStats stats = 9;
+  string call_id = 10 [(unresolved_option_40075780) = 2300];
+  google.protobuf.Timestamp synced_to_cascade_time = 11 [(unresolved_option_40075780) = 2100];
+  string summary = 12 [(unresolved_option_40075780) = 1900];
+  repeated string summary_points = 13 [(unresolved_option_40075780) = 1900];
+  bool summary_pending = 14 [(unresolved_option_40075780) = 12017];
 }
 
 message VoiceTrajectoryMetadata {

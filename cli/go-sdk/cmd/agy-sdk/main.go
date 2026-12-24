@@ -69,22 +69,26 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		return runAuth(ctx, args[1:], stdout, stderr)
 	case "models":
 		return runModels(ctx, args[1:], stdout, stderr)
-	case "quota":
+	case "quota", "usage":
 		return runQuota(ctx, args[1:], stdout, stderr)
 	case "prompt":
 		return runPrompt(ctx, args[1:], stdin, stdout, stderr)
 	case "agent":
 		return runAgent(ctx, args[1:], stdin, stdout, stderr)
+	case "agents":
+		return runAgents(args[1:], stdout, stderr)
 	case "swarm":
 		return runSwarm(ctx, args[1:], stdout, stderr)
 	case "mcp":
 		return runMCP(ctx, args[1:], stdout, stderr)
-	case "plugin":
+	case "plugin", "plugins":
 		return runPlugin(args[1:], stdout, stderr)
 	case "skills":
 		return runSkills(args[1:], stdout, stderr)
 	case "sessions":
 		return runSessions(args[1:], stdout, stderr)
+	case "conversations":
+		return runConversations(args[1:], stdout, stderr)
 	case "trace-proxy":
 		return runTraceProxy(ctx, args[1:], stdout, stderr)
 	case "acp":
@@ -109,10 +113,15 @@ Commands:
   auth login   [flags]                  Authenticate via PKCE S256 OAuth loopback flow
   auth logout  [flags]                  Remove stored OAuth credentials
   models       [--project ID] [--json]  List available models and per-model quota
-  quota        [--project ID] [--json]  Show aggregated user quota summary
+  quota        [--project ID] [--json] [--output-format text|json|stream-json]
+                                        Show aggregated user quota summary (alias: usage)
+  usage        [--project ID] [--json] [--output-format text|json|stream-json]
+                                        Show account quota usage (agy 1.6.4 alias for quota)
   prompt       -p <text> [-m <model>]   Stream a generation request (thoughts + text)
   agent        [-p "<task>"] [-m <model>] [--cwd <dir>] [--mode agent|plan|ask] [--max-steps 25] [--yolo] [-c|--continue] [--conversation <id>] [--plan-model <model>] [--sandbox] [--mcp] [--skills] [--input-format text|stream-json] [--output-format text|json|stream-json] [--json-schema <schema>] [--transcript <file.jsonl>] [--thoughts]
                                         Run local Cortex agent (one-shot, stream-json, or interactive REPL)
+  agents       [--cwd <dir>] [--agents-dir <dir>] [--json]
+                                        List built-in agent modes and discovered custom agents
   swarm inspect <dir> [--tail N] [--json]
                                         Inspect a swarm board.jsonl + members.json directory
   swarm run    -p "<goal>" [-m <model>] [--cwd <dir>] [--swarm-dir <dir>] [--title <title>] [--json]
@@ -120,11 +129,13 @@ Commands:
   mcp          <list|add|remove|enable|disable|tools> [flags]
                                         Manage MCP servers and inspect exposed tools
   plugin       <list|validate> [path] [--strict] [--plugins-dir <dir>] [--json]
-                                        List installed plugins or validate plugin manifest/skills/mcp
+                                        List installed plugins or validate plugin manifest/skills/mcp (alias: plugins)
   skills       [--cwd <dir>] [--skills-dir <dir>] [--json]
                                         Discover SKILL.md skills across builtin, user, and workspace dirs
   sessions     <list|show> [id] [--cwd <dir>] [--data-dir <dir>] [--json]
                                         List or inspect persisted conversation sessions
+  conversations <list|show|clean> [flags] [id...]
+                                        Manage local saved sessions and disk usage (agy 1.6.4; JSON store, no SQLite compact)
   trace-proxy  [--listen 127.0.0.1:8899] [--upstream https://daily-cloudcode-pa.googleapis.com] [--out trace.jsonl]
                                         Start an SSE-capable HTTP/JSONL trace proxy
   acp          [--stdio] [-m <model>] [--cwd <dir>] [--disable-tools] [--yolo]
@@ -367,15 +378,27 @@ func runModels(ctx context.Context, args []string, stdout, stderr io.Writer) int
 }
 
 func runQuota(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("quota", flag.ContinueOnError)
+	fs := flag.NewFlagSet("usage", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var af authFlags
 	af.register(fs)
 	var project string
 	var jsonOut bool
+	var outputFormat string
 	fs.StringVar(&project, "project", "", "override CloudCode project ID")
-	fs.BoolVar(&jsonOut, "json", false, "output JSON")
+	fs.BoolVar(&jsonOut, "json", false, "output JSON (shorthand for --output-format json)")
+	fs.StringVar(&outputFormat, "output-format", "text", "output format: text, json, or stream-json")
 	if err := parseFlags(fs, args); err != nil {
+		return 2
+	}
+
+	if jsonOut {
+		outputFormat = "json"
+	}
+	switch outputFormat {
+	case "text", "json", "stream-json":
+	default:
+		_, _ = fmt.Fprintf(stderr, "invalid --output-format %q: must be text, json, or stream-json\n", outputFormat)
 		return 2
 	}
 
@@ -386,8 +409,17 @@ func runQuota(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		return 1
 	}
 
-	if jsonOut {
+	if outputFormat == "json" {
 		return writeJSON(stdout, stderr, resp)
+	}
+	if outputFormat == "stream-json" {
+		b, err := json.Marshal(map[string]any{"type": "usage", "usage": resp})
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "marshal usage event failed: %v\n", err)
+			return 1
+		}
+		_, _ = fmt.Fprintf(stdout, "%s\n", b)
+		return 0
 	}
 
 	if resp.Description != "" {

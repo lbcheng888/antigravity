@@ -1,0 +1,24 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x555ea2e (va 0x10555ea2e, __TEXT.__rodata), descriptor length 716 B, sha256 12eb5bcb00db12c0
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package devtools.jetski.telemetry.extensions;
+
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option (unresolved_option_71304954) = "latest";
+
+export message SandboxProxySummaryEvent {
+  string trajectory_id = 1 [(unresolved_option_40075780) = 2300];
+  string execution_id = 2 [(unresolved_option_40075780) = 2300];
+  int32 step_index = 3 [(unresolved_option_40075780) = 2300];
+  bool ran_in_sandbox = 4 [(unresolved_option_40075780) = 2800];
+  bool sandbox_override = 5 [(unresolved_option_40075780) = 2800];
+  bool secure_sandbox_opt_out = 6 [(unresolved_option_40075780) = 2800];
+  bool hitl_prompted = 7 [(unresolved_option_40075780) = 2800];
+  int32 proxy_block_count = 8 [(unresolved_option_40075780) = 2801];
+  int32 audit_mode_hits = 9 [(unresolved_option_40075780) = 2801];
+  repeated string blocked_targets = 10 [(unresolved_option_40075780) = 1900];
+}

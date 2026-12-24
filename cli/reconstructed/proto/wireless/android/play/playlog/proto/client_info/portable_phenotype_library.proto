@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d96de5 (va 0x103d96de5, __TEXT.__rodata), descriptor length 1764 B, sha256 209c29d59f7f2178
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55bd674 (va 0x1055bd674, __TEXT.__rodata), descriptor length 1761 B, sha256 66149db950c1b063
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -20,7 +20,6 @@ import "wireless/android/play/playlog/proto/client_info/windows.proto";
 option java_package = "com.google.wireless.android.play.playlog.proto";
 option java_outer_classname = "PortablePhenotypeLibraryProto";
 option java_multiple_files = true;
-option cc_enable_arenas = true;
 option objc_class_prefix = "CADP";
 option (unresolved_option_21596320) = 1;
 option (unresolved_option_71304954) = "latest";

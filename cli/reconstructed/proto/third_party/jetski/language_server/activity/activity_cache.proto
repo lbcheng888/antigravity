@@ -1,0 +1,65 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55bc22f (va 0x1055bc22f, __TEXT.__rodata), descriptor length 1727 B, sha256 5ea5ba2924f600b8
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package exa.activity_cache_pb;
+
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+enum CachedTrajectoryKind {
+  CACHED_TRAJECTORY_KIND_UNSPECIFIED = 0;
+  CACHED_TRAJECTORY_KIND_SKIP = 1;
+  CACHED_TRAJECTORY_KIND_INTERACTIVE = 2;
+  CACHED_TRAJECTORY_KIND_SUBAGENT = 3;
+  CACHED_TRAJECTORY_KIND_AUTOMATION = 4;
+}
+
+enum CachedActivitySurface {
+  CACHED_ACTIVITY_SURFACE_UNSPECIFIED = 0;
+  CACHED_ACTIVITY_SURFACE_APP = 1;
+  CACHED_ACTIVITY_SURFACE_IDE = 2;
+  CACHED_ACTIVITY_SURFACE_CLI = 3;
+  CACHED_ACTIVITY_SURFACE_REMOTE = 4;
+  CACHED_ACTIVITY_SURFACE_MOBILE = 5;
+}
+
+message CachedPromptBucket {
+  int64 minute_unix = 1;
+  int64 count = 2;
+}
+
+message CachedTurnBucket {
+  int64 minute_unix = 1;
+  int32 model = 2;
+  string model_label = 3;
+  int64 turns = 4;
+  int64 input_tokens = 5;
+  int64 output_tokens = 6;
+  int64 cache_read_tokens = 7;
+  int64 thinking_tokens = 8;
+}
+
+message CachedTrajectory {
+  string id = 1;
+  int64 mod_unix_nano = 2;
+  string cascade_id = 3;
+  CachedTrajectoryKind kind = 4;
+  int64 start_unix = 5;
+  CachedActivitySurface surface = 6;
+  uint32 workflow_mask = 7;
+  repeated string workspaces = 8;
+  int64 active_duration_seconds = 9;
+  int64 step_count = 10;
+  string parent_id = 11;
+  string root_id = 12;
+  bool automation_source = 13;
+  repeated CachedPromptBucket prompts = 14;
+  repeated CachedTurnBucket turns = 15;
+}
+
+message ActivityStatsCache {
+  int32 schema_version = 1;
+  repeated CachedTrajectory entries = 2;
+}

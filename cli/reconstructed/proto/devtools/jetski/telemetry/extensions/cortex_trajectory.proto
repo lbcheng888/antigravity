@@ -1,15 +1,13 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d73267 (va 0x103d73267, __TEXT.__rodata), descriptor length 1296 B, sha256 9bdcb1df129b8fa6
-// boundary: option_dependency_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55946bf (va 0x1055946bf, __TEXT.__rodata), descriptor length 1205 B, sha256 497881f2f2ae6e44
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools.jetski.telemetry.extensions;
 
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
 import "third_party/jetski/cortex_pb/cortex.proto";
-import option "third_party/java/protobuf/java_features.proto";
-import option "third_party/protobuf/cpp_features.proto";
 
 option java_outer_classname = "CortexTrajectoryOuterClass";
 option features.utf8_validation = NONE;

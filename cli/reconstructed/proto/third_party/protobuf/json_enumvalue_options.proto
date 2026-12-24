@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x913044c (va 0x10913044c, __TEXT.__const), descriptor length 316 B, sha256 cd72c77cd1592dd5
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0xd795abc (va 0x10d795abc, __TEXT.__const), descriptor length 316 B, sha256 cd72c77cd1592dd5
 // boundary: edition_end
 
 edition = "2024";

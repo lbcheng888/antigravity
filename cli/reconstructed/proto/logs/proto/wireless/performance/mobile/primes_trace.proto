@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e6b0cb (va 0x103e6b0cb, __TEXT.__rodata), descriptor length 4364 B, sha256 e98db63e44df76c5
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56aa75b (va 0x1056aa75b, __TEXT.__rodata), descriptor length 4402 B, sha256 d0de0904902b5723
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -34,17 +34,17 @@ enum TraceSource {
   TRACE_SOURCE_UNIFIED = 3;
 }
 
-message PrimesTrace {
-  optional fixed64 trace_id = 1;
-  optional TraceType trace_type = 3;
-  repeated Span spans = 2;
-  optional float trace_sampling_rate = 4;
-  optional CollectionError collection_error = 5;
+message StartupMetric {
+  optional fixed64 trace_id = 1 [deprecated = true];
+  optional TraceType trace_type = 3 [deprecated = true];
+  repeated Span spans = 2 [deprecated = true];
+  optional float trace_sampling_rate = 4 [deprecated = true];
+  optional CollectionError collection_error = 5 [deprecated = true];
   optional StartupMeasurements startup_measurements = 6;
-  optional fixed64 backend_trace_id = 7;
-  optional bool had_backend_trace_id = 10;
-  optional int64 start_time_ms = 8 [(unresolved_option_40075780) = 2101];
-  optional int64 time_since_boot_ms = 9;
+  optional fixed64 backend_trace_id = 7 [deprecated = true];
+  optional bool had_backend_trace_id = 10 [deprecated = true];
+  optional int64 start_time_ms = 8 [deprecated = true, (unresolved_option_40075780) = 2101];
+  optional int64 time_since_boot_ms = 9 [deprecated = true];
   repeated CuiMetadata cui_metadata = 11;
 
   enum TraceType {

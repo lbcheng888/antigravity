@@ -1,0 +1,93 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5621d65 (va 0x105621d65, __TEXT.__rodata), descriptor length 2905 B, sha256 317729c968c4072f
+// boundary: syntax_end
+
+edition = "2023";
+
+package devtools.jetski.telemetry.extensions;
+
+import "google/rpc/code.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option (unresolved_option_71304954) = "latest";
+
+export message RemoteClientTelemetry {
+  string browser_session_id = 1 [(unresolved_option_40075780) = 2300];
+  string view = 2 [(unresolved_option_40075780) = 2800];
+  oneof event {
+    RpcEvent rpc = 3;
+    UiReadyEvent ui_ready = 4;
+    PrewarmCapsuleEvent prewarm = 5;
+  }
+
+  message RpcEvent {
+    Method method = 1 [(unresolved_option_40075780) = 2800];
+    google.rpc.Code status_code = 2 [(unresolved_option_40075780) = 12017];
+    int64 duration_ms = 3 [(unresolved_option_40075780) = 2801];
+    int32 in_flight_count = 4 [(unresolved_option_40075780) = 2801];
+    string error_reason = 5 [(unresolved_option_40075780) = 12017];
+
+    enum Method {
+      METHOD_UNSPECIFIED = 0;
+      METHOD_GET_CLIENT_STORAGE_ITEMS = 1;
+      METHOD_GET_MENDEL_FLAGS = 2;
+      METHOD_LIST_IDENTITIES = 3;
+      METHOD_LIST_AVAILABLE_MODELS = 4;
+      METHOD_GET_USER_PROFILE = 5;
+      METHOD_LIST_CONVERSATIONS = 6;
+      METHOD_LIST_WORKSPACES = 7;
+      METHOD_LIST_ENVIRONMENTS = 8;
+      METHOD_ENSURE_ENVIRONMENT = 9;
+      METHOD_LIST_PROJECTS = 10;
+    }
+  }
+
+  message UiReadyEvent {
+    Outcome outcome = 1 [(unresolved_option_40075780) = 2800];
+    NavigationType navigation_type = 2 [(unresolved_option_40075780) = 2800];
+    int64 total_duration_ms = 3 [(unresolved_option_40075780) = 2801];
+    int64 composer_ready_ms = 4 [(unresolved_option_40075780) = 2801];
+    int64 bootstrap_ready_ms = 5 [(unresolved_option_40075780) = 2801];
+    repeated RpcEvent.Method failed_methods = 6 [(unresolved_option_40075780) = 2800];
+
+    enum Outcome {
+      OUTCOME_UNSPECIFIED = 0;
+      OUTCOME_OK = 1;
+      OUTCOME_ERROR_STORAGE = 2;
+      OUTCOME_ERROR_BOOTSTRAP_RPC = 3;
+      OUTCOME_TIMEOUT = 4;
+    }
+
+    enum NavigationType {
+      NAVIGATION_TYPE_UNSPECIFIED = 0;
+      NAVIGATION_TYPE_NAVIGATE = 1;
+      NAVIGATION_TYPE_RELOAD = 2;
+      NAVIGATION_TYPE_BACK_FORWARD = 3;
+      NAVIGATION_TYPE_PRERENDER = 4;
+      NAVIGATION_TYPE_SPA = 5;
+      NAVIGATION_TYPE_OTHER = 6;
+    }
+  }
+
+  message PrewarmCapsuleEvent {
+    Outcome outcome = 1 [(unresolved_option_40075780) = 2800];
+    int64 duration_ms = 2 [(unresolved_option_40075780) = 2801];
+    int64 identities_wait_ms = 3 [(unresolved_option_40075780) = 2801];
+    int64 ensure_rpc_duration_ms = 4 [(unresolved_option_40075780) = 2801];
+    int32 poll_count = 5 [(unresolved_option_40075780) = 2801];
+    int32 poll_error_count = 6 [(unresolved_option_40075780) = 2801];
+    google.rpc.Code status_code = 7 [(unresolved_option_40075780) = 12017];
+
+    enum Outcome {
+      OUTCOME_UNSPECIFIED = 0;
+      OUTCOME_CONNECTED_WARM = 1;
+      OUTCOME_CONNECTED_BOOTED = 2;
+      OUTCOME_DISCONNECTED = 3;
+      OUTCOME_ABORTED = 4;
+      OUTCOME_LOCK_SKIPPED = 5;
+      OUTCOME_TIMEOUT = 6;
+      OUTCOME_ERROR = 7;
+      OUTCOME_NO_CAPSULE = 8;
+    }
+  }
+}

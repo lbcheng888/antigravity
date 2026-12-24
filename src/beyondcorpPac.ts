@@ -2,6 +2,7 @@ import { app, session } from 'electron';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { getChromeUserDataDirs as resolveChromeUserDataDirs } from './chromePaths';
 import { isScriptJailSession } from './scriptJail';
 
 /**
@@ -105,51 +106,21 @@ function isNonEmptyRegularFile(filePath: string): boolean {
  * channel priority order (Stable, Beta, Canary/Unstable).
  */
 export function getChromeUserDataDirs(
-  platform: string = process.platform,
+  platform: NodeJS.Platform = process.platform,
   appDataPath?: string,
   localAppDataPath: string | undefined = process.env.LOCALAPPDATA,
   homePath: string = os.homedir(),
 ): string[] {
-  switch (platform) {
-    case 'darwin': {
-      const base = appDataPath ?? resolveDefaultAppDataPath();
-      if (!base) {
-        return [];
-      }
-      return [
-        path.join(base, 'Google', 'Chrome'),
-        path.join(base, 'Google', 'Chrome Beta'),
-        path.join(base, 'Google', 'Chrome Canary'),
-      ];
-    }
-    case 'linux': {
-      const base = appDataPath ?? resolveDefaultAppDataPath();
-      if (!base) {
-        return [];
-      }
-      return [
-        path.join(base, 'google-chrome'),
-        path.join(base, 'google-chrome-beta'),
-        path.join(base, 'google-chrome-unstable'),
-      ];
-    }
-    case 'win32': {
-      const base =
-        localAppDataPath ||
-        appDataPath ||
-        (homePath ? path.join(homePath, 'AppData', 'Local') : '');
-      if (!base) {
-        return [];
-      }
-      return [
-        path.join(base, 'Google', 'Chrome', 'User Data'),
-        path.join(base, 'Google', 'Chrome Beta', 'User Data'),
-        path.join(base, 'Google', 'Chrome SxS', 'User Data'),
-      ];
-    }
-    default:
-      return [];
-  }
+  const effectiveAppData =
+    platform === 'darwin' || platform === 'linux'
+      ? (appDataPath ?? resolveDefaultAppDataPath())
+      : appDataPath;
+  return resolveChromeUserDataDirs(
+    platform,
+    effectiveAppData,
+    localAppDataPath,
+    homePath,
+  );
 }
 
 /**

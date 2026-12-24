@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d38a92 (va 0x103d38a92, __TEXT.__rodata), descriptor length 521 B, sha256 e483a056479ce244
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x555220a (va 0x10555220a, __TEXT.__rodata), descriptor length 591 B, sha256 11814f47499d5f67
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -17,4 +17,5 @@ option (unresolved_option_525000017) = "\n+package:google/internal/assistant/pro
 message GmsCoreDeviceInfo {
   optional gms.platform.DeviceType device_type = 1;
   optional int64 gms_apex_version = 2;
+  optional gms.platform.DeviceSubType device_sub_type = 3;
 }

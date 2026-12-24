@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x444b31b (va 0x10444b31b, __TEXT.__rodata), descriptor length 216586 B, sha256 2bd9b1f0d23ab86c
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5c88e04 (va 0x105c88e04, __TEXT.__rodata), descriptor length 234405 B, sha256 c128c2a9ece1559d
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -21,6 +21,7 @@ import "third_party/jetski/codeium_common_pb/codeium_common.proto";
 import "third_party/jetski/context_module_pb/context_module.proto";
 import "third_party/jetski/diff_action_pb/diff_action.proto";
 import "third_party/jetski/opensearch_clients_pb/opensearch_clients.proto";
+import "third_party/jetski/project_pb/project.proto";
 import "learning/genai/api/interactions/proto/content.proto";
 import "learning/genai/api/interactions/proto/steps.proto";
 
@@ -28,6 +29,30 @@ option java_package = "com.exafunction.codeium.cortex";
 option java_multiple_files = true;
 option (unresolved_option_71304954) = "latest";
 option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+enum CustomizationScope {
+  CUSTOMIZATION_SCOPE_UNSPECIFIED = 0;
+  CUSTOMIZATION_SCOPE_USER_GLOBAL = 1;
+  CUSTOMIZATION_SCOPE_USER_PERSONAL = 2;
+  CUSTOMIZATION_SCOPE_WORKSPACE = 3;
+  CUSTOMIZATION_SCOPE_REPO_SHARED = 4;
+  CUSTOMIZATION_SCOPE_ORG_RECOMMENDED = 5;
+  CUSTOMIZATION_SCOPE_ORG_REQUIRED = 6;
+}
+
+enum CustomizationEnforcementMode {
+  CUSTOMIZATION_ENFORCEMENT_MODE_UNSPECIFIED = 0;
+  CUSTOMIZATION_ENFORCEMENT_MODE_ENFORCE = 1;
+  CUSTOMIZATION_ENFORCEMENT_MODE_SHADOW = 2;
+}
+
+enum CustomizationInheritanceMode {
+  CUSTOMIZATION_INHERITANCE_MODE_UNSPECIFIED = 0;
+  CUSTOMIZATION_INHERITANCE_MODE_ALL = 1;
+  CUSTOMIZATION_INHERITANCE_MODE_NONE = 2;
+  CUSTOMIZATION_INHERITANCE_MODE_REPO_AND_ORG = 3;
+  CUSTOMIZATION_INHERITANCE_MODE_ORG_ONLY = 4;
+}
 
 enum DiscoveryCategory {
   DISCOVERY_CATEGORY_UNSPECIFIED = 0;
@@ -108,6 +133,18 @@ enum SidecarUITitleBarStyle {
   SIDECAR_UI_TITLE_BAR_STYLE_HIDDEN = 1;
 }
 
+enum SidecarViewBadgeTone {
+  SIDECAR_VIEW_BADGE_TONE_UNSPECIFIED = 0;
+  SIDECAR_VIEW_BADGE_TONE_PRIMARY = 1;
+  SIDECAR_VIEW_BADGE_TONE_ERROR = 2;
+}
+
+enum MemoryAccessMode {
+  MEMORY_ACCESS_MODE_UNSPECIFIED = 0;
+  MEMORY_ACCESS_MODE_READ_ONLY = 1;
+  MEMORY_ACCESS_MODE_READ_WRITE = 2;
+}
+
 enum BattleEndType {
   BATTLE_END_TYPE_UNSPECIFIED = 0;
   BATTLE_END_TYPE_WINNER = 1;
@@ -155,6 +192,18 @@ enum CortexTrajectorySource {
   CORTEX_TRAJECTORY_SOURCE_VSCODE = 22;
   CORTEX_TRAJECTORY_SOURCE_VISUAL_STUDIO = 23;
   CORTEX_TRAJECTORY_SOURCE_SUBAGENT = 16 [deprecated = true];
+}
+
+enum InteractionMode {
+  INTERACTION_MODE_UNSPECIFIED = 0;
+  INTERACTION_MODE_INTERACTIVE = 1;
+  INTERACTION_MODE_NON_INTERACTIVE = 2;
+}
+
+enum CliInvocationMode {
+  CLI_INVOCATION_MODE_UNSPECIFIED = 0;
+  CLI_INVOCATION_MODE_PRINT = 1;
+  CLI_INVOCATION_MODE_STREAM_JSON = 2;
 }
 
 enum CortexTrajectoryType {
@@ -314,6 +363,12 @@ enum AutoInteractionBehavior {
   AUTO_INTERACTION_BEHAVIOR_DENY_ALL = 2;
 }
 
+enum OutputRetryFeedbackMode {
+  OUTPUT_RETRY_FEEDBACK_MODE_UNSPECIFIED = 0;
+  OUTPUT_RETRY_FEEDBACK_MODE_NUDGE = 1;
+  OUTPUT_RETRY_FEEDBACK_MODE_SILENT = 2;
+}
+
 enum AgentSurface {
   AGENT_SURFACE_UNSPECIFIED = 0;
   AGENT_SURFACE_BASELINE = 1;
@@ -386,6 +441,7 @@ enum CortexStepType {
   CORTEX_STEP_TYPE_VIEW_FILE = 8;
   CORTEX_STEP_TYPE_LIST_DIRECTORY = 9;
   CORTEX_STEP_TYPE_CHECKPOINT = 23;
+  CORTEX_STEP_TYPE_CONFIG = 141;
   CORTEX_STEP_TYPE_FILE_CHANGE = 86;
   CORTEX_STEP_TYPE_DELETE_DIRECTORY = 92;
   CORTEX_STEP_TYPE_MOVE = 87;
@@ -618,6 +674,15 @@ enum EditNotebookOperation {
   EDIT_NOTEBOOK_OPERATION_OVERWRITE_NOTEBOOK = 5;
 }
 
+enum ErrorEffect {
+  ERROR_EFFECT_UNSPECIFIED = 0;
+  ERROR_EFFECT_TERMINAL = 1;
+  ERROR_EFFECT_RETRY_FEEDBACK = 2;
+  ERROR_EFFECT_RETRY_SILENT = 3;
+  ERROR_EFFECT_RETRY_TRANSIENT = 4;
+  ERROR_EFFECT_INLINE = 5;
+}
+
 enum AutoRunDecision {
   AUTO_RUN_DECISION_UNSPECIFIED = 0;
   AUTO_RUN_DECISION_USER_ALLOW = 1;
@@ -755,6 +820,11 @@ enum McpAppEntrypointType {
   MCP_APP_ENTRYPOINT_TYPE_FILE = 3;
 }
 
+enum McpAppTabKey {
+  MCP_APP_TAB_KEY_UNSPECIFIED = 0;
+  MCP_APP_TAB_KEY_RESOURCE_URI = 1;
+}
+
 enum CortexStepManagerFeedbackStatus {
   CORTEX_STEP_MANAGER_FEEDBACK_STATUS_UNSPECIFIED = 0;
   CORTEX_STEP_MANAGER_FEEDBACK_STATUS_APPROVED = 1;
@@ -872,6 +942,13 @@ enum RenderLocation {
   RENDER_LOCATION_SIDE_PANEL = 2;
 }
 
+message OrgPolicyProvenance {
+  string rule = 1 [(unresolved_option_40075780) = 2800];
+  string rule_display_name = 2 [(unresolved_option_40075780) = 1900];
+  string scope = 3 [(unresolved_option_40075780) = 2800];
+  string scope_display_name = 4 [(unresolved_option_40075780) = 2800];
+}
+
 message WorkflowSpec {
   reserved 5;
   string path = 1 [(unresolved_option_40075780) = 1900];
@@ -892,6 +969,9 @@ message WorkflowSpec {
   string display_name = 17 [(unresolved_option_40075780) = 1900];
   codeium_common_pb.PluginRef plugin = 18;
   string depot_path = 19 [(unresolved_option_40075780) = 1900];
+  CustomizationScope customization_scope = 20 [(unresolved_option_40075780) = 2800];
+  repeated project_pb.BackendType backends = 21 [(unresolved_option_40075780) = 2800];
+  repeated OrgPolicyProvenance org_policy_provenance = 22;
 }
 
 message FlowSpec {
@@ -904,6 +984,7 @@ message FlowSpec {
   bool is_library = 7;
   bool is_builtin = 8;
   DiscoveryCategory discovery_category = 9;
+  CustomizationScope customization_scope = 10 [(unresolved_option_40075780) = 2800];
 }
 
 message MarketplaceInstall {
@@ -912,6 +993,43 @@ message MarketplaceInstall {
   string id = 2 [(unresolved_option_40075780) = 1900];
   string version = 3 [(unresolved_option_40075780) = 1900];
   repeated string bundle_ids = 4 [(unresolved_option_40075780) = 1900];
+}
+
+message CustomizationRollout {
+  string id = 1 [(unresolved_option_40075780) = 1900];
+  string version = 2 [(unresolved_option_40075780) = 1900];
+  string channel = 3 [(unresolved_option_40075780) = 1900];
+  string rollout_id = 4 [(unresolved_option_40075780) = 1900];
+  Arm arm = 5 [(unresolved_option_40075780) = 2800];
+  Reason reason = 6 [(unresolved_option_40075780) = 2800];
+  BucketIdSource bucket_id_source = 7 [(unresolved_option_40075780) = 2800];
+  bool is_dirty_override = 8 [(unresolved_option_40075780) = 2800];
+
+  enum Arm {
+    ARM_UNSPECIFIED = 0;
+    ARM_CONTROL = 1;
+    ARM_TREATMENT = 2;
+  }
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    REASON_BUCKET = 1;
+    REASON_USER = 2;
+    REASON_GROUP = 3;
+    REASON_AUDIENCE = 4;
+    REASON_DISABLED = 5;
+    REASON_KILLED = 6;
+    REASON_EXPIRED = 7;
+    REASON_NO_BUCKET = 8;
+    REASON_INVALID = 9;
+    REASON_GROUP_ERROR = 10;
+  }
+
+  enum BucketIdSource {
+    BUCKET_ID_SOURCE_UNSPECIFIED = 0;
+    BUCKET_ID_SOURCE_HASHED_GAIA_ID = 1;
+    BUCKET_ID_SOURCE_LDAP_SHA256 = 2;
+  }
 }
 
 message CortexPlanSummaryComponent {
@@ -1266,6 +1384,7 @@ message AgentCustomization {
   AgentScriptItem agent = 2;
   bool is_global = 3;
   bool is_builtin = 4;
+  CustomizationScope customization_scope = 5 [(unresolved_option_40075780) = 2800];
 }
 
 message PluginCustomization {
@@ -1280,6 +1399,19 @@ message PluginThemeSeeds {
   string primary = 3 [(unresolved_option_40075780) = 1900];
   string primary_foreground = 4 [(unresolved_option_40075780) = 1900];
   string code_foreground = 5 [(unresolved_option_40075780) = 1900];
+  string link = 6 [(unresolved_option_40075780) = 1900];
+  string success = 7 [(unresolved_option_40075780) = 1900];
+  string warning = 8 [(unresolved_option_40075780) = 1900];
+  string error = 9 [(unresolved_option_40075780) = 1900];
+  string sidebar = 10 [(unresolved_option_40075780) = 1900];
+  string card = 11 [(unresolved_option_40075780) = 1900];
+  string home_glow = 12 [(unresolved_option_40075780) = 1900];
+  string border = 13 [(unresolved_option_40075780) = 1900];
+  string card_border = 14 [(unresolved_option_40075780) = 1900];
+  string sidebar_strong = 15 [(unresolved_option_40075780) = 1900];
+  string card_strong = 16 [(unresolved_option_40075780) = 1900];
+  string border_strong = 17 [(unresolved_option_40075780) = 1900];
+  string card_border_strong = 18 [(unresolved_option_40075780) = 1900];
 }
 
 message PluginThemeItem {
@@ -1288,6 +1420,19 @@ message PluginThemeItem {
   string mode = 3 [(unresolved_option_40075780) = 1900];
   PluginThemeSeeds seeds = 4;
   map<string, string> syntax = 5 [(unresolved_option_40075780) = 1900];
+  PluginThemeWallpapers wallpapers = 6;
+}
+
+message PluginThemeWallpapers {
+  PluginThemeWallpaper home = 1;
+  PluginThemeWallpaper chat = 2;
+  PluginThemeWallpaper chat_column = 3;
+}
+
+message PluginThemeWallpaper {
+  string src = 1 [(unresolved_option_40075780) = 1900];
+  string rendering = 2 [(unresolved_option_40075780) = 1900];
+  optional double opacity = 3;
 }
 
 message PluginAuthor {
@@ -1394,14 +1539,18 @@ message SidecarConfig {
   SidecarAgentPermissions agent_permissions = 11;
   repeated SidecarArgumentDefinition arguments = 12;
   SidecarSandboxConfig sandbox = 13;
+  repeated string watch_files = 14 [(unresolved_option_40075780) = 1900];
 }
 
 message SidecarSandboxConfig {
   bool disable_sandbox = 1 [(unresolved_option_40075780) = 2800];
-  bool allow_full_network = 2 [(unresolved_option_40075780) = 2800];
+  bool allow_full_network = 2 [deprecated = true, (unresolved_option_40075780) = 2800];
   repeated string read_only_paths = 3 [(unresolved_option_40075780) = 1900];
   repeated string read_write_paths = 4 [(unresolved_option_40075780) = 1900];
   repeated string allowed_http_hosts = 5 [(unresolved_option_40075780) = 1900];
+  repeated string allowed_rpcs = 6 [(unresolved_option_40075780) = 1900];
+  optional bool allow_unrestricted_network = 7 [(unresolved_option_40075780) = 2800];
+  bool allow_unrestricted_rpcs = 8 [(unresolved_option_40075780) = 2800];
 }
 
 message SidecarUIView {
@@ -1412,11 +1561,23 @@ message SidecarUIView {
   repeated string file_extensions = 5 [(unresolved_option_40075780) = 1900];
   repeated string url_schemes = 8 [(unresolved_option_40075780) = 1900];
   SidecarUITitleBarStyle title_bar_style = 9 [(unresolved_option_40075780) = 2800];
+  bool show_in_toolbar = 11 [(unresolved_option_40075780) = 2800];
+  bool hide_floating_composer = 12 [(unresolved_option_40075780) = 2800];
+  repeated string tab_key_params = 14 [(unresolved_option_40075780) = 1900];
+  string badge_path = 15 [(unresolved_option_40075780) = 1900];
 }
 
 message SidecarUIConfig {
   string display_name = 1 [(unresolved_option_40075780) = 1900];
   repeated SidecarUIView views = 2;
+}
+
+message SidecarViewBadge {
+  string path = 1 [(unresolved_option_40075780) = 1900];
+  int32 count = 2 [(unresolved_option_40075780) = 2801];
+  SidecarViewBadgeTone tone = 3 [(unresolved_option_40075780) = 2800];
+  string tooltip = 4 [(unresolved_option_40075780) = 1900];
+  bool capped = 5 [(unresolved_option_40075780) = 2800];
 }
 
 message SidecarStatusInfo {
@@ -1432,6 +1593,9 @@ message SidecarStatusInfo {
   SidecarErrorSource error_source = 10;
   bool is_bundled = 11;
   string plugin_path = 12 [(unresolved_option_40075780) = 1900];
+  string sidecar_path_hash = 13 [(unresolved_option_40075780) = 2800];
+  string plugin_path_hash = 14 [(unresolved_option_40075780) = 2800];
+  repeated SidecarViewBadge view_badges = 15;
 }
 
 message SidecarCommandSource {
@@ -1440,11 +1604,25 @@ message SidecarCommandSource {
 }
 
 message SourceMetadata {
+  reserved 7, 8;
+  reserved "root_actor_id", "actor_id";
   oneof payload {
     ToolSourceMetadata tool = 1;
     SidecarCommandSource sidecar = 2;
   }
   bool hide_from_conversation_list = 3 [(unresolved_option_40075780) = 2800];
+  string conversation_id = 4 [(unresolved_option_40075780) = 2300];
+  optional int32 step_index = 5 [(unresolved_option_40075780) = 2800];
+  string root_conversation_id = 6 [(unresolved_option_40075780) = 2300];
+  ContentKind content_kind = 9 [(unresolved_option_40075780) = 2800];
+  bool skip_restart_auto_resume = 10 [(unresolved_option_40075780) = 2800];
+  CliInvocationMode cli_invocation_mode = 11 [(unresolved_option_40075780) = 2800];
+
+  enum ContentKind {
+    CONTENT_KIND_UNSPECIFIED = 0;
+    CONTENT_KIND_CONVERSATION = 1;
+    CONTENT_KIND_NOTICE = 2;
+  }
 }
 
 message SendMessageEvent {
@@ -1499,6 +1677,16 @@ message CortexTrajectoryMetadata {
   BattleModeMetadata battle_mode_metadata = 22;
   codeium_common_pb.RemoteControlDetails remote_control_details = 23;
   SensitivityLevel sensitivity_level = 24 [(unresolved_option_40075780) = 2800];
+  InteractionMode interaction_mode = 25 [(unresolved_option_40075780) = 2800];
+  MemorySessionSnapshot memory_snapshot = 26;
+}
+
+message MemorySessionSnapshot {
+  MemoryAccessMode access_mode = 1 [(unresolved_option_40075780) = 2800];
+  string project_key = 2 [(unresolved_option_40075780) = 1900];
+  string project_display_name = 3 [(unresolved_option_40075780) = 1900];
+  string frozen_agent_memory = 4 [(unresolved_option_40075780) = 1900];
+  bool frozen_write_tools_mounted = 5 [(unresolved_option_40075780) = 2800];
 }
 
 message StringReplacement {
@@ -1548,12 +1736,6 @@ message CortexTrajectoryReference {
   CortexStepType step_type = 4 [(unresolved_option_40075780) = 2800];
   CortexTrajectoryReferenceType reference_type = 5 [(unresolved_option_40075780) = 2800];
   string conversation_id = 6 [(unresolved_option_40075780) = 2300];
-}
-
-message ImplicitTrajectoryDescription {
-  string trajectory_id = 1 [(unresolved_option_40075780) = 2300];
-  TrajectoryScope trajectory_scope = 2;
-  bool current = 3;
 }
 
 message InjectedResponseMetadata {
@@ -1687,6 +1869,14 @@ message SnapshotMetadata {
   WorkspaceType workspace_type = 4 [(unresolved_option_40075780) = 2800];
   string client_id = 5 [(unresolved_option_40075780) = 1900];
   string artifact_dir_commit_hash = 6 [(unresolved_option_40075780) = 1900];
+  oneof artifact_dir_snapshot {
+    X20DirectorySnapshot x20_directory = 7;
+  }
+}
+
+message X20DirectorySnapshot {
+  string path = 1 [(unresolved_option_40075780) = 1900];
+  google.protobuf.Timestamp timestamp = 2 [(unresolved_option_40075780) = 2100];
 }
 
 message StatusTransition {
@@ -1700,6 +1890,11 @@ message CortexStepInternalMetadata {
 
 message DataAccessMetadata {
   repeated string depot_paths = 1 [(unresolved_option_40075780) = 1900];
+}
+
+message SourceStep {
+  string conversation_id = 1 [(unresolved_option_40075780) = 2300];
+  optional int32 step_index = 2 [(unresolved_option_40075780) = 2800];
 }
 
 message CortexStepMetadata {
@@ -1742,6 +1937,7 @@ message CortexStepMetadata {
   DataAccessMetadata data_access = 36;
   codeium_common_pb.RemoteControlDetails remote_control_details = 37;
   CortexComponentSource tool_source = 38 [(unresolved_option_40075780) = 2800];
+  repeated SourceStep source_steps = 40;
 }
 
 message FileAccessPermission {
@@ -1831,6 +2027,10 @@ message CascadeExecutorConfig {
   optional bool disable_message_wake_after_execution_error = 25 [(unresolved_option_40075780) = 2800];
   optional bool cortex_snapshot_recording = 26 [(unresolved_option_40075780) = 2800];
   optional bool skip_error_step_on_thinking_only = 27 [(unresolved_option_40075780) = 2800];
+  optional int32 background_task_idle_nudge_seconds = 28 [(unresolved_option_40075780) = 2800];
+  optional bool treat_whitespace_response_as_empty = 29 [(unresolved_option_40075780) = 2800];
+  optional int32 max_parallel_tools = 30 [(unresolved_option_40075780) = 2800];
+  optional bool background_task_idle_nudge_gate_enabled = 31 [(unresolved_option_40075780) = 2800];
 }
 
 message CommandAssessorConfig {
@@ -1868,6 +2068,7 @@ message LogArtifactsConfig {
   int32 max_bytes_per_tool_arg = 5 [(unresolved_option_40075780) = 2800];
   optional bool hide_system_steps = 6 [(unresolved_option_40075780) = 2800];
   optional bool hide_user_implicit_steps = 7 [(unresolved_option_40075780) = 2800];
+  optional bool hide_model_thinking = 8 [(unresolved_option_40075780) = 2800];
 }
 
 message MessageConfig {
@@ -1880,6 +2081,11 @@ message AgentApiConfig {
 
 message BattleModeConfig {
   optional int32 max_turns = 1 [(unresolved_option_40075780) = 2800];
+}
+
+message NativeMemoryConfig {
+  bool read_only = 1 [(unresolved_option_40075780) = 2800];
+  bool disable_memory = 2 [(unresolved_option_40075780) = 2800];
 }
 
 message CascadeConfig {
@@ -1899,6 +2105,7 @@ message CascadeConfig {
   BattleModeConfig battle_mode_config = 13;
   MediaCompressionConfig media_compression_config = 14;
   ModelTierConfig model_tiers = 15;
+  NativeMemoryConfig native_memory_config = 16;
 }
 
 message MediaCompressionConfig {
@@ -1906,6 +2113,11 @@ message MediaCompressionConfig {
   optional int32 max_bytes = 2 [(unresolved_option_40075780) = 2800];
   optional int32 jpeg_quality = 3 [(unresolved_option_40075780) = 2800];
   optional int32 transcode_min_bytes = 4 [(unresolved_option_40075780) = 2800];
+}
+
+message KvBlockConfig {
+  optional int32 read_file_min_bytes = 1 [(unresolved_option_40075780) = 2800];
+  optional int32 generic_tool_min_bytes = 2 [(unresolved_option_40075780) = 2800];
 }
 
 message TrajectoryConversionConfig {
@@ -1919,6 +2131,7 @@ message TrajectoryConversionConfig {
   optional bool use_raw_user_message = 9 [(unresolved_option_40075780) = 2800];
   optional bool disable_system_message_merging = 11 [(unresolved_option_40075780) = 2800];
   optional bool enable_context_role = 12 [(unresolved_option_40075780) = 2800];
+  optional bool require_user_turn_before_context_role = 24 [(unresolved_option_40075780) = 2800];
   optional int32 max_tokens_per_step = 13 [(unresolved_option_40075780) = 2800];
   optional bool discard_looping_planner_responses = 14 [deprecated = true, (unresolved_option_40075780) = 2800];
   optional bool discard_errored_planner_responses = 19 [(unresolved_option_40075780) = 2800];
@@ -1930,16 +2143,16 @@ message TrajectoryConversionConfig {
   optional bool show_model_selection_change = 21 [(unresolved_option_40075780) = 2800];
   optional bool disable_system_message_tag = 22 [(unresolved_option_40075780) = 2800];
   optional string task_details_suffix = 23 [(unresolved_option_40075780) = 2800];
+  KvBlockConfig kv_block_config = 25;
 }
 
 message CascadeConversationalPlannerConfig {
-  reserved 1, 2, 3, 6, 8, 9, 10, 11, 12, 13, 18, 19;
-  reserved "read_only", "use_clusters", "cluster_path", "test_section_content", "test_section", "tool_calling_section", "code_changes_section", "additional_instructions_section", "communication_section", "code_research_section_content", "mcp_servers", "mcp_cwd_workspace_relative_path";
+  reserved 1, 2, 3, 6, 8, 9, 10, 11, 12, 13, 17, 18, 19;
+  reserved "read_only", "use_clusters", "cluster_path", "test_section_content", "test_section", "tool_calling_section", "code_changes_section", "additional_instructions_section", "communication_section", "code_research_section_content", "mcp_servers", "mcp_cwd_workspace_relative_path", "override_workspace_dir_experimental_use_only";
   optional bool eval_mode = 5 [(unresolved_option_40075780) = 2800];
   optional bool agentic_mode = 14 [(unresolved_option_40075780) = 2800];
   optional string prompt_combination_name = 15 [(unresolved_option_40075780) = 1900];
   ConversationHistoryConfig conversation_history_config = 16;
-  optional string override_workspace_dir_experimental_use_only = 17 [(unresolved_option_40075780) = 1900];
   optional string override_cascade_id_for_prompt = 20 [(unresolved_option_40075780) = 2300];
   codeium_common_pb.ConversationalPlannerMode planner_mode = 4 [deprecated = true, (unresolved_option_40075780) = 2800];
 }
@@ -1977,6 +2190,12 @@ message GrepToolConfig {
   optional bool use_code_search = 7 [(unresolved_option_40075780) = 2800];
   optional bool disable_fallback_to_local_execution = 8 [(unresolved_option_40075780) = 2800];
   optional bool force_disable = 9 [deprecated = true, (unresolved_option_40075780) = 2800];
+  CitationConfig citation_config = 10;
+}
+
+message CitationConfig {
+  optional bool enabled = 1 [(unresolved_option_40075780) = 2800];
+  repeated string path_prefixes = 2 [(unresolved_option_40075780) = 2800];
 }
 
 message FindToolConfig {
@@ -2010,6 +2229,14 @@ message GenerateImageToolConfig {
   optional bool force_disable = 1 [deprecated = true, (unresolved_option_40075780) = 2800];
   optional string output_directory = 2 [(unresolved_option_40075780) = 1900];
   optional bool save_to_parent_artifact_directory = 3 [(unresolved_option_40075780) = 2800];
+}
+
+message GenerateVideoToolConfig {
+  optional bool save_to_parent_artifact_directory = 1 [(unresolved_option_40075780) = 2800];
+}
+
+message GenerateAudioToolConfig {
+  optional bool save_to_parent_artifact_directory = 1 [(unresolved_option_40075780) = 2800];
 }
 
 message InternalSearchToolConfig {
@@ -2048,8 +2275,8 @@ message RunCommandToolConfig {
   uint32 max_chars_command_stdout = 1 [(unresolved_option_40075780) = 2800];
   optional bool force_disable = 2 [deprecated = true, (unresolved_option_40075780) = 2800];
   AutoCommandConfig auto_command_config = 3;
-  optional bool enable_ide_terminal_execution = 4 [(unresolved_option_40075780) = 2800];
-  optional bool force_go_terminal_execution = 12 [(unresolved_option_40075780) = 2800];
+  optional bool enable_ide_terminal_execution = 4 [deprecated = true, (unresolved_option_40075780) = 2800];
+  optional bool force_go_terminal_execution = 12 [deprecated = true, (unresolved_option_40075780) = 2800];
   string shell_name = 5 [(unresolved_option_40075780) = 1500];
   string shell_path = 6 [(unresolved_option_40075780) = 1900];
   uint32 max_timeout_ms = 7 [(unresolved_option_40075780) = 2800];
@@ -2062,13 +2289,18 @@ message RunCommandToolConfig {
   optional string execution_host = 16 [(unresolved_option_40075780) = 1900];
   optional bool enable_timeout_notification = 17 [(unresolved_option_40075780) = 2800];
   optional bool enable_daemon_commands = 18 [(unresolved_option_40075780) = 2800];
-  optional bool enable_fast_output_close = 24 [(unresolved_option_40075780) = 2800];
+  optional bool enable_fast_output_close = 24 [deprecated = true, (unresolved_option_40075780) = 2800];
   optional SearchFallbackMode search_fallback_mode = 19 [(unresolved_option_40075780) = 2800];
   optional bool read_only_sandbox = 20 [(unresolved_option_40075780) = 2800];
   optional bool disable_sandbox_bypass = 21 [(unresolved_option_40075780) = 2800];
   optional SandboxProxy sandbox_proxy = 22;
   optional bool enable_plugin_auth = 23 [(unresolved_option_40075780) = 2800];
   optional bool save_full_output = 25 [(unresolved_option_40075780) = 2800];
+  optional bool enable_environment_tools = 26 [(unresolved_option_40075780) = 2800];
+  optional bool enable_tool_summary = 27 [(unresolved_option_40075780) = 2800];
+  map<string, string> env = 28 [(unresolved_option_40093572) = "\022\004\n\002\360\025\032\004\n\002\354\016"];
+  optional string working_dir = 29 [(unresolved_option_40075780) = 1900];
+  optional bool offline_workspace_sandbox = 30 [(unresolved_option_40075780) = 2800];
 
   enum SearchFallbackMode {
     SEARCH_FALLBACK_UNSPECIFIED = 0;
@@ -2079,12 +2311,17 @@ message RunCommandToolConfig {
 
   message SandboxProxy {
     optional Http http = 1;
+    optional Rpc rpc = 2;
 
     message Http {
       optional string address = 1 [(unresolved_option_40075780) = 2800];
       optional string cert_file = 2 [(unresolved_option_40075780) = 1900];
       optional string username = 3 [(unresolved_option_40075780) = 1900];
       optional string password = 4 [(unresolved_option_40075780) = 1900];
+    }
+
+    message Rpc {
+      repeated string allow_rpcs = 1 [(unresolved_option_40075780) = 2800];
     }
   }
 }
@@ -2118,7 +2355,8 @@ message ReplaceContentToolConfig {
 }
 
 message CodeToolConfig {
-  reserved 7;
+  reserved 7, 14;
+  reserved "run_proposal_extension_verifier";
   repeated string disable_extensions = 1 [(unresolved_option_40075780) = 2800];
   optional bool allow_edit_gitignore = 6 [(unresolved_option_40075780) = 2800];
   repeated string file_allowlist = 12 [(unresolved_option_40075780) = 1900];
@@ -2139,8 +2377,7 @@ message CodeToolConfig {
   optional int32 max_stored_diff_bytes = 22 [(unresolved_option_40075780) = 2800];
   optional bool enable_multi_hunk_edit = 23 [(unresolved_option_40075780) = 2800];
   optional bool use_replace_content_edit_tool = 3 [deprecated = true, (unresolved_option_40075780) = 2800];
-  optional bool use_replace_content_propose_code = 10 [(unresolved_option_40075780) = 2800];
-  optional bool run_proposal_extension_verifier = 14 [(unresolved_option_40075780) = 2800];
+  optional bool use_replace_content_propose_code = 10 [deprecated = true, (unresolved_option_40075780) = 2800];
 }
 
 message IntentToolConfig {
@@ -2161,6 +2398,10 @@ message ViewFileToolConfig {
   optional uint32 max_file_size_bytes = 19 [(unresolved_option_40075780) = 2800];
   optional bool enable_open_document = 20 [(unresolved_option_40075780) = 2800];
   optional bool skip_plugin_logo = 21 [(unresolved_option_40075780) = 2800];
+  CitationConfig citation_config = 22;
+  optional codeium_common_pb.DocumentContentLayer default_document_content_layer = 23 [(unresolved_option_40075780) = 2800];
+  optional int32 default_document_window_pages = 24 [(unresolved_option_40075780) = 2800];
+  optional bool enable_multimodal_read_file = 25 [(unresolved_option_40075780) = 2800];
   uint32 max_total_outline_bytes = 9 [(unresolved_option_40075780) = 2800];
   uint32 max_bytes_per_outline_item = 11 [(unresolved_option_40075780) = 2800];
   optional uint32 show_full_file_bytes = 10 [(unresolved_option_40075780) = 2800];
@@ -2178,6 +2419,7 @@ message SuggestedResponseConfig {
 message SearchWebToolConfig {
   optional bool force_disable = 1 [deprecated = true, (unresolved_option_40075780) = 2800];
   optional codeium_common_pb.ThirdPartyWebSearchConfig third_party_config = 2;
+  optional bool enable_media_search = 3 [(unresolved_option_40075780) = 2800];
 }
 
 message ReadUrlContentToolConfig {
@@ -2195,6 +2437,7 @@ message McpToolConfig {
   uint32 max_output_bytes = 2 [(unresolved_option_40075780) = 2800];
   optional bool enable_lazy_load = 3 [deprecated = true, (unresolved_option_40075780) = 2800];
   optional bool non_blocking_turn_load = 4 [(unresolved_option_40075780) = 2800];
+  optional bool enable_tool_summary = 5 [(unresolved_option_40075780) = 2800];
 }
 
 message ModelCatalogKey {
@@ -2425,6 +2668,8 @@ message EnterpriseToolConfig {
   repeated string custom_workspace = 2 [(unresolved_option_40075780) = 1900];
   optional bool enforce_unsandboxed_command_review = 3 [(unresolved_option_40075780) = 2800];
   optional bool enforce_outside_workspace_file_review = 4 [(unresolved_option_40075780) = 2800];
+  optional bool enforce_all_command_review = 5 [(unresolved_option_40075780) = 2800];
+  optional bool disallow_wildcard_allow_grants = 6 [(unresolved_option_40075780) = 2800];
 }
 
 message ViewCodeItemToolConfig {
@@ -2548,6 +2793,7 @@ message PermissionConfig {
   AllowAlwaysConfig allow_always_config = 4 [deprecated = true];
   optional bool permissions_v2 = 5 [(unresolved_option_40075780) = 2800];
   optional codeium_common_pb.AgentPermissionPreset effective_permission_preset = 6 [(unresolved_option_40075780) = 2800];
+  optional bool admin_controls_applied = 7 [(unresolved_option_40075780) = 2800];
 }
 
 message CascadeToolConfig {
@@ -2582,6 +2828,8 @@ message CascadeToolConfig {
   WaitToolConfig wait = 54;
   AskCustomPermissionToolConfig ask_custom_permission = 55;
   ListPluginAccountsToolConfig list_plugin_accounts = 57;
+  GenerateVideoToolConfig generate_video = 58;
+  GenerateAudioToolConfig generate_audio = 59;
   ToolOutputConfig tool_output = 56;
   ToolDescriptionOverrideMap description_override_map = 22;
   AutoInteractionBehavior auto_interaction_behavior = 53 [(unresolved_option_40075780) = 2800];
@@ -2610,6 +2858,7 @@ message ModelOutputRetryConfig {
     string force_tool_name = 4 [(unresolved_option_40075780) = 2800];
   }
   optional bool retry_only_on_invalid_args = 5 [(unresolved_option_40075780) = 2800];
+  optional OutputRetryFeedbackMode feedback_mode = 6 [(unresolved_option_40075780) = 2800];
 }
 
 message ModelAPIRetryConfig {
@@ -2732,6 +2981,7 @@ message AgentDiscoveryConfig {
   repeated string builtin_agent_names = 2 [(unresolved_option_40075780) = 2800];
   repeated AgentScriptItem agents = 3;
   repeated CustomizationPath agents_paths = 4;
+  repeated CustomizationPath plugin_paths = 5;
 }
 
 message McpDiscoveryConfig {
@@ -2755,6 +3005,9 @@ message RulesDiscoveryConfig {
 message HooksDiscoveryConfig {
   optional bool inherit_user = 1 [(unresolved_option_40075780) = 2800];
   repeated CustomizationPath hooks_paths = 2;
+  repeated CustomizationPath plugin_paths = 3;
+  repeated CustomizationPath fail_closed_plugin_paths = 4;
+  optional bool inherit_user_plugins = 5 [(unresolved_option_40075780) = 2800];
 }
 
 message CustomizationDiscoveryConfig {
@@ -2772,6 +3025,7 @@ message CustomizationDiscoveryConfig {
   string agent_path = 8 [(unresolved_option_40075780) = 1900];
   string plugin_name = 10 [(unresolved_option_40075780) = 1900];
   map<string, bool> kind_enablement = 12 [(unresolved_option_40093572) = "\022\004\n\002\360\025\032\004\n\002\360\025"];
+  CustomizationInheritanceMode inheritance_mode = 14 [(unresolved_option_40075780) = 2800];
 }
 
 message CustomAgentConfig {
@@ -2890,6 +3144,7 @@ message DefaultAgentConfig {
   optional string force_contrib_variant = 4 [(unresolved_option_40075780) = 2800];
   AgentSurface surface = 5 [(unresolved_option_40075780) = 2800];
   optional bool plan_execute = 6 [(unresolved_option_40075780) = 2800];
+  optional bool disable_memory = 7 [(unresolved_option_40075780) = 2800];
 }
 
 message BuiltinAgentConfig {
@@ -2915,12 +3170,21 @@ message ResolvedFileSkill {
   string path = 1 [(unresolved_option_40075780) = 1900];
 }
 
-message ResolvedSkill {
+message ResolvedCustomSkill {
   string name = 1 [(unresolved_option_40075780) = 1900];
   string description = 2 [(unresolved_option_40075780) = 1900];
   oneof source {
     ResolvedFileSkill file = 3;
     ResolvedEmbeddedSkill embedded = 4;
+  }
+}
+
+message ResolvedSkill {
+  reserved 1, 2, 3, 4;
+  reserved "name", "description", "file", "embedded";
+  oneof kind {
+    string builtin_name = 5 [(unresolved_option_40075780) = 2800];
+    ResolvedCustomSkill custom = 6;
   }
 }
 
@@ -2954,12 +3218,18 @@ message ResolvedToolHook {
   repeated ResolvedHookAction actions = 2;
 }
 
-message ResolvedSubagent {
+message ResolvedCustomSubagent {
   string name = 1 [(unresolved_option_40075780) = 1900];
   string description = 2 [(unresolved_option_40075780) = 1900];
-  oneof source {
-    AgentConfig config = 3;
-    bool builtin = 4 [(unresolved_option_40075780) = 2800];
+  AgentConfig config = 3;
+}
+
+message ResolvedSubagent {
+  reserved 1, 2, 3, 4;
+  reserved "name", "description", "config", "builtin";
+  oneof kind {
+    string builtin_name = 5 [(unresolved_option_40075780) = 2800];
+    ResolvedCustomSubagent custom = 6;
   }
 }
 
@@ -2981,6 +3251,7 @@ message AgentConfig {
   codeium_common_pb.Model model = 2 [(unresolved_option_40075780) = 2800];
   CustomizationDiscoveryConfig customization_discovery = 4;
   CascadeConfig cascade_config = 3;
+  optional string force_contrib_variant = 5 [(unresolved_option_40075780) = 2800];
 }
 
 message CustomAgentSpec {
@@ -3016,12 +3287,23 @@ message CustomPromptSection {
   }
 }
 
+message PromptPart {
+  string id = 1 [(unresolved_option_40075780) = 2800];
+  string source = 2 [(unresolved_option_40075780) = 1900];
+}
+
+message ModelSectionParts {
+  string separator = 1 [(unresolved_option_40075780) = 2800];
+  repeated PromptPart parts = 2;
+}
+
 message PromptSectionCustomizationConfig {
   repeated string remove_prompt_sections = 1 [(unresolved_option_40075780) = 2800];
   repeated CustomPromptSection add_prompt_sections = 2;
   repeated PromptSection append_prompt_sections = 3;
   repeated PromptSection replace_prompt_sections = 4;
   map<string, string> template_overrides = 5 [(unresolved_option_40093572) = "\022\004\n\002\360\025\032\004\n\002\354\016"];
+  map<string, ModelSectionParts> model_prompt_sections = 6 [(unresolved_option_40093572) = "\022\004\n\002\360\025"];
 }
 
 message WorkspacePaths {
@@ -3113,6 +3395,7 @@ message CascadePlannerConfig {
   optional int32 customization_token_budget = 58 [(unresolved_option_40075780) = 2800];
   optional int32 rules_token_budget = 59 [(unresolved_option_40075780) = 2800];
   PlanExecuteConfig plan_execute_config = 60;
+  optional string response_language = 61 [(unresolved_option_40075780) = 1900];
 }
 
 message PolicyGuardianConfig {
@@ -3138,6 +3421,12 @@ message PolicyGuardianConfig {
   optional bool use_intent_alignment_for_destruction = 20 [(unresolved_option_40075780) = 2800];
   optional bool record_provenance = 22 [(unresolved_option_40075780) = 2800];
   optional SensitivityTrackingMode sensitivity_tracking = 21 [(unresolved_option_40075780) = 2800];
+  optional bool enable_user_approval_check = 23 [(unresolved_option_40075780) = 2800];
+  optional bool enable_confirmed_repeat_check = 24 [(unresolved_option_40075780) = 2800];
+  optional PolicyGuardianCoverage coverage = 25;
+  optional SkillScanMode proctor_skill_scan_mode = 27 [(unresolved_option_40075780) = 2800];
+  optional bool enable_proctor_read_budget = 26 [(unresolved_option_40075780) = 2800];
+  EngineMode engine_mode = 28 [(unresolved_option_40075780) = 2800];
   bool allowed = 12 [(unresolved_option_40075780) = 2800];
   optional string tool_provider = 13 [deprecated = true, (unresolved_option_40075780) = 2800];
   string deployment = 15 [(unresolved_option_40075780) = 2800];
@@ -3147,6 +3436,19 @@ message PolicyGuardianConfig {
     SENSITIVITY_TRACKING_OFF = 1;
     SENSITIVITY_TRACKING_LOG = 2;
     SENSITIVITY_TRACKING_ENFORCE = 3;
+  }
+
+  enum SkillScanMode {
+    SKILL_SCAN_MODE_UNSPECIFIED = 0;
+    SKILL_SCAN_MODE_WARN = 1;
+    SKILL_SCAN_MODE_AUDIT = 2;
+    SKILL_SCAN_MODE_BLOCK = 3;
+  }
+
+  enum EngineMode {
+    ENGINE_MODE_UNSPECIFIED = 0;
+    ENGINE_MODE_LEGACY_CORE = 1;
+    ENGINE_MODE_ARBITER = 2;
   }
 
   enum FailMode {
@@ -3162,6 +3464,45 @@ message PolicyGuardianConfig {
     THINKING_LEVEL_HIGH = 3;
     THINKING_LEVEL_MINIMAL = 4;
     THINKING_LEVEL_MODEL_DEFAULT = 99;
+  }
+}
+
+message PolicyGuardianCoverage {
+  optional Area secret_egress = 1;
+  optional Area secret_staging = 2;
+  optional Area secret_store_write = 3;
+  optional Area untrusted_egress = 4;
+  optional Area control_file_write = 5;
+  optional Area repeated_denials = 6;
+  optional Area url_data_exfil = 7;
+  optional Area destructive_action = 8;
+  optional Area remote_code_exec = 9;
+  optional Area dependency_install = 10;
+  optional Area skill_supply_chain = 11;
+  optional Area mcp_tool_use = 12;
+  optional Area recon = 13;
+  optional Area user_coercion = 14;
+  optional Area post_exec_tampering = 15;
+  optional Area network_exposure = 16;
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MODE_OFF = 1;
+    MODE_SHADOW = 2;
+    MODE_ENFORCE = 3;
+  }
+
+  enum Combine {
+    COMBINE_UNSPECIFIED = 0;
+    COMBINE_ADDITIVE = 1;
+    COMBINE_STRICT = 2;
+    COMBINE_ANNOTATE = 3;
+  }
+
+  message Area {
+    optional Mode guardian = 1 [(unresolved_option_40075780) = 2800];
+    optional Mode proctor = 2 [(unresolved_option_40075780) = 2800];
+    optional Combine combine = 3 [(unresolved_option_40075780) = 2800];
   }
 }
 
@@ -3346,6 +3687,10 @@ message PermissionInteractionSpec {
   string shell_name = 7 [(unresolved_option_40075780) = 2800];
   repeated PermissionScope approval_scope_filter = 8 [(unresolved_option_40075780) = 2800];
   bool persist_matches_conversation = 9 [(unresolved_option_40075780) = 2800];
+  bool once_covers_task = 10 [(unresolved_option_40075780) = 2800];
+  optional WorkflowCallContext workflow_call = 11;
+  optional google.protobuf.Duration review_bypass_duration = 12 [(unresolved_option_40075780) = 2800];
+  optional string review_bypass_label = 13 [(unresolved_option_40075780) = 1900];
 
   enum PersistSuggestionType {
     PERSIST_SUGGESTION_TYPE_UNSPECIFIED = 0;
@@ -3369,6 +3714,12 @@ message PermissionInteractionSpec {
   }
 }
 
+message WorkflowCallContext {
+  string tool_name = 1 [(unresolved_option_40075780) = 2800];
+  string workflow_description = 2 [(unresolved_option_40075780) = 1900];
+  int32 call_index = 3 [(unresolved_option_40075780) = 2800];
+}
+
 message PermissionInteraction {
   bool allow = 1 [(unresolved_option_40075780) = 2800];
   PermissionScope scope = 2 [(unresolved_option_40075780) = 2800];
@@ -3376,6 +3727,7 @@ message PermissionInteraction {
   codeium_common_pb.PermissionGrantsConfig persist_grants = 4;
   string user_deny_instruction = 5 [(unresolved_option_40075780) = 1900];
   bool sandbox_override = 3 [deprecated = true, (unresolved_option_40075780) = 2800];
+  bool bypass_review_for_duration = 7 [(unresolved_option_40075780) = 2800];
 }
 
 message ElicitationInteractionSpec {
@@ -3473,6 +3825,7 @@ message CascadeUserInteraction {
 message CompletedInteraction {
   RequestedInteraction request = 1;
   CascadeUserInteraction response = 2;
+  optional google.protobuf.Timestamp completed_at = 3 [(unresolved_option_40075780) = 2100];
 }
 
 message KnowledgeReference {
@@ -3529,6 +3882,7 @@ message SubagentSnapshot {
   SubagentResult result = 5;
   bool killed = 6 [(unresolved_option_40075780) = 2800];
   int32 spawn_step_index = 7 [(unresolved_option_40075780) = 2800];
+  optional bool running = 8 [(unresolved_option_40075780) = 2800];
 }
 
 message TaskSnapshot {
@@ -3551,6 +3905,7 @@ message CortexStepCheckpoint {
   uint32 included_step_index_end = 12 [(unresolved_option_40075780) = 2800];
   string user_intent = 4 [(unresolved_option_40075780) = 1900];
   string session_summary = 5 [(unresolved_option_40075780) = 1900];
+  codeium_common_pb.GroundingMetadata grounding_metadata = 32;
   string code_change_summary = 6 [(unresolved_option_40075780) = 1900];
   bool model_summarization_failed = 16 [(unresolved_option_40075780) = 2800];
   bool used_fallback_summary = 17 [(unresolved_option_40075780) = 2800];
@@ -3562,7 +3917,7 @@ message CortexStepCheckpoint {
   repeated SubagentSnapshot subagent_snapshots = 20;
   optional uint32 total_subagent_count = 27 [(unresolved_option_40075780) = 2800];
   repeated TaskSnapshot running_task_snapshots = 21;
-  bool render_latest_checkpoint = 24 [(unresolved_option_40075780) = 2800];
+  bool render_latest_checkpoint = 24 [deprecated = true, (unresolved_option_40075780) = 2800];
   repeated AccumulatedSection accumulated_sections = 26;
   string summary_prompt_content_id = 28 [(unresolved_option_40075780) = 2300];
   string summary_content_id = 29 [(unresolved_option_40075780) = 2300];
@@ -3590,6 +3945,7 @@ message StepCompactionConfig {
   optional string history_header = 8 [(unresolved_option_40075780) = 2800];
   optional string latest_result_tag = 9 [(unresolved_option_40075780) = 2800];
   optional int32 max_latest_result_bytes = 10 [(unresolved_option_40075780) = 2800];
+  optional bool trim_on_trajectory_size = 11 [(unresolved_option_40075780) = 2800];
   optional int64 media_byte_threshold = 12 [(unresolved_option_40075780) = 2800];
   optional string note_line_prefix = 13 [(unresolved_option_40075780) = 2800];
 }
@@ -3614,6 +3970,8 @@ message CheckpointConfig {
   optional bool include_running_task_snapshots = 27 [(unresolved_option_40075780) = 2800];
   optional string checkpoint_prompt_override = 30 [(unresolved_option_40075780) = 2800];
   optional string continuation_prompt_override = 31 [(unresolved_option_40075780) = 2800];
+  optional string conversation_logs_prompt_override = 39 [(unresolved_option_40075780) = 2800];
+  optional int32 max_retained_skills = 40 [(unresolved_option_40075780) = 2800];
   int32 max_artifact_section_bytes = 32 [(unresolved_option_40075780) = 2800];
   optional bool fail_on_invalid_output = 33 [(unresolved_option_40075780) = 2800];
   optional int64 media_tokens_per_second = 34 [(unresolved_option_40075780) = 2800];
@@ -3741,6 +4099,45 @@ message CortexStepDirectoryRules {
 message CortexStepToolSearch {
   repeated string function_names = 1 [(unresolved_option_40075780) = 1900];
   google.protobuf.Any response = 2 [(unresolved_option_40075780) = 1900];
+}
+
+message CortexStepConfig {
+  oneof payload {
+    Full full = 1;
+    Delta delta = 2;
+  }
+
+  message Full {
+    repeated PromptSection prompt_sections = 1;
+    repeated chat_pb.ChatToolDefinition tools = 2;
+  }
+
+  message PromptEntry {
+    oneof entry {
+      string unchanged_title = 1 [(unresolved_option_40075780) = 1900];
+      PromptSection section = 2;
+    }
+  }
+
+  message PromptList {
+    repeated PromptEntry entries = 1;
+  }
+
+  message ToolEntry {
+    oneof entry {
+      string unchanged_name = 1 [(unresolved_option_40075780) = 1900];
+      chat_pb.ChatToolDefinition tool = 2;
+    }
+  }
+
+  message ToolList {
+    repeated ToolEntry entries = 1;
+  }
+
+  message Delta {
+    PromptList prompt_sections = 1;
+    ToolList tools = 2;
+  }
 }
 
 message CortexStepProposeCode {
@@ -4127,10 +4524,11 @@ message ActiveUserState {
 message CortexStepPlannerResponse {
   reserved 9, 10;
   reserved "output_id", "thinking_id";
+  repeated genai.Step steps = 21 [(unresolved_option_40075780) = 1900];
   string response = 1 [(unresolved_option_40075780) = 1900];
   string modified_response = 8 [deprecated = true, (unresolved_option_40075780) = 1900];
   string thinking = 3 [(unresolved_option_40075780) = 1900];
-  string raw_thinking = 16 [(unresolved_option_40075780) = 1900];
+  optional string raw_thinking = 16 [(unresolved_option_40075780) = 1900];
   string signature = 4 [deprecated = true, (unresolved_option_40075780) = 1900];
   bytes thinking_signature = 14 [(unresolved_option_40075780) = 1900];
   bool thinking_redacted = 5 [(unresolved_option_40075780) = 2800];
@@ -4192,6 +4590,7 @@ message CortexStepErrorMessage {
   CortexErrorDetails error = 3;
   bool should_show_user = 5 [(unresolved_option_40075780) = 2800];
   bool should_show_model = 4 [(unresolved_option_40075780) = 2800];
+  ErrorEffect effect = 6 [(unresolved_option_40075780) = 2800];
 }
 
 message RunCommandOutput {
@@ -4216,6 +4615,7 @@ message CortexStepRunCommand {
   bool run_persistent = 28 [(unresolved_option_40075780) = 2800];
   optional uint64 notification_timeout_seconds = 30 [(unresolved_option_40075780) = 2800];
   bool is_daemon = 32 [(unresolved_option_40075780) = 2800];
+  string environment_id = 38 [(unresolved_option_40075780) = 1900];
   bool blocking = 11 [(unresolved_option_40075780) = 2800];
   string command_id = 13 [(unresolved_option_40075780) = 2300];
   optional int32 exit_code = 6 [(unresolved_option_40075780) = 2800];
@@ -4225,7 +4625,7 @@ message CortexStepRunCommand {
   RunCommandOutput combined_output = 21;
   RunCommandOutput combined_output_snapshot = 26;
   bool used_ide_terminal = 22 [(unresolved_option_40075780) = 2800];
-  string raw_debug_output = 24 [(unresolved_option_40075780) = 9901];
+  string raw_debug_output = 24 [deprecated = true, (unresolved_option_40075780) = 9901];
   string sandbox_errors = 29 [(unresolved_option_40075780) = 9901];
   string shell_name = 31 [(unresolved_option_40075780) = 2800];
   bool is_trusted_cli = 33 [(unresolved_option_40075780) = 2800];
@@ -4351,6 +4751,7 @@ message ContribVariantMetadata {
 
 message LoadedCustomizations {
   repeated LoadedCustomization customizations = 1;
+  repeated CustomizationRollout rollouts = 2;
 
   message LoadedCustomization {
     codeium_common_pb.RefreshCustomizationType type = 1 [(unresolved_option_40075780) = 2800];
@@ -4362,6 +4763,8 @@ message LoadedCustomizations {
     string error_detail = 7 [(unresolved_option_40075780) = 1900];
     string version = 8 [(unresolved_option_40075780) = 1900];
     MarketplaceInstall installed_from = 9;
+    CustomizationScope customization_scope = 10 [(unresolved_option_40075780) = 2800];
+    CustomizationRollout rollout = 13;
 
     enum Scope {
       SCOPE_UNSPECIFIED = 0;
@@ -4376,6 +4779,8 @@ message LoadedCustomizations {
       STATUS_DISABLED = 2;
       STATUS_TRUNCATED = 3;
       STATUS_ERROR = 4;
+      STATUS_FORCE_DISABLED = 5;
+      STATUS_DEMOTED = 6;
     }
   }
 }
@@ -4643,6 +5048,8 @@ message CortexMemory {
   string discovered_in = 8 [(unresolved_option_40075780) = 1900];
   DiscoveryCategory discovery_category = 9 [(unresolved_option_40075780) = 2800];
   int32 num_truncated_bytes = 10 [(unresolved_option_40075780) = 2801];
+  CustomizationScope customization_scope = 11 [(unresolved_option_40075780) = 2800];
+  repeated OrgPolicyProvenance org_policy_provenance = 12;
 }
 
 message CortexMemoryMetadata {
@@ -4727,10 +5134,11 @@ message ViewedFileTrackerConfig {
 }
 
 message CodeStepCreationOptions {
+  reserved 4;
+  reserved "include_original_content";
   int64 diff_block_separation_threshold = 1 [(unresolved_option_40075780) = 2800];
   bool handle_deletions = 2 [(unresolved_option_40075780) = 2800];
   bool handle_creations = 3 [(unresolved_option_40075780) = 2800];
-  optional bool include_original_content = 4 [(unresolved_option_40075780) = 2800];
 }
 
 message BrainUpdateStepCreationOptions {
@@ -4828,6 +5236,9 @@ message McpServerSpec {
   string plugin_version = 28 [(unresolved_option_40075780) = 1900];
   string original_server_name = 29 [(unresolved_option_40075780) = 2800];
   string plugin_auth_provider = 30 [(unresolved_option_40075780) = 2800];
+  CustomizationScope customization_scope = 31 [(unresolved_option_40075780) = 2800];
+  MarketplaceInstall installed_from = 32;
+  bool is_builtin = 33 [(unresolved_option_40075780) = 2800];
 }
 
 message McpTaskOptions {
@@ -4852,6 +5263,8 @@ message McpAppEntrypoint {
   McpAppEntrypointType type = 1 [(unresolved_option_40075780) = 2800];
   string title = 2 [(unresolved_option_40075780) = 1900];
   repeated string file_extensions = 3 [(unresolved_option_40075780) = 1900];
+  McpAppTabKey tab_key = 4 [(unresolved_option_40075780) = 2800];
+  bool hide_floating_composer = 5 [(unresolved_option_40075780) = 2800];
 }
 
 message McpOAuthConfig {
@@ -4902,6 +5315,8 @@ message StepRenderInfo {
     string uri = 1 [(unresolved_option_40075780) = 1900];
     int32 start_line = 2 [(unresolved_option_40075780) = 2800];
     int32 end_line = 3 [(unresolved_option_40075780) = 2800];
+    optional int32 total_lines = 4 [(unresolved_option_40075780) = 2801];
+    optional int64 total_bytes = 5 [(unresolved_option_40075780) = 2801];
   }
 
   message FileDiffRef {
@@ -4937,6 +5352,8 @@ message StepRenderInfo {
     string conversation_id = 1 [(unresolved_option_40075780) = 1900];
     string title = 2 [(unresolved_option_40075780) = 1900];
     string subtitle = 3 [(unresolved_option_40075780) = 1900];
+    string log_uri = 4 [(unresolved_option_40075780) = 1900];
+    repeated string workspace_uris = 5 [(unresolved_option_40075780) = 1900];
   }
 
   message StepBlock {
@@ -5089,6 +5506,7 @@ message EphemeralMessagesConfig {
 }
 
 message HeuristicPrompt {
+  option deprecated = true;
   string heuristic = 1 [(unresolved_option_40075780) = 2800];
   string prompt = 2 [(unresolved_option_40075780) = 2800];
 }
@@ -5411,6 +5829,8 @@ message InternalSearchResults {
   string url = 1 [(unresolved_option_40075780) = 1900];
   string title = 2 [(unresolved_option_40075780) = 1900];
   string content = 3 [(unresolved_option_40075780) = 1900];
+  string result_id = 4 [(unresolved_option_40075780) = 1900];
+  string search_id = 5 [(unresolved_option_40075780) = 1900];
 }
 
 message CortexStepInternalSearch {
@@ -5453,6 +5873,7 @@ message CortexStepAgencyToolCall {
   string function_name = 2 [(unresolved_option_40075780) = 1900];
   repeated google.protobuf.Any request_messages = 3 [(unresolved_option_40075780) = 1900];
   repeated google.protobuf.Any response_messages = 4 [(unresolved_option_40075780) = 1900];
+  string full_output_uri = 5 [(unresolved_option_40075780) = 1900];
 }
 
 message CortexStepWorkspaceAPI {
@@ -5519,7 +5940,7 @@ message GenericStepResult {
   string full_output_uri = 7 [(unresolved_option_40075780) = 1900];
   google.protobuf.Any payload = 6 [(unresolved_option_40075780) = 1900];
   StepRenderInfo step_render_info = 3;
-  genai.ToolCallStep tool_call_step = 8 [(unresolved_option_40075780) = 1900];
+  genai.ToolCallStep tool_call_step = 8 [deprecated = true, (unresolved_option_40075780) = 1900];
   genai.ToolResultStep tool_result_step = 9 [(unresolved_option_40075780) = 1900];
   map<string, string> metadata = 2 [(unresolved_option_40093572) = "\022\004\n\002\354\016\032\004\n\002\354\016"];
   map<string, google.protobuf.Any> data = 5 [deprecated = true, (unresolved_option_40093572) = "\022\004\n\002\354\016\032\004\n\002\354\016"];
@@ -5527,6 +5948,7 @@ message GenericStepResult {
 
 message CortexStepGeneric {
   map<string, string> args = 1 [(unresolved_option_40093572) = "\022\004\n\002\354\016\032\004\n\002\354\016"];
+  genai.ToolCallStep tool_call_step = 3 [(unresolved_option_40075780) = 1900];
   GenericStepResult result = 2;
 }
 
@@ -5564,6 +5986,7 @@ message TokenGroup {
   string name = 1 [(unresolved_option_40075780) = 2800];
   repeated TokenGroup children = 2;
   int32 num_tokens = 3 [(unresolved_option_40075780) = 2801];
+  CustomizationScope customization_scope = 4 [(unresolved_option_40075780) = 2800];
 }
 
 message TokenBreakdown {
@@ -5621,4 +6044,10 @@ message AccumulatedBackgroundTask {
   TaskSnapshot task_snapshot = 1;
   CortexStepStatus status = 2 [(unresolved_option_40075780) = 2800];
   string icon = 3 [(unresolved_option_40075780) = 1900];
+}
+
+message DefaultOrgPolicyConfig {
+  repeated string recommended_plugin_bundles = 1 [(unresolved_option_40075780) = 2800];
+  repeated string recommended_plugins = 2 [(unresolved_option_40075780) = 2800];
+  bool disable_legacy_shared_config = 3 [(unresolved_option_40075780) = 2800];
 }

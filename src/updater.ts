@@ -71,8 +71,10 @@ export const updateActions: Record<MenuUpdateStep, (() => void) | undefined> = {
   [MenuUpdateStep.CheckForUpdates]: () => checkForUpdates(true),
   [MenuUpdateStep.CheckingForUpdates]: undefined,
   [MenuUpdateStep.DownloadingUpdate]: undefined,
-  [MenuUpdateStep.RestartToUpdate]: () => quitAndInstall(),
+  [MenuUpdateStep.RestartToUpdate]: () => void quitAndInstall(),
 };
+
+let installingUpdate = false;
 
 // True if the last call to check for updates was from a user click in the menu.
 let isManualCheck = false;
@@ -173,6 +175,17 @@ export function initAutoUpdater(
   isHeadless: boolean,
   settingsService: UpdaterSettingsService,
 ): void {
+  installingUpdate = false;
+  // On Linux only AppImages update themselves (.debs use apt).
+  if (
+    process.platform === 'linux' &&
+    app.isPackaged &&
+    !process.env.APPIMAGE
+  ) {
+    console.log('[AutoUpdater] Disabled: this install does not update itself.');
+    broadcastState({ type: UpdateState.Disabled });
+    return;
+  }
   // In dev mode (npm start), electron-updater skips checks because the app
   // isn't packaged. Force it to use the dev config file instead.
   if (!app.isPackaged) {
@@ -188,13 +201,18 @@ export function initAutoUpdater(
   // On macOS and linux, Electron automatically appends the OS to the channel name.
   if (process.platform === 'win32') {
     autoUpdater.channel = `latest-${process.arch}-win`;
+    autoUpdater.disableWebInstaller = true;
+    autoUpdater.disableDifferentialDownload = true;
   } else {
     autoUpdater.channel = `latest-${process.arch}`;
   }
 
   autoUpdater.requestHeaders = { 'x-app-version': app.getVersion() };
   autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = app.isPackaged;
+  // Silent `/S` NSIS install-on-quit skips ShutdownBlockReasonCreate and can
+  // delete $INSTDIR if interrupted by OS shutdown or blocked by file locks.
+  autoUpdater.autoInstallOnAppQuit =
+    app.isPackaged && process.platform !== 'win32';
 
   // Auto-updater event handlers → broadcast to renderer
   const updater = autoUpdater as AutoUpdaterEmitter;
@@ -250,7 +268,7 @@ export function initAutoUpdater(
           const downloadedFilePath: string | undefined = info.downloadedFile;
           headlessQuitAndInstall(downloadedFilePath);
         } else {
-          autoUpdater.quitAndInstall();
+          void quitAndInstall(true);
         }
       } else {
         console.log(
@@ -299,8 +317,40 @@ export function checkForUpdates(isManual = false): void {
   });
 }
 
-export function quitAndInstall(): void {
-  autoUpdater.quitAndInstall();
+interface AutoUpdaterWithInstaller extends AppUpdater {
+  installerPath?: string | null;
+  quitAndInstallCalled?: boolean;
+}
+
+export async function quitAndInstall(isSilent = false): Promise<void> {
+  if (!app.isPackaged) {
+    console.log(
+      '[AutoUpdater] Skipping quitAndInstall (requires a packaged app).',
+    );
+    return;
+  }
+  if (installingUpdate) {
+    return;
+  }
+  const updater = autoUpdater as AutoUpdaterWithInstaller;
+  // On Windows, electron-updater spawns the NSIS installer before calling
+  // app.quit(), so shut down the language server and its child tree first.
+  if (process.platform === 'win32' && updater.installerPath) {
+    installingUpdate = true;
+    let launched = false;
+    try {
+      const { killLanguageServer } = await import('./languageServer');
+      await killLanguageServer();
+      autoUpdater.quitAndInstall(isSilent, true);
+      launched = Boolean(updater.quitAndInstallCalled);
+    } finally {
+      if (!launched) {
+        installingUpdate = false;
+      }
+    }
+    return;
+  }
+  autoUpdater.quitAndInstall(isSilent, true);
 }
 
 /**
@@ -349,7 +399,7 @@ export function applyHostUpdate(): boolean {
         );
         return false;
       }
-      quitAndInstall();
+      void quitAndInstall();
       return true;
     case UpdateState.AvailableForDownload:
     case UpdateState.Downloading:

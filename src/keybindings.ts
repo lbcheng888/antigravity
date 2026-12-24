@@ -1,4 +1,4 @@
-import type { BrowserWindow, Event, Input } from 'electron';
+import { app, type BrowserWindow, type Event, type Input } from 'electron';
 import { getHubWebContents, isMacOS } from './utils';
 
 export interface KeybindingActions {
@@ -23,6 +23,20 @@ export function registerKeybindings(
       }
       if (isCmdOrCtrl && input.key.toLowerCase() === 'q') {
         actions.onQuitRequested();
+        event.preventDefault();
+      }
+      if (
+        !app.isPackaged &&
+        !isMacOS() &&
+        isCmdOrCtrl &&
+        !input.alt &&
+        input.key.toLowerCase() === 'r'
+      ) {
+        if (input.shift) {
+          hubContents?.reloadIgnoringCache();
+        } else {
+          hubContents?.reload();
+        }
         event.preventDefault();
       }
     }

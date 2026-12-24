@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3dc3733 (va 0x103dc3733, __TEXT.__rodata), descriptor length 2273 B, sha256 6fb9be0723166137
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55fb2e8 (va 0x1055fb2e8, __TEXT.__rodata), descriptor length 2454 B, sha256 890af959d62c099c
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -30,6 +30,7 @@ message UsageMetadata {
   int32 cached_content_token_count = 5 [(unresolved_option_1052) = "\003"];
   repeated ModalityTokenCount prompt_tokens_details = 9 [(unresolved_option_1052) = "\003"];
   repeated ModalityTokenCount cache_tokens_details = 10 [(unresolved_option_1052) = "\003"];
+  repeated CacheWriteModalityTokenCount cache_write_tokens_details = 16 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022*GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER"];
   repeated ModalityTokenCount candidates_tokens_details = 11 [(unresolved_option_1052) = "\003"];
   repeated ModalityTokenCount tool_use_prompt_tokens_details = 12 [(unresolved_option_1052) = "\003"];
   TrafficType traffic_type = 8 [(unresolved_option_1052) = "\003"];

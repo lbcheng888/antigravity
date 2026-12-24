@@ -1,0 +1,152 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x567fd36 (va 0x10567fd36, __TEXT.__rodata), descriptor length 3996 B, sha256 f4d718e6344440c4
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package exa.browser_viewer_payload_pb;
+
+option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
+
+enum BrowserViewerControlAction {
+  BROWSER_VIEWER_CONTROL_ACTION_UNSPECIFIED = 0;
+  BROWSER_VIEWER_CONTROL_ACTION_STOP = 1;
+  BROWSER_VIEWER_CONTROL_ACTION_NAVIGATE = 2;
+  BROWSER_VIEWER_CONTROL_ACTION_BACK = 3;
+  BROWSER_VIEWER_CONTROL_ACTION_FORWARD = 4;
+  BROWSER_VIEWER_CONTROL_ACTION_RELOAD = 5;
+  BROWSER_VIEWER_CONTROL_ACTION_INPUT_EVENT = 6;
+}
+
+message BrowserViewerHello {
+  uint32 max_sessions = 1;
+  repeated string video_codecs = 2;
+  string host_label = 3;
+  bool supports_webrtc = 4;
+  bool supports_frame_read = 5;
+}
+
+message BrowserViewerIceServer {
+  repeated string urls = 1;
+  string username = 2 [debug_redact = true];
+  string credential = 3 [debug_redact = true];
+  int64 credential_expires_unix_ms = 4;
+}
+
+message BrowserTabInfo {
+  string tab_id = 1;
+  string root_conversation_id = 2;
+  string url = 3;
+  string title = 4;
+  bool active = 5;
+  bool loading = 6;
+  bool agent_owned = 7;
+  uint32 width_px = 8;
+  uint32 height_px = 9;
+}
+
+message BrowserViewerInputEvent {
+  Kind kind = 1;
+  double x = 2;
+  double y = 3;
+  MouseButton button = 4;
+  int32 buttons = 5;
+  int32 click_count = 6;
+  int32 modifiers = 7;
+  double delta_x = 8;
+  double delta_y = 9;
+  string key = 10;
+  string code = 11;
+  int32 key_code = 12;
+  bool repeat = 13;
+  string text = 14;
+
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_POINTER_DOWN = 1;
+    KIND_POINTER_UP = 2;
+    KIND_POINTER_MOVE = 3;
+    KIND_WHEEL = 4;
+    KIND_KEY_DOWN = 5;
+    KIND_KEY_UP = 6;
+    KIND_PASTE = 7;
+  }
+
+  enum MouseButton {
+    MOUSE_BUTTON_UNSPECIFIED = 0;
+    MOUSE_BUTTON_NONE = 1;
+    MOUSE_BUTTON_LEFT = 2;
+    MOUSE_BUTTON_MIDDLE = 3;
+    MOUSE_BUTTON_RIGHT = 4;
+    MOUSE_BUTTON_BACK = 5;
+    MOUSE_BUTTON_FORWARD = 6;
+  }
+}
+
+message BrowserViewerRequest {
+  string session_id = 1 [debug_redact = true];
+  oneof op {
+    Offer offer = 2;
+    Renew renew = 3;
+    Close close = 4;
+    ListTabs list_tabs = 5;
+    Control control = 6;
+    ReadFrame read_frame = 7;
+    TakeControl take_control = 8;
+    ReleaseControl release_control = 9;
+  }
+
+  message Offer {
+    string sdp = 1 [debug_redact = true];
+    string tab_id = 2;
+    int64 expires_unix_ms = 3;
+    repeated BrowserViewerIceServer ice_servers = 4;
+  }
+
+  message Renew {
+    int64 expires_unix_ms = 1;
+  }
+
+  message Close {
+    string reason = 1;
+  }
+
+  message ListTabs {
+  }
+
+  message Control {
+    string tab_id = 1;
+    BrowserViewerControlAction action = 2;
+    string url = 3;
+    BrowserViewerInputEvent input_event = 4;
+    string control_token = 5 [debug_redact = true];
+  }
+
+  message ReadFrame {
+    string tab_id = 1;
+    uint32 max_width_px = 2;
+    uint32 max_height_px = 3;
+  }
+
+  message TakeControl {
+    string tab_id = 1;
+    int64 expires_unix_ms = 2;
+  }
+
+  message ReleaseControl {
+    string tab_id = 1;
+    string control_token = 2 [debug_redact = true];
+  }
+}
+
+message BrowserViewerResult {
+  string error_code = 1;
+  string error = 2;
+  string answer_sdp = 3 [debug_redact = true];
+  string stream_id = 4;
+  repeated BrowserTabInfo tabs = 5;
+  BrowserTabInfo tab = 6;
+  string control_token = 7 [debug_redact = true];
+  int64 control_expires_unix_ms = 8;
+  bool control_active = 9;
+}

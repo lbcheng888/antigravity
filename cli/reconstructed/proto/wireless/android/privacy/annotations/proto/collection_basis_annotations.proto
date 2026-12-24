@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d7c518 (va 0x103d7c518, __TEXT.__rodata), descriptor length 1391 B, sha256 26652311bb94c9b7
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x559d957 (va 0x10559d957, __TEXT.__rodata), descriptor length 1388 B, sha256 fc6469ca139f19b6
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -14,7 +14,6 @@ import "wireless/android/privacy/annotations/proto/collection_basis_annotations_
 option java_package = "com.google.protos.android.privacy";
 option java_outer_classname = "AndroidPrivacyAnnotations";
 option go_package = "google.golang.org/genproto/wireless/android/privacy";
-option cc_enable_arenas = true;
 option (unresolved_option_21596320) = 1;
 option (unresolved_option_71304954) = "latest";
 option (unresolved_option_5) = 2;

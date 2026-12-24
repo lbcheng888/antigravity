@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d8849d (va 0x103d8849d, __TEXT.__rodata), descriptor length 1564 B, sha256 f8c3dd2d1686ca9a
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5653e11 (va 0x105653e11, __TEXT.__rodata), descriptor length 3559 B, sha256 f97baaf1e0260b23
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools.jetski.telemetry.extensions;
 
@@ -21,6 +21,11 @@ export message RemoteAgentEvent {
   string client = 7 [(unresolved_option_40075780) = 1500];
   string plugin_id = 8 [(unresolved_option_40075780) = 1500];
   repeated string resource_types = 9 [(unresolved_option_40075780) = 2800];
+  AgentKind agent_kind = 10 [(unresolved_option_40075780) = 2800];
+  string agent_id = 11 [(unresolved_option_40075780) = 12031];
+  bool is_agy_ultra_external = 12 [(unresolved_option_40075780) = 12023];
+  bool is_swarm = 13 [(unresolved_option_40075780) = 2800];
+  string sidecar_id = 14 [(unresolved_option_40075780) = 1500];
 
   enum EventType {
     EVENT_TYPE_UNSPECIFIED = 0;
@@ -39,6 +44,53 @@ export message RemoteAgentEvent {
     EVENT_TYPE_UPDATE_PROJECT_RESOURCES = 13;
     EVENT_TYPE_HANDLE_CASCADE_USER_INTERACTION = 14;
     EVENT_TYPE_TRIGGER_RUN = 15;
+    EVENT_TYPE_UPDATE_PROJECT = 16;
+    EVENT_TYPE_CREATE_AGENT = 17;
+    EVENT_TYPE_DELETE_AGENT = 18;
+    EVENT_TYPE_CREATE_AGENT_REMOTE_SESSION = 19;
+    EVENT_TYPE_APPEND_AGENT_REMOTE_SESSION_MESSAGE = 20;
+    EVENT_TYPE_DELIVER_AGENT_EVENT = 21;
+    EVENT_TYPE_APPEND_AGENT_COORDINATION_MESSAGE = 22;
+    EVENT_TYPE_RUN_VERSION_CONTROL_ACTION = 23;
+    EVENT_TYPE_FETCH_SANDBOX_PORT = 24;
+    EVENT_TYPE_UPLOAD_SKILL = 25;
+    EVENT_TYPE_DELETE_SKILL = 26;
+    EVENT_TYPE_DELETE_ALL_USER_DATA = 27;
+    EVENT_TYPE_UPDATE_PERMISSION_SETTINGS = 28;
+    EVENT_TYPE_UPDATE_AGENT_CONFIG = 29;
+    EVENT_TYPE_STREAM_AUDIO_TRANSCRIPTION = 30;
+    EVENT_TYPE_INSTALL_PLUGIN = 31;
+    EVENT_TYPE_UNINSTALL_PLUGIN = 32;
+    EVENT_TYPE_ENABLE_PLUGIN = 33;
+    EVENT_TYPE_DISABLE_PLUGIN = 34;
+    EVENT_TYPE_START_CONVERSATION_SIDECAR = 35;
+    EVENT_TYPE_UPDATE_AGENT = 36;
+    EVENT_TYPE_ENABLE_AGENT = 37;
+    EVENT_TYPE_DISABLE_AGENT = 38;
+    EVENT_TYPE_UPDATE_AGENT_REMOTE_SESSION = 39;
+    EVENT_TYPE_UPDATE_AGENT_REMOTE_SESSION_VIEWER_STATE = 40;
+    EVENT_TYPE_SET_AGENT_REMOTE_SESSION_FOLLOWER = 41;
+    EVENT_TYPE_SET_AGENT_REMOTE_SESSION_MESSAGE_REACTION = 42;
+    EVENT_TYPE_CANCEL_AGENT_TURN = 43;
+    EVENT_TYPE_CANCEL_AGENT_REMOTE_SESSION_MESSAGE = 44;
+    EVENT_TYPE_CREATE_AGENT_FEED_VIEW = 45;
+    EVENT_TYPE_UPDATE_AGENT_FEED_VIEW = 46;
+    EVENT_TYPE_DELETE_AGENT_FEED_VIEW = 47;
+    EVENT_TYPE_MERGE_AGENT_REMOTE_TOPICS = 48;
+    EVENT_TYPE_UNMERGE_AGENT_REMOTE_TOPIC = 49;
+    EVENT_TYPE_RESOLVE_AGENT_TOPIC_MERGE_SUGGESTION = 50;
+    EVENT_TYPE_MANAGE_AGENT_MEMBERSHIP = 51;
+    EVENT_TYPE_SET_AGENT_TRIGGER_PAUSED = 52;
+    EVENT_TYPE_UPDATE_AGENT_PLUGINS = 53;
+    EVENT_TYPE_SEARCH_AGENT_REMOTE_SESSIONS = 54;
+    EVENT_TYPE_SEARCH_AGENT_REMOTE_SESSION_MESSAGES = 55;
+    EVENT_TYPE_SEARCH_AGENT_REMOTE_TOPICS = 56;
+  }
+
+  enum AgentKind {
+    AGENT_KIND_UNSPECIFIED = 0;
+    AGENT_KIND_DEDICATED = 1;
+    AGENT_KIND_PERSONAL = 2;
   }
 
   enum Routing {

@@ -40,13 +40,40 @@ export const EMPTY_FRAME_TREE: GuestFrameTree = {
   frames: [],
 };
 
+/**
+ * Canonical password-manager vault hosts blocked across Hub frame policy,
+ * upload/WebMCP validation, and guest network capture (aligned with google3
+ * `sensitive_sites.go` / `execute_url_policy.go` and `browserUrlSafety.ts`).
+ */
+export const PROTECTED_PASSWORD_MANAGER_HOSTS: readonly string[] = [
+  '1password.ca',
+  '1password.com',
+  '1password.eu',
+  'bitwarden.com',
+  'bitwarden.eu',
+  'dashlane.com',
+  'govcloud.keepersecurity.us',
+  'keepersecurity.ca',
+  'keepersecurity.com',
+  'keepersecurity.com.au',
+  'keepersecurity.eu',
+  'keepersecurity.jp',
+  'lastpass.com',
+  'nordpass.com',
+  'pass.proton.me',
+  'passwords.google.com',
+];
+
 const IDP_EXACT_CSV =
   'accounts.google.com,myaccount.google.com,accounts.youtube.com,gds.google.com,login.corp.google.com,uberproxy-pen-redirect.corp.google.com,login.microsoftonline.com,login.live.com,appleid.apple.com';
 const IDP_SUFFIX_CSV = '.okta.com,.oktapreview.com,.okta-emea.com,.auth0.com';
 const IDP_PUBLIC_CSV =
   'developer.okta.com,docs.okta.com,help.okta.com,support.okta.com,status.okta.com,docs.auth0.com,developer.auth0.com,help.auth0.com,support.auth0.com,community.auth0.com,status.auth0.com';
 
-const IDP_EXACT = IDP_EXACT_CSV.split(',');
+const IDP_EXACT = [
+  ...IDP_EXACT_CSV.split(','),
+  ...PROTECTED_PASSWORD_MANAGER_HOSTS,
+];
 const IDP_SUFFIXES = IDP_SUFFIX_CSV.split(',');
 const IDP_PUBLIC = IDP_PUBLIC_CSV.split(',');
 
@@ -254,13 +281,26 @@ export function normalizeExpectedOrigin(raw?: unknown): string | undefined {
 }
 
 /**
+ * Reports whether caller-supplied frame-bridge options opt into PDF-viewer
+ * unmasking: only an own data property `pdfViewerUnmask` that is exactly
+ * `true` does. Never throws, so malformed options fall back to the default.
+ */
+export function parseFrameBridgeOptions(raw: unknown): boolean {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return false;
+  }
+  return Object.getOwnPropertyDescriptor(raw, 'pdfViewerUnmask')?.value === true;
+}
+
+/**
  * Builds a statement block that runs first inside the target frame's isolated
  * world and throws when the document that will actually run the agent code is
- * a protected IdP (including about:blank/srcdoc documents that inherit an IdP
- * origin) or no longer matches `expectedOrigin`. Doing this in-context closes
- * the gap between the host-side frame-tree check and execution, since CDP frame
- * ids survive navigation. The block completes with `undefined`, so the
- * completion value of the code that follows it is unchanged.
+ * a `chrome-extension:` document, a protected IdP (including about:blank/srcdoc
+ * documents that inherit an IdP origin), or no longer matches `expectedOrigin`.
+ * Doing this in-context closes the gap between the host-side frame-tree check
+ * and execution, since CDP frame ids survive navigation. The block completes
+ * with `undefined`, so the completion value of the code that follows it is
+ * unchanged.
  */
 export function buildFrameGuardPrelude(expectedOrigin?: string | null): string {
   const lists = JSON.stringify({
@@ -271,8 +311,19 @@ export function buildFrameGuardPrelude(expectedOrigin?: string | null): string {
   const expected = JSON.stringify(expectedOrigin ?? null);
   return `{
   const __agyOrigin = String(
-    (typeof self !== 'undefined' && self.origin) || location.origin || ''
-  ).toLowerCase();
+    (typeof self !== 'undefined' && self.origin) ||
+      (typeof location !== 'undefined' && location.origin) ||
+      ''
+  ).trim().toLowerCase();
+  const __agyExtRe = /^(?:blob:|filesystem:)?chrome-extension:/i;
+  if (
+    __agyExtRe.test(__agyOrigin) ||
+    (typeof location !== 'undefined' &&
+      (String(location.protocol || '').trim().toLowerCase() === 'chrome-extension:' ||
+        __agyExtRe.test(String(location.href || '').trim())))
+  ) {
+    throw new Error('ERR_DISALLOWED_URL: Cannot execute in chrome-extension: frame');
+  }
   let __agyHost = '';
   try {
     __agyHost = __agyOrigin && __agyOrigin !== 'null' ? new URL(__agyOrigin).hostname : '';

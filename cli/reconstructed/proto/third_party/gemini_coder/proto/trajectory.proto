@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ff192b (va 0x103ff192b, __TEXT.__rodata), descriptor length 13713 B, sha256 0a6ac2c7c925c34c
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x587151c (va 0x10587151c, __TEXT.__rodata), descriptor length 14027 B, sha256 55b0efc695fa6e95
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -49,6 +49,13 @@ message Trajectory {
   exa.cortex_pb.CortexTrajectorySource source = 8 [(unresolved_option_40075780) = 2800];
   exa.cortex_pb.CortexTrajectoryMetadata metadata = 7;
   repeated exa.cortex_pb.BattleModeInfo battle_mode_infos = 10;
+  ActiveWindow active_window = 11;
+}
+
+message ActiveWindow {
+  int32 step_start = 1 [(unresolved_option_40075780) = 2800];
+  int32 generator_metadata_start = 2 [(unresolved_option_40075780) = 2800];
+  int32 executor_metadata_start = 3 [(unresolved_option_40075780) = 2800];
 }
 
 message TaskDetails {
@@ -140,6 +147,7 @@ message Step {
     exa.cortex_pb.CortexStepCheckpoint checkpoint = 30;
     exa.cortex_pb.CortexStepFileChange file_change = 98;
     exa.cortex_pb.CortexStepMove move = 100;
+    exa.cortex_pb.CortexStepConfig config = 160;
     exa.cortex_pb.CortexStepDummy dummy = 7;
     exa.cortex_pb.CortexStepMquery mquery = 9 [deprecated = true];
     exa.cortex_pb.CortexStepCompile compile = 16 [deprecated = true];

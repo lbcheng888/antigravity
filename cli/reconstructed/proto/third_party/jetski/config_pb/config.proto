@@ -1,11 +1,12 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3dd058c (va 0x103dd058c, __TEXT.__rodata), descriptor length 2524 B, sha256 e23c531ed3c470f6
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5648d5a (va 0x105648d5a, __TEXT.__rodata), descriptor length 3408 B, sha256 07f26405b335ee3f
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
 
 package exa.config_pb;
 
+import "google/protobuf/timestamp.proto";
 import "third_party/jetski/cortex_pb/cortex.proto";
 import "third_party/jetski/jetbox_state_pb/jetbox_state.proto";
 
@@ -26,6 +27,7 @@ message UserConfig {
   map<string, PluginUserConfig> plugins = 3;
   optional ConversationGroupRegistry conversation_groups = 4;
   map<string, SkillUserConfig> skills = 5;
+  map<string, CustomMarketplaceConfig> marketplaces = 6;
 }
 
 message ConversationGroupRegistry {
@@ -43,12 +45,18 @@ message PluginBundleUserConfig {
   map<string, bool> excluded_plugins = 1;
 }
 
+message InstallProvenance {
+  optional google.protobuf.Timestamp installed_at = 1;
+}
+
 message PluginUserConfig {
   optional bool enabled = 1;
   optional cortex_pb.MarketplaceInstall installed_from = 2;
   map<string, PluginMcpUserConfig> mcp = 3;
   optional PluginBundleUserConfig bundle = 4;
   optional string install_dir = 5;
+  optional InstallProvenance install_provenance = 6;
+  optional bool disabled_for_review = 7;
 }
 
 message PluginMcpUserConfig {
@@ -57,4 +65,16 @@ message PluginMcpUserConfig {
 
 message SkillUserConfig {
   optional cortex_pb.MarketplaceInstall installed_from = 1;
+}
+
+message CustomMarketplaceConfig {
+  string source = 1 [debug_redact = true];
+  string git_ref = 2;
+  repeated string sparse_paths = 3;
+  bool auto_sync = 4;
+  string display_name = 5;
+  string last_synced_commit = 6;
+  optional google.protobuf.Timestamp last_synced_at = 7;
+  string description = 8;
+  string owner = 9;
 }

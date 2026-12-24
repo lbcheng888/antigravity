@@ -1,6 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import type { DomPathStep } from './guestFramePolicy';
+import {
+  PROTECTED_PASSWORD_MANAGER_HOSTS,
+  type DomPathStep,
+} from './guestFramePolicy';
 
 export type { DomPathStep };
 
@@ -81,10 +84,12 @@ const CITC_PATH_PREFIXES = [
   '/google_src/cloud',
   '/google_src/.symlinks/cloud',
 ];
-const PROTECTED_IDP_EXACT_HOSTS =
-  'accounts.google.com,myaccount.google.com,accounts.youtube.com,gds.google.com,login.corp.google.com,uberproxy-pen-redirect.corp.google.com,idp.prp.tpcpe.goog,login.microsoftonline.com,login.live.com,appleid.apple.com'.split(
+const PROTECTED_IDP_EXACT_HOSTS = [
+  ...'accounts.google.com,myaccount.google.com,accounts.youtube.com,gds.google.com,login.corp.google.com,uberproxy-pen-redirect.corp.google.com,idp.prp.tpcpe.goog,login.microsoftonline.com,login.live.com,appleid.apple.com'.split(
     ',',
-  );
+  ),
+  ...PROTECTED_PASSWORD_MANAGER_HOSTS,
+];
 const PROTECTED_IDP_WILDCARD_SUFFIXES =
   '.okta.com,.oktapreview.com,.okta-emea.com,.auth0.com,.duosecurity.com,.onelogin.com,.pingidentity.com'.split(
     ',',

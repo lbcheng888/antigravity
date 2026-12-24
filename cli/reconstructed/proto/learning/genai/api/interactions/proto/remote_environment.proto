@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e16e3e (va 0x103e16e3e, __TEXT.__rodata), descriptor length 3463 B, sha256 ec0f6f22bbee8459
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x565e640 (va 0x10565e640, __TEXT.__rodata), descriptor length 3626 B, sha256 68ddecb247726963
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -25,6 +25,8 @@ message FilesystemRequest {
 
   message ReadFile {
     bytes path = 1;
+    int64 offset = 2;
+    int64 max_bytes = 3;
   }
 
   message WriteFile {
@@ -98,6 +100,7 @@ message FilesystemResponse {
   message ReadFileData {
     bytes data = 1;
     bool more_data = 2;
+    int64 total_size = 3;
   }
 
   message FileInfo {
@@ -142,6 +145,8 @@ message CommandExecutionRequest {
     bytes command_line = 1;
     bytes working_dir = 2;
     repeated EnvironmentVariable env = 3;
+    bytes output_file = 4;
+    int64 max_streamed_bytes = 5;
 
     message EnvironmentVariable {
       bytes name = 1;

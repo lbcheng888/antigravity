@@ -16,11 +16,14 @@ import {
   configureWebviewSessionProxy,
   type WebviewProxySession,
 } from './beyondcorpPac';
+import { VALID_PARTITION_RE } from './constants';
 import {
   deviceChooserController,
   type DeviceChooserHostContext,
 } from './deviceChooser';
 import {
+  isGuestAgentControlled,
+  notifyGuestAgentControlArmed,
   registerGuestAgentControlPredicate,
   registerGuestAgentOwnershipPredicate,
 } from './guestAgentControl';
@@ -56,6 +59,7 @@ import {
 } from './webauthn';
 import {
   configureWebviewBrowserContents,
+  isAppDeepLinkUrl,
   isExternalOnlyAuthUrl,
   validateWebviewNavigationUrl,
 } from './webviewBrowser';
@@ -65,6 +69,8 @@ export const DEFAULT_MIN_HIDDEN_WCV_TABS = 3;
 export const DEFAULT_HIDDEN_WCV_MEMORY_BUDGET_BYTES = 2 * 1024 * 1024 * 1024;
 export const FALLBACK_HIDDEN_WCV_MEMORY_BYTES = 50 * 1024 * 1024;
 export const DEFAULT_LOAD_SETTLED_REVEAL_TIMEOUT_MS = 500;
+/** Releases a slide hold this long after the last transitioning update. */
+export const SLOT_TRANSITION_RELEASE_TIMEOUT_MS = 1000;
 
 /** Guest identifier paired with its optional renderer OS PID for memory accounting. */
 export interface WcvGuestPidInfo {
@@ -146,8 +152,6 @@ export const WCV_GUEST_EVENT_CHANNEL = 'wcv:guest-event';
 export const NO_DRAG_USER_CSS =
   '*, *::before, *::after { -webkit-app-region: no-drag !important; app-region: no-drag !important; }';
 
-const VALID_PARTITION_RE = /^persist:hub-browser-[a-zA-Z0-9_-]+$/;
-
 /** Maximum UTF-16 length of a forwarded guest `console-message` string. */
 export const MAX_WCV_CONSOLE_MESSAGE_LENGTH = 512;
 
@@ -221,15 +225,12 @@ export function normalizeWcvConsoleMessageEvent(
     details && typeof details === 'object'
       ? (details as Record<string, unknown>)
       : undefined;
-  const eventObjectMessage =
-    typeof obj?.message === 'string' ? obj.message : undefined;
-  const hasEventObjectMessage = eventObjectMessage !== undefined;
-  const rawMessage =
-    eventObjectMessage !== undefined
-      ? eventObjectMessage
-      : typeof legacyArgs[1] === 'string'
-        ? legacyArgs[1]
-        : '';
+  const hasEventObjectMessage = typeof obj?.message === 'string';
+  const rawMessage = hasEventObjectMessage
+    ? (obj?.message as string)
+    : typeof legacyArgs[1] === 'string'
+      ? legacyArgs[1]
+      : '';
   if (rawMessage.length === 0) {
     return null;
   }
@@ -291,6 +292,46 @@ export function normalizeWcvConsoleMessageEvent(
   };
 }
 
+export const MAX_WCV_FIND_TEXT_LENGTH = 1000;
+const MAX_TRACKED_FIND_TOKENS_PER_TAB = 64;
+export const WCV_STOP_FIND_ACTIONS = [
+  'clearSelection',
+  'keepSelection',
+  'activateSelection',
+] as const;
+
+export type WcvStopFindAction = (typeof WCV_STOP_FIND_ACTIONS)[number];
+
+export interface WcvFindOptions {
+  forward: boolean;
+  findNext: boolean;
+  matchCase: boolean;
+}
+
+export interface WcvFindInPageResult {
+  requestId: number;
+  activeMatchOrdinal: number;
+  matches: number;
+  finalUpdate: boolean;
+}
+
+export interface WcvBoundsOptions {
+  contentWidth?: number;
+  contentHeight?: number;
+  isTransitioning?: boolean;
+}
+
+/**
+ * Clamps a content size to a non-empty clip, allowing 1 extra DIP because the
+ * clip's edges and the content size round separately at fractional zoom.
+ */
+function clampContentToClip(size: WcvSize, clip: Rectangle): WcvSize {
+  return {
+    width: Math.min(size.width, clip.width + 1),
+    height: Math.min(size.height, clip.height + 1),
+  };
+}
+
 interface CapturedNavigationHistory {
   entries: NavigationEntry[];
   index: number;
@@ -327,9 +368,18 @@ function filterRestorableHistory(
   return index >= 0 ? { entries, index } : undefined;
 }
 
+export function getLiveGuestWebContents(
+  entry: { view: { webContents: WebContents } },
+): WebContents | undefined {
+  const wc = entry.view.webContents;
+  return wc && !wc.isDestroyed() ? wc : undefined;
+}
+
 /** Captures a live guest's back/forward stack so eviction can restore it later. */
-function captureHistory(wc: WebContents): CapturedNavigationHistory | undefined {
-  if (wc.isDestroyed()) {
+function captureHistory(
+  wc: WebContents | undefined,
+): CapturedNavigationHistory | undefined {
+  if (!wc || wc.isDestroyed()) {
     return undefined;
   }
   try {
@@ -344,10 +394,7 @@ function captureHistory(wc: WebContents): CapturedNavigationHistory | undefined 
 }
 
 function isCacheMissError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') {
-    return false;
-  }
-  const { code, errno } = err as { code?: unknown; errno?: unknown };
+  const { code, errno } = (err ?? {}) as { code?: unknown; errno?: unknown };
   return code === 'ERR_CACHE_MISS' || errno === -10;
 }
 
@@ -389,6 +436,7 @@ export interface WcvAcquireRequest {
   partition: string;
   initialUrl?: string;
   title?: string;
+  defaultMuted?: boolean;
 }
 
 /** Normalized main-frame load failure metadata retained per tab entry. */
@@ -416,10 +464,16 @@ export interface WcvSize {
 export type WcvClipVisibilityReason =
   | 'load-settled'
   | 'load-settled-timeout'
+  | 'slot-transition-timeout'
   | 'tab-reparented'
   | 'bounds-changed'
   | 'guest-load-failed'
-  | 'guest-render-process-gone';
+  | 'guest-render-process-gone'
+  | 'remote-stream-started'
+  | 'remote-stream-stopped'
+  | 'remote-stream-recovered'
+  | 'disposed'
+  | 'guest-destroyed';
 
 /** Event names forwarded to the owning Hub renderer on {@link WCV_GUEST_EVENT_CHANNEL}. */
 export type WcvGuestEventType =
@@ -433,6 +487,9 @@ export type WcvGuestEventType =
   | 'did-navigate-in-page'
   | 'page-title-updated'
   | 'page-favicon-updated'
+  | 'audio-state-changed'
+  | 'remote-state-changed'
+  | 'found-in-page'
   | 'context-menu'
   | 'console-message'
   | 'did-fail-load'
@@ -453,8 +510,18 @@ export interface WcvEntry extends WcvAcquireRequest {
   crashed?: boolean;
   htmlFullscreen?: boolean;
   isAgentStepActive?: boolean;
+  everAgentOwned?: boolean;
+  defaultMuted?: boolean;
+  audible?: boolean;
+  lastEmittedAudioMuted?: boolean;
+  lastEmittedAudible?: boolean;
+  remoteStreamActive?: boolean;
+  remoteControlActive?: boolean;
   boundsDip?: Rectangle;
   appliedBoundsDip?: Rectangle;
+  contentSizeDip?: WcvSize;
+  isSlotTransitioning?: boolean;
+  slotTransitionTimer?: ReturnType<typeof setTimeout>;
   lastNonZeroSize?: WcvSize;
   shownInVisibleClip?: boolean;
   clipRevealTimer?: ReturnType<typeof setTimeout>;
@@ -475,6 +542,10 @@ export interface WcvTabSnapshot {
   visible: boolean;
   pinned: boolean;
   crashed: boolean;
+  audioMuted: boolean;
+  audible: boolean;
+  remoteStreamActive: boolean;
+  remoteControlActive: boolean;
   lastHttpResponseCode: number | null;
   lastLoadError: WcvLoadError | null;
 }
@@ -507,6 +578,8 @@ interface EvictedWcvRecord {
   hubSenderId: number;
   parentWindow: BrowserWindow;
   history?: CapturedNavigationHistory;
+  everAgentOwned?: boolean;
+  defaultMuted?: boolean;
 }
 
 interface GuestNavigationEventDetails {
@@ -554,9 +627,10 @@ export class WcvBrowserRegistry {
   >();
   private readonly windowResetEpoch = new WeakMap<BrowserWindow, number>();
   private readonly monitoredWindows = new WeakSet<BrowserWindow>();
-  private readonly userMutedTabs = new Set<string>();
+  private readonly userMuteOverrides = new Map<string, boolean>();
   private readonly bootstrappedBlankEntries = new WeakSet<WcvEntry>();
   private readonly externallyNavigatedEntries = new WeakSet<WcvEntry>();
+  private readonly guestListenerCleanups = new WeakMap<WcvEntry, () => void>();
   private readonly htmlFullscreenListeners = new Set<
     (entry: WcvEntry, active: boolean) => void
   >();
@@ -566,7 +640,18 @@ export class WcvBrowserRegistry {
   private readonly clipVisibilityListeners = new Set<
     (win: BrowserWindow, reason: WcvClipVisibilityReason) => void
   >();
+  private readonly remoteControlRevokedListeners = new Set<
+    (tabKey: string, reason: string) => void
+  >();
+  private readonly remoteStreamDisconnectListeners = new Set<
+    (tabKey: string) => void
+  >();
   private readonly windowSlotBounds = new WeakMap<BrowserWindow, Rectangle>();
+  private readonly findTokensByEntry = new WeakMap<
+    WcvEntry,
+    Map<number, number>
+  >();
+  private readonly inFlightFindTokenByEntry = new WeakMap<WcvEntry, number>();
 
   constructor(options: WcvBrowserRegistryOptions = {}) {
     this.options = options;
@@ -578,7 +663,7 @@ export class WcvBrowserRegistry {
         e &&
           e.parentWindow === win &&
           e.visible &&
-          !e.view.webContents.isDestroyed(),
+          Boolean(getLiveGuestWebContents(e)),
       );
     const reqKey = this.activeRequestedTabByWindow.get(win);
     const req = reqKey !== undefined ? this.entries.get(reqKey) : undefined;
@@ -601,12 +686,21 @@ export class WcvBrowserRegistry {
       return { width: preferred.width, height: preferred.height };
     }
     const s = this.windowSlotBounds.get(win);
-    return s && s.width > 0 && s.height > 0
-      ? { width: s.width, height: s.height }
-      : {
-          width: DEFAULT_HIDDEN_WCV_BOUNDS.width,
-          height: DEFAULT_HIDDEN_WCV_BOUNDS.height,
-        };
+    if (s && s.width > 0 && s.height > 0) {
+      return { width: s.width, height: s.height };
+    }
+    // Floor cold-park height to window content height so deferred mid-step reveals back clipView from frame 1.
+    const w = win as {
+      isDestroyed?: () => boolean;
+      getContentSize?: () => number[];
+    };
+    const rawH = !w.isDestroyed?.() ? w.getContentSize?.()?.[1] : undefined;
+    const contentH =
+      typeof rawH === 'number' && Number.isFinite(rawH) ? Math.round(rawH) : 0;
+    return {
+      width: DEFAULT_HIDDEN_WCV_BOUNDS.width,
+      height: Math.max(DEFAULT_HIDDEN_WCV_BOUNDS.height, contentH),
+    };
   }
 
   private applyClipInnerBounds(entry: WcvEntry, sz: WcvSize): void {
@@ -618,11 +712,34 @@ export class WcvBrowserRegistry {
   }
 
   private canHoldClipTarget(e: WcvEntry): boolean {
-    return !e.crashed && !e.lastLoadError && !e.view.webContents.isDestroyed();
+    return (
+      !e.crashed &&
+      !e.lastLoadError &&
+      Boolean(getLiveGuestWebContents(e))
+    );
+  }
+
+  private isStreamKeepaliveEntry(entry: WcvEntry): boolean {
+    return Boolean(entry.remoteStreamActive && this.canHoldClipTarget(entry));
   }
 
   private isClipEntryRevealReady(entry: WcvEntry): boolean {
     return this.canHoldClipTarget(entry) && Boolean(entry.clipRevealReady);
+  }
+
+  /**
+   * Whether a visible tab in a clip window needs `hubWcv` see-through: it has
+   * a non-empty clip, is mid-slide, or is in HTML fullscreen. A tab left at a
+   * zero-size clip after its slide ends shows nothing, so `hubWcv` can be
+   * opaque even before the renderer hides it.
+   */
+  hasClipSurface(entry: WcvEntry): boolean {
+    const b = entry.boundsDip;
+    return Boolean(
+      entry.htmlFullscreen ||
+        entry.isSlotTransitioning ||
+        (b && b.width > 0 && b.height > 0),
+    );
   }
 
   isClipEntryRevealed(entry: WcvEntry): boolean {
@@ -638,6 +755,45 @@ export class WcvBrowserRegistry {
     }
     const b = entry.boundsDip;
     return Boolean(entry.htmlFullscreen || (b && b.width > 0 && b.height > 0));
+  }
+
+  private clearSlotTransitionTimer(entry: WcvEntry): void {
+    if (entry.slotTransitionTimer !== undefined) {
+      clearTimeout(entry.slotTransitionTimer);
+      entry.slotTransitionTimer = undefined;
+    }
+  }
+
+  /**
+   * Restarts the timer that ends `entry`'s slide hold if the renderer stops
+   * sending frames without a final non-transitioning update.
+   */
+  private armSlotTransitionTimer(entry: WcvEntry): void {
+    this.clearSlotTransitionTimer(entry);
+    entry.slotTransitionTimer = setTimeout(() => {
+      entry.slotTransitionTimer = undefined;
+      const win = entry.parentWindow;
+      if (
+        this.entries.get(entry.tabKey) !== entry ||
+        !entry.isSlotTransitioning ||
+        !getLiveGuestWebContents(entry)
+      ) {
+        return;
+      }
+      entry.isSlotTransitioning = false;
+      const b = entry.boundsDip;
+      if (entry.contentSizeDip && b && b.width > 0 && b.height > 0) {
+        entry.contentSizeDip = clampContentToClip(entry.contentSizeDip, b);
+      }
+      if (
+        getHubClipView(win) &&
+        !win.isDestroyed?.() &&
+        this.getVisibleEntryForWindow(win) === entry
+      ) {
+        this.syncWindowClipAndEntryBounds(win);
+        this.notifyClipVisibilityChanged(win, 'slot-transition-timeout');
+      }
+    }, SLOT_TRANSITION_RELEASE_TIMEOUT_MS);
   }
 
   private clearClipRevealTimer(entry: WcvEntry): void {
@@ -705,6 +861,7 @@ export class WcvBrowserRegistry {
   private hideClipEntryOnFault(
     entry: WcvEntry,
     reason: WcvClipVisibilityReason,
+    forceSync = false,
   ): void {
     entry.clipRevealReady = false;
     this.clearClipRevealTimer(entry);
@@ -716,7 +873,10 @@ export class WcvBrowserRegistry {
       this.clearHtmlFullscreen(entry, false);
     }
     entry.view.setVisible?.(false);
-    if (entry.visible && !win.isDestroyed?.()) {
+    if (
+      (entry.visible || forceSync || entry.remoteStreamActive) &&
+      !win.isDestroyed?.()
+    ) {
       this.syncWindowClipAndEntryBounds(win);
       this.notifyClipVisibilityChanged(win, reason);
     }
@@ -726,20 +886,75 @@ export class WcvBrowserRegistry {
    * Synchronizes `clipView` and inner guest `WebContentsView` bounds for `win`;
    * holds `appliedBoundsDip` steady while `isAgentStepActive` is true (preserving
    * screenshot-to-CDP coordinate correspondence) until `setAgentStepActive` clears.
+   * While a slide is in flight on an already-revealed tab, the guest never
+   * shrinks below its applied size, so it lays out at most once per slide;
+   * `bypassTransitionRatchet` skips that hold when the window had no visible
+   * clip area, so an opening slide sizes the guest to its target on frame 0.
    */
-  private syncWindowClipAndEntryBounds(win: BrowserWindow): void {
+  private syncWindowClipAndEntryBounds(
+    win: BrowserWindow,
+    bypassTransitionRatchet = false,
+  ): void {
     const clipView = getHubClipView(win);
     if (!win || win.isDestroyed?.() || !clipView) {
       return;
     }
     const active = this.getVisibleEntryForWindow(win);
+    const streamedHidden: WcvEntry[] = [];
     for (const e of this.getEntriesForWindow(win)) {
-      if (e !== active && !e.view.webContents.isDestroyed()) {
-        e.view.setVisible?.(false);
+      if (e !== active && getLiveGuestWebContents(e)) {
+        if (this.isStreamKeepaliveEntry(e)) {
+          if (
+            !Array.isArray(clipView.children) ||
+            !clipView.children.includes(e.view)
+          ) {
+            e.appliedBoundsDip = undefined;
+            clipView.addChildView?.(e.view, 0);
+          }
+          if (
+            !e.appliedBoundsDip ||
+            e.appliedBoundsDip.width <= 0 ||
+            e.appliedBoundsDip.height <= 0
+          ) {
+            this.applyClipInnerBounds(
+              e,
+              this.resolveInnerSlotSize(
+                win,
+                e.contentSizeDip
+                  ? { x: 0, y: 0, ...e.contentSizeDip }
+                  : e.boundsDip,
+              ),
+            );
+          }
+          e.view.setVisible?.(true);
+          streamedHidden.push(e);
+        } else {
+          e.view.setVisible?.(false);
+        }
       }
     }
     if (!active) {
-      clipView.setVisible?.(false);
+      if (streamedHidden.length > 0) {
+        const first = streamedHidden[0];
+        const baseSize = this.resolveInnerSlotSize(
+          win,
+          first.contentSizeDip
+            ? { x: 0, y: 0, ...first.contentSizeDip }
+            : first.boundsDip,
+        );
+        let width = baseSize.width;
+        let height = baseSize.height;
+        for (const e of streamedHidden) {
+          if (e.appliedBoundsDip) {
+            width = Math.max(width, e.appliedBoundsDip.width);
+            height = Math.max(height, e.appliedBoundsDip.height);
+          }
+        }
+        clipView.setBounds?.({ x: 0, y: 0, width, height });
+        clipView.setVisible?.(true);
+      } else {
+        clipView.setVisible?.(false);
+      }
       return;
     }
     const b = active.boundsDip;
@@ -747,7 +962,34 @@ export class WcvBrowserRegistry {
     const fs = active.htmlFullscreen
       ? this.resolveFullscreenBounds(active)
       : undefined;
-    const targetInnerSize = fs ?? this.resolveInnerSlotSize(win, b);
+    const baseDesired = this.resolveInnerSlotSize(
+      win,
+      active.contentSizeDip
+        ? { x: 0, y: 0, ...active.contentSizeDip }
+        : b,
+    );
+    // Never lay the guest out narrower or shorter than the clip, which can be
+    // 1 DIP larger than the rounded content size at fractional zoom.
+    const desired: WcvSize = fs ?? {
+      width: Math.max(baseDesired.width, b?.width ?? 0),
+      height: Math.max(baseDesired.height, b?.height ?? 0),
+    };
+    const shouldRatchet = Boolean(
+      !fs &&
+        !bypassTransitionRatchet &&
+        active.isSlotTransitioning &&
+        active.shownInVisibleClip &&
+        active.appliedBoundsDip &&
+        active.appliedBoundsDip.width > 0 &&
+        active.appliedBoundsDip.height > 0,
+    );
+    const targetInnerSize: WcvSize =
+      shouldRatchet && active.appliedBoundsDip
+        ? {
+            width: Math.max(active.appliedBoundsDip.width, desired.width),
+            height: Math.max(active.appliedBoundsDip.height, desired.height),
+          }
+        : desired;
     const deferAgentResize = Boolean(
       active.isAgentStepActive &&
         !fs &&
@@ -793,8 +1035,12 @@ export class WcvBrowserRegistry {
     win: BrowserWindow,
     reason: WcvClipVisibilityReason,
   ): void {
-    for (const listener of this.clipVisibilityListeners) {
-      listener(win, reason);
+    for (const listener of [...this.clipVisibilityListeners]) {
+      try {
+        listener(win, reason);
+      } catch {
+        // Isolate listener errors from guest lifecycle paths.
+      }
     }
   }
 
@@ -837,11 +1083,8 @@ export class WcvBrowserRegistry {
       throw new Error(`Invalid WCV tabKey or partition: ${request.tabKey}`);
     }
     const existing = this.entries.get(request.tabKey);
-    if (
-      existing &&
-      !existing.view.webContents.isDestroyed() &&
-      existing.partition === request.partition
-    ) {
+    const existingWc = existing ? getLiveGuestWebContents(existing) : undefined;
+    if (existing && existingWc && existing.partition === request.partition) {
       if (
         !existing.hubSender.isDestroyed() &&
         existing.hubSender.id !== hubSender.id &&
@@ -871,32 +1114,42 @@ export class WcvBrowserRegistry {
       existing.parentWindow = parentWindow;
       existing.hubSender = hubSender;
       existing.lastShownAt = this.now();
+      if (oldWindow !== parentWindow) {
+        registerWindowWebContents(parentWindow, existingWc);
+      }
       if (reparentClip) {
-        registerWindowWebContents(parentWindow, existing.view.webContents);
         this.ensureWindowMonitored(parentWindow);
         getHubClipView(oldWindow)?.removeChildView?.(existing.view);
         contentViewOf(oldWindow)?.removeChildView?.(existing.view);
         if (hadOldClip && !oldWindow.isDestroyed?.()) {
           this.syncWindowClipAndEntryBounds(oldWindow);
-          if (wasVisibleOnOld) {
+          if (wasVisibleOnOld || existing.remoteStreamActive) {
             this.notifyClipVisibilityChanged(oldWindow, 'tab-reparented');
           }
         }
         existing.boundsDip = undefined;
         existing.appliedBoundsDip = undefined;
+        existing.contentSizeDip = undefined;
         existing.shownInVisibleClip = false;
         if (hadOldClip && !getHubClipView(parentWindow)) {
           existing.view.setVisible?.(true);
         } else if (!hadOldClip && Boolean(getHubClipView(parentWindow))) {
           existing.clipRevealReady =
             this.canHoldClipTarget(existing) &&
-            !existing.view.webContents.isLoading?.() &&
+            !existingWc.isLoading?.() &&
             hasRevealableClipDoc(existing, existing.lastUrl);
         }
         this.parkHiddenView(existing);
+        if (
+          existing.remoteStreamActive &&
+          getHubClipView(parentWindow) &&
+          !parentWindow.isDestroyed?.()
+        ) {
+          this.notifyClipVisibilityChanged(parentWindow, 'tab-reparented');
+        }
       }
-      if (isNetworkTrackableContents(existing.view.webContents)) {
-        guestNetworkController.trackGuest(existing.view.webContents, {
+      if (isNetworkTrackableContents(existingWc)) {
+        guestNetworkController.trackGuest(existingWc, {
           ownerId: hubSender.id,
           sender: hubSender,
         });
@@ -921,6 +1174,12 @@ export class WcvBrowserRegistry {
     const preservedUrl = existing?.lastUrl || saved?.url || '';
     const lastTitle =
       existing?.lastTitle || saved?.title || request.title || '';
+    const everAgentOwned = Boolean(
+      existing?.everAgentOwned || saved?.everAgentOwned,
+    );
+    const defaultMuted = Boolean(
+      existing?.defaultMuted || saved?.defaultMuted || request.defaultMuted,
+    );
     if (existing) {
       this.dispose(request.tabKey, false);
     }
@@ -953,8 +1212,9 @@ export class WcvBrowserRegistry {
         : request.initialUrl || '';
     const isExternalAuth = isExternalOnlyAuthUrl(rawTargetUrl);
     const lastUrl = isExternalAuth ? '' : rawTargetUrl;
+    const { defaultMuted: _reqDefaultMuted, ...requestFields } = request;
     const entry: WcvEntry = {
-      ...request,
+      ...requestFields,
       view,
       webContentsId: wc.id,
       parentWindow,
@@ -963,23 +1223,32 @@ export class WcvBrowserRegistry {
       lastUrl,
       lastTitle,
       clipRevealReady: false,
+      ...(everAgentOwned ? { everAgentOwned: true } : {}),
+      ...(defaultMuted ? { defaultMuted: true } : {}),
     };
+    entry.lastEmittedAudioMuted = this.isTabEffectivelyMuted(
+      entry.tabKey,
+      entry,
+    );
     this.entries.set(request.tabKey, entry);
     this.byWebContentsId.set(wc.id, entry);
 
     const openExternal = (url: string): Promise<void> | void =>
       this.openExternalUrl(url);
     registerWindowWebContents(parentWindow, wc);
-    configureSessionWebAuthn(wc.session);
-    configureSessionPromptPreload(wc.session);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    configureSessionWebAuthn(wc.session as any);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    configureSessionPromptPreload(wc.session as any);
     attachWebviewWebAuthnUserActivationTracking(wc);
     configureWebviewBrowserContents(wc, {
-      allowWebContentsView: true,
       hostWebContents: hubSender,
+      getHostWebContents: () => entry.hubSender,
       getParentWindow: () => entry.parentWindow,
       openExternal,
       now: this.options.now,
       isAgentControlled: () => Boolean(entry.isAgentStepActive),
+      isVisible: () => Boolean(entry.visible),
     });
     wc.setAudioMuted?.(true);
     wc.setZoomLevel?.(0);
@@ -1090,13 +1359,16 @@ export class WcvBrowserRegistry {
     tabKey: string,
     boundsDip: WcvBoundsInput,
     parentWindow?: BrowserWindow,
+    optionsDip?: WcvBoundsOptions,
   ): WcvTabSnapshot | null {
     const entry = this.entries.get(tabKey);
     const targetWindow = entry?.parentWindow ?? parentWindow;
+    const prevWindowHasClipArea =
+      targetWindow !== undefined && this.windowHasClipArea(targetWindow);
     if (targetWindow) {
       this.activeRequestedTabByWindow.set(targetWindow, tabKey);
     }
-    if (!entry || entry.view.webContents.isDestroyed()) {
+    if (!entry || !getLiveGuestWebContents(entry)) {
       if (targetWindow) {
         this.detachVisibleSiblings(targetWindow);
         if (getHubClipView(targetWindow)) {
@@ -1107,11 +1379,7 @@ export class WcvBrowserRegistry {
     }
     entry.visible = true;
     entry.lastShownAt = this.now();
-    // The tab shows through the Hub UI's hole, so `hubWcv` must be see-through
-    // before the tab is placed; `reconcileWindow` makes it opaque again once
-    // no tab on the window is visible.
-    setHubSurfaceTransparent(entry.parentWindow, true);
-    entry.view.webContents.setAudioMuted?.(this.userMutedTabs.has(tabKey));
+    this.syncAudioMuted(entry);
 
     const clipView = getHubClipView(entry.parentWindow);
     if (clipView) {
@@ -1123,12 +1391,22 @@ export class WcvBrowserRegistry {
         entry.view.setVisible?.(false);
         clipView.addChildView?.(entry.view, 0);
       }
-      this.recordNormalizedBoundsDip(entry, boundsDip);
+      this.recordNormalizedBoundsDip(entry, boundsDip, optionsDip);
+      // The tab shows through the Hub UI's hole, so `hubWcv` must be
+      // see-through before the tab is placed; `reconcileWindow` makes it
+      // opaque again once no tab on the window has a surface.
+      if (this.hasClipSurface(entry)) {
+        setHubSurfaceTransparent(entry.parentWindow, true);
+      }
       this.detachVisibleSiblings(entry.parentWindow, entry);
       this.armClipRevealTimerIfNeeded(entry);
-      this.syncWindowClipAndEntryBounds(entry.parentWindow);
+      this.syncWindowClipAndEntryBounds(
+        entry.parentWindow,
+        !prevWindowHasClipArea,
+      );
       return this.toSnapshot(entry);
     }
+    setHubSurfaceTransparent(entry.parentWindow, true);
 
     const contentView = contentViewOf(entry.parentWindow);
     const hubView = getHubView(entry.parentWindow);
@@ -1259,6 +1537,7 @@ export class WcvBrowserRegistry {
     hubSender: WebContents,
     tabKey: string,
     boundsDip: WcvBoundsInput,
+    optionsDip?: WcvBoundsOptions,
   ): Promise<WcvTabSnapshot | null> {
     if (!this.hasEvicted(tabKey, hubSender.id)) {
       return null;
@@ -1297,7 +1576,9 @@ export class WcvBrowserRegistry {
       }
       return null;
     }
-    return this.show(tabKey, boundsDip, parentWindow);
+    return optionsDip !== undefined
+      ? this.show(tabKey, boundsDip, parentWindow, optionsDip)
+      : this.show(tabKey, boundsDip, parentWindow);
   }
 
   hide(tabKey: string): void {
@@ -1309,19 +1590,26 @@ export class WcvBrowserRegistry {
     });
   }
 
+  /** Whether the tab visible in `win` currently has a non-zero clip area. */
+  private windowHasClipArea(win: BrowserWindow): boolean {
+    const b = this.getVisibleEntryForWindow(win)?.boundsDip;
+    return Boolean(b && b.width > 0 && b.height > 0);
+  }
+
   private recordNormalizedBoundsDip(
     entry: WcvEntry,
     bounds: WcvBoundsInput,
+    optionsDip?: WcvBoundsOptions,
   ): Rectangle {
     const collapsed =
       !(typeof bounds.width === 'number' && Math.round(bounds.width) > 0) ||
       !(typeof bounds.height === 'number' && Math.round(bounds.height) > 0);
-    if (
-      collapsed &&
-      !entry.htmlFullscreen &&
-      !entry.view.webContents.isDestroyed()
-    ) {
-      dismissNativeGuestPopups(entry.view.webContents, {
+    const popupWc =
+      collapsed && !entry.htmlFullscreen
+        ? getLiveGuestWebContents(entry)
+        : undefined;
+    if (popupWc) {
+      dismissNativeGuestPopups(popupWc, {
         onlyPopupControls: false,
         shouldStillDismiss: () => {
           const cur = entry.boundsDip;
@@ -1340,26 +1628,60 @@ export class WcvBrowserRegistry {
       height: Math.max(0, round(bounds.height)),
     };
     entry.boundsDip = nextBounds;
-    if (nextBounds.width > 0 && nextBounds.height > 0) {
-      const win = entry.parentWindow;
-      const clipView = getHubClipView(win);
-      if (!clipView) {
+    const win = entry.parentWindow;
+    if (!getHubClipView(win)) {
+      if (nextBounds.width > 0 && nextBounds.height > 0) {
         entry.lastNonZeroSize = {
           width: nextBounds.width,
           height: nextBounds.height,
         };
-      } else if (
+      }
+      return nextBounds;
+    }
+    const transitioning = Boolean(optionsDip?.isTransitioning);
+    entry.isSlotTransitioning = transitioning;
+    if (transitioning) {
+      this.armSlotTransitionTimer(entry);
+    } else {
+      this.clearSlotTransitionTimer(entry);
+    }
+    const cw = round(optionsDip?.contentWidth);
+    const ch = round(optionsDip?.contentHeight);
+    let size: WcvSize = {
+      width: cw > 0 ? cw : nextBounds.width,
+      height: ch > 0 ? ch : nextBounds.height,
+    };
+    // Outside a slide, a stale content hint must not leave the page wider
+    // than its pane. A zero-area clip keeps the size to reopen at.
+    if (!transitioning && nextBounds.width > 0 && nextBounds.height > 0) {
+      size = clampContentToClip(size, nextBounds);
+    }
+    const { width, height } = size;
+    if (width > 0 && height > 0) {
+      entry.contentSizeDip = { width, height };
+      // Record the content size rather than the clip, so a closing sliver
+      // never becomes the default size for newly acquired tabs.
+      if (
         entry.visible ||
         !this.getVisibleEntryForWindow(win) ||
         !this.windowSlotBounds.has(win)
       ) {
-        this.windowSlotBounds.set(win, { ...nextBounds });
+        this.windowSlotBounds.set(win, {
+          x: nextBounds.x,
+          y: nextBounds.y,
+          width,
+          height,
+        });
       }
     }
     return nextBounds;
   }
 
-  setBounds(tabKey: string, bounds: WcvBoundsInput): void {
+  setBounds(
+    tabKey: string,
+    bounds: WcvBoundsInput,
+    optionsDip?: WcvBoundsOptions,
+  ): void {
     const entry = this.entries.get(tabKey);
     if (!entry) {
       return;
@@ -1367,21 +1689,32 @@ export class WcvBrowserRegistry {
     const win = entry.parentWindow;
     const hasClip = Boolean(getHubClipView(win));
     const prevRevealed = hasClip && this.isClipEntryRevealed(entry);
-    const nextBounds = this.recordNormalizedBoundsDip(entry, bounds);
+    const prevSurface = hasClip && this.hasClipSurface(entry);
+    const prevWindowHasClipArea = hasClip && this.windowHasClipArea(win);
+    const nextBounds = this.recordNormalizedBoundsDip(
+      entry,
+      bounds,
+      optionsDip,
+    );
     if (hasClip) {
       const hasArea = nextBounds.width > 0 && nextBounds.height > 0;
       if (entry.visible || (hasArea && !this.getVisibleEntryForWindow(win))) {
         if (entry.visible && hasArea) {
           this.armClipRevealTimerIfNeeded(entry);
         }
-        this.syncWindowClipAndEntryBounds(win);
-        if (this.isClipEntryRevealed(entry) !== prevRevealed) {
+        this.syncWindowClipAndEntryBounds(win, !prevWindowHasClipArea);
+        // A zero-size settle leaves the tab unrevealed on both sides, so also
+        // reconcile when its surface (and so `hubWcv` transparency) changes.
+        if (
+          this.isClipEntryRevealed(entry) !== prevRevealed ||
+          this.hasClipSurface(entry) !== prevSurface
+        ) {
           this.notifyClipVisibilityChanged(win, 'bounds-changed');
         }
       }
       return;
     }
-    if (entry.visible && !entry.view.webContents.isDestroyed()) {
+    if (entry.visible && getLiveGuestWebContents(entry)) {
       if (entry.htmlFullscreen) {
         entry.appliedBoundsDip = undefined;
         entry.view.setBounds(this.resolveFullscreenBounds(entry));
@@ -1392,10 +1725,178 @@ export class WcvBrowserRegistry {
     }
   }
 
+  private emitGuestStateEvent(
+    entry: WcvEntry,
+    type: WcvGuestEventType,
+  ): void {
+    if (!entry.hubSender.isDestroyed()) {
+      entry.hubSender.send(WCV_GUEST_EVENT_CHANNEL, {
+        type,
+        ...this.toSnapshot(entry),
+      });
+    }
+  }
+
   setPinned(tabKey: string, pinned: boolean): void {
     this.mutate(tabKey, (entry) => {
       entry.pinned = pinned;
+      if (pinned) {
+        entry.everAgentOwned = true;
+      }
     });
+  }
+
+  /** Returns whether `tabKey` was ever created or controlled by an agent before disposal. */
+  isTabEverAgentOwned(tabKey: string): boolean {
+    return Boolean(
+      this.entries.get(tabKey)?.everAgentOwned ||
+        this.evicted.get(tabKey)?.everAgentOwned,
+    );
+  }
+
+  /**
+   * Marks whether `tabKey` is actively streamed remotely so hidden compositor
+   * capture and eviction exemption stay active until released, disposed, or crashed.
+   */
+  setRemoteStreamActive(tabKey: string, active: boolean): void {
+    const next = Boolean(active);
+    const entry = this.entries.get(tabKey);
+    if (!entry) {
+      return;
+    }
+    if (next && (entry.crashed || !getLiveGuestWebContents(entry))) {
+      return;
+    }
+    if (Boolean(entry.remoteStreamActive) === next) {
+      if (!next && entry.remoteControlActive) {
+        entry.remoteControlActive = false;
+        this.emitGuestStateEvent(entry, 'remote-state-changed');
+      }
+      return;
+    }
+    entry.remoteStreamActive = next;
+    if (!next) {
+      entry.remoteControlActive = false;
+    }
+    const win = entry.parentWindow;
+    const reason: WcvClipVisibilityReason = next
+      ? 'remote-stream-started'
+      : 'remote-stream-stopped';
+    if (getHubClipView(win)) {
+      if (!win.isDestroyed?.()) {
+        this.syncWindowClipAndEntryBounds(win);
+        this.notifyClipVisibilityChanged(win, reason);
+      }
+    } else {
+      if (!entry.visible && getLiveGuestWebContents(entry)) {
+        if (next) {
+          entry.view.setVisible?.(true);
+        }
+        this.parkHiddenView(entry);
+      }
+      if (!win.isDestroyed?.()) {
+        this.notifyClipVisibilityChanged(win, reason);
+      }
+    }
+    this.emitGuestStateEvent(entry, 'remote-state-changed');
+    if (!next) {
+      this.evictHiddenIfNeeded();
+    }
+  }
+
+  /** Returns whether `tabKey` is live and actively marked for remote streaming. */
+  isRemoteStreamActive(tabKey: string): boolean {
+    const entry = this.entries.get(tabKey);
+    return Boolean(
+      entry &&
+        entry.remoteStreamActive &&
+        !entry.crashed &&
+        Boolean(getLiveGuestWebContents(entry)),
+    );
+  }
+
+  /** Marks whether a remote viewer holds an active control grant on `tabKey`. */
+  setRemoteControlActive(tabKey: string, active: boolean): void {
+    const next = Boolean(active);
+    const entry = this.entries.get(tabKey);
+    if (!entry) {
+      return;
+    }
+    if (
+      next &&
+      (entry.crashed ||
+        entry.isAgentStepActive ||
+        !getLiveGuestWebContents(entry))
+    ) {
+      return;
+    }
+    if (Boolean(entry.remoteControlActive) === next) {
+      return;
+    }
+    entry.remoteControlActive = next;
+    this.emitGuestStateEvent(entry, 'remote-state-changed');
+    if (!next) {
+      this.evictHiddenIfNeeded();
+    }
+  }
+
+  /** Returns whether `tabKey` is live and currently under an active remote control grant. */
+  isRemoteControlActive(tabKey: string): boolean {
+    const entry = this.entries.get(tabKey);
+    return Boolean(
+      entry &&
+        entry.remoteControlActive &&
+        !entry.crashed &&
+        !entry.isAgentStepActive &&
+        Boolean(getLiveGuestWebContents(entry)),
+    );
+  }
+
+  /** Registers a listener invoked whenever local activity or an agent step revokes remote control on `tabKey`. */
+  onRemoteControlRevoked(
+    listener: (tabKey: string, reason: string) => void,
+  ): () => void {
+    this.remoteControlRevokedListeners.add(listener);
+    return () => {
+      this.remoteControlRevokedListeners.delete(listener);
+    };
+  }
+
+  /** Revokes any active remote control grant on `tabKey` and notifies registered host listeners. */
+  requestRemoteControlRevocation(
+    tabKey: string,
+    reason = 'local-user-interaction',
+  ): void {
+    this.setRemoteControlActive(tabKey, false);
+    for (const listener of [...this.remoteControlRevokedListeners]) {
+      try {
+        listener(tabKey, reason);
+      } catch {
+        // Isolate listener errors from local input and agent step transitions.
+      }
+    }
+  }
+
+  /** Registers a listener invoked when the local Hub requests disconnecting remote viewer streams on `tabKey`. */
+  onRemoteStreamDisconnectRequested(
+    listener: (tabKey: string) => void,
+  ): () => void {
+    this.remoteStreamDisconnectListeners.add(listener);
+    return () => {
+      this.remoteStreamDisconnectListeners.delete(listener);
+    };
+  }
+
+  /** Revokes remote control and requests disconnecting all remote viewer streams on `tabKey`. */
+  requestRemoteStreamDisconnect(tabKey: string): void {
+    this.requestRemoteControlRevocation(tabKey, 'local-disconnect');
+    for (const listener of [...this.remoteStreamDisconnectListeners]) {
+      try {
+        listener(tabKey);
+      } catch {
+        // Isolate listener errors from local UI handlers.
+      }
+    }
   }
 
   setAgentStepActive(tabKey: string, active: boolean): void {
@@ -1408,6 +1909,11 @@ export class WcvBrowserRegistry {
     }
     this.mutate(tabKey, (entry) => {
       entry.isAgentStepActive = active;
+      if (active) {
+        entry.everAgentOwned = true;
+        notifyGuestAgentControlArmed(entry.webContentsId);
+      }
+      this.syncAudioMuted(entry, true);
       if (active && entry.htmlFullscreen) {
         this.clearHtmlFullscreen(entry, true);
       } else if (
@@ -1420,6 +1926,9 @@ export class WcvBrowserRegistry {
         this.syncWindowClipAndEntryBounds(entry.parentWindow);
       }
     });
+    if (active) {
+      this.requestRemoteControlRevocation(tabKey, 'agent-step-started');
+    }
   }
 
   /** Exits HTML fullscreen for `tabKey` and restores its split-pane bounds. */
@@ -1436,7 +1945,7 @@ export class WcvBrowserRegistry {
    */
   resolvePromptHostContext(webContentsId: number): PromptHostContext | null {
     const entry = this.byWebContentsId.get(webContentsId);
-    if (!entry || entry.view.webContents.isDestroyed()) {
+    if (!entry || !getLiveGuestWebContents(entry)) {
       return null;
     }
     return {
@@ -1455,7 +1964,7 @@ export class WcvBrowserRegistry {
     return Boolean(
       entry &&
         (entry.isAgentStepActive || entry.pinned) &&
-        !entry.view.webContents.isDestroyed(),
+        Boolean(getLiveGuestWebContents(entry)),
     );
   }
 
@@ -1468,24 +1977,63 @@ export class WcvBrowserRegistry {
     return Boolean(
       entry &&
         entry.isAgentStepActive &&
-        !entry.view.webContents.isDestroyed(),
+        Boolean(getLiveGuestWebContents(entry)),
     );
   }
 
-  setUserMuted(tabKey: string, muted: boolean): void {
-    if (muted) {
-      this.userMutedTabs.add(tabKey);
-    } else {
-      this.userMutedTabs.delete(tabKey);
+  private isTabEffectivelyMuted(tabKey: string, entry: WcvEntry): boolean {
+    const userOverride = this.userMuteOverrides.get(tabKey);
+    if (userOverride !== undefined) {
+      return userOverride;
     }
+    return Boolean(entry.defaultMuted || entry.isAgentStepActive);
+  }
+
+  private resolveAudioMuted(tabKey: string, entry: WcvEntry): boolean {
+    if (!entry.visible) {
+      return true;
+    }
+    return this.isTabEffectivelyMuted(tabKey, entry);
+  }
+
+  private isTabEffectivelyAudible(entry: WcvEntry): boolean {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const wc = getLiveGuestWebContents(entry) as any;
+    return Boolean(
+      wc && entry.visible && (entry.audible ?? wc.isCurrentlyAudible?.()),
+    );
+  }
+
+  private syncAudioMuted(entry: WcvEntry, emitEvent = false): void {
+    const prevEffectiveMuted = entry.lastEmittedAudioMuted;
+    const prevEffectiveAudible = Boolean(entry.lastEmittedAudible);
+    const nextEffectiveMuted = this.isTabEffectivelyMuted(entry.tabKey, entry);
+    const wc = getLiveGuestWebContents(entry);
+    if (wc) {
+      wc.setAudioMuted?.(this.resolveAudioMuted(entry.tabKey, entry));
+    }
+    const nextEffectiveAudible = this.isTabEffectivelyAudible(entry);
+    entry.lastEmittedAudioMuted = nextEffectiveMuted;
+    entry.lastEmittedAudible = nextEffectiveAudible;
+    if (
+      emitEvent &&
+      (prevEffectiveMuted !== nextEffectiveMuted ||
+        prevEffectiveAudible !== nextEffectiveAudible)
+    ) {
+      this.emitGuestStateEvent(entry, 'audio-state-changed');
+    }
+  }
+
+  setUserMuted(tabKey: string, muted: boolean): void {
+    this.userMuteOverrides.set(tabKey, muted);
     const entry = this.entries.get(tabKey);
-    if (entry && !entry.view.webContents.isDestroyed()) {
-      entry.view.webContents.setAudioMuted?.(muted || !entry.visible);
+    if (entry) {
+      this.syncAudioMuted(entry, true);
     }
   }
 
   isUserMuted(tabKey: string): boolean {
-    return this.userMutedTabs.has(tabKey);
+    return this.userMuteOverrides.get(tabKey) === true;
   }
 
   openExternalUrl(url: string): Promise<void> | void {
@@ -1493,6 +2041,97 @@ export class WcvBrowserRegistry {
       this.options.openExternal ??
       ((targetUrl: string) => shell.openExternal(targetUrl));
     return fn(url);
+  }
+
+  /**
+   * Whether `tabKey` has run a find session since its last stop, navigation, or
+   * crash, so its page may still show find highlights.
+   */
+  hasActiveFind(tabKey: string): boolean {
+    const entry = this.entries.get(tabKey);
+    return Boolean(entry && this.findTokensByEntry.has(entry));
+  }
+
+  private clearFindTokens(entry: WcvEntry): void {
+    this.findTokensByEntry.delete(entry);
+    this.inFlightFindTokenByEntry.delete(entry);
+  }
+
+  /**
+   * Starts or steps a guest find-in-page session for `tabKey` and records its
+   * caller `token` against Electron's returned request ID. No-ops while the
+   * guest is under agent control.
+   */
+  find(
+    tabKey: string,
+    text: string,
+    options: WcvFindOptions,
+    token: number,
+  ): void {
+    const entry = this.entries.get(tabKey);
+    const wc = entry ? getLiveGuestWebContents(entry) : undefined;
+    if (
+      !entry ||
+      !wc ||
+      entry.crashed ||
+      entry.isAgentStepActive ||
+      isGuestAgentControlled(entry.webContentsId)
+    ) {
+      return;
+    }
+    if (typeof wc.findInPage !== 'function') {
+      return;
+    }
+    let tokens = this.findTokensByEntry.get(entry);
+    if (!tokens) {
+      tokens = new Map();
+      this.findTokensByEntry.set(entry, tokens);
+    }
+    this.inFlightFindTokenByEntry.set(entry, token);
+    let chromeRequestId: number | undefined;
+    let stillActive = false;
+    try {
+      chromeRequestId = wc.findInPage(text, {
+        forward: options.forward,
+        findNext: options.findNext,
+        matchCase: options.matchCase,
+      });
+      stillActive = this.inFlightFindTokenByEntry.get(entry) === token;
+    } finally {
+      this.inFlightFindTokenByEntry.delete(entry);
+    }
+    if (
+      stillActive &&
+      typeof chromeRequestId === 'number' &&
+      Number.isFinite(chromeRequestId)
+    ) {
+      if (
+        !tokens.has(chromeRequestId) &&
+        tokens.size >= MAX_TRACKED_FIND_TOKENS_PER_TAB
+      ) {
+        const oldestKey = tokens.keys().next().value;
+        if (oldestKey !== undefined) {
+          tokens.delete(oldestKey);
+        }
+      }
+      tokens.set(chromeRequestId, token);
+    }
+  }
+
+  /**
+   * Stops any active guest find-in-page session on `tabKey` and clears pending
+   * request-ID mappings, regardless of whether an agent step is active.
+   */
+  stopFind(tabKey: string, action: WcvStopFindAction): void {
+    const entry = this.entries.get(tabKey);
+    if (!entry) {
+      return;
+    }
+    this.clearFindTokens(entry);
+    const wc = getLiveGuestWebContents(entry);
+    if (!entry.crashed && wc) {
+      wc.stopFindInPage?.(action);
+    }
   }
 
   /**
@@ -1505,10 +2144,14 @@ export class WcvBrowserRegistry {
     if (!entry) {
       return;
     }
+    this.clearFindTokens(entry);
     this.externallyNavigatedEntries.add(entry);
     if (url && url !== 'about:blank') {
       entry.lastUrl = url;
-      if (getHubClipView(entry.parentWindow) && !this.isClipEntryRevealed(entry)) {
+      if (
+        getHubClipView(entry.parentWindow) &&
+        !this.isClipEntryRevealed(entry)
+      ) {
         entry.clipRevealReady = false;
         this.armClipRevealTimerIfNeeded(entry, true);
       }
@@ -1517,10 +2160,10 @@ export class WcvBrowserRegistry {
 
   noteExternalNavigationSettled(tabKey: string, succeeded: boolean): void {
     const entry = this.entries.get(tabKey);
-    if (!entry || entry.view.webContents.isDestroyed()) {
+    const wc = entry ? getLiveGuestWebContents(entry) : undefined;
+    if (!entry || !wc) {
       return;
     }
-    const wc = entry.view.webContents;
     if (wc.isLoading?.()) {
       return;
     }
@@ -1543,15 +2186,21 @@ export class WcvBrowserRegistry {
         this.activeRequestedTabByWindow.delete(ownerWindow);
       }
       this.evicted.delete(tabKey);
-      this.userMutedTabs.delete(tabKey);
+      this.userMuteOverrides.delete(tabKey);
     }
     const entry = existingEntry;
     if (!entry) {
       return;
     }
+    this.clearFindTokens(entry);
     this.clearClipRevealTimer(entry);
+    this.clearSlotTransitionTimer(entry);
     const ownerWindow = entry.parentWindow;
     const clipView = getHubClipView(ownerWindow);
+    const wasVisible = Boolean(entry.visible);
+    const wasRemoteStreamActive = Boolean(entry.remoteStreamActive);
+    entry.remoteStreamActive = false;
+    entry.remoteControlActive = false;
     if (clipView) {
       entry.visible = false;
     }
@@ -1560,23 +2209,29 @@ export class WcvBrowserRegistry {
     }
     entry.visible = false;
     guestPromptController.cancelForGuest(entry.webContentsId);
-    dismissNativeGuestPopups(entry.view.webContents, {
+    const guestWc = entry.view.webContents;
+    dismissNativeGuestPopups(guestWc, {
       onlyPopupControls: false,
     });
     (this.options.dialogController ?? guestDialogController).disposeGuest(
-      entry.view.webContents,
+      guestWc,
     );
     clipView?.removeChildView?.(entry.view);
     contentViewOf(ownerWindow)?.removeChildView?.(entry.view);
     this.entries.delete(tabKey);
     this.byWebContentsId.delete(entry.webContentsId);
+    this.detachGuestListeners(entry);
     guestWebMcpController.noteGuestDisposed(entry.webContentsId);
-    if (!entry.view.webContents.isDestroyed()) {
-      entry.view.webContents.close?.();
+    const liveWc = getLiveGuestWebContents(entry);
+    if (liveWc) {
+      liveWc.close?.();
     }
     deviceChooserController.cancelForGuest(entry.webContentsId);
     if (clipView) {
       this.syncWindowClipAndEntryBounds(ownerWindow);
+      if ((wasVisible || wasRemoteStreamActive) && !ownerWindow.isDestroyed?.()) {
+        this.notifyClipVisibilityChanged(ownerWindow, 'disposed');
+      }
     }
   }
 
@@ -1592,13 +2247,18 @@ export class WcvBrowserRegistry {
     for (const [tabKey, saved] of this.evicted.entries()) {
       if (saved.parentWindow === win) {
         this.evicted.delete(tabKey);
-        this.userMutedTabs.delete(tabKey);
+        this.userMuteOverrides.delete(tabKey);
       }
     }
   }
 
   getEntry(tabKey: string): WcvEntry | undefined {
     return this.entries.get(tabKey);
+  }
+
+  /** Returns the registered tab whose guest is `webContentsId`, if any. */
+  getEntryByWebContentsId(webContentsId: number): WcvEntry | undefined {
+    return this.byWebContentsId.get(webContentsId);
   }
 
   getEntriesForWindow(win: BrowserWindow): WcvEntry[] {
@@ -1630,14 +2290,14 @@ export class WcvBrowserRegistry {
 
   isRegisteredWcv(webContentsId: number): boolean {
     const entry = this.byWebContentsId.get(webContentsId);
-    return Boolean(entry && !entry.view.webContents.isDestroyed());
+    return Boolean(entry && getLiveGuestWebContents(entry));
   }
 
   resolveDeviceChooserHost(
     webContentsId: number,
   ): DeviceChooserHostContext | null {
     const entry = this.byWebContentsId.get(webContentsId);
-    return entry && !entry.view.webContents.isDestroyed()
+    return entry && getLiveGuestWebContents(entry)
       ? {
           hostSender: entry.hubSender,
           tabKey: entry.tabKey,
@@ -1655,7 +2315,7 @@ export class WcvBrowserRegistry {
     return Boolean(
       senderId !== undefined &&
         entry &&
-        !entry.view.webContents.isDestroyed() &&
+        Boolean(getLiveGuestWebContents(entry)) &&
         entry.hubSender.id === senderId,
     );
   }
@@ -1696,8 +2356,9 @@ export class WcvBrowserRegistry {
     return { x: 0, y: 0, width, height };
   }
 
-  private requestGuestExitDomFullscreen(wc: WebContents): void {
+  private requestGuestExitDomFullscreen(wc: WebContents | undefined): void {
     if (
+      !wc ||
       wc.isDestroyed?.() ||
       typeof wc.executeJavaScriptInIsolatedWorld !== 'function'
     ) {
@@ -1726,7 +2387,7 @@ export class WcvBrowserRegistry {
       for (const e of this.entries.values()) {
         if (
           e.parentWindow === parentWindow &&
-          !e.view.webContents.isDestroyed() &&
+          Boolean(getLiveGuestWebContents(e)) &&
           e.visible &&
           e.htmlFullscreen
         ) {
@@ -1767,14 +2428,14 @@ export class WcvBrowserRegistry {
     const wasFullscreen = Boolean(entry.htmlFullscreen);
     entry.htmlFullscreen = false;
     if (exitGuestDom) {
-      this.requestGuestExitDomFullscreen(entry.view.webContents);
+      this.requestGuestExitDomFullscreen(getLiveGuestWebContents(entry));
     }
     if (!wasFullscreen) {
       return;
     }
     const clipView = getHubClipView(entry.parentWindow);
     if (clipView) {
-      if (!entry.view.webContents.isDestroyed()) {
+      if (getLiveGuestWebContents(entry)) {
         entry.appliedBoundsDip = undefined;
         if (
           exitGuestDom &&
@@ -1784,7 +2445,12 @@ export class WcvBrowserRegistry {
         ) {
           this.applyClipInnerBounds(
             entry,
-            this.resolveInnerSlotSize(entry.parentWindow, entry.boundsDip),
+            this.resolveInnerSlotSize(
+              entry.parentWindow,
+              entry.contentSizeDip
+                ? { x: 0, y: 0, ...entry.contentSizeDip }
+                : entry.boundsDip,
+            ),
           );
         }
         this.syncWindowClipAndEntryBounds(entry.parentWindow);
@@ -1792,13 +2458,21 @@ export class WcvBrowserRegistry {
     } else if (
       entry.visible &&
       entry.boundsDip &&
-      !entry.view.webContents.isDestroyed()
+      Boolean(getLiveGuestWebContents(entry))
     ) {
       entry.appliedBoundsDip = { ...entry.boundsDip };
       entry.view.setBounds(entry.boundsDip);
     }
-    for (const listener of this.htmlFullscreenListeners) {
-      listener(entry, false);
+    this.notifyHtmlFullscreenChanged(entry, false);
+  }
+
+  private notifyHtmlFullscreenChanged(entry: WcvEntry, active: boolean): void {
+    for (const listener of [...this.htmlFullscreenListeners]) {
+      try {
+        listener(entry, active);
+      } catch {
+        // Isolate listener errors from guest lifecycle paths.
+      }
     }
   }
 
@@ -1836,23 +2510,27 @@ export class WcvBrowserRegistry {
    */
   prepareHiddenCapture(tabKey: string): void {
     const entry = this.entries.get(tabKey);
-    if (entry && !entry.visible && !entry.view.webContents.isDestroyed()) {
+    if (entry && !entry.visible && getLiveGuestWebContents(entry)) {
       this.parkHiddenView(entry);
     }
   }
 
   private parkHiddenView(entry: WcvEntry): void {
     entry.visible = false;
+    entry.isSlotTransitioning = false;
+    this.clearSlotTransitionTimer(entry);
     const win = entry.parentWindow;
     const clipView = getHubClipView(win);
     if (clipView) {
       this.clearClipRevealTimer(entry);
       deviceChooserController.cancelForGuest(entry.webContentsId);
-      if (entry.view.webContents.isDestroyed()) {
+      if (!getLiveGuestWebContents(entry)) {
         clipView.removeChildView?.(entry.view);
         contentViewOf(win)?.removeChildView?.(entry.view);
       } else {
-        entry.view.setVisible?.(false);
+        if (!this.isStreamKeepaliveEntry(entry)) {
+          entry.view.setVisible?.(false);
+        }
         if (
           !Array.isArray(clipView.children) ||
           !clipView.children.includes(entry.view)
@@ -1868,7 +2546,7 @@ export class WcvBrowserRegistry {
     entry.appliedBoundsDip = undefined;
     const contentView = contentViewOf(entry.parentWindow);
     deviceChooserController.cancelForGuest(entry.webContentsId);
-    if (entry.view.webContents.isDestroyed()) {
+    if (!getLiveGuestWebContents(entry)) {
       contentView?.removeChildView?.(entry.view);
       return;
     }
@@ -1877,13 +2555,31 @@ export class WcvBrowserRegistry {
       contentView?.removeChildView?.(entry.view);
       return;
     }
-    // Insert directly below the curtain (above older hidden tabs) so that
-    // stacked hidden tabs never occlude the most recently parked one, and set
+    // Insert directly below the curtain (above older hidden tabs) — or below
+    // any hidden streamed tabs when non-streamed — so stacked hidden tabs never
+    // occlude an active remote stream or the most recently parked tab, and set
     // bounds after `addChildView` so the attached view updates its native origin.
     const children = contentView?.children ?? [];
     const withoutEntry = children.filter((child) => child !== entry.view);
     const curtainIdx = withoutEntry.indexOf(curtainView);
-    contentView?.addChildView?.(entry.view, Math.max(0, curtainIdx));
+    let insertIdx = Math.max(0, curtainIdx);
+    if (!this.isStreamKeepaliveEntry(entry) && curtainIdx > 0) {
+      const streamedViews = new Set<View>();
+      for (const e of this.getEntriesForWindow(win)) {
+        if (e !== entry && !e.visible && this.isStreamKeepaliveEntry(e)) {
+          streamedViews.add(e.view);
+        }
+      }
+      if (streamedViews.size > 0) {
+        for (let i = 0; i < curtainIdx; i += 1) {
+          if (streamedViews.has(withoutEntry[i])) {
+            insertIdx = i;
+            break;
+          }
+        }
+      }
+    }
+    contentView?.addChildView?.(entry.view, insertIdx);
     entry.view.setBounds?.(this.resolveHiddenBounds(entry));
   }
 
@@ -1903,6 +2599,8 @@ export class WcvBrowserRegistry {
   }
 
   private detachView(entry: WcvEntry): void {
+    const wasEffectiveAudible =
+      entry.lastEmittedAudible ?? this.isTabEffectivelyAudible(entry);
     if (getHubClipView(entry.parentWindow)) {
       entry.visible = false;
     }
@@ -1910,14 +2608,20 @@ export class WcvBrowserRegistry {
     if (entry.htmlFullscreen) {
       this.clearHtmlFullscreen(entry, true);
     }
-    if (!entry.view.webContents.isDestroyed()) {
-      dismissNativeGuestPopups(entry.view.webContents, {
+    const wc = getLiveGuestWebContents(entry);
+    if (wc) {
+      dismissNativeGuestPopups(wc, {
         onlyPopupControls: false,
         shouldStillDismiss: () => !entry.visible,
       });
-      entry.view.webContents.setAudioMuted?.(true);
+      wc.setAudioMuted?.(true);
     }
     this.parkHiddenView(entry);
+    const nextEffectiveAudible = this.isTabEffectivelyAudible(entry);
+    entry.lastEmittedAudible = nextEffectiveAudible;
+    if (wasEffectiveAudible !== nextEffectiveAudible) {
+      this.emitGuestStateEvent(entry, 'audio-state-changed');
+    }
   }
 
   private evictHiddenIfNeeded(): void {
@@ -1937,6 +2641,8 @@ export class WcvBrowserRegistry {
           !e.visible &&
           !e.pinned &&
           !e.isAgentStepActive &&
+          !e.remoteStreamActive &&
+          !e.remoteControlActive &&
           !this.operationPins.has(e.tabKey),
       )
       .sort((a, b) => a.lastShownAt - b.lastShownAt);
@@ -1944,17 +2650,20 @@ export class WcvBrowserRegistry {
       return;
     }
 
-    const allGuests: WcvGuestPidInfo[] = [...this.entries.values()]
-      .filter((entry) => !entry.view.webContents.isDestroyed())
-      .map((entry) => {
-        let pid: number | undefined;
-        try {
-          pid = entry.view.webContents.getOSProcessId?.();
-        } catch {
-          pid = undefined;
-        }
-        return { webContentsId: entry.webContentsId, pid };
-      });
+    const allGuests: WcvGuestPidInfo[] = [];
+    for (const entry of this.entries.values()) {
+      const wc = getLiveGuestWebContents(entry);
+      if (!wc) {
+        continue;
+      }
+      let pid: number | undefined;
+      try {
+        pid = wc.getOSProcessId?.();
+      } catch {
+        pid = undefined;
+      }
+      allGuests.push({ webContentsId: entry.webContentsId, pid });
+    }
     const bytesByWcId = this.computeGuestMemoryBytes(allGuests);
     const memoryOf = (entry: WcvEntry): number =>
       bytesByWcId.get(entry.webContentsId) ?? fallbackBytes;
@@ -1979,14 +2688,38 @@ export class WcvBrowserRegistry {
         partition: victim.partition,
         hubSenderId: victim.hubSender.id,
         parentWindow: victim.parentWindow,
-        history: captureHistory(victim.view.webContents),
+        history: captureHistory(getLiveGuestWebContents(victim)),
+        ...(victim.everAgentOwned ? { everAgentOwned: true } : {}),
+        ...(victim.defaultMuted ? { defaultMuted: true } : {}),
       });
       this.dispose(victim.tabKey, false);
     }
   }
 
+  private detachGuestListeners(entry: WcvEntry): void {
+    const cleanup = this.guestListenerCleanups.get(entry);
+    if (!cleanup) {
+      return;
+    }
+    this.guestListenerCleanups.delete(entry);
+    cleanup();
+  }
+
   private attachGuestListeners(entry: WcvEntry): void {
-    const wc = entry.view.webContents;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const wc = entry.view.webContents as any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const attached: Array<[string, (...args: any[]) => void]> = [];
+    this.guestListenerCleanups.set(entry, () => {
+      const remove = wc.off ?? wc.removeListener;
+      if (typeof remove !== 'function') {
+        attached.length = 0;
+        return;
+      }
+      for (const [event, listener] of attached.splice(0)) {
+        remove.call(wc, event, listener);
+      }
+    });
     const injectNoDragCss = (): void => {
       if (!wc.isDestroyed()) {
         void wc
@@ -1998,7 +2731,10 @@ export class WcvBrowserRegistry {
       type: WcvGuestEventType,
       extra?: Record<string, unknown>,
     ): void => {
-      if (!entry.hubSender.isDestroyed()) {
+      if (
+        this.entries.get(entry.tabKey) === entry &&
+        !entry.hubSender.isDestroyed()
+      ) {
         entry.hubSender.send(WCV_GUEST_EVENT_CHANNEL, {
           type,
           ...this.toSnapshot(entry),
@@ -2006,53 +2742,63 @@ export class WcvBrowserRegistry {
         });
       }
     };
-    const createNavHandler =
-      (
-        type:
-          | 'will-navigate'
-          | 'did-start-navigation'
-          | 'did-redirect-navigation',
-        resetError = false,
-      ) =>
-      (
-        details?: GuestNavigationEventDetails,
-        url?: string,
-        isInPlace?: boolean,
-        isMainFrame = true,
-      ): void => {
-        const navUrl = url ?? details?.url;
-        const mainFrame = (details?.isMainFrame ?? isMainFrame) !== false;
-        if (!mainFrame) {
-          return;
-        }
-        const inPlace = Boolean(details?.isInPlace ?? isInPlace);
-        const isSameDocument = Boolean(details?.isSameDocument ?? inPlace);
-        const isRedirect = type === 'did-redirect-navigation';
-        if (
-          resetError &&
-          !inPlace &&
-          !isSameDocument &&
-          navUrl &&
-          !navUrl.startsWith('chrome-error://')
-        ) {
-          entry.crashed = false;
-          entry.lastLoadError = null;
-          entry.lastHttpResponseCode = null;
-          if (navUrl.toLowerCase() !== 'about:blank') {
-            if (!this.isClipEntryRevealed(entry) && wc.isLoading?.()) {
-              entry.clipRevealReady = false;
-            }
-            this.armClipRevealTimerIfNeeded(entry, true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const on = (event: string, listener: (...args: any[]) => void): void => {
+      attached.push([event, listener]);
+      wc.on?.(event, listener);
+    };
+    const forwardNavEvent = (
+      type:
+        | 'will-navigate'
+        | 'did-start-navigation'
+        | 'did-redirect-navigation',
+      resetError = false,
+    ): void =>
+      on(
+        type,
+        (
+          details?: GuestNavigationEventDetails,
+          url?: string,
+          isInPlace?: boolean,
+          isMainFrame = true,
+        ) => {
+          const navUrl = url ?? details?.url;
+          const mainFrame = (details?.isMainFrame ?? isMainFrame) !== false;
+          if (
+            !mainFrame ||
+            (typeof navUrl === 'string' && isAppDeepLinkUrl(navUrl))
+          ) {
+            return;
           }
-        }
-        emit(type, {
-          url: navUrl,
-          isInPlace: inPlace,
-          isSameDocument,
-          isRedirect,
-          isMainFrame: true,
-        });
-      };
+          const inPlace = Boolean(details?.isInPlace ?? isInPlace);
+          const isSameDocument = Boolean(details?.isSameDocument ?? inPlace);
+          const isRedirect = type === 'did-redirect-navigation';
+          if (
+            resetError &&
+            !inPlace &&
+            !isSameDocument &&
+            navUrl &&
+            !navUrl.startsWith('chrome-error://')
+          ) {
+            entry.crashed = false;
+            entry.lastLoadError = null;
+            entry.lastHttpResponseCode = null;
+            if (navUrl.toLowerCase() !== 'about:blank') {
+              if (!this.isClipEntryRevealed(entry) && wc.isLoading?.()) {
+                entry.clipRevealReady = false;
+              }
+              this.armClipRevealTimerIfNeeded(entry, true);
+            }
+          }
+          emit(type, {
+            url: navUrl,
+            isInPlace: inPlace,
+            isSameDocument,
+            isRedirect,
+            isMainFrame: true,
+          });
+        },
+      );
     const enforceGuestZoomLock = (): void => {
       if (!wc.isDestroyed()) {
         if (typeof wc.getZoomLevel !== 'function' || wc.getZoomLevel() !== 0) {
@@ -2061,29 +2807,26 @@ export class WcvBrowserRegistry {
       }
     };
 
-    wc.on?.('will-navigate', createNavHandler('will-navigate'));
-    wc.on?.('did-start-navigation', createNavHandler('did-start-navigation', true));
-    wc.on?.(
-      'did-redirect-navigation',
-      createNavHandler('did-redirect-navigation'),
-    );
-    wc.on?.('zoom-changed', (event?: { preventDefault?: () => void }) => {
+    forwardNavEvent('will-navigate');
+    forwardNavEvent('did-start-navigation', true);
+    forwardNavEvent('did-redirect-navigation');
+    on('zoom-changed', (event?: { preventDefault?: () => void }) => {
       event?.preventDefault?.();
       if (!wc.isDestroyed()) {
         wc.setZoomLevel?.(0);
       }
     });
-    wc.on?.('dom-ready', () => {
+    on('dom-ready', () => {
       enforceGuestZoomLock();
       injectNoDragCss();
       emit('dom-ready');
     });
-    wc.on?.('did-finish-load', () => {
+    on('did-finish-load', () => {
       enforceGuestZoomLock();
     });
-    wc.on?.('did-start-loading', () => emit('did-start-loading'));
-    wc.on?.('did-stop-loading', () => {
-      const liveUrl = (wc.getURL?.() || '').trim();
+    on('did-start-loading', () => emit('did-start-loading'));
+    on('did-stop-loading', () => {
+      const liveUrl = !wc.isDestroyed() ? (wc.getURL?.() || '').trim() : '';
       if (
         !wc.isDestroyed() &&
         !wc.isLoading?.() &&
@@ -2093,7 +2836,7 @@ export class WcvBrowserRegistry {
       }
       emit('did-stop-loading');
     });
-    wc.on?.(
+    on(
       'did-navigate',
       (
         _event: unknown,
@@ -2101,6 +2844,7 @@ export class WcvBrowserRegistry {
         httpResponseCode?: number,
         httpStatusText?: string,
       ) => {
+        this.clearFindTokens(entry);
         const hadErrorOrCrash = Boolean(entry.crashed || entry.lastLoadError);
         if (!url?.startsWith('chrome-error://')) {
           entry.crashed = false;
@@ -2120,6 +2864,24 @@ export class WcvBrowserRegistry {
           }
           if (hadErrorOrCrash) {
             this.armClipRevealTimerIfNeeded(entry);
+          }
+          const win = entry.parentWindow;
+          if (
+            this.isStreamKeepaliveEntry(entry) &&
+            !entry.visible &&
+            !win.isDestroyed?.()
+          ) {
+            if (getHubClipView(win)) {
+              this.syncWindowClipAndEntryBounds(win);
+              if (!this.getVisibleEntryForWindow(win)) {
+                this.notifyClipVisibilityChanged(
+                  win,
+                  'remote-stream-recovered',
+                );
+              }
+            } else {
+              this.parkHiddenView(entry);
+            }
           }
         }
         if (entry.htmlFullscreen) {
@@ -2141,7 +2903,7 @@ export class WcvBrowserRegistry {
         });
       },
     );
-    wc.on?.(
+    on(
       'did-navigate-in-page',
       (_event: unknown, url?: string, isMainFrame = true) => {
         if (isMainFrame && url) {
@@ -2150,14 +2912,27 @@ export class WcvBrowserRegistry {
         }
       },
     );
-    wc.on?.('page-title-updated', (_event: unknown, title: string) => {
+    on('page-title-updated', (_event: unknown, title: string) => {
       entry.lastTitle = title;
       emit('page-title-updated', { title });
     });
-    wc.on?.('page-favicon-updated', (_event: unknown, favicons: string[]) =>
+    on('page-favicon-updated', (_event: unknown, favicons: string[]) =>
       emit('page-favicon-updated', { favicons }),
     );
-    wc.on?.('enter-html-full-screen', () => {
+    on('audio-state-changed', (event?: { audible?: boolean }) => {
+      const prevAudible = Boolean(entry.lastEmittedAudible);
+      entry.audible = Boolean(event?.audible);
+      const nextAudible = this.isTabEffectivelyAudible(entry);
+      if (prevAudible !== nextAudible) {
+        entry.lastEmittedAudible = nextAudible;
+        entry.lastEmittedAudioMuted = this.isTabEffectivelyMuted(
+          entry.tabKey,
+          entry,
+        );
+        emit('audio-state-changed');
+      }
+    });
+    on('enter-html-full-screen', () => {
       if (
         !entry.visible ||
         entry.isAgentStepActive ||
@@ -2168,10 +2943,12 @@ export class WcvBrowserRegistry {
         return;
       }
       entry.htmlFullscreen = true;
-      for (const listener of this.htmlFullscreenListeners) {
-        listener(entry, true);
-      }
-      if (entry.htmlFullscreen && entry.visible && !wc.isDestroyed()) {
+      this.notifyHtmlFullscreenChanged(entry, true);
+      if (
+        entry.htmlFullscreen &&
+        entry.visible &&
+        Boolean(getLiveGuestWebContents(entry))
+      ) {
         entry.appliedBoundsDip = undefined;
         if (getHubClipView(entry.parentWindow)) {
           this.syncWindowClipAndEntryBounds(entry.parentWindow);
@@ -2180,21 +2957,58 @@ export class WcvBrowserRegistry {
         }
       }
     });
-    wc.on?.('leave-html-full-screen', () => {
+    on('leave-html-full-screen', () => {
       this.clearHtmlFullscreen(entry, false);
     });
-    wc.on?.(
-      'context-menu',
-      (_event: unknown, params: ContextMenuParams) =>
-        emit('context-menu', { params }),
+    on('context-menu', (_event: unknown, params: ContextMenuParams) =>
+      emit('context-menu', { params }),
     );
-    wc.on?.('console-message', (details: unknown, ...legacyArgs: unknown[]) => {
+    on(
+      'found-in-page',
+      (_event: unknown, rawResult?: Record<string, unknown> | null) => {
+        if (
+          entry.isAgentStepActive ||
+          isGuestAgentControlled(entry.webContentsId) ||
+          !rawResult ||
+          typeof rawResult !== 'object' ||
+          typeof rawResult.requestId !== 'number' ||
+          !Number.isFinite(rawResult.requestId)
+        ) {
+          return;
+        }
+        const token =
+          this.findTokensByEntry.get(entry)?.get(rawResult.requestId) ??
+          this.inFlightFindTokenByEntry.get(entry);
+        if (token === undefined) {
+          return;
+        }
+        const result: WcvFindInPageResult = {
+          requestId: token,
+          activeMatchOrdinal:
+            typeof rawResult.activeMatchOrdinal === 'number' &&
+            Number.isFinite(rawResult.activeMatchOrdinal)
+              ? rawResult.activeMatchOrdinal
+              : 0,
+          matches:
+            typeof rawResult.matches === 'number' &&
+            Number.isFinite(rawResult.matches)
+              ? rawResult.matches
+              : 0,
+          finalUpdate: Boolean(rawResult.finalUpdate),
+        };
+        emit('found-in-page', { result });
+      },
+    );
+    on('console-message', (details: unknown, ...legacyArgs: unknown[]) => {
       const normalized = normalizeWcvConsoleMessageEvent(details, legacyArgs);
       if (normalized) {
-        emit('console-message', normalized as unknown as Record<string, unknown>);
+        emit(
+          'console-message',
+          normalized as unknown as Record<string, unknown>,
+        );
       }
     });
-    wc.on?.(
+    on(
       'did-fail-load',
       (
         _e: unknown,
@@ -2227,19 +3041,44 @@ export class WcvBrowserRegistry {
         }
       },
     );
-    wc.on?.(
+    on(
       'render-process-gone',
       (_e: unknown, details?: Partial<RenderProcessGoneDetails>) => {
+        this.clearFindTokens(entry);
+        const wasRemoteStreamActive = Boolean(entry.remoteStreamActive);
+        entry.remoteStreamActive = false;
+        entry.remoteControlActive = false;
+        entry.audible = false;
+        entry.lastEmittedAudible = false;
         entry.crashed = true;
-        if (getHubClipView(entry.parentWindow)) {
+        const win = entry.parentWindow;
+        const clipView = getHubClipView(win);
+        if (clipView) {
           entry.shownInVisibleClip = false;
         }
-        this.hideClipEntryOnFault(entry, 'guest-render-process-gone');
+        this.hideClipEntryOnFault(
+          entry,
+          'guest-render-process-gone',
+          wasRemoteStreamActive,
+        );
+        if (!clipView && wasRemoteStreamActive && !win.isDestroyed?.()) {
+          if (!entry.visible) {
+            this.parkHiddenView(entry);
+          }
+          this.notifyClipVisibilityChanged(win, 'guest-render-process-gone');
+        }
         emit('render-process-gone', { reason: details?.reason ?? 'crashed' });
       },
     );
-    wc.once?.('destroyed', () => {
+    const onDestroyed = (): void => {
+      this.detachGuestListeners(entry);
+      this.clearFindTokens(entry);
       this.clearClipRevealTimer(entry);
+      this.clearSlotTransitionTimer(entry);
+      const wasVisible = Boolean(entry.visible);
+      const wasRemoteStreamActive = Boolean(entry.remoteStreamActive);
+      entry.remoteStreamActive = false;
+      entry.remoteControlActive = false;
       guestWebMcpController.noteGuestDisposed(entry.webContentsId);
       this.byWebContentsId.delete(entry.webContentsId);
       const isCurrent = this.entries.get(entry.tabKey) === entry;
@@ -2262,33 +3101,44 @@ export class WcvBrowserRegistry {
         contentViewOf(win)?.removeChildView?.(entry.view);
         if (!win.isDestroyed?.()) {
           this.syncWindowClipAndEntryBounds(win);
+          if (isCurrent && (wasVisible || wasRemoteStreamActive)) {
+            this.notifyClipVisibilityChanged(win, 'guest-destroyed');
+          }
         }
       }
-    });
+    };
+    attached.push(['destroyed', onDestroyed]);
+    wc.once?.('destroyed', onDestroyed);
   }
 
   private toSnapshot(entry: WcvEntry): WcvTabSnapshot {
-    const wc = entry.view.webContents;
-    const isAlive = !wc.isDestroyed();
-    const liveUrl = isAlive ? wc.getURL?.() || '' : '';
+    const wc = getLiveGuestWebContents(entry);
+    const isAlive = Boolean(wc);
+    const liveUrl = isAlive && wc ? wc.getURL?.() || '' : '';
     const hasValidLiveUrl =
       Boolean(liveUrl) &&
       liveUrl !== 'about:blank' &&
       !liveUrl.startsWith('chrome-error://');
-    const history = isAlive ? wc.navigationHistory : null;
+    const history = isAlive && wc ? wc.navigationHistory : null;
     return {
       tabKey: entry.tabKey,
       webContentsId: entry.webContentsId,
       url: !entry.lastLoadError && hasValidLiveUrl ? liveUrl : entry.lastUrl,
-      title: (isAlive ? wc.getTitle?.() || '' : '') || entry.lastTitle,
-      canGoBack: Boolean(history?.canGoBack?.() ?? (isAlive && wc.canGoBack?.())),
-      canGoForward: Boolean(
-        history?.canGoForward?.() ?? (isAlive && wc.canGoForward?.()),
+      title: (isAlive && wc ? wc.getTitle?.() || '' : '') || entry.lastTitle,
+      canGoBack: Boolean(
+        history?.canGoBack?.() ?? (isAlive && wc?.canGoBack?.()),
       ),
-      isLoading: Boolean(isAlive && wc.isLoading?.()),
+      canGoForward: Boolean(
+        history?.canGoForward?.() ?? (isAlive && wc?.canGoForward?.()),
+      ),
+      isLoading: Boolean(isAlive && wc?.isLoading?.()),
       visible: Boolean(entry.visible),
       pinned: Boolean(entry.pinned),
       crashed: Boolean(entry.crashed),
+      audioMuted: this.isTabEffectivelyMuted(entry.tabKey, entry),
+      audible: this.isTabEffectivelyAudible(entry),
+      remoteStreamActive: Boolean(entry.remoteStreamActive),
+      remoteControlActive: Boolean(entry.remoteControlActive),
       lastHttpResponseCode: entry.lastHttpResponseCode ?? null,
       lastLoadError: entry.lastLoadError ?? null,
     };

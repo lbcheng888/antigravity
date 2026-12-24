@@ -82,7 +82,7 @@ func TestACPServerNDJSONSessionPrompt(t *testing.T) {
 
 	c2sR, c2sW := io.Pipe()
 	s2cR, s2cW := io.Pipe()
-	srv := NewServer(ServerConfig{Version: "1.5.10-test", Streamer: streamer})
+	srv := NewServer(ServerConfig{Version: "1.6.4-test", Streamer: streamer})
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -128,7 +128,7 @@ func TestACPServerNDJSONSessionPrompt(t *testing.T) {
 	if err := clientConn.Call(ctx, "initialize", InitializeParams{ProtocolVersion: 1}, &initRes); err != nil {
 		t.Fatalf("initialize failed: %v", err)
 	}
-	if initRes.ProtocolVersion != 1 || initRes.AgentInfo.Version != "1.5.10-test" {
+	if initRes.ProtocolVersion != 1 || initRes.AgentInfo.Version != "1.6.4-test" {
 		t.Fatalf("unexpected initialize result: %+v", initRes)
 	}
 
@@ -366,7 +366,7 @@ func TestACPMultiTurnToolExecutionLoop(t *testing.T) {
 	c2sR, c2sW := io.Pipe()
 	s2cR, s2cW := io.Pipe()
 	srv := NewServer(ServerConfig{
-		Version:      "1.5.10-test",
+		Version:      "1.6.4-test",
 		Streamer:     streamer,
 		ToolRegistry: cortex.NewDefaultRegistry(),
 	})

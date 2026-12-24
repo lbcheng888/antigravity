@@ -22,6 +22,7 @@ export function createProvisionSplash(distro: string): ProvisionSplash {
   const win = new BrowserWindow({
     width: 380,
     height: 150,
+    // eslint-disable-next-line no-restricted-syntax -- transient provisioning splash overlay
     frame: false,
     resizable: false,
     minimizable: false,
@@ -82,6 +83,7 @@ export function createProvisionSplash(distro: string): ProvisionSplash {
     </div>
   </body>
 </html>`;
+  // eslint-disable-next-line no-restricted-syntax -- transient provisioning splash overlay
   void win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
   win.once('ready-to-show', () => win.show());
   return {

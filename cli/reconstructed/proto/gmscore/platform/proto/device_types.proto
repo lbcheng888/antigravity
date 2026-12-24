@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d4e68d (va 0x103d4e68d, __TEXT.__rodata), descriptor length 797 B, sha256 c72f758977ab3186
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5575914 (va 0x105575914, __TEXT.__rodata), descriptor length 949 B, sha256 09c33c80f0a29de4
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -25,4 +25,10 @@ enum DeviceType {
   DEVICE_TYPE_XR = 8 [(unresolved_option_512045532) = "XR"];
   DEVICE_TYPE_DESKTOP = 9 [(unresolved_option_512045532) = "Desktop"];
   DEVICE_TYPE_XR_PERIPHERAL = 10 [(unresolved_option_512045532) = "XR Peripheral"];
+}
+
+enum DeviceSubType {
+  DEVICE_SUB_TYPE_UNKNOWN = 0 [(unresolved_option_512045532) = "Unknown"];
+  DEVICE_SUB_TYPE_BINGO = 1 [(unresolved_option_512045532) = "Bingo"];
+  DEVICE_SUB_TYPE_GOOGLEBOOK = 2 [(unresolved_option_512045532) = "Googlebook"];
 }

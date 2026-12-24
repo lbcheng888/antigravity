@@ -25,6 +25,7 @@ import {
   broadcastState,
   checkForUpdates,
   getLastState,
+  quitAndInstall,
   type UpdaterState,
 } from './updater';
 import { getAppDataDir } from './paths';
@@ -33,6 +34,7 @@ import { extensionAuthorities } from './customScheme';
 import { updateTrayAgentCount } from './tray';
 import {
   cancelTrackedWebviewDownload,
+  downloadWebviewImage,
   isOwnedBrowserGuestWebContents,
   openTrackedWebviewDownload,
   resolveTrackedWebviewDownload,
@@ -63,10 +65,12 @@ import {
 import { openExternalSafely } from './externalUrl';
 import {
   getFocusedHubWindow,
+  getHubWebContents,
   getHubWindows,
   getLocalHubWindows,
   isLocalHubTopFrame,
   resolveHubWindowFromWebContents,
+  setShowQuitConfirmation,
 } from './utils';
 import {
   applyHubWindowZoom,
@@ -77,6 +81,9 @@ import {
   wcvBrowserRegistry,
   type WcvGuestPidInfo,
 } from './wcvBrowserRegistry';
+import { registerActuatorProxyIpcHandlers } from './actuator/rendererProxy';
+import { registerChromeCookieImportIpcHandlers } from './chromeCookieImportIpc';
+import { registerWebviewCookieSiteHandlers } from './webviewCookieSites';
 import {
   isAuthorizedHubMainFrameEvent,
   registerWcvIpcHandlers,
@@ -103,10 +110,8 @@ import { guestFrameBridge } from './guestFrameBridge';
 import { guestNetworkController } from './guestNetworkController';
 import { guestWebMcpController } from './guestWebMcpController';
 import { remoteBackendOf } from './remote/windowBackends';
-import {
-  isRemoteContents,
-  openRemoteUrl,
-} from './remote/remoteWindowSecurity';
+import { isRemoteContents, openRemoteUrl } from './remote/remoteWindowSecurity';
+import { protocolSchemeFor } from './remote/signInReturn';
 import type { StorageChanges, StorageItems, StorageManager } from './storage';
 import type { RemoteSidecarRoutes } from './remote/remoteSidecars';
 
@@ -123,8 +128,16 @@ export interface IpcStorageLike {
 }
 
 export interface IpcHandlerDeps {
+  hostQuestionBusy?: (win: BrowserWindow) => boolean;
   resolveStorage?: (sender: WebContents) => IpcStorageLike | undefined;
   sidecarRoutesFor?: (sender: WebContents) => RemoteSidecarRoutes | undefined;
+  openFromRemote?: (sender: WebContents, url: string) => void;
+  restartRemoteServer?: (sender: WebContents) => Promise<void>;
+  isChromeCookieImportEnabled?: () => boolean;
+}
+
+export interface IpcHandlersHandle {
+  closeContextMenu(win: BrowserWindow): void;
 }
 
 export interface NativeNotificationOptions {
@@ -284,7 +297,7 @@ const SAFE_UPLOAD_CONVERSATION_ID_RE = /^[A-Za-z0-9._-]+$/;
 export function registerIpcHandlers(
   storageManager: StorageManager,
   deps: IpcHandlerDeps = {},
-): void {
+): IpcHandlersHandle {
   setHubZoomStorageManager(storageManager);
 
   /** For an SSH window its own (never another), else the focused or first. */
@@ -382,6 +395,11 @@ export function registerIpcHandlers(
     }
   });
 
+  // Built-in browser cookie and site data controls (Settings → Browser).
+  // Only the Hub renderer's own main frame: not guests, guest popups,
+  // auxiliary windows or SSH windows, and a missing senderFrame fails closed.
+  registerWebviewCookieSiteHandlers(localOnly, isAuthorizedHubMainFrameEvent);
+
   // Like 'dialog:open-workspace' but allows selecting multiple folders,
   // returning an array of paths (empty if cancelled).
   localOnly('dialog:open-workspaces', async (): Promise<string[]> => {
@@ -404,13 +422,7 @@ export function registerIpcHandlers(
   });
 
   localOnly('updater:quit-and-install', (): void => {
-    if (!app.isPackaged) {
-      console.log(
-        '[AutoUpdater] Skipping quitAndInstall (requires a packaged app).',
-      );
-      return;
-    }
-    autoUpdater.quitAndInstall();
+    void quitAndInstall();
   });
 
   localOnly('updater:get-state', (): UpdaterState => {
@@ -497,8 +509,28 @@ export function registerIpcHandlers(
     }
   };
 
-  localOnly('mic:get-access-status', (event): MicAccessStatus => {
-    if (!isAuthorizedHubMainFrameEvent(event)) {
+  /**
+   * Whether `event` may use a mic channel SSH windows share: a local Hub
+   * window's main frame, or an SSH window's own top frame. Anything else on
+   * an SSH window's session is refused, as by localOnly().
+   */
+  const isMicCaller = (channel: string, event: IpcMainInvokeEvent): boolean => {
+    const sender = event?.sender;
+    if (!isRemoteContents(sender)) {
+      return isAuthorizedHubMainFrameEvent(event);
+    }
+    if (!remoteBackendOf(sender)) {
+      throw new Error(`${channel} is not available in SSH windows`);
+    }
+    // Its top frame (null once it navigated), while it lives.
+    return !sender.isDestroyed() && event.senderFrame === sender.mainFrame;
+  };
+
+  // SSH windows too, so a mic blocked in the OS settings says so there. They
+  // only read it: no OS prompt (mic:request-access), which getUserMedia shows
+  // anyway once the user allows their host the mic (remoteWindowSecurity.ts).
+  ipcMain.handle('mic:get-access-status', (event): MicAccessStatus => {
+    if (!isMicCaller('mic:get-access-status', event)) {
       return 'unknown';
     }
     if (process.platform === 'darwin' || process.platform === 'win32') {
@@ -542,9 +574,19 @@ export function registerIpcHandlers(
     return 'unknown';
   });
 
-  localOnly('mic:open-system-preferences', async (event): Promise<void> => {
-    if (!isAuthorizedHubMainFrameEvent(event)) {
+  // A fixed settings page, for SSH windows too.
+  ipcMain.handle('mic:open-system-preferences', async (event): Promise<void> => {
+    if (!isMicCaller('mic:open-system-preferences', event)) {
       return;
+    }
+    // Remote content mustn't open System Settings while you're elsewhere.
+    if (
+      isRemoteContents(event.sender) &&
+      !windowForSender(event.sender)?.isFocused()
+    ) {
+      throw new Error(
+        'mic:open-system-preferences is only available while the window is focused',
+      );
     }
     if (process.platform === 'darwin') {
       await openExternalSafely(
@@ -624,48 +666,43 @@ export function registerIpcHandlers(
   );
 
   // Window
-  ipcMain.handle(
-    'window:set-title-bar-overlay',
-    async (event, options: TitleBarOverlayOptions) => {
-      const win = getTargetHubWindow(event?.sender);
-      if (win && process.platform === 'win32') {
-        win.setTitleBarOverlay({
-          color: options.color,
-          symbolColor: options.symbolColor,
-          height: 30,
-        });
-      }
-    },
-  );
+  // Kept registered as a no-op for older renderers: every Hub window now
+  // either uses macOS traffic lights or draws its own window controls in the
+  // page, so no window has a native caption-button overlay.
+  ipcMain.handle('window:set-title-bar-overlay', async (): Promise<void> => {});
 
+  // Window buttons act on the sender's own window, never the focused one: a
+  // page-drawn button can be clicked, or isMaximized() asked, in a window
+  // that isn't focused (e.g. one just opened in the background). A sender
+  // with no Hub window gets nothing.
   ipcMain.handle('window:minimize', async (event) => {
-    const win = getTargetHubWindow(event?.sender);
+    const win = windowForSender(event?.sender);
     if (win) {
       win.minimize();
     }
   });
 
   ipcMain.handle('window:maximize', async (event) => {
-    const win = getTargetHubWindow(event?.sender);
+    const win = windowForSender(event?.sender);
     if (win) {
       win.maximize();
     }
   });
 
   ipcMain.handle('window:unmaximize', async (event) => {
-    const win = getTargetHubWindow(event?.sender);
+    const win = windowForSender(event?.sender);
     if (win) {
       win.unmaximize();
     }
   });
 
   ipcMain.handle('window:is-maximized', async (event) => {
-    const win = getTargetHubWindow(event?.sender);
+    const win = windowForSender(event?.sender);
     return win ? win.isMaximized() : false;
   });
 
   ipcMain.handle('window:close', async (event) => {
-    const win = getTargetHubWindow(event?.sender);
+    const win = windowForSender(event?.sender);
     if (win) {
       win.close();
     }
@@ -679,9 +716,13 @@ export function registerIpcHandlers(
     if (!isDebugConsoleEnabled() || !allowed) {
       return;
     }
-    const win = getTargetHubWindow(event?.sender);
-    if (win) {
-      win.webContents.toggleDevTools();
+    const win = windowForSender(event?.sender);
+    if (!win) {
+      return;
+    }
+    const targetContents = getHubWebContents(win) ?? win.webContents;
+    if (targetContents && !targetContents.isDestroyed?.()) {
+      targetContents.toggleDevTools();
     }
   });
 
@@ -744,6 +785,10 @@ export function registerIpcHandlers(
     async (event, items: ContextMenuItem[]) => {
       const win = getTargetHubWindow(event?.sender);
       if (!win || !Array.isArray(items) || items.length === 0) {
+        return null;
+      }
+      // An SSH window's page, while one of the Hub's questions is up there.
+      if (isRemoteContents(event?.sender) && deps.hostQuestionBusy?.(win)) {
         return null;
       }
       activeContextMenu?.closePopup?.(win);
@@ -810,6 +855,42 @@ export function registerIpcHandlers(
   ipcMain.handle('window:zoom-out', (event) => zoom(event, 'out'));
   ipcMain.handle('window:reset-zoom', (event) => zoom(event, 'reset'));
 
+  let relaunching = false;
+  ipcMain.handle('app:relaunch', async (event) => {
+    const isRemoteAuthorized =
+      Boolean(remoteBackendOf(event?.sender)) &&
+      !event.sender?.isDestroyed?.() &&
+      Boolean(event.senderFrame) &&
+      event.senderFrame === event.sender.mainFrame;
+    if (!isLocalHubTopFrame(event) && !isRemoteAuthorized) {
+      return;
+    }
+    if (isRemoteContents(event.sender)) {
+      await deps.restartRemoteServer?.(event.sender);
+      return;
+    }
+    if (relaunching) {
+      return;
+    }
+    relaunching = true;
+    setShowQuitConfirmation(false);
+    const protocol = protocolSchemeFor(app.getName());
+    const args = process.argv.slice(1).filter((a) => {
+      const lower = a.toLowerCase();
+      if (
+        lower.startsWith('antigravity://') ||
+        lower.startsWith('antigravity-insiders://') ||
+        (protocol && lower.startsWith(`${protocol}://`)) ||
+        a.startsWith('--ssh-host=')
+      ) {
+        return false;
+      }
+      return true;
+    });
+    app.relaunch({ args });
+    app.quit();
+  });
+
   // Auto-updater manual check
   localOnly('updater:check-for-updates', (): void => {
     checkForUpdates(true);
@@ -818,7 +899,11 @@ export function registerIpcHandlers(
   // Safe external shell launch
   ipcMain.handle('shell:open-external', async (event, url: unknown) => {
     if (isRemoteContents(event?.sender)) {
-      if (openRemoteUrl(url) !== 'opened') {
+      const sender = event.sender;
+      const open =
+        deps.openFromRemote &&
+        ((checked: string) => deps.openFromRemote?.(sender, checked));
+      if (openRemoteUrl(url, open) !== 'opened') {
         const label = remoteBackendOf(event?.sender)?.label ?? 'an SSH window';
         log.warn(`[SSH] Not opening a link from ${label}: blocked.`);
       }
@@ -979,6 +1064,31 @@ export function registerIpcHandlers(
   );
 
   localOnly(
+    'webview:download-image',
+    (event, webContentsId: unknown, url: unknown): boolean => {
+      let senderId: number;
+      try {
+        senderId = assertTopLevelSenderId(event, 'webview:download-image');
+      } catch {
+        return false;
+      }
+      if (
+        typeof webContentsId !== 'number' ||
+        !Number.isInteger(webContentsId) ||
+        webContentsId <= 0 ||
+        typeof url !== 'string'
+      ) {
+        return false;
+      }
+      const wc = webContents.fromId(webContentsId);
+      if (!wc || !isOwnedBrowserGuestWebContents(wc, senderId)) {
+        return false;
+      }
+      return downloadWebviewImage(wc, url);
+    },
+  );
+
+  localOnly(
     'dialog:select-download-dir',
     async (event, defaultPath: unknown): Promise<string | null> => {
       assertTopLevelSenderId(event, 'dialog:select-download-dir');
@@ -1072,20 +1182,13 @@ export function registerIpcHandlers(
         }
         seenIds.add(rawId);
         const wc = webContents.fromId(rawId);
-        const isWcv = wcvBrowserRegistry.isRegisteredWcv(rawId);
         if (
           !wc ||
           wc.isDestroyed() ||
-          (wc.getType() !== 'webview' && !isWcv)
+          wc.getType?.() === 'webview' ||
+          !wcvBrowserRegistry.isRegisteredWcv(rawId) ||
+          !wcvBrowserRegistry.isOwnedBySender(rawId, sender.id)
         ) {
-          continue;
-        }
-        const isOwned = isWcv
-          ? wcvBrowserRegistry.isOwnedBySender(rawId, sender.id)
-          : Boolean(
-              sender.id !== undefined && wc.hostWebContents?.id === sender.id,
-            );
-        if (!isOwned) {
           continue;
         }
         let pid: number | undefined;
@@ -1171,15 +1274,22 @@ export function registerIpcHandlers(
         throw new Error('code must be a string');
       }
       const wc = webContents.fromId(webContentsId);
-      const isWcv = wcvBrowserRegistry.isRegisteredWcv(webContentsId);
-      if (!wc || wc.isDestroyed() || (wc.getType() !== 'webview' && !isWcv)) {
-        throw new Error(`Invalid or non-webview webContents id: ${webContentsId}`);
+      if (
+        !wc ||
+        wc.isDestroyed() ||
+        wc.getType?.() === 'webview' ||
+        !wcvBrowserRegistry.isRegisteredWcv(webContentsId)
+      ) {
+        throw new Error(
+          `Invalid or unregistered browser guest webContents id: ${webContentsId}`,
+        );
       }
       const sender = event?.sender;
-      const isOwned = isWcv
-        ? wcvBrowserRegistry.isOwnedBySender(webContentsId, sender?.id)
-        : wc.hostWebContents?.id === sender?.id;
-      if (!sender || sender.isDestroyed() || !isOwned) {
+      if (
+        !sender ||
+        sender.isDestroyed() ||
+        !wcvBrowserRegistry.isOwnedBySender(webContentsId, sender.id)
+      ) {
         throw new Error(
           `WebContents ${webContentsId} is not owned by the calling renderer`,
         );
@@ -1214,15 +1324,22 @@ export function registerIpcHandlers(
       throw new Error(`Invalid webContentsId: ${String(webContentsId)}`);
     }
     const wc = webContents.fromId(webContentsId);
-    const isWcv = wcvBrowserRegistry.isRegisteredWcv(webContentsId);
-    if (!wc || wc.isDestroyed() || (wc.getType() !== 'webview' && !isWcv)) {
-      throw new Error(`Invalid or non-webview webContents id: ${webContentsId}`);
+    if (
+      !wc ||
+      wc.isDestroyed() ||
+      wc.getType?.() === 'webview' ||
+      !wcvBrowserRegistry.isRegisteredWcv(webContentsId)
+    ) {
+      throw new Error(
+        `Invalid or unregistered browser guest webContents id: ${webContentsId}`,
+      );
     }
     const sender = event?.sender;
-    const isOwned = isWcv
-      ? wcvBrowserRegistry.isOwnedBySender(webContentsId, sender?.id)
-      : wc.hostWebContents?.id === sender?.id;
-    if (!sender || sender.isDestroyed() || !isOwned) {
+    if (
+      !sender ||
+      sender.isDestroyed() ||
+      !wcvBrowserRegistry.isOwnedBySender(webContentsId, sender.id)
+    ) {
       throw new Error(
         `WebContents ${webContentsId} is not owned by the calling renderer`,
       );
@@ -1525,9 +1642,10 @@ export function registerIpcHandlers(
   ): WebContents =>
     resolveMainFrameOwnedGuest(event, webContentsId, channel).wc;
 
-  localOnly('webview:list-frames', async (event, wcId: unknown) =>
+  localOnly('webview:list-frames', async (event, wcId: unknown, options: unknown) =>
     guestFrameBridge.listFrames(
       assertMainFrameGuestCaller(event, wcId, 'webview:list-frames'),
+      options,
     ),
   );
 
@@ -1539,6 +1657,7 @@ export function registerIpcHandlers(
       frameId: unknown,
       code: unknown,
       expectedOrigin: unknown,
+      options: unknown,
     ): Promise<unknown> => {
       const channel = 'webview:execute-js-frame-isolated-world';
       const wc = assertMainFrameGuestCaller(event, wcId, channel);
@@ -1547,6 +1666,7 @@ export function registerIpcHandlers(
         frameId,
         code,
         expectedOrigin,
+        options,
       );
     },
   );
@@ -1565,5 +1685,20 @@ export function registerIpcHandlers(
     return warmScriptJail(event?.sender, event?.senderFrame);
   });
 
+  registerChromeCookieImportIpcHandlers(localOnly, {
+    isEnabled: deps.isChromeCookieImportEnabled,
+  });
+
   registerWcvIpcHandlers(undefined, undefined, storageManager);
+  registerActuatorProxyIpcHandlers(localOnly);
+
+  return {
+    closeContextMenu: (win: BrowserWindow) => {
+      if (activeContextMenuOwner === win) {
+        activeContextMenu?.closePopup?.(win);
+        activeContextMenu = null;
+        activeContextMenuOwner = undefined;
+      }
+    },
+  };
 }

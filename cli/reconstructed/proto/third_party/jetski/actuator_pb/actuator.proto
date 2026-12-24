@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ea52d5 (va 0x103ea52d5, __TEXT.__rodata), descriptor length 5141 B, sha256 74e102f5681b27ab
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56f8757 (va 0x1056f8757, __TEXT.__rodata), descriptor length 5183 B, sha256 b5dc6a9b6fbdfa5c
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -114,6 +114,7 @@ message LeaseStatus {
   uint64 generation = 4;
   bool agent_active = 5;
   bool paused_by_user = 6;
+  bool refused_by_fence = 7;
 }
 
 message Heartbeat {

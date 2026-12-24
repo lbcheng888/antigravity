@@ -41,7 +41,7 @@ func TestVersionAndHelp(t *testing.T) {
 		if code != 0 {
 			t.Fatalf("%v exit=%d stderr=%s", args, code, errBuf.String())
 		}
-		for _, want := range []string{"auth status", "auth login", "auth logout", "models", "quota", "prompt", "agent", "swarm inspect", "swarm run", "mcp", "plugin", "skills", "sessions", "trace-proxy", "acp"} {
+		for _, want := range []string{"auth status", "auth login", "auth logout", "models", "quota", "usage", "prompt", "agent", "agents", "swarm inspect", "swarm run", "mcp", "plugin", "plugins", "skills", "sessions", "conversations", "trace-proxy", "acp"} {
 			if !strings.Contains(out.String(), want) {
 				t.Fatalf("%v help output missing %q", args, want)
 			}
@@ -258,6 +258,15 @@ func TestModelsAndQuotaCommands(t *testing.T) {
 	}
 	if !strings.Contains(out.String(), "Pro Tier Quota") || !strings.Contains(out.String(), "90% remaining") {
 		t.Fatalf("unexpected quota output:\n%s", out.String())
+	}
+
+	out.Reset()
+	errBuf.Reset()
+	if code := run(context.Background(), []string{"usage", "--data-dir", dir, "--app-data-dir", "test-app", "--file", "--output-format", "stream-json"}, nil, &out, &errBuf); code != 0 {
+		t.Fatalf("usage stream-json exit=%d stderr=%s", code, errBuf.String())
+	}
+	if !strings.Contains(out.String(), `"type":"usage"`) || !strings.Contains(out.String(), "Pro Tier Quota") {
+		t.Fatalf("unexpected usage stream-json output:\n%s", out.String())
 	}
 }
 
@@ -888,5 +897,108 @@ func TestSwarmRunCommand(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(swarmDir, "board.jsonl")); err != nil {
 		t.Fatalf("expected board.jsonl in swarmDir: %v", err)
+	}
+}
+
+func TestPluginsAliasAgentsAndConversations(t *testing.T) {
+	// plugins alias -> plugin list
+	pluginsRoot := t.TempDir()
+	plugDir := filepath.Join(pluginsRoot, "alias-plugin")
+	if err := os.MkdirAll(plugDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(plugDir, "plugin.json"), []byte(`{"name":"alias-plugin","version":"1.6.4","description":"test"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errBuf bytes.Buffer
+	if code := run(context.Background(), []string{"plugins", "list", "--plugins-dir", pluginsRoot, "--json"}, nil, &out, &errBuf); code != 0 {
+		t.Fatalf("plugins list exit=%d stderr=%s", code, errBuf.String())
+	}
+	if !strings.Contains(out.String(), "alias-plugin") {
+		t.Fatalf("expected alias-plugin in plugins list output: %s", out.String())
+	}
+
+	// agents command: built-in modes + custom agent discovery
+	agentsDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(agentsDir, "reviewer.md"), []byte("---\nname: reviewer\ndescription: Reviews code diffs\n---\nInstructions\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run(context.Background(), []string{"agents", "--agents-dir", agentsDir, "--json"}, nil, &out, &errBuf); code != 0 {
+		t.Fatalf("agents exit=%d stderr=%s", code, errBuf.String())
+	}
+	var agents []customizations.AgentInfo
+	if err := json.Unmarshal(out.Bytes(), &agents); err != nil {
+		t.Fatalf("unmarshal agents: %v\n%s", err, out.String())
+	}
+	if len(agents) != 4 || agents[3].Name != "reviewer" || agents[3].Source != "custom" {
+		t.Fatalf("unexpected agents list: %+v", agents)
+	}
+
+	// conversations list (sort/limit) + clean (--dry-run, --keep-recent, --yes)
+	dataDir := t.TempDir()
+	store := sessionstore.NewStore(filepath.Join(dataDir, "sessions"))
+	small := store.NewSession("/tmp/ws", "gemini-4-hydrogen-medium", "agent")
+	small.History = []*aicode.Content{{Role: "user", Parts: []*aicode.Part{{Text: "hi"}}}}
+	if err := store.Save(small); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(5 * time.Millisecond)
+	large := store.NewSession("/tmp/ws", "gemini-4-hydrogen-medium", "agent")
+	large.History = []*aicode.Content{{Role: "user", Parts: []*aicode.Part{{Text: strings.Repeat("x", 2048)}}}}
+	if err := store.Save(large); err != nil {
+		t.Fatal(err)
+	}
+
+	out.Reset()
+	errBuf.Reset()
+	if code := run(context.Background(), []string{"conversations", "list", "--data-dir", dataDir, "--sort", "size", "--limit", "1", "--json"}, nil, &out, &errBuf); code != 0 {
+		t.Fatalf("conversations list exit=%d stderr=%s", code, errBuf.String())
+	}
+	var listed []sessionstore.SessionSummary
+	if err := json.Unmarshal(out.Bytes(), &listed); err != nil {
+		t.Fatalf("unmarshal conversations list: %v", err)
+	}
+	if len(listed) != 1 || listed[0].ID != large.ID || listed[0].DiskUsageBytes <= 2048 {
+		t.Fatalf("expected largest conversation first, got %+v", listed)
+	}
+
+	// Clean without --yes and without --dry-run must fail closed (exit 2).
+	out.Reset()
+	errBuf.Reset()
+	if code := run(context.Background(), []string{"conversations", "clean", "--data-dir", dataDir, small.ID}, nil, &out, &errBuf); code != 2 {
+		t.Fatalf("expected exit 2 without --yes, got %d", code)
+	}
+
+	// Dry-run with --keep-recent 1 protects large even when filtering by --min-size 1B.
+	out.Reset()
+	errBuf.Reset()
+	if code := run(context.Background(), []string{"conversations", "clean", "--data-dir", dataDir, "--min-size", "1B", "--keep-recent", "1", "--dry-run", "--json"}, nil, &out, &errBuf); code != 0 {
+		t.Fatalf("conversations clean --dry-run exit=%d stderr=%s", code, errBuf.String())
+	}
+	var preview struct {
+		DryRun bool                          `json:"dry_run"`
+		Count  int                           `json:"count"`
+		Items  []sessionstore.SessionSummary `json:"items"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &preview); err != nil {
+		t.Fatalf("unmarshal preview: %v", err)
+	}
+	if !preview.DryRun || preview.Count != 1 || preview.Items[0].ID != small.ID {
+		t.Fatalf("unexpected clean preview: %+v", preview)
+	}
+
+	// Execute delete with --yes.
+	out.Reset()
+	errBuf.Reset()
+	if code := run(context.Background(), []string{"conversations", "clean", "--data-dir", dataDir, "--min-size", "1B", "--keep-recent", "1", "--yes"}, nil, &out, &errBuf); code != 0 {
+		t.Fatalf("conversations clean --yes exit=%d stderr=%s", code, errBuf.String())
+	}
+	if _, err := store.Load(small.ID); err == nil {
+		t.Fatalf("expected small conversation to be deleted")
+	}
+	if _, err := store.Load(large.ID); err != nil {
+		t.Fatalf("expected large conversation to be kept: %v", err)
 	}
 }

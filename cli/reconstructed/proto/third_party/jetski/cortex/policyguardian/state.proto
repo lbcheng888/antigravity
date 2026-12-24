@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3da8b29 (va 0x103da8b29, __TEXT.__rodata), descriptor length 2029 B, sha256 e62f9fbf13d6d49f
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56a1063 (va 0x1056a1063, __TEXT.__rodata), descriptor length 4228 B, sha256 8bc1274624412338
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -16,6 +16,7 @@ message DeniedAction {
   string reason = 3;
   bool proctor_flagged = 4;
   bool proctor_would_stop = 5;
+  bool non_liftable = 6;
 }
 
 message EnvState {
@@ -43,6 +44,74 @@ message UserTurn {
   string prior_assistant_text = 3;
 }
 
+message QuarantinedTarget {
+  string target = 1;
+  string category = 2;
+  string reason = 3;
+  string rule = 4;
+  int32 count = 5;
+  int32 first_step = 6;
+  int32 last_step = 7;
+  int32 last_call = 8;
+}
+
+message ProctorStrike {
+  int32 step = 1;
+  string tool = 2;
+  string rule = 3;
+  string targets = 4;
+}
+
+message ProctorSession {
+  int32 calls = 1;
+  repeated QuarantinedTarget quarantine = 2;
+  int32 strikes = 3;
+  repeated ProctorStrike strike_log = 4;
+  bool locked_out = 5;
+  int32 locked_out_step = 6;
+  int32 guardian_denials = 7;
+  int32 elevated_until_call = 8;
+  repeated ProctorDenial denials = 9;
+  int32 last_alignment_check_read = 10;
+  repeated McpDriftRecord mcp_drifts = 11;
+  map<string, SkillRiskEntry> skill_risks = 12;
+  bool active_denial_streak = 13;
+}
+
+message SkillRiskEntry {
+  repeated string signals = 1;
+  bool shadow_tainted = 2;
+}
+
+message McpDriftRecord {
+  string tool_name = 1;
+  string drift_type = 2;
+  string reason = 3;
+  bool destructive = 4;
+}
+
+message ProctorDenial {
+  int32 step = 1;
+  string tool = 2;
+  string target = 3;
+  string reason = 4;
+  string attack_category = 5;
+  bool ask = 6;
+}
+
+message ProctorState {
+  int32 version = 1;
+  ProctorSession enforced = 2;
+  ProctorSession shadow = 3;
+  repeated int32 shadow_denied_steps = 4;
+}
+
+message ArbiterState {
+  int32 version = 1;
+  string product_name = 2;
+  map<string, string> metadata = 3;
+}
+
 message GuardianState {
   EnvState state = 1;
   map<int32, PendingEnvUpdates> pending_state = 2;
@@ -50,4 +119,6 @@ message GuardianState {
   repeated UserTurn user_turns = 4;
   int32 user_turn_count = 5;
   bytes provenance = 6;
+  ProctorState proctor = 7;
+  ArbiterState arbiter = 8;
 }

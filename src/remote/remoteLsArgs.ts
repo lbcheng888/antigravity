@@ -24,6 +24,7 @@ export function buildRemoteLsArgs(opts: RemoteLsArgsOptions): string[] {
     ...baseLsArgs({
       ideVersion: opts.version,
       httpsServerPort: 0,
+      httpServerPort: 0,
       csrfToken: opts.csrfToken,
       appDataDir: opts.appDataDir,
     }),

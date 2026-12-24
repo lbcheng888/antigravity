@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ed566a (va 0x103ed566a, __TEXT.__rodata), descriptor length 6020 B, sha256 64c3571511cb363f
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x576bf4a (va 0x10576bf4a, __TEXT.__rodata), descriptor length 7007 B, sha256 511e7d5d634c1c51
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -59,6 +59,7 @@ message QuotaMetadata {
   BucketResolutionSource bucket_resolution_source = 11;
   string product_id = 12 [(unresolved_option_40075780) = 2800];
   Decision decision = 13;
+  UtaSessionMetadata uta_session_metadata = 14;
 
   enum QuotaAdmissionResponse {
     UNKNOWN = 0;
@@ -181,6 +182,9 @@ message QuotaMetadata {
       QUOTA_PRODUCT_EXHAUSTED = 19;
       QUOTA_RECIPE_EXHAUSTED = 20;
       QUOTA_ENDPOINT_EXHAUSTED = 21;
+      QUOTA_STO_EXHAUSTED = 22;
+      DOWNGRADED_STO_EXHAUSTED = 23;
+      UTA_FAIL_CLOSED_UNAVAILABLE = 24;
     }
 
     message StageResult {
@@ -196,7 +200,33 @@ message QuotaMetadata {
         PRODUCT_LIMIT = 3;
         RECIPE_LIMIT = 4;
         ENDPOINT_LIMIT = 5;
+        STO_LIMIT = 6;
       }
+    }
+  }
+
+  message UtaSessionMetadata {
+    SessionMode session_mode = 1 [(unresolved_option_40075780) = 12017];
+    SessionAdmissionOutcome session_admission_outcome = 2 [(unresolved_option_40075780) = 12017];
+    SessionQuotaStats session_quota_stats = 3;
+
+    enum SessionMode {
+      SESSION_MODE_UNSPECIFIED = 0;
+      SESSION_MODE_SHADOW = 1;
+      SESSION_MODE_ENFORCED = 2;
+    }
+
+    enum SessionAdmissionOutcome {
+      SESSION_ADMISSION_OUTCOME_UNSPECIFIED = 0;
+      SESSION_ADMISSION_OUTCOME_ADMITTED = 1;
+      SESSION_ADMISSION_OUTCOME_THROTTLED = 2;
+      SESSION_ADMISSION_OUTCOME_RPC_ERROR = 3;
+      SESSION_ADMISSION_OUTCOME_RPC_TIMEOUT = 4;
+    }
+
+    message SessionQuotaStats {
+      int64 lease_count = 1 [(unresolved_option_40075780) = 12017];
+      int64 limit = 2 [(unresolved_option_40075780) = 12017];
     }
   }
 }

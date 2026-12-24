@@ -56,16 +56,6 @@ export async function routeSessionThroughSsh(
   await ses.closeAllConnections();
 }
 
-/**
- * Through the tunnel, 127.0.0.1 is the remote LS with its self-signed
- * certificate. Every other host, `localhost` included, gets Chromium's (-3).
- */
-export function trustLoopbackCertificate(ses: Session): void {
-  ses.setCertificateVerifyProc((request, callback) => {
-    callback(request.hostname === '127.0.0.1' ? 0 : -3);
-  });
-}
-
 /** In memory, not `persist:`. */
 export function transportPartitionFor(hostId: string): string {
   return `ssh-transport-${hostId}`;
@@ -118,7 +108,6 @@ async function openRoutedSession(
   const ses = session.fromPartition(partition);
   // No spellchecker dictionary downloads through the proxy.
   ses.setSpellCheckerLanguages([]);
-  trustLoopbackCertificate(ses);
   await routeSessionThroughSsh(ses, socksPort);
   return ses;
 }

@@ -315,6 +315,9 @@ pre code { padding: 0; background: none; }
 .icon-btn:hover, .ghost-btn:hover { background: var(--sw-hover); color: var(--sw-fg); }
 .icon-btn:active, .ghost-btn:active { background: var(--sw-press); }
 .icon-btn:disabled { opacity: 0.35; cursor: default; background: transparent; }
+.ghost-btn:disabled { opacity: 0.45; cursor: default; background: transparent; }
+.export-gif-btn { flex: none; white-space: nowrap; font-size: var(--text-xs); height: 26px; padding: 0 8px; }
+.export-gif-btn .icon { width: 13px; height: 13px; }
 .icon-btn.play { background: var(--sw-fill); color: var(--sw-fg); }
 .icon-btn.play:hover { background: var(--sw-press); }
 .icon-btn.play .icon { width: 14px; height: 14px; }
@@ -363,6 +366,9 @@ pre code { padding: 0; background: none; }
   font-family: var(--sw-mono); font-size: var(--text-2xs);
 }
 .segmented button:hover { color: var(--sw-fg); }
+.segmented .gview-btn { font-family: var(--sw-font); font-size: var(--text-xs); }
+/* Export GIF records the mention graph, so it shows with that view. */
+#tab-graph.hive-on #graph-export-gif { display: none; }
 .segmented button.on { background: var(--sw-bg); color: var(--sw-fg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
 
 /* ------------------------------------------------------------------ */
@@ -462,12 +468,14 @@ code.seq-ref-only { padding: 0; background: none; }
 /* Board feed                                                          */
 /* ------------------------------------------------------------------ */
 .feed { display: flex; flex-direction: column; }
+.feed-earlier { display: flex; justify-content: center; margin-bottom: 12px; }
+.feed-earlier .ghost-btn { background: var(--sw-fill); color: var(--sw-fg); }
 .msg {
   position: relative;
   padding: 2px 0;
   margin-top: 16px;
 }
-.feed > .msg:first-child, .divider + .msg { margin-top: 0; }
+.feed > .msg:first-child, .divider + .msg, .feed-earlier + .msg { margin-top: 0; }
 .msg.new { animation: arrive 1.6s ease-out; }
 @keyframes arrive { from { opacity: 0.2; } }
 .msg-head {
@@ -558,27 +566,76 @@ code.seq-ref-only { padding: 0; background: none; }
 .meta-item.source.error,
 .meta-item.source.stale { color: var(--sw-warning); }
 /* In-progress shimmer, matching agent_ui_toolkit's ShimmerText
-   (.animate-shimmer-text in agent_ui_toolkit/dev/tailwind_theme.css). */
-@keyframes shimmer-text {
-  0% { -webkit-mask-position: 100% 50%; mask-position: 100% 50%; }
-  68%, 100% { -webkit-mask-position: 0% 50%; mask-position: 0% 50%; }
+   (.animate-shimmer-text in agent_ui_toolkit/dev/tailwind_theme.css):
+   slide the mask via compositor transform instead of animating mask-position
+   on the main thread. Keep the wrapper width a power of two (400% with
+   max-width: 25% on .shimmer-text-content) and an equal-width counter-
+   translating .shimmer-text-track (-50% / +50%) so subpixel rounding never
+   shifts text or triggers premature ellipsis. */
+@keyframes shimmer-text-mask {
+  0% { transform: translateX(-50%); }
+  68.1818%, 100% { transform: translateX(0); }
+}
+@keyframes shimmer-text-content {
+  0% { transform: translateX(50%); }
+  68.1818%, 100% { transform: translateX(0); }
 }
 .animate-shimmer-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: clip;
+  vertical-align: top;
   color: var(--sw-fg);
+}
+.animate-shimmer-text > .shimmer-text-mask {
+  display: block;
+  width: 400%;
   -webkit-mask-image: linear-gradient(90deg,
-    rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0.45) 35%, rgb(0 0 0 / 0.8) 43%, rgb(0 0 0 / 1) 50%,
-    rgb(0 0 0 / 0.8) 57%, rgb(0 0 0 / 0.45) 65%, rgb(0 0 0 / 0.45) 100%);
+    rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0.45) 26.25%, rgb(0 0 0 / 0.8) 32.25%, rgb(0 0 0 / 1) 37.5%,
+    rgb(0 0 0 / 0.8) 42.75%, rgb(0 0 0 / 0.45) 48.75%, rgb(0 0 0 / 0.45) 100%);
   mask-image: linear-gradient(90deg,
-    rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0.45) 35%, rgb(0 0 0 / 0.8) 43%, rgb(0 0 0 / 1) 50%,
-    rgb(0 0 0 / 0.8) 57%, rgb(0 0 0 / 0.45) 65%, rgb(0 0 0 / 0.45) 100%);
-  -webkit-mask-size: 300% 100%;
-  mask-size: 300% 100%;
-  animation: shimmer-text var(--shimmer-ms, 1900ms) linear infinite;
+    rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0.45) 26.25%, rgb(0 0 0 / 0.8) 32.25%, rgb(0 0 0 / 1) 37.5%,
+    rgb(0 0 0 / 0.8) 42.75%, rgb(0 0 0 / 0.45) 48.75%, rgb(0 0 0 / 0.45) 100%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: shimmer-text-mask var(--shimmer-ms, 1925ms) steps(30) infinite;
+  animation-delay: var(--shimmer-delay, 0ms);
+  will-change: transform;
+}
+.animate-shimmer-text > .shimmer-text-mask > .shimmer-text-track {
+  display: block;
+  width: 100%;
+  text-align: left;
+  animation: shimmer-text-content var(--shimmer-ms, 1925ms) steps(30) infinite;
+  animation-delay: var(--shimmer-delay, 0ms);
+  will-change: transform;
+}
+.animate-shimmer-text > .shimmer-text-mask > .shimmer-text-track > .shimmer-text-content {
+  display: inline-block;
+  max-width: 25%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Flow the text inline again so the single-line parent's ellipsis applies. */
   .animate-shimmer-text {
-    animation: none; -webkit-mask-image: none; mask-image: none;
+    display: inline;
+    max-width: none;
+    overflow: visible;
+    vertical-align: baseline;
     color: var(--sw-fg-muted);
+  }
+  .animate-shimmer-text > .shimmer-text-mask,
+  .animate-shimmer-text > .shimmer-text-mask > .shimmer-text-track,
+  .animate-shimmer-text > .shimmer-text-mask > .shimmer-text-track > .shimmer-text-content {
+    display: contents;
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    will-change: auto;
   }
 }
 .icon-btn.sm { width: 26px; height: 26px; color: var(--sw-fg-faint); }
@@ -622,6 +679,8 @@ code.seq-ref-only { padding: 0; background: none; }
 }
 .graph .node:hover .node-box { stroke: color-mix(in srgb, var(--sw-fg) 50%, transparent); }
 .graph .node-label { fill: var(--sw-fg); font-size: 12px; font-weight: 500; }
+.graph .node-bee { image-rendering: pixelated; }
+.graph .node.killed .node-bee { filter: grayscale(1); opacity: 0.5; }
 .graph .node.outsider .node-box { stroke-dasharray: 3 2; }
 .graph .node.killed .node-box { stroke-dasharray: 2 2; }
 .graph .node.killed .node-label { text-decoration: line-through; fill: var(--sw-fg-muted); }
@@ -849,6 +908,42 @@ button.ref:hover { background: var(--sw-press); color: var(--sw-fg); }
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--sw-primary) 16%, transparent);
   }
 }
+
+.gif-modal {
+  position: fixed; inset: 0; z-index: 45;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(0, 0, 0, 0.48);
+}
+.gif-modal-card {
+  width: min(92vw, 760px); max-height: 90vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--sw-card); color: var(--sw-fg);
+  border: 1px solid var(--sw-card-border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+.gif-modal-head, .gif-modal-foot {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+}
+.gif-modal-head { border-bottom: 1px solid var(--sw-line); }
+.gif-modal-foot { border-top: 1px solid var(--sw-line); flex-wrap: wrap; }
+.gif-modal-titles { min-width: 0; flex: 1 1 auto; }
+.gif-modal-title {
+  font-size: var(--text-sm); font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.gif-modal-meta, .gif-modal-hint { font-size: var(--text-xs); color: var(--sw-fg-muted); }
+.gif-modal-body {
+  padding: 12px; overflow: auto;
+  display: flex; justify-content: center; align-items: center;
+  background: var(--sw-bg);
+}
+.gif-modal-img {
+  max-width: 100%; max-height: 66vh; height: auto; display: block;
+  border-radius: var(--r-md); border: 1px solid var(--sw-line);
+}
+a.ghost-btn { text-decoration: none; }
 
 .toast {
   position: fixed; left: 50%; bottom: 16px; z-index: 50; transform: translateX(-50%);

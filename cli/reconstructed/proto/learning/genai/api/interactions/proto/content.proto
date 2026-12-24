@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3fe4633 (va 0x103fe4633, __TEXT.__rodata), descriptor length 13349 B, sha256 3af39d3ad490a019
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x588ce87 (va 0x10588ce87, __TEXT.__rodata), descriptor length 14254 B, sha256 38f41e2bce77e4cb
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -42,11 +42,18 @@ message WordInfo {
   google.protobuf.Duration start_offset = 2;
   google.protobuf.Duration end_offset = 3;
   string speaker = 4;
+  string language_code = 5;
 }
 
 message SpeechAnnotation {
   string speaker = 1;
   string style = 2;
+}
+
+message AudioTiming {
+  int32 step_index = 1;
+  google.protobuf.Duration start_offset = 2;
+  google.protobuf.Duration end_offset = 3;
 }
 
 message TextContent {
@@ -63,6 +70,7 @@ message TextContent {
       PlaceCitation place_citation = 7;
       WordInfo word_info = 8;
       SpeechAnnotation speech_metadata = 11;
+      AudioTiming audio_timing = 13;
     }
   }
 }
@@ -75,6 +83,8 @@ message ImageContent {
     string uri = 6;
   }
   MediaResolution resolution = 5;
+  string name = 16;
+  repeated ImageAnnotation annotations = 17;
 
   enum MimeType {
     TYPE_UNSPECIFIED = 0;
@@ -88,6 +98,24 @@ message ImageContent {
     TYPE_TIFF = 9 [(unresolved_option_535802949) = "image/tiff"];
     TYPE_VIDEO_FRAME_JPEG2000 = 10 [(unresolved_option_535802949) = "video/videoframe/jpeg2000"];
     TYPE_VIDEO_JPEG2000 = 11 [(unresolved_option_535802949) = "video/jpeg2000"];
+  }
+
+  message ImageMetadata {
+    ReferenceType reference_type = 1;
+
+    enum ReferenceType {
+      REFERENCE_TYPE_UNSPECIFIED = 0;
+      REFERENCE_TYPE_BASE_IMAGE = 1 [(unresolved_option_535802949) = "base_image"];
+      REFERENCE_TYPE_MASK = 2 [(unresolved_option_535802949) = "mask"];
+    }
+  }
+
+  message ImageAnnotation {
+    oneof type {
+      option (unresolved_option_525000030) = 1;
+      UrlCitation url_citation = 2;
+      ImageMetadata image_metadata = 3;
+    }
   }
 }
 
@@ -105,6 +133,7 @@ message AudioContent {
     Processing processing_type = 17;
     MediaProcessing processing_config = 18;
   }
+  string name = 16;
 
   enum MimeType {
     TYPE_UNSPECIFIED = 0;
@@ -156,6 +185,7 @@ message DocumentContent {
     Processing processing_type = 18;
     MediaProcessing processing_config = 19;
   }
+  string name = 16;
 
   enum MimeType {
     TYPE_UNSPECIFIED = 0;
@@ -252,6 +282,7 @@ message VideoContent {
     PROCESSING_UNSPECIFIED = 0;
     STATIC = 1;
     AGENTIC = 2;
+    AUTO = 3;
   }
 
   message StaticMediaProcessing {
@@ -279,6 +310,7 @@ message VideoContent {
 message UrlCitation {
   string url = 1;
   string title = 2;
+  string image_url = 4;
 }
 
 message FileCitation {
@@ -547,6 +579,7 @@ message FunctionResultSubcontent {
     option (unresolved_option_525000030) = 1;
     TextContent text = 1;
     ImageContent image = 2;
+    Function function = 3 [(unresolved_option_525000216) = "function"];
     VideoContent video = 4;
   }
 }

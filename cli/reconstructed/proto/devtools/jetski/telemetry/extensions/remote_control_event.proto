@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d7a4b4 (va 0x103d7a4b4, __TEXT.__rodata), descriptor length 1374 B, sha256 01d05942ff515ac0
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55b99f2 (va 0x1055b99f2, __TEXT.__rodata), descriptor length 1709 B, sha256 406c1a3a57be6ef2
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools.jetski.telemetry.extensions;
 
@@ -26,6 +26,7 @@ export message RemoteControlEvent {
   int64 command_count = 12 [(unresolved_option_40075780) = 2800];
   string webrtc_connection_type = 13 [(unresolved_option_40075780) = 2800];
   int64 webrtc_command_error_count = 14 [(unresolved_option_40075780) = 2800];
+  string client_surface = 15 [(unresolved_option_40075780) = 2800];
 
   enum EventType {
     EVENT_TYPE_UNSPECIFIED = 0;
@@ -40,5 +41,13 @@ export message RemoteControlEvent {
     EVENT_TYPE_WEBRTC_FALLBACK = 9;
     EVENT_TYPE_WEBRTC_DISCONNECTED = 10;
     EVENT_TYPE_WEBRTC_HEARTBEAT = 11;
+    EVENT_TYPE_INSTANCE_ATTACH_SUCCESS = 12;
+    EVENT_TYPE_INSTANCE_ATTACH_FAILED = 13;
+    EVENT_TYPE_INSTANCE_ATTACH_TIMEOUT = 14;
+    EVENT_TYPE_INSTANCE_CONVERSATION_OPEN = 15;
+    EVENT_TYPE_INSTANCE_TOO_OLD = 16;
+    EVENT_TYPE_METHOD_WITHOUT_RULE = 17;
+    EVENT_TYPE_IFRAME_FALLBACK = 18;
+    EVENT_TYPE_LINK_REDIRECT = 19;
   }
 }

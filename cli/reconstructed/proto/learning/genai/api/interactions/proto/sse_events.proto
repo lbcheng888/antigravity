@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3f7a0ed (va 0x103f7a0ed, __TEXT.__rodata), descriptor length 9632 B, sha256 d69cae7cca87aadc
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5809f0c (va 0x105809f0c, __TEXT.__rodata), descriptor length 10758 B, sha256 67c395a96d006b44
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -19,6 +19,11 @@ message InteractionStatusUpdate {
   Interaction.Usage usage = 5;
 }
 
+message AgentStatusUpdate {
+  string interaction_id = 1;
+  Interaction.Status status = 2;
+}
+
 message ContentStart {
   int32 index = 1;
   Content content = 4;
@@ -32,8 +37,13 @@ message TextAnnotationDelta {
   repeated TextContent.Annotation annotations = 1;
 }
 
+message ImageAnnotationDelta {
+  repeated ImageContent.ImageAnnotation annotations = 1;
+}
+
 message ImageDelta {
   ImageContent.MimeType mime_type = 1;
+  string mime_type_string = 6;
   oneof data_or_uri {
     bytes data = 2;
     string uri = 3;
@@ -71,6 +81,7 @@ message DocumentDelta {
 
 message ThoughtSummaryDelta {
   Content content = 1 [(unresolved_option_525000220) = "text", (unresolved_option_525000220) = "image"];
+  bool append_to_previous = 2;
 }
 
 message RawThoughtDelta {
@@ -109,6 +120,10 @@ message FileSearchCallDelta {
 
 message GoogleMapsCallDelta {
   GoogleMapsCallContent.GoogleMapsCallArguments arguments = 1;
+}
+
+message ToolSearchCallDelta {
+  ToolSearchCallStep.ToolSearchCallStepArguments arguments = 1;
 }
 
 message ProcessingCallDelta {
@@ -167,6 +182,10 @@ message GoogleMapsResultDelta {
   repeated GoogleMapsResultContent.GoogleMapsResult result = 1;
 }
 
+message ToolSearchResultDelta {
+  repeated Function result = 1 [(unresolved_option_525000215) = "type", (unresolved_option_525000216) = "function"];
+}
+
 message ToolResultDelta {
   string call_id = 8;
   bytes signature = 9;
@@ -195,6 +214,7 @@ message ContentDeltaData {
     ToolCallDelta tool_call = 8;
     ToolResultDelta tool_result = 9;
     TextAnnotationDelta text_annotation = 10;
+    ImageAnnotationDelta image_annotation = 11;
   }
 }
 
@@ -247,6 +267,7 @@ message ServerToolCallDelta {
     McpServerToolCallDelta mcp_server_tool_call = 5;
     FileSearchCallDelta file_search_call = 6;
     GoogleMapsCallDelta google_maps_call = 7;
+    ToolSearchCallDelta tool_search_call = 9;
     ProcessingCallDelta processing_call = 10;
   }
 }
@@ -261,6 +282,7 @@ message ServerToolResultDelta {
     McpServerToolResultDelta mcp_server_tool_result = 5;
     FileSearchResultDelta file_search_result = 6;
     GoogleMapsResultDelta google_maps_result = 7;
+    ToolSearchResultDelta tool_search_result = 9;
     ProcessingResultDelta processing_result = 10;
   }
 }
@@ -281,6 +303,14 @@ message StepDeltaData {
     ServerToolCallDelta server_tool_call = 12;
     ServerToolResultDelta server_tool_result = 13;
     FunctionResultDelta function_result = 14;
+    ToolResultStepDelta tool_result_step_delta = 19;
+    ImageAnnotationDelta image_annotation_delta = 20;
+  }
+}
+
+message ToolResultStepDelta {
+  oneof delta {
+    ToolResultStep overwrite = 1;
   }
 }
 
@@ -315,6 +345,7 @@ message StepStop {
   int32 index = 1;
   Interaction.Usage usage = 2;
   Interaction.Usage step_usage = 3;
+  StepStatus status = 4;
 }
 
 message InteractionStreamingEvent {
@@ -325,6 +356,7 @@ message InteractionStreamingEvent {
     InteractionCreatedSseEvent interaction_created_event = 19 [(unresolved_option_525000216) = "interaction.created"];
     InteractionCompletedSseEvent interaction_completed_event = 20 [(unresolved_option_525000216) = "interaction.completed"];
     InteractionStatusUpdate interaction_status_update = 4 [(unresolved_option_525000216) = "interaction.status_update"];
+    AgentStatusUpdate agent_status_update = 23 [(unresolved_option_525000216) = "multi_agent.status_update"];
     ContentStart content_start = 10 [(unresolved_option_525000216) = "content.start"];
     ContentDelta content_delta = 11 [(unresolved_option_525000216) = "content.delta"];
     ContentStop content_stop = 12 [(unresolved_option_525000216) = "content.stop"];

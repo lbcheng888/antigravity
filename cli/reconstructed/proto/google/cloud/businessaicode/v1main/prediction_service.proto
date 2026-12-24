@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3edcc4c (va 0x103edcc4c, __TEXT.__rodata), descriptor length 6139 B, sha256 0dd984506565ceba
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x57b9e66 (va 0x1057b9e66, __TEXT.__rodata), descriptor length 8656 B, sha256 492686a12f0a4efc
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -13,6 +13,7 @@ import "google/api/resource.proto";
 import "google/api/versioning.proto";
 import "google/cloud/businessaicode/v1main/content.proto";
 import "google/cloud/businessaicode/v1main/entitlement.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
 
@@ -84,6 +85,13 @@ message FetchQuotaStatusResponse {
 
 message OverageInfo {
   bool enabled = 1 [(unresolved_option_1052) = "\003"];
+  PrepaidBalanceState prepaid_balance_state = 2 [(unresolved_option_1052) = "\003"];
+
+  enum PrepaidBalanceState {
+    PREPAID_BALANCE_STATE_UNSPECIFIED = 0;
+    AVAILABLE = 1;
+    EXHAUSTED = 2;
+  }
 }
 
 message QuotaSummaryGroup {
@@ -105,21 +113,75 @@ message QuotaSummaryBucket {
   protobuf.Timestamp reset_time = 8 [(unresolved_option_1052) = "\003"];
 }
 
+message BidiGenerateContentRequest {
+  string parent = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&businessaicode.googleapis.com/Location", (unresolved_option_40075780) = 1100, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+  Entitlement entitlement = 2 [(unresolved_option_1052) = "\002"];
+  oneof message_type {
+    DictationSetup setup = 3;
+    DictationRealtimeInput realtime_input = 4;
+  }
+}
+
+message BidiGenerateContentResponse {
+  oneof message_type {
+    DictationSetupComplete setup_complete = 1;
+    DictationServerContent server_content = 2;
+    DictationGoAway go_away = 3;
+  }
+}
+
+message DictationSetup {
+  repeated string language_codes = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  repeated string phrases = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  bool manual_activity = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  protobuf.Duration silence_duration = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12025];
+  string model = 5 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 12027];
+}
+
+message DictationRealtimeInput {
+  Blob audio = 1 [(unresolved_option_1052) = "\001"];
+  bool audio_stream_end = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12027];
+  ActivityStart activity_start = 3 [(unresolved_option_1052) = "\001"];
+  ActivityEnd activity_end = 4 [(unresolved_option_1052) = "\001"];
+
+  message ActivityStart {
+  }
+
+  message ActivityEnd {
+  }
+}
+
+message DictationSetupComplete {
+}
+
+message DictationServerContent {
+  string input_transcription = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+  string undecided_input_transcription = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
+}
+
+message DictationGoAway {
+  protobuf.Duration time_left = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12025];
+}
+
 service PredictionService {
   option (unresolved_option_143069646) = "\022\016v1alpha,v1beta";
   rpc StreamGenerateContent(GenerateContentRequest) returns (stream GenerateContentResponse) {
     option (unresolved_option_72295728) = ":\001*\"E/{$api_version}/{parent=projects/*/locations/*}:streamGenerateContent";
     option (unresolved_option_161893301) = "\022\177\n\006parent\0227businessaicode.googleapis.com/locations.generateContent\032/RESOURCE,businessaicode.googleapis.com/Location0\001b\tDATA_READ\"*CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT*!\n\034axt.googleprod.com/axt_level\022\0013*:\n+cloudaudit.googleapis.com/onboarding_ticket\022\013b/473989094*=\n)gin.googleprod.com/accessing_process_name\022\020business-ai-code2\016AUTO_CLOUD_IAM";
-    option (unresolved_option_8) = 0x4082c00000000000;
+    option (unresolved_option_8) = 0x4092c00000000000;
   }
   rpc GenerateContent(GenerateContentRequest) returns (GenerateContentResponse) {
     option (unresolved_option_72295728) = ":\001*\"?/{$api_version}/{parent=projects/*/locations/*}:generateContent";
     option (unresolved_option_161893301) = "\022\177\n\006parent\0227businessaicode.googleapis.com/locations.generateContent\032/RESOURCE,businessaicode.googleapis.com/Location0\001b\tDATA_READ\"*CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT*!\n\034axt.googleprod.com/axt_level\022\0013*:\n+cloudaudit.googleapis.com/onboarding_ticket\022\013b/473989094*=\n)gin.googleprod.com/accessing_process_name\022\020business-ai-code2\016AUTO_CLOUD_IAM";
-    option (unresolved_option_8) = 0x4082c00000000000;
+    option (unresolved_option_8) = 0x4092c00000000000;
   }
   rpc FetchQuotaStatus(FetchQuotaStatusRequest) returns (FetchQuotaStatusResponse) {
     option (unresolved_option_72295728) = "\022@/{$api_version}/{parent=projects/*/locations/*}:fetchQuotaStatus";
     option (unresolved_option_161893301) = "\022\200\001\n\006parent\0228businessaicode.googleapis.com/locations.fetchQuotaStatus\032/RESOURCE,businessaicode.googleapis.com/Location0\001b\tDATA_READ\"*CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT*!\n\034axt.googleprod.com/axt_level\022\0013*:\n+cloudaudit.googleapis.com/onboarding_ticket\022\013b/473989094*=\n)gin.googleprod.com/accessing_process_name\022\020business-ai-code2\016AUTO_CLOUD_IAM";
     option (unresolved_option_8) = 0x404e000000000000;
+  }
+  rpc BidiGenerateContent(stream BidiGenerateContentRequest) returns (stream BidiGenerateContentResponse) {
+    option (unresolved_option_161893301) = "\022\177\n\006parent\0227businessaicode.googleapis.com/locations.generateContent\032/RESOURCE,businessaicode.googleapis.com/Location0\001b\tDATA_READ\"\"CLOUD_AUDIT_REQUEST_ONLY,GIN_AUDIT*!\n\034axt.googleprod.com/axt_level\022\0013*:\n+cloudaudit.googleapis.com/onboarding_ticket\022\013b/473989094*=\n)gin.googleprod.com/accessing_process_name\022\020business-ai-code2\016AUTO_CLOUD_IAM";
+    option (unresolved_option_8) = 0x4072c00000000000;
   }
 }

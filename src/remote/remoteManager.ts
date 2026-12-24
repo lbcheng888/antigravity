@@ -6,10 +6,12 @@ import {
   dialog,
   type MessageBoxOptions,
   net,
+  powerMonitor,
   session,
   type WebContents,
 } from 'electron';
 import log from 'electron-log/main';
+import type { LogMessage } from 'electron-log';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -23,6 +25,8 @@ import {
   resolveHubWindowFromWebContents,
   type WindowStorageManager,
 } from '../utils';
+import type { WindowState } from '../windowState';
+import type { BootstrapDisplace } from './bootstrapScript';
 import {
   ConnectionInputs,
   type ConnectionInputsApp,
@@ -31,6 +35,7 @@ import {
   type DisconnectedPage,
   showDisconnectedPage,
 } from './disconnectedPage';
+import { HostQuestions } from './hostQuestions';
 import {
   installRemoteSidecarProtocol,
   type RemoteSidecarRoutes,
@@ -39,15 +44,23 @@ import {
   hardenRemoteSession,
   hardenRemoteWindow,
   isRemoteContents,
+  type RemoteContentsLike,
   remoteNavigationPolicy,
 } from './remoteWindowSecurity';
 import {
   SSH_LS_REMOTE_PATH_ENV,
   SSH_LS_VERSION_ENV,
 } from './serverArtifacts';
+import { isNewerRelease } from './serverVersion';
+import {
+  authSuccessUrl,
+  isOAuthSuccessLink,
+  protocolSchemeFor,
+  SIGN_IN_RETURN_MS,
+} from './signInReturn';
+import { redirectsToLocalNetwork } from './signInUrls';
 import {
   type AskpassAnswer,
-  type AskpassPrompt,
   canPrompt,
 } from './sshAskpass';
 import {
@@ -62,11 +75,13 @@ import {
   type SshState,
 } from './sshBridge';
 import {
-  canonicalSshConfigFile,
   listSshConfigHosts,
   resolveSshConfigFile,
+  sshConfigFileProblem,
 } from './sshConfigHosts';
 import {
+  describeStatus,
+  SIGN_IN_CALLBACK_TTL_MS,
   SshConnection,
   type SshSession,
   toRemoteError,
@@ -78,7 +93,12 @@ import {
   explanationOf,
   userMessage,
 } from './sshErrorText';
-import { askOnWindow, destroyPromptWindows } from './sshPrompts';
+import {
+  type AskOnWindowPrompt,
+  askOnWindow,
+  destroyPromptWindows,
+  sshMarksHostPrompts,
+} from './sshPrompts';
 import {
   RecentSshHosts,
   type RecentSshHostsStorage,
@@ -105,6 +125,19 @@ const FIRST_RECONNECT_DELAY_MS = 1000;
 const MAX_RECONNECT_DELAY_MS = 30000;
 /** A session up this long gives the next drop a new reconnect budget. */
 const STABLE_SESSION_MS = 60000;
+/**
+ * Automatic reconnects that land on another machine of a pool sharing the
+ * home (the server's lease is live there) stop after this many: the next
+ * pick may be the machine that runs it, but it needn't ever be.
+ */
+const POOL_RECONNECT_ATTEMPTS = 5;
+/**
+ * After the computer wakes, how long each session gets to answer through its
+ * tunnel. Wi-Fi is usually back within it; ssh's ServerAlive takes ~45 s.
+ */
+const RESUME_CHECK_TIMEOUT_MS = 8000;
+/** SSH sign-ins kept awaiting their link back (takeSignInReturn). */
+export const MAX_PENDING_SIGN_IN_RETURNS = 8;
 const MAX_PAGE_DETAIL_CHARS = 300;
 /** The pinned shape of an organization sign-in's provider_name. */
 const WORKFORCE_PROVIDER_RE =
@@ -113,12 +146,34 @@ const WORKFORCE_PROVIDER_RE =
 export interface RemoteManagerDeps extends ConnectionInputsApp {
   mainStorage: RecentSshHostsStorage & WindowStorageManager;
   openLocalWindow: () => void;
+  onWindowOpened?: (
+    win: BrowserWindow,
+    host: { host: string; configFile?: string },
+  ) => void;
+}
+
+export interface RestoreWindowOptions {
+  configFile?: string;
+  bounds?: Partial<WindowState>;
+  inactive?: boolean;
+}
+
+interface ServerIdentity {
+  version: string;
+  pid: number;
+}
+
+interface HostQuestionState {
+  key: string;
+  answer: Promise<boolean | undefined>;
+  close: AbortController;
 }
 
 interface ConnectAttempt {
   session: Promise<SshSession>;
   attachOnly: boolean;
   promptParents?: BaseWindow[];
+  displace?: BootstrapDisplace;
 }
 
 interface HostEntry {
@@ -132,6 +187,9 @@ interface HostEntry {
   session?: SshSession;
   reconnectTimer?: ReturnType<typeof setTimeout>;
   reconnectAttempts: number;
+  poolMisses: number;
+  lastServerPid?: number;
+  question?: HostQuestionState;
   connectedAt: number;
   disposed: boolean;
   stopPhase?: 'asking' | 'stopping';
@@ -148,6 +206,7 @@ interface ConnectEntryOptions {
   onStatus?: (text: string) => void;
   attachOnly?: boolean;
   promptParent?: BaseWindow;
+  displace?: BootstrapDisplace;
 }
 
 export class RemoteManager implements SshBridgeBackend {
@@ -156,12 +215,85 @@ export class RemoteManager implements SshBridgeBackend {
   private readonly disposals = new Set<Promise<void>>();
   /** Windows showing a sheet from showSheet(). */
   private readonly openSheets = new WeakSet<BaseWindow>();
-  /** Each window's prompts, one at a time; it never holds an answer. */
-  private readonly promptChains = new WeakMap<BaseWindow, Promise<void>>();
+  /**
+   * Each window's prompts, one at a time, keyed by the window. The windows
+   * reopened at startup also take turns with each other (keyed by
+   * `reopening`): one shown while the user types into another would take the
+   * focus, and the rest of a password with it. No chain holds an answer.
+   */
+  private readonly promptChains = new WeakMap<object, Promise<void>>();
+  /** Windows reopened at startup, until their first connect settles. */
+  private readonly reopening = new WeakSet<BaseWindow>();
   /** Prompt parents that started to close: no prompt goes there any more. */
   private readonly closingWindows = new WeakSet<BaseWindow>();
+  /** Prompt parents whose 'close' adds them to closingWindows. */
+  private readonly watchedParents = new WeakSet<BaseWindow>();
   /** Each window's latest intent from connect(), until its page takes it. */
   private readonly pendingIntents = new WeakMap<WebContents, SshIntent>();
+  /**
+   * SSH windows' sign-ins awaiting their link back (takeSignInReturn), oldest
+   * first, timed by performance.now(): a clock that goes back can't age them.
+   */
+  private signInReturns: Array<{ hostId: string; at: number }> = [];
+  /**
+   * Every sheet on an SSH window goes through it, one at a time; the host's
+   * questions (e.g. a sign-in) also take no answer as they show.
+   */
+  readonly hostQuestions = new HostQuestions({
+    isClosing: (win) => this.closingWindows.has(win),
+  });
+  /**
+   * Each host's answer to its microphone question (true: Allow), until the
+   * app quits. No answer (e.g. a click within the arming time) isn't kept.
+   */
+  private readonly microphoneAnswers = new Map<string, boolean>();
+  /** Each host's open microphone question: requests meanwhile share it. */
+  private readonly microphoneQuestions = new Map<string, Promise<boolean>>();
+  /**
+   * After the computer wakes: a waiting automatic reconnect runs now, with
+   * its back-off started over, and each session must answer through its
+   * tunnel within RESUME_CHECK_TIMEOUT_MS, else it's dropped and reconnected
+   * like any drop.
+   */
+  private readonly onResume = (): void => {
+    for (const entry of this.hosts.values()) {
+      if (entry.disposed || entry.attempt) {
+        continue;
+      }
+      if (entry.reconnectTimer !== undefined) {
+        // A wake is a new network: if Wi-Fi isn't back yet, retry soon.
+        entry.reconnectAttempts = 0;
+        this.reconnectNow(entry);
+        continue;
+      }
+      const conn = entry.connection;
+      if (!conn || !entry.session) {
+        continue;
+      }
+      void conn
+        .isResponsive(RESUME_CHECK_TIMEOUT_MS)
+        .then((responsive) => {
+          // A drop meanwhile was handled: onDisconnected ignores this one.
+          if (!responsive) {
+            this.onDisconnected(
+              entry,
+              conn,
+              new RemoteError(
+                'CONNECTION_CLOSED',
+                `${entry.label} didn't answer after this computer woke up.`,
+                { retryable: true },
+              ),
+            );
+          }
+        })
+        .catch((err: unknown) => {
+          log.warn(
+            `[SSH] Could not check ${entry.label} after waking:`,
+            err,
+          );
+        });
+    }
+  };
   private readonly recentHosts: RecentSshHosts;
   private readonly inputs: ConnectionInputs;
 
@@ -180,6 +312,46 @@ export class RemoteManager implements SshBridgeBackend {
     const own = remoteBackendOf(sender);
     const connection = own && this.hosts.get(own.hostId)?.connection;
     return connection?.sidecarFetch ? connection.sidecars : undefined;
+  }
+
+  /**
+   * Opens a web URL off the local network (openRemoteUrl checked it) that an
+   * SSH window asked to open: through its host's connection, which relays
+   * sign-in callbacks to the host.
+   */
+  openUrlFrom(sender: WebContents, url: string): void {
+    const own = remoteBackendOf(sender);
+    if (own) {
+      this.openUrlForHost(own.hostId, url);
+    } else {
+      this.openUnrelayed(url);
+    }
+  }
+
+  private openUrlForHost(hostId: string, url: string): void {
+    const entry = this.hosts.get(hostId);
+    const connection = entry?.session && !entry.disposed && entry.connection;
+    if (connection) {
+      connection
+        .openFromWindow(url)
+        .catch((err: unknown) =>
+          log.warn('[SSH] Could not open a link from an SSH window:', err),
+        );
+    } else {
+      this.openUnrelayed(url);
+    }
+  }
+
+  /** With no connection to relay a sign-in's callback to its host. */
+  private openUnrelayed(url: string): void {
+    if (redirectsToLocalNetwork(new URL(url))) {
+      // Its code would reach whatever listens on that port here.
+      log.warn(
+        `[SSH] Not opening a sign-in from an SSH window with no connection: ${sanitizeRemoteText(new URL(url).origin, 200)}.`,
+      );
+    } else {
+      void openExternalSafely(url, 'unconfirmed');
+    }
   }
 
   getState(sender: WebContents): SshState {
@@ -218,6 +390,18 @@ export class RemoteManager implements SshBridgeBackend {
     return { configHosts, recent, recentHosts, recentConfigFiles };
   }
 
+  async forgetRecentHost({
+    host,
+    configFile,
+  }: {
+    host: string;
+    configFile?: string;
+  }): Promise<void> {
+    await this.recentHosts.forget(host, configFile);
+    // So its next mic request asks again.
+    this.forgetMicrophoneAnswer(host, configFile);
+  }
+
   async connect(
     sender: WebContents,
     host: string,
@@ -226,6 +410,9 @@ export class RemoteManager implements SshBridgeBackend {
   ): Promise<SshConnectResult> {
     const label = host.trim();
     try {
+      // Only a window that's already open takes the intent: a window this
+      // connect opens just opens on the host, with no folder picker.
+      const openBefore = new Set(BrowserWindow.getAllWindows());
       const win = await this.connectAndOpenWindow(host, {
         onStatus: onProgress,
         configFile:
@@ -234,7 +421,7 @@ export class RemoteManager implements SshBridgeBackend {
             : await resolveSshConfigFile(configFile),
         promptParent: resolveHubWindowFromWebContents(sender),
       });
-      if (intent) {
+      if (intent && openBefore.has(win)) {
         // Kept across reloads: the toolkit may subscribe only after sign-in.
         this.pendingIntents.set(win.webContents, intent);
         if (!win.webContents.isLoadingMainFrame()) {
@@ -262,20 +449,61 @@ export class RemoteManager implements SshBridgeBackend {
       return null;
     }
     const sshDir = path.join(os.homedir(), '.ssh');
-    const { canceled, filePaths } = await dialog.showOpenDialog(parent, {
-      title: 'Choose an SSH config file',
-      defaultPath: (await fs.promises.stat(sshDir).catch(() => undefined))
-        ? sshDir
-        : os.homedir(),
-      properties: ['openFile', 'showHiddenFiles'],
-    });
-    const [picked] = filePaths;
-    if (canceled || picked === undefined) {
-      return null;
+    let defaultPath = (await fs.promises.stat(sshDir).catch(() => undefined))
+      ? sshDir
+      : os.homedir();
+    for (;;) {
+      const { canceled, filePaths } = await dialog.showOpenDialog(parent, {
+        title: 'Choose an SSH config file',
+        defaultPath,
+        properties: ['openFile', 'showHiddenFiles'],
+      });
+      const [picked] = filePaths;
+      if (canceled || picked === undefined) {
+        return null;
+      }
+      // Said now, not when ssh refuses it (e.g. known_hosts, a sibling), with
+      // listHosts() and connect()'s other checks.
+      const name = path.basename(picked);
+      const problem = await sshConfigFileProblem(picked);
+      let refusal: { message: string; detail: string };
+      if (problem) {
+        refusal = {
+          message: `${name} ${problem.what}`,
+          detail: `${problem.why[0].toUpperCase()}${problem.why.slice(1)}. ${problem.fix}`,
+        };
+      } else {
+        try {
+          const configFile = await resolveSshConfigFile(picked);
+          return configFile === undefined ? {} : { configFile };
+        } catch (err: unknown) {
+          if (!(err instanceof RemoteError)) {
+            throw err;
+          }
+          refusal = {
+            message: `${name} can't be the SSH config file`,
+            detail: err.message,
+          };
+        }
+      }
+      // It may have closed while the file was read.
+      if (parent.isDestroyed()) {
+        return null;
+      }
+      const { response } = await dialog.showMessageBox(parent, {
+        type: 'warning',
+        title: 'Choose another SSH config file',
+        ...refusal,
+        buttons: ['Choose Another File…', 'Cancel'],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true,
+      });
+      if (response !== 0 || parent.isDestroyed()) {
+        return null;
+      }
+      defaultPath = path.dirname(picked);
     }
-    // listHosts() and connect() check it.
-    const configFile = await canonicalSshConfigFile(picked);
-    return configFile === undefined ? {} : { configFile };
   }
 
   async stopServer(sender: WebContents): Promise<void> {
@@ -283,6 +511,25 @@ export class RemoteManager implements SshBridgeBackend {
     if (win) {
       await this.confirmAndStopServer(win);
     }
+  }
+
+  /** Restarts the host's server for `sender`'s SSH window, if connected. */
+  async restartServerForWindow(sender: WebContents): Promise<void> {
+    const own = remoteBackendOf(sender);
+    const entry = own && this.hosts.get(own.hostId);
+    const win = BrowserWindow.fromWebContents(sender);
+    if (
+      !entry ||
+      !win ||
+      win.isDestroyed() ||
+      entry.disposed ||
+      !entry.session ||
+      entry.attempt ||
+      entry.stopPhase
+    ) {
+      return;
+    }
+    await this.restartServer(entry, serverOf(entry.session), win);
   }
 
   openLocalWindow(): void {
@@ -322,6 +569,72 @@ export class RemoteManager implements SshBridgeBackend {
     }
   }
 
+  /**
+   * For deep link `url` (main.ts): whether it is the sign-in success page's
+   * link back after an SSH window's sign-in, so no local window comes up or
+   * opens for it. That window comes up if the link came within
+   * SIGN_IN_RETURN_MS; a later one (its browser prompt was left up), or one
+   * whose window is gone, raises nothing. Once per sign-in, and within
+   * SIGN_IN_CALLBACK_TTL_MS: a local window takes any other link.
+   */
+  takeSignInReturn(url: string): boolean {
+    if (!isOAuthSuccessLink(url, protocolSchemeFor(app.getName()))) {
+      return false;
+    }
+    const now = performance.now();
+    this.signInReturns = this.signInReturns.filter(
+      ({ at }) => now - at <= SIGN_IN_CALLBACK_TTL_MS,
+    );
+    // Each sign-in's link back takes one, the latest first.
+    const pending = this.signInReturns.pop();
+    if (!pending) {
+      return false;
+    }
+    const age = now - pending.at;
+    const [win] = windowsForHost(pending.hostId);
+    if (age > SIGN_IN_RETURN_MS || !win || win.isDestroyed()) {
+      return true;
+    }
+    // The app first: on Linux, app.focus() focuses its first visible window.
+    app.focus({ steal: true });
+    if (win.isMinimized()) {
+      win.restore();
+    }
+    win.show();
+    win.focus();
+    return true;
+  }
+
+  /**
+   * Reopens a window that was open on `host` when the app quit: at once, on
+   * the Reconnecting page, then connects as the Disconnected page's Reconnect
+   * does (not attach-only, so it may start or replace the server). A failure
+   * shows on the Disconnected page, never in a sheet. Returns the window.
+   */
+  restoreWindow(
+    host: string,
+    { configFile, bounds, inactive }: RestoreWindowOptions = {},
+  ): BrowserWindow {
+    const entry = this.entryFor(host, configFile);
+    const [existing] = windowsForHost(entry.hostId);
+    if (existing) {
+      return existing;
+    }
+    const win = this.openWindow(entry, 'about:blank', bounds, inactive);
+    if (entry.session) {
+      // Connected meanwhile: its session, as onConnected loads it.
+      void this.loadSession(entry, entry.session, win);
+    } else {
+      this.reopening.add(win);
+      this.reconnect(entry.hostId, entry.label, entry.configFile, win)
+        .finally(() => this.reopening.delete(win))
+        .catch((err: unknown) =>
+          log.error(`[SSH] Could not reconnect to ${entry.label}:`, err),
+        );
+    }
+    return win;
+  }
+
   takeIntent(sender: WebContents): SshIntent | undefined {
     const intent = this.pendingIntents.get(sender);
     this.pendingIntents.delete(sender);
@@ -336,12 +649,20 @@ export class RemoteManager implements SshBridgeBackend {
     const entry = this.entryFor(input, configFile);
     let sshSession: SshSession;
     try {
-      sshSession = await this.connectEntry(entry, { onStatus, promptParent });
+      sshSession = await this.connectOrTakeOver(entry, {
+        onStatus,
+        promptParent,
+      });
+      // Only here, where the user connects (the picker, --ssh-host):
+      // Reconnect, a window restored at startup and automatic reconnects
+      // leave a host the user removed from Recent out of it.
+      this.recentHosts.remember(entry.label, entry.configFile);
     } catch (err: unknown) {
       // Forget a host that never connected, so its next spelling starts over.
       if (
         !entry.attempt &&
         !entry.session &&
+        !entry.question &&
         windowsForHost(entry.hostId).length === 0
       ) {
         void this.disposeHost(entry);
@@ -351,22 +672,143 @@ export class RemoteManager implements SshBridgeBackend {
     if (entry.disposed) {
       throw new RemoteError('CANCELLED', 'Connection cancelled.');
     }
+    const win = await this.hostWindow(entry, sshSession);
+    return win;
+  }
+
+  /** The host's window, focused, or a new one on the session. */
+  private async hostWindow(
+    entry: HostEntry,
+    sshSession: SshSession,
+  ): Promise<BrowserWindow> {
     const [existing] = windowsForHost(entry.hostId);
     if (existing) {
-      if (existing.isMinimized()) {
-        existing.restore();
-      }
-      existing.show();
-      existing.focus();
-      return existing;
+      return focused(existing);
     }
-    return this.openWindow(entry, sshSession);
+    let url: string | undefined;
+    let failed: RemoteError | undefined;
+    try {
+      url = await this.uiUrl(entry, sshSession);
+    } catch (err: unknown) {
+      failed = toRemoteError(err);
+      if (failed.code === 'CANCELLED') {
+        throw failed;
+      }
+    }
+    if (entry.disposed) {
+      throw new RemoteError('CANCELLED', 'Connection cancelled.');
+    }
+    // Another connect that joined may have opened it meanwhile.
+    const [opened] = windowsForHost(entry.hostId);
+    if (opened) {
+      return focused(opened);
+    }
+    // Opened without a token too: it says why, and the session stays, so
+    // its page can mint again (Reconnect) or stop the server.
+    const win = this.openWindow(entry, url ?? 'about:blank');
+    if (failed) {
+      this.failLoad(entry, sshSession, win, failed);
+    }
+    return win;
+  }
+
+  /**
+   * connectEntry, offering on its prompt parent to take the server over when
+   * another host that shares the home directory runs it.
+   */
+  private async connectOrTakeOver(
+    entry: HostEntry,
+    options: ConnectEntryOptions,
+  ): Promise<SshSession> {
+    try {
+      return await this.connectEntry(entry, options);
+    } catch (err: unknown) {
+      const { code, otherHost } = toRemoteError(err);
+      const parent = options.promptParent;
+      if (
+        code !== 'SHARED_HOME_UNSUPPORTED' ||
+        !otherHost ||
+        !parent ||
+        entry.disposed
+      ) {
+        throw err;
+      }
+      const { host, pid } = otherHost;
+      const displace: BootstrapDisplace = {
+        kind: 'takeOver',
+        server: { host, pid },
+      };
+      const onHostWindow = windowsForHost(entry.hostId).includes(
+        parent as BrowserWindow,
+      );
+      const yes = await this.askOnce(
+        entry,
+        displace,
+        parent,
+        takeOverSheet(entry, otherHost, onHostWindow),
+      );
+      if (entry.disposed) {
+        throw new RemoteError('CANCELLED', 'Connection cancelled.');
+      }
+      // Another connect reached the server meanwhile (that closed the sheet).
+      if (entry.session) {
+        return entry.session;
+      }
+      if (!yes) {
+        throw err;
+      }
+      return await this.connectEntry(entry, { ...options, displace });
+    }
+  }
+
+  /**
+   * Whether to stop that server for ours, asked on `win` as a host question
+   * (armed, after the window's other sheets) once for every caller that hits
+   * it. Undefined: no answer (see HostQuestions.ask), e.g. a session or the
+   * host's disposal closed it.
+   */
+  private askOnce(
+    entry: HostEntry,
+    displace: BootstrapDisplace,
+    win: BaseWindow,
+    options: MessageBoxOptions,
+  ): Promise<boolean | undefined> {
+    const key = displaceKey(displace);
+    if (entry.question?.key === key) {
+      return entry.question.answer;
+    }
+    // One about another server is moot now.
+    entry.question?.close.abort();
+    const close = new AbortController();
+    const signal = close.signal;
+    const answer = this.hostQuestions
+      .ask(win as BrowserWindow, { ...options, signal })
+      .then(
+        (box) => (box ? box.response === 0 : undefined),
+        (err: unknown) => {
+          log.warn(`[SSH] Could not ask "${options.title}":`, err);
+          return undefined;
+        },
+      );
+    const question: HostQuestionState = { key, answer, close };
+    entry.question = question;
+    void answer.finally(() => {
+      if (entry.question === question) {
+        entry.question = undefined;
+      }
+    });
+    return answer;
   }
 
   /** The host's session: connects, or joins the connect in flight. */
   private async connectEntry(
     entry: HostEntry,
-    { onStatus, attachOnly = false, promptParent }: ConnectEntryOptions = {},
+    {
+      onStatus,
+      attachOnly = false,
+      promptParent,
+      displace,
+    }: ConnectEntryOptions = {},
   ): Promise<SshSession> {
     if (entry.session) {
       return entry.session;
@@ -379,6 +821,7 @@ export class RemoteManager implements SshBridgeBackend {
         entry,
         attachOnly,
         canPrompt() ? promptParent : undefined,
+        displace,
       );
       try {
         return await attempt.session;
@@ -404,8 +847,20 @@ export class RemoteManager implements SshBridgeBackend {
     entry: HostEntry,
     attachOnly: boolean,
     promptParent: BaseWindow | undefined,
+    displace: BootstrapDisplace | undefined,
   ): ConnectAttempt {
-    const current = entry.attempt;
+    if (promptParent && !this.watchedParents.has(promptParent)) {
+      // Also before askOn picks it, e.g. while ssh -V runs.
+      this.watchedParents.add(promptParent);
+      promptParent.once('close', () => this.closingWindows.add(promptParent));
+    }
+    // Stopping a server is its own run, which only one for the same joins.
+    const current =
+      !displace ||
+      (entry.attempt?.displace &&
+        displaceKey(entry.attempt.displace) === displaceKey(displace))
+        ? entry.attempt
+        : undefined;
     if (
       current &&
       (attachOnly || !current.attachOnly) &&
@@ -420,7 +875,7 @@ export class RemoteManager implements SshBridgeBackend {
     const promptParents = promptParent && [promptParent];
     const session = current
       ? this.afterAttempt(entry, current, attachOnly, promptParents)
-      : this.openConnection(entry, attachOnly, promptParents);
+      : this.connectOnce(entry, attachOnly, promptParents, displace);
     const attempt: ConnectAttempt = {
       session: session.finally(() => {
         if (entry.attempt === attempt) {
@@ -429,6 +884,7 @@ export class RemoteManager implements SshBridgeBackend {
       }),
       attachOnly,
       promptParents,
+      displace,
     };
     entry.attempt = attempt;
     return attempt;
@@ -447,8 +903,11 @@ export class RemoteManager implements SshBridgeBackend {
     try {
       return await current.session;
     } catch (err: unknown) {
-      const { code } = toRemoteError(err);
-      const start = code === 'LS_STOPPED' && current.attachOnly && !attachOnly;
+      const { code, olderServer } = toRemoteError(err);
+      const start =
+        current.attachOnly &&
+        !attachOnly &&
+        (code === 'LS_STOPPED' || code === 'SERVER_TOO_OLD');
       const ask =
         promptParents &&
         !current.promptParents &&
@@ -456,14 +915,24 @@ export class RemoteManager implements SshBridgeBackend {
       if (!start && !ask) {
         throw err;
       }
-      return await this.openConnection(entry, attachOnly, promptParents);
+      const displace: BootstrapDisplace | undefined =
+        code === 'SERVER_TOO_OLD' && olderServer
+          ? { kind: 'replace', server: olderServer }
+          : undefined;
+      return await this.connectOnce(
+        entry,
+        attachOnly,
+        promptParents,
+        displace,
+      );
     }
   }
 
-  private async openConnection(
+  private async connectOnce(
     entry: HostEntry,
     attachOnly: boolean,
     promptParents: BaseWindow[] | undefined,
+    displace: BootstrapDisplace | undefined,
   ): Promise<SshSession> {
     // In parallel: on the first connect each can take seconds.
     const [loginEnv, artifacts] = await Promise.all([
@@ -473,15 +942,28 @@ export class RemoteManager implements SshBridgeBackend {
     if (entry.disposed) {
       throw new RemoteError('CANCELLED', 'Connection cancelled.');
     }
+    // ssh runs with it.
+    const env: NodeJS.ProcessEnv = { ...process.env, ...loginEnv };
+    // Off the prompt path: ssh -V runs while ssh starts.
+    const hostPromptsMarked = promptParents
+      ? sshMarksHostPrompts(env)
+      : Promise.resolve(false);
     const conn = new SshConnection({
       destination: entry.destination,
       configFile: entry.configFile,
       label: entry.label,
       server: artifacts,
       attachOnly,
+      displace,
       askpass: promptParents && {
         nodeBinary: electronNodeBinary(),
-        ask: (prompt) => this.askOn(promptParents, entry.label, prompt),
+        // Awaited before askOn picks a window: askOnWindow runs on to its
+        // close guard with nothing awaited.
+        ask: async (prompt) =>
+          this.askOn(promptParents, entry.label, {
+            ...prompt,
+            hostPromptsMarked: await hostPromptsMarked,
+          }),
       },
       userDataDir: app.getPath('userData'),
       appDataDirName: getAppDataDirName(),
@@ -489,7 +971,19 @@ export class RemoteManager implements SshBridgeBackend {
       openExternal: (url) => openExternalSafely(url, 'unconfirmed'),
       confirmOrganizationSignIn: (provider, signal) =>
         this.confirmOrganizationSignIn(entry, provider, signal),
-      env: { ...process.env, ...loginEnv },
+      confirmLoopbackSignIn: (origin, signal) =>
+        this.confirmLoopbackSignIn(entry, origin, signal),
+      // As after a local sign-in; its link back brings up this host's window.
+      signInSuccessUrl: authSuccessUrl(protocolSchemeFor(app.getName())),
+      onSignedIn: () => {
+        const at = performance.now();
+        this.signInReturns = [
+          // A few at most: each needs its own sign-in, which asks first.
+          ...this.signInReturns.slice(-(MAX_PENDING_SIGN_IN_RETURNS - 1)),
+          { hostId: entry.hostId, at },
+        ];
+      },
+      env,
       fetch: (url, init) => net.fetch(url, init),
       log: (line) => log.info(line),
     });
@@ -515,8 +1009,34 @@ export class RemoteManager implements SshBridgeBackend {
     conn.once('disconnected', (err) => (dropped = err));
     try {
       const sshSession = await conn.connect();
-      if (entry.disposed) {
+      if (entry.disposed || entry.connection !== conn) {
         throw new RemoteError('CANCELLED', 'Connection cancelled.');
+      }
+      const running = serverOf(sshSession);
+      if (isNewerRelease(sshSession.expectedVersion, running.version)) {
+        if (attachOnly) {
+          log.info(
+            `[SSH] ${entry.label} runs an older Antigravity server (${sanitizeRemoteText(running.version, 64)} < ${sshSession.expectedVersion}); skipping automatic attach.`,
+          );
+          throw new RemoteError('SERVER_TOO_OLD', '', { olderServer: running });
+        }
+        // This attempt already tried to replace the server; fail instead of looping.
+        if (displace?.kind === 'replace') {
+          throw new RemoteError(
+            'SERVER_TOO_OLD',
+            `${entry.label} is still running an older Antigravity server (${sanitizeRemoteText(running.version, 64)}) instead of ${sshSession.expectedVersion}.`,
+            { explainsItself: true },
+          );
+        }
+        log.info(
+          `[SSH] ${entry.label} runs an older Antigravity server (${sanitizeRemoteText(running.version, 64)}); restarting it with ${sshSession.expectedVersion}.`,
+        );
+        entry.connection = undefined;
+        this.trackDisposal(conn.dispose());
+        return await this.connectOnce(entry, false, promptParents, {
+          kind: 'replace',
+          server: running,
+        });
       }
       // Before any window loads: each connection has a new SOCKS port.
       await routeSessionThroughSsh(
@@ -543,27 +1063,122 @@ export class RemoteManager implements SshBridgeBackend {
   private onConnected(entry: HostEntry, sshSession: SshSession): void {
     entry.session = sshSession;
     entry.connectedAt = Date.now();
+    entry.lastServerPid = sshSession.discovery.pid;
+    entry.poolMisses = 0;
+    // A question about the server that's up is moot now.
+    entry.question?.close.abort();
     clearTimeout(entry.reconnectTimer); // E.g. connected from a local window.
+    entry.reconnectTimer = undefined;
     log.info(`[SSH] Connected to ${entry.label} at ${sshSession.url}`);
     const running = sshSession.discovery.lsVersion;
     if (running !== sshSession.expectedVersion) {
-      // Kept: replacing it would stop its agents.
       log.info(
         `[SSH] ${entry.label} runs Antigravity server ${sanitizeRemoteText(running, 64)}; this app uses ${sshSession.expectedVersion}.`,
       );
     }
-    this.recentHosts.remember(entry.label, entry.configFile);
     for (const win of windowsForHost(entry.hostId)) {
-      // E.g. ERR_ABORTED: the window closed or navigated during the load.
-      win
-        .loadURL(sshSession.url)
-        .catch((err: unknown) =>
-          log.warn(`[SSH] Could not load ${entry.label} in its window:`, err),
-        );
+      void this.loadSession(entry, sshSession, win);
     }
   }
 
-  private openWindow(entry: HostEntry, sshSession: SshSession): BrowserWindow {
+  /** Loads the session in `win`, unless a drop or another session came first. */
+  private async loadSession(
+    entry: HostEntry,
+    sshSession: SshSession,
+    win: BrowserWindow,
+  ): Promise<void> {
+    let url: string;
+    try {
+      url = await this.uiUrl(entry, sshSession);
+    } catch (err: unknown) {
+      this.failLoad(entry, sshSession, win, toRemoteError(err));
+      return;
+    }
+    if (entry.session !== sshSession || win.isDestroyed()) {
+      return;
+    }
+    // E.g. ERR_ABORTED: the window closed or navigated during the load.
+    win
+      .loadURL(url)
+      .catch((err: unknown) =>
+        log.warn(
+          `[SSH] Could not load ${entry.label} in its window:`,
+          withoutUiToken(err),
+        ),
+      );
+  }
+
+  /**
+   * The session's URL for one load, with a one-time token (#t=) that the
+   * page trades for the LS's CSRF token: then the LS gives the token to no
+   * one who just loads its page. Without one (an older LS), the plain URL:
+   * such an LS puts the token in the page.
+   * @throws RemoteError CANCELLED once the session ended or another came;
+   *   else why its server gave no token, twice in a row
+   */
+  private async uiUrl(
+    entry: HostEntry,
+    sshSession: SshSession,
+  ): Promise<string> {
+    const conn = entry.connection;
+    const current = (): boolean =>
+      !entry.disposed &&
+      entry.connection === conn &&
+      entry.session === sshSession;
+    if (!conn || !current()) {
+      throw new RemoteError('CANCELLED', 'Connection cancelled.');
+    }
+    let token: string | undefined;
+    try {
+      token = await conn.mintUiBootstrapToken();
+    } catch (err: unknown) {
+      // Once more, unless the session ended meanwhile.
+      if (toRemoteError(err).code === 'CANCELLED' || !current()) {
+        throw new RemoteError('CANCELLED', 'Connection cancelled.');
+      }
+      token = await conn.mintUiBootstrapToken();
+    }
+    if (token === undefined) {
+      return sshSession.url;
+    }
+    // From the first token on, so a Hub without SSH windows logs as before.
+    if (!log.hooks.includes(redactUiTokensInLog)) {
+      log.hooks.push(redactUiTokensInLog);
+    }
+    return `${sshSession.url}#t=${encodeURIComponent(token)}`;
+  }
+
+  /**
+   * Shows in `win` why it can't load the session (its server gave no UI
+   * token). The session stays: the page's Reconnect mints again, and its Stop
+   * Server stands in for the toolkit's Stop SSH Server, which can't load.
+   */
+  private failLoad(
+    entry: HostEntry,
+    sshSession: SshSession,
+    win: BrowserWindow,
+    err: RemoteError,
+  ): void {
+    // A drop or another session came first, and shows its own page.
+    if (err.code === 'CANCELLED' || entry.session !== sshSession) {
+      return;
+    }
+    this.logError(err, entry.label, 'Could not load its window');
+    showDisconnectedPage(win, {
+      state: 'disconnected',
+      detail: userMessage(err, entry.label),
+      canStop: true,
+      label: entry.label,
+      dark: !isLightTheme(),
+    });
+  }
+
+  private openWindow(
+    entry: HostEntry,
+    initialUrl: string,
+    initialState?: Partial<WindowState>,
+    inactive = false,
+  ): BrowserWindow {
     const partition = partitionFor(entry.hostId);
     // Windows outlive entries (Reconnect reuses them): look the host up by id.
     const { hostId, label, configFile } = entry;
@@ -581,25 +1196,61 @@ export class RemoteManager implements SshBridgeBackend {
       hardenRemoteSession(ses, {
         allowedOrigin,
         onBlocked: (url) => this.logBlockedRequest(current() ?? entry, url),
+        askMicrophone: (contents) => this.askMicrophone(hostId, label, contents),
+        microphoneRefused: () => this.microphoneAnswers.get(hostId) === false,
       });
       // Sidecar UIs: the host's current session routes and fetches them.
       installRemoteSidecarProtocol(ses, () => current()?.connection);
-      const created = createWindow(sshSession.url, this.deps.mainStorage, {
+      const created = createWindow(initialUrl, this.deps.mainStorage, {
         cascade: true,
+        initialState,
+        inactive,
+        // Its own bounds are kept by sshWindowRestore: it mustn't set where
+        // the local window opens next time.
+        persistBounds: false,
         partition,
         titleSuffix: ` (SSH: ${label})`,
         additionalArguments: ['--agy-backend=ssh'],
         builtInBrowser: false,
-        navigationPolicy: remoteNavigationPolicy(allowedOrigin, (action) => {
-          if (action === 'reconnect') {
-            this.reconnect(hostId, label, configFile, created).catch(
-              (err: unknown) =>
-                log.error(`[SSH] Could not reconnect to ${label}:`, err),
-            );
-          } else {
-            created.close();
-          }
-        }),
+        navigationPolicy: remoteNavigationPolicy(
+          allowedOrigin,
+          (action: 'reconnect' | 'stop' | 'minimize' | 'maximize' | 'close') => {
+            switch (action) {
+              case 'reconnect':
+                this.reconnect(hostId, label, configFile, created).catch(
+                  (err: unknown) =>
+                    log.error(`[SSH] Could not reconnect to ${label}:`, err),
+                );
+                return;
+              case 'stop':
+                this.confirmAndStopServer(created).catch((err: unknown) =>
+                  log.error(
+                    `[SSH] Could not stop the server on ${label}:`,
+                    err,
+                  ),
+                );
+                return;
+              case 'minimize':
+                created.minimize();
+                return;
+              case 'maximize':
+                if (created.isMaximized()) {
+                  created.unmaximize();
+                } else {
+                  created.maximize();
+                }
+                return;
+              case 'close':
+                created.close();
+                return;
+              default: {
+                const exhaustive: never = action;
+                return exhaustive;
+              }
+            }
+          },
+          (url: string) => this.openUrlForHost(hostId, url),
+        ),
         // A copy would be an unregistered window on the remote's URL.
         onNewWindow: () => this.deps.openLocalWindow(),
       });
@@ -618,6 +1269,45 @@ export class RemoteManager implements SshBridgeBackend {
       }
       throw err;
     }
+    const targetWin = win;
+    const contents = win.webContents;
+    contents.on(
+      'did-fail-load',
+      (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+        if (
+          !isMainFrame ||
+          errorCode === -3 ||
+          validatedURL.startsWith('data:') ||
+          !current()?.session
+        ) {
+          return;
+        }
+        showDisconnectedPage(targetWin, {
+          state: 'disconnected',
+          label,
+          detail: `Could not load ${label} (${errorDescription || errorCode}).`,
+          canStop: true,
+          dark: !isLightTheme(),
+        });
+      },
+    );
+    contents.on('render-process-gone', (_event, { reason }) => {
+      if (
+        reason === 'clean-exit' ||
+        reason === 'launch-failed' ||
+        contents.isDestroyed?.() ||
+        contents.getURL().startsWith('data:')
+      ) {
+        return;
+      }
+      showDisconnectedPage(targetWin, {
+        state: 'disconnected',
+        label,
+        detail: `The window stopped unexpectedly (${reason}).`,
+        canStop: Boolean(current()?.session),
+        dark: !isLightTheme(),
+      });
+    });
     win.on('closed', () => {
       const e = current();
       if (e && windowsForHost(hostId).length === 0) {
@@ -625,6 +1315,7 @@ export class RemoteManager implements SshBridgeBackend {
       }
     });
     log.info(`[SSH] Opened a window on ${label}.`);
+    this.deps.onWindowOpened?.(win, { host: label, configFile });
     return win;
   }
 
@@ -640,12 +1331,31 @@ export class RemoteManager implements SshBridgeBackend {
     }
     const entry = this.hosts.get(hostId) ?? this.entryFor(label, configFile);
     if (entry.session) {
-      return; // Connected meanwhile (e.g. from a local window).
+      // Up, but this window's load failed (no UI token), or connected
+      // meanwhile (e.g. from a local window): load it again, newly minted.
+      showDisconnectedPage(win, {
+        state: 'connecting',
+        label: entry.label,
+        dark: !isLightTheme(),
+      });
+      await this.loadSession(entry, entry.session, win);
+      return;
     }
     this.showPage(entry, { state: 'connecting' });
+    // A replace or take-over stops the server, and its agents.
+    const stopping = ['replacing', 'taking over'].map((s) =>
+      describeStatus(s, entry.label),
+    );
     try {
       // onConnected reloads the host's windows.
-      await this.connectEntry(entry, { promptParent: win });
+      await this.connectOrTakeOver(entry, {
+        promptParent: win,
+        onStatus: (text) => {
+          if (stopping.includes(text)) {
+            this.showPage(entry, { state: 'restarting' });
+          }
+        },
+      });
     } catch (err: unknown) {
       const remoteErr = toRemoteError(err);
       // Cancelled by a teardown, not at a prompt.
@@ -663,39 +1373,101 @@ export class RemoteManager implements SshBridgeBackend {
     }
   }
 
+  /** Replaces the host's server with ours, the window showing progress. */
+  private async restartServer(
+    entry: HostEntry,
+    server: ServerIdentity,
+    win: BrowserWindow,
+  ): Promise<void> {
+    const old = entry.connection;
+    // Detached first: its end is ours, not a drop to reconnect from.
+    entry.connection = undefined;
+    entry.session = undefined;
+    if (old) {
+      this.trackDisposal(old.dispose());
+    }
+    this.showPage(entry, { state: 'restarting' });
+    try {
+      // onConnected loads the new session in the host's windows.
+      await this.connectEntry(entry, {
+        promptParent: win,
+        displace: { kind: 'replace', server },
+      });
+    } catch (err: unknown) {
+      const remoteErr = toRemoteError(err);
+      if (
+        entry.disposed ||
+        (remoteErr.code === 'CANCELLED' && !remoteErr.userCancelled)
+      ) {
+        return;
+      }
+      this.logError(remoteErr, entry.label, 'Restart failed');
+      this.showPage(entry, {
+        state: 'disconnected',
+        detail: userMessage(remoteErr, entry.label),
+      });
+    }
+  }
+
   /** Like Reconnect, but it only attaches, and retries network failures. */
   private reconnectLater(entry: HostEntry): void {
     clearTimeout(entry.reconnectTimer);
-    const delay = Math.min(
-      FIRST_RECONNECT_DELAY_MS * 2 ** entry.reconnectAttempts,
-      MAX_RECONNECT_DELAY_MS,
-    );
+    // ±25%, so that clients a host blip dropped come back apart, not all at
+    // once against sshd's MaxStartups.
+    const delay =
+      Math.min(
+        FIRST_RECONNECT_DELAY_MS * 2 ** entry.reconnectAttempts,
+        MAX_RECONNECT_DELAY_MS,
+      ) *
+      (0.75 + Math.random() / 2);
     entry.reconnectAttempts++;
-    entry.reconnectTimer = setTimeout(() => {
-      this.connectEntry(entry, { attachOnly: true }).catch((err: unknown) => {
-        const remoteErr = toRemoteError(err);
-        // Cancelled by a teardown: the host was disposed (window closed, Stop,
-        // or quit). A prompt's Cancel, in a connect it joined, shows.
-        if (
-          entry.disposed ||
-          (remoteErr.code === 'CANCELLED' && !remoteErr.userCancelled)
-        ) {
-          return;
+    entry.reconnectTimer = setTimeout(() => this.reconnectNow(entry), delay);
+  }
+
+  /** reconnectLater's attempt, when its wait is over (or cut short). */
+  private reconnectNow(entry: HostEntry): void {
+    clearTimeout(entry.reconnectTimer);
+    entry.reconnectTimer = undefined;
+    this.connectEntry(entry, { attachOnly: true }).catch((err: unknown) => {
+      const remoteErr = toRemoteError(err);
+      // Cancelled by a teardown: the host was disposed (window closed, Stop,
+      // or quit). A prompt's Cancel, in a connect it joined, shows.
+      if (
+        entry.disposed ||
+        (remoteErr.code === 'CANCELLED' && !remoteErr.userCancelled)
+      ) {
+        return;
+      }
+      this.logError(remoteErr, entry.label, 'Reconnect failed');
+      // Another machine sharing the home answered: its own budget, so that
+      // the network's failures before it don't use it up.
+      const miss = remoteErr.code === 'SHARED_HOME_UNSUPPORTED';
+      if (miss) {
+        entry.poolMisses++;
+      }
+      // It names another server than this window's: that one stopped, and
+      // its agents with it (taken over from there).
+      const moved =
+        miss &&
+        remoteErr.otherHost !== undefined &&
+        remoteErr.otherHost.pid !== entry.lastServerPid;
+      if (
+        remoteErr.retryable &&
+        entry.reconnectAttempts < MAX_RECONNECT_ATTEMPTS &&
+        (!miss || entry.poolMisses < POOL_RECONNECT_ATTEMPTS)
+      ) {
+        if (moved) {
+          this.showPage(entry, { state: 'connecting', serverStopped: true });
         }
-        this.logError(remoteErr, entry.label, 'Reconnect failed');
-        if (
-          remoteErr.retryable &&
-          entry.reconnectAttempts < MAX_RECONNECT_ATTEMPTS
-        ) {
-          this.reconnectLater(entry);
-        } else {
-          this.showPage(entry, {
-            state: 'disconnected',
-            detail: userMessage(remoteErr, entry.label),
-          });
-        }
-      });
-    }, delay);
+        this.reconnectLater(entry);
+      } else {
+        this.showPage(entry, {
+          state: 'disconnected',
+          detail: userMessage(remoteErr, entry.label),
+          serverStopped: remoteErr.code === 'LS_STOPPED' || moved,
+        });
+      }
+    });
   }
 
   private onDisconnected(
@@ -733,6 +1505,7 @@ export class RemoteManager implements SshBridgeBackend {
     this.showPage(entry, {
       state: 'disconnected',
       detail: sanitizeRemoteText(err.message, MAX_PAGE_DETAIL_CHARS),
+      serverStopped: err.code === 'LS_STOPPED',
     });
   }
 
@@ -765,18 +1538,24 @@ export class RemoteManager implements SshBridgeBackend {
     entry.stopPhase = 'asking';
     let response: number;
     try {
-      ({ response } = await dialog.showMessageBox(win, {
-        type: 'warning',
-        buttons: ['Stop Server', 'Cancel'],
-        defaultId: 1,
-        cancelId: 1,
-        title: 'Stop SSH server',
-        message: `Stop the Antigravity server on ${entry.label}?`,
-        detail:
-          'Agents running on this host will stop and its window will close. ' +
-          'The server starts again the next time you connect.',
-        // A drop closes it as Cancel.
-        signal: conn.closedSignal,
+      ({ response } = await this.hostQuestions.queue(win, async () => {
+        // Cancel for a window that closed while earlier sheets were up.
+        if (win.isDestroyed()) {
+          return { response: 1, checkboxChecked: false };
+        }
+        return dialog.showMessageBox(win, {
+          type: 'warning',
+          buttons: ['Stop Server', 'Cancel'],
+          defaultId: 1,
+          cancelId: 1,
+          title: 'Stop SSH server',
+          message: `Stop the Antigravity server on ${entry.label}?`,
+          detail:
+            'Agents running on this host will stop and its window will close. ' +
+            'The server starts again the next time you connect.',
+          // A drop closes it as Cancel.
+          signal: conn.closedSignal,
+        });
       }));
     } finally {
       entry.stopPhase = undefined;
@@ -845,7 +1624,10 @@ export class RemoteManager implements SshBridgeBackend {
     });
   }
 
-  /** One sheet at a time per window: a host can send errors endlessly. */
+  /**
+   * After the window's other sheets. One of these at a time per window, and
+   * none queued behind it: a host can send errors endlessly.
+   */
   private async showSheet(
     parent: BaseWindow,
     options: MessageBoxOptions,
@@ -855,7 +1637,11 @@ export class RemoteManager implements SshBridgeBackend {
     }
     this.openSheets.add(parent);
     try {
-      await dialog.showMessageBox(parent, options);
+      await this.hostQuestions.queue(parent as BrowserWindow, async () => {
+        if (!parent.isDestroyed()) {
+          await dialog.showMessageBox(parent, options);
+        }
+      });
     } catch (err: unknown) {
       log.warn(`[SSH] Could not show "${options.title}":`, err);
     } finally {
@@ -865,12 +1651,13 @@ export class RemoteManager implements SshBridgeBackend {
 
   /**
    * ssh's prompt on the newest open window of `parents` as its turn comes,
-   * after that window's earlier ones; Cancel if none is open.
+   * after that window's earlier ones, and for a window reopened at startup
+   * after the other reopened windows' too; Cancel if none is open.
    */
   private askOn(
     parents: BaseWindow[],
     label: string,
-    prompt: AskpassPrompt,
+    prompt: AskOnWindowPrompt,
   ): Promise<AskpassAnswer> {
     const newest = (): BaseWindow | undefined =>
       [...parents]
@@ -884,13 +1671,20 @@ export class RemoteManager implements SshBridgeBackend {
       this.closingWindows.add(parent);
     };
     parent.once('close', closing);
+    const turns: object[] = parents.some((w) => this.reopening.has(w))
+      ? [parent, this.reopening]
+      : [parent];
     // Picked again at its turn (the window may be closing or gone, or a
-    // caller joined); a prompt that moves frees the window's slot first.
-    const shown = (this.promptChains.get(parent) ?? Promise.resolve()).then(
-      () => (newest() === parent ? askOnWindow(parent, label, prompt) : null),
+    // caller joined); a prompt that moves frees its slots first.
+    const shown = Promise.all(
+      turns.map((t) => this.promptChains.get(t)),
+    ).then(() =>
+      newest() === parent ? askOnWindow(parent, label, prompt) : null,
     );
     const done = (): void => undefined;
-    this.promptChains.set(parent, shown.then(done, done));
+    for (const turn of turns) {
+      this.promptChains.set(turn, shown.then(done, done));
+    }
     return shown
       .then((answer) => answer ?? this.askOn(parents, label, prompt))
       .finally(() => parent.off('close', closing));
@@ -900,6 +1694,76 @@ export class RemoteManager implements SshBridgeBackend {
     log.error(
       `[SSH] ${label}: ${title}: ${err.code} ${sanitizeRemoteText(err.message)}`,
     );
+  }
+
+  /**
+   * Forgets the user's microphone answer for a host, so its next request
+   * asks again: for the host picker's Forget host.
+   */
+  private forgetMicrophoneAnswer(host: string, configFile?: string): void {
+    try {
+      // As entryFor() keys the host.
+      this.microphoneAnswers.delete(
+        hostIdFor(parseSshDestination(host).destination, configFile),
+      );
+    } catch {
+      // No host this app could have connected to: no answer.
+    }
+  }
+
+  /**
+   * Whether `contents`' host may use the microphone (a getUserMedia for it
+   * alone, from that window's own page): asks once per host, on that window
+   * while it's focused, as a host question. False for no, or no answer.
+   */
+  private askMicrophone(
+    hostId: string,
+    label: string,
+    contents: RemoteContentsLike,
+  ): Promise<boolean> {
+    const known = this.microphoneAnswers.get(hostId);
+    if (known !== undefined) {
+      return Promise.resolve(known);
+    }
+    const open = this.microphoneQuestions.get(hostId);
+    if (open) {
+      return open;
+    }
+    const win = BrowserWindow.fromWebContents(contents as WebContents);
+    // The page decides when it asks: never while you're in another window.
+    if (!win || win.isDestroyed() || !win.isFocused()) {
+      return Promise.resolve(false);
+    }
+    const question = this.hostQuestions
+      .ask(win, {
+        type: 'question',
+        buttons: ['Allow', "Don't Allow"],
+        // The host decides when this shows: a Return meant for it mustn't allow.
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+        title: 'Microphone access',
+        message: `Allow ${label} to use your microphone?`,
+        detail:
+          `The page in this window comes from ${label}. If you allow it, that ` +
+          "host can use this computer's microphone for voice whenever one of " +
+          'its windows is open. Antigravity asks again after you quit it.',
+        signal: this.hosts.get(hostId)?.connection?.closedSignal,
+      })
+      .then(
+        (answer) => {
+          if (answer === undefined) {
+            return false; // No answer: nothing to remember.
+          }
+          const allowed = answer.response === 0;
+          this.microphoneAnswers.set(hostId, allowed);
+          return allowed;
+        },
+        () => false,
+      )
+      .finally(() => this.microphoneQuestions.delete(hostId));
+    this.microphoneQuestions.set(hostId, question);
+    return question;
   }
 
   /** Unlike Google's, its IdP may sign in without a click, for the host. */
@@ -914,7 +1778,7 @@ export class RemoteManager implements SshBridgeBackend {
       return false;
     }
     const names = WORKFORCE_PROVIDER_RE.exec(provider);
-    const { response } = await dialog.showMessageBox(parent, {
+    const answer = await this.hostQuestions.ask(parent, {
       type: 'question',
       buttons: ['Sign In', 'Cancel'],
       // The host decides when this shows: a Return meant for it mustn't accept.
@@ -932,7 +1796,40 @@ export class RemoteManager implements SshBridgeBackend {
       // Closes with its connection: a later yes would open nothing.
       signal,
     });
-    return response === 0;
+    return answer?.response === 0;
+  }
+
+  /**
+   * Before a sign-in the host's window opened (e.g. a plugin's) sends its
+   * callback to the host: the host's own loopback gets the code, so a host
+   * that opened it unasked would get an account the user once allowed.
+   */
+  private async confirmLoopbackSignIn(
+    entry: HostEntry,
+    origin: string, // An https origin, checked by SshConnection.
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    const [parent] = windowsForHost(entry.hostId);
+    // No window, no question: an app-modal one would block every window.
+    if (entry.disposed || !parent) {
+      return false;
+    }
+    const answer = await this.hostQuestions.ask(parent, {
+      type: 'question',
+      buttons: ['Continue', 'Cancel'],
+      // The host decides when this shows: a Return meant for it mustn't accept.
+      defaultId: 1,
+      cancelId: 1,
+      title: 'Sign in',
+      message: `Finish this sign-in on ${entry.label}?`,
+      detail:
+        `Continue only if you just chose to sign in from the ${entry.label} ` +
+        'window. Your browser opens the sign-in page; once you sign in, ' +
+        `${entry.label} gets access to that account.\n` +
+        `Sign-in page: ${sanitizeRemoteText(new URL(origin).host, 200)}`,
+      signal,
+    });
+    return answer?.response === 0;
   }
 
   private logBlockedRequest(entry: HostEntry, url: string): void {
@@ -964,11 +1861,18 @@ export class RemoteManager implements SshBridgeBackend {
         label,
         statusListeners: new Set(),
         reconnectAttempts: 0,
+        poolMisses: 0,
         connectedAt: 0,
         disposed: false,
         blockedRequests: 0,
       };
       this.hosts.set(hostId, entry);
+      // Wakes matter from the first host on. Electron makes its power monitor
+      // on the first listener, with an OS sleep hook (on Linux, a logind
+      // inhibitor), so a Hub that never uses SSH gets none.
+      if (!powerMonitor.listeners('resume').includes(this.onResume)) {
+        powerMonitor.on('resume', this.onResume);
+      }
     }
     return entry;
   }
@@ -978,9 +1882,11 @@ export class RemoteManager implements SshBridgeBackend {
    * signals ssh, then waits for it. On quit, call it before destroying windows.
    */
   async disposeAll(): Promise<void> {
+    powerMonitor.removeListener('resume', this.onResume);
     // First: main.ts destroys every window next, parents first, and a modal
     // child destroyed after its parent crashes Electron.
     destroyPromptWindows();
+    this.signInReturns = [];
     for (const entry of [...this.hosts.values()]) {
       void this.disposeHost(entry);
     }
@@ -990,6 +1896,7 @@ export class RemoteManager implements SshBridgeBackend {
   private disposeHost(entry: HostEntry): Promise<void> {
     entry.disposed = true;
     clearTimeout(entry.reconnectTimer);
+    entry.question?.close.abort();
     if (this.hosts.get(entry.hostId) === entry) {
       this.hosts.delete(entry.hostId);
     }
@@ -1013,4 +1920,93 @@ export class RemoteManager implements SshBridgeBackend {
 
 function partitionFor(hostId: string): string {
   return `persist:ssh-${hostId}`;
+}
+
+function focused(win: BrowserWindow): BrowserWindow {
+  if (win.isMinimized()) {
+    win.restore();
+  }
+  win.show();
+  win.focus();
+  return win;
+}
+
+/** A one-time UI token in a URL (`#t=…`), wherever text carries it. */
+const UI_TOKEN_IN_TEXT = /#t=[^\s'"]*/g;
+
+function redactUiTokens(text: string): string {
+  return text.replace(UI_TOKEN_IN_TEXT, '#t=<redacted>');
+}
+
+/** `err`, or a copy without the one-time UI token a load's error may show. */
+function withoutUiToken(err: unknown): unknown {
+  return err instanceof Error && err.message.includes('#t=')
+    ? new Error(redactUiTokens(err.message))
+    : err;
+}
+
+/**
+ * An electron-log hook that keeps one-time UI tokens out of every log line,
+ * e.g. out of the "Failed to load URL: …#t=…" warning Electron emits for a
+ * failed load, which reaches the log through console.error.
+ */
+export function redactUiTokensInLog(message: LogMessage): LogMessage {
+  return {
+    ...message,
+    data: message.data.map((item) =>
+      typeof item === 'string' ? redactUiTokens(item) : withoutUiToken(item),
+    ),
+  };
+}
+
+function serverOf({ discovery }: SshSession): ServerIdentity {
+  return { version: discovery.lsVersion, pid: discovery.pid };
+}
+
+/** Which server it stops: connects and questions for the same one are one. */
+function displaceKey(d: BootstrapDisplace): string {
+  return d.kind === 'replace'
+    ? `replace ${serverKey(d.server)}`
+    : `takeOver ${d.server.host} ${d.server.pid}`;
+}
+
+/**
+ * Whether to take the server over from `other` (row 18). `onHostWindow`:
+ * asked on one of the host's windows, whose server this connect, in a pool,
+ * may just have missed.
+ */
+function takeOverSheet(
+  { label, lastServerPid }: HostEntry,
+  {
+    host,
+    here,
+    pid,
+    state,
+  }: { host: string; here: string; pid: number; state: 'live' | 'unknown' },
+  onHostWindow: boolean,
+): MessageBoxOptions {
+  const live = state === 'live';
+  const own = live && pid === lastServerPid && onHostWindow;
+  return {
+    type: 'warning',
+    buttons: ['Take Over', 'Cancel'],
+    defaultId: 1,
+    cancelId: 1,
+    title: 'Shared home directory',
+    message: own
+      ? `This window's Antigravity server runs on ${host}, another machine that shares your home directory.`
+      : live
+        ? `Your Antigravity server runs on ${host}, another machine that shares your home directory.`
+        : `${host}, another machine that shares your home directory, started your Antigravity server.`,
+    detail: own
+      ? `${label} reached ${here} this time. Cancel and reconnect to try again for ${host}, or take over to stop the server on ${host}, and its agents, and run it on ${here} instead.`
+      : live
+        ? `${label} reached ${here}. Take over to stop the server on ${host}, and its agents, and run it on ${here} instead. To keep it running, connect to ${host}.`
+        : `${label} reached ${here}. Take over only if that server no longer runs, for example if ${host} was shut down or replaced: if it still runs, both servers would write the same files. To check, connect to ${host}.`,
+  };
+}
+
+/** One server process: its version and pid. */
+function serverKey({ version, pid }: ServerIdentity): string {
+  return `${version}/${pid}`;
 }

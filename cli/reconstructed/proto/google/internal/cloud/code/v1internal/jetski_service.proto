@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x40afa3f (va 0x1040afa3f, __TEXT.__rodata), descriptor length 19626 B, sha256 2f7a446977b9cea6
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x59431c7 (va 0x1059431c7, __TEXT.__rodata), descriptor length 20632 B, sha256 1624b56e2ece3b91
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -75,6 +75,7 @@ enum CascadeNuxTrigger {
   CASCADE_NUX_TRIGGER_PERMISSIONS_V2_ENABLED = 16;
   CASCADE_NUX_TRIGGER_REMOTE_AGENTS_ELIGIBLE = 17;
   CASCADE_NUX_TRIGGER_REMOTE_CONTROL_PAGE_AVAILABLE = 18;
+  CASCADE_NUX_TRIGGER_SIDEBAR_INBOX_MODE_DEFAULT = 19;
 }
 
 enum NuxClient {
@@ -88,6 +89,17 @@ enum NUXInteractionType {
   NUX_INTERACTION_TYPE_DISMISSED = 1;
   NUX_INTERACTION_TYPE_ACCEPTED = 2;
   NUX_INTERACTION_TYPE_IMPRESSION = 3;
+}
+
+enum G1ReferralSurface {
+  G1_REFERRAL_SURFACE_UNSPECIFIED = 0;
+  G1_REFERRAL_SURFACE_SETTINGS_INVITE_BUTTON = 1;
+}
+
+enum G1ReferralInteractionType {
+  G1_REFERRAL_INTERACTION_TYPE_UNSPECIFIED = 0;
+  G1_REFERRAL_INTERACTION_TYPE_IMPRESSION = 1;
+  G1_REFERRAL_INTERACTION_TYPE_ACCEPTED = 2;
 }
 
 message ProvisionConversationBundleDirRequest {
@@ -118,6 +130,9 @@ message UserSettings {
   bool telemetry_enabled = 1 [(unresolved_option_1052) = "\001"];
   bool user_data_collection_force_disabled = 2 [(unresolved_option_1052) = "\001"];
   bool marketing_emails_enabled = 3 [(unresolved_option_1052) = "\001"];
+  optional bool consumer_terms_accepted = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+  optional bool gcp_terms_accepted = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+  string user_data_collection_force_disabled_reason = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
 }
 
 message FetchUserInfoRequest {
@@ -255,6 +270,7 @@ message BuildWithGooglePlugin {
   }
   map<string, string> version_shas = 4 [(unresolved_option_40075780) = 999];
   Visibility visibility = 6 [(unresolved_option_40075780) = 999];
+  string catalog_id = 7 [(unresolved_option_40075780) = 999];
 
   enum Visibility {
     VISIBILITY_UNSPECIFIED = 0;
@@ -341,12 +357,18 @@ message NuxFilter {
 message Interaction {
   oneof interaction_data {
     NUXInteraction nux_interaction = 1;
+    G1ReferralInteraction g1_referral_interaction = 2;
   }
 }
 
 message NUXInteraction {
   int32 nux_id = 1 [(unresolved_option_1052) = "\002"];
   NUXInteractionType interaction_type = 2 [(unresolved_option_1052) = "\002"];
+}
+
+message G1ReferralInteraction {
+  G1ReferralSurface surface = 1 [(unresolved_option_1052) = "\002"];
+  G1ReferralInteractionType interaction_type = 2 [(unresolved_option_1052) = "\002"];
 }
 
 message RegisterInteractionRequest {

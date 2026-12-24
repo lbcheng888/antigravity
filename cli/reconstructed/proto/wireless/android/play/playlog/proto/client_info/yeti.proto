@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d5d171 (va 0x103d5d171, __TEXT.__rodata), descriptor length 990 B, sha256 3fa56b63e84b18f5
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x557abd7 (va 0x10557abd7, __TEXT.__rodata), descriptor length 987 B, sha256 bf58a03757148eef
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -14,7 +14,6 @@ import "storage/datapol/annotations/proto/semantic_annotations.proto";
 option java_package = "com.google.wireless.android.play.playlog.proto";
 option java_outer_classname = "YetiProto";
 option java_multiple_files = true;
-option cc_enable_arenas = true;
 option objc_class_prefix = "CADP";
 option (unresolved_option_21596320) = 1;
 option (unresolved_option_71304954) = "latest";

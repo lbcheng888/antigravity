@@ -1,0 +1,18 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5524c8c (va 0x105524c8c, __TEXT.__rodata), descriptor length 270 B, sha256 0549427d3f5a06f1
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package genai;
+
+import "learning/genai/api/interactions/proto/tools.proto";
+
+option features.field_presence = IMPLICIT;
+option features.enum_type = OPEN;
+option features.utf8_validation = NONE;
+
+message InteractionConfigUpdate {
+  Tools tools = 1;
+  string system_instruction = 2 [features.field_presence = EXPLICIT];
+}

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d62df4 (va 0x103d62df4, __TEXT.__rodata), descriptor length 1089 B, sha256 51d2b5335eb460d2
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5583933 (va 0x105583933, __TEXT.__rodata), descriptor length 1086 B, sha256 99ec15593f28d29c
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -12,7 +12,6 @@ option java_package = "com.google.api";
 option java_outer_classname = "VisibilityProto";
 option java_multiple_files = true;
 option go_package = "google.golang.org/genproto/googleapis/api/visibility;visibility";
-option cc_enable_arenas = true;
 option objc_class_prefix = "GAPI";
 
 message Visibility {

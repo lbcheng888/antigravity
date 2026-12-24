@@ -1,0 +1,1246 @@
+{
+  "schema": "antigravity.asar_diff.v1",
+  "fromVersion": "2.32.1",
+  "toVersion": "2.43.1",
+  "asarPath": "/Applications/Antigravity.app/Contents/Resources/app.asar",
+  "asarSizeBytes": 8688903,
+  "asarSha256": "8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2",
+  "totalEntries": 1204,
+  "packedCount": 826,
+  "unpackedCount": 378,
+  "linkCount": 0,
+  "integrityVerified": 1204,
+  "oldDistFileCount": 107,
+  "newDistFileCount": 212,
+  "distJsCount": 212,
+  "rootAssetsUpdated": [],
+  "dependenciesOld": {
+    "@bufbuild/protobuf": "^2.11.0",
+    "@connectrpc/connect": "^2.1.2",
+    "@connectrpc/connect-node": "^2.2.0",
+    "chrome-devtools-mcp": "^1.1.0",
+    "electron-log": "^5.4.3",
+    "electron-updater": "^6.8.9",
+    "js-yaml": "^4.3.2"
+  },
+  "dependenciesNew": {
+    "@bufbuild/protobuf": "^2.11.0",
+    "@connectrpc/connect": "^2.1.2",
+    "@connectrpc/connect-node": "^2.2.0",
+    "chrome-devtools-mcp": "^1.12.0",
+    "electron-log": "^5.4.3",
+    "electron-updater": "^6.8.9",
+    "js-yaml": "^4.3.2"
+  },
+  "counts": {
+    "added": 108,
+    "modified": 61,
+    "unchanged": 43,
+    "removed": 3
+  },
+  "added": [
+    {
+      "file": "dist/actuator/index.js",
+      "size": 2814,
+      "sha256": "5f57da3866fb9f2af58ce269de0e2e7d70cc86fd1481daad03ca79ed09433dee"
+    },
+    {
+      "file": "dist/actuator/mainClient.js",
+      "size": 3312,
+      "sha256": "c8278564208b845723174e65cef5b2dc724cbf9bda3826d0b3de706eb7641010"
+    },
+    {
+      "file": "dist/actuator/nodeTransport.js",
+      "size": 2329,
+      "sha256": "8cea181aec7d7eb256d7309f6e35c95727d39b67d66d1dfeefa0ed69c09ff934"
+    },
+    {
+      "file": "dist/actuator/rendererProxy.js",
+      "size": 14792,
+      "sha256": "ce3627acfb01e4ea24063944bf839784987bffb3816b239af31b66f460e53a4e"
+    },
+    {
+      "file": "dist/appChannel.js",
+      "size": 401,
+      "sha256": "4415f53608150cb5fe46985935ca41d5203682e39f0f655b5f4e35b2bfd8f2ac"
+    },
+    {
+      "file": "dist/authBootstrap.js",
+      "size": 17373,
+      "sha256": "e299d8c5e6e549967fc483be78379130a8c6ba733524418f9f12cb558eea2cba"
+    },
+    {
+      "file": "dist/browserStream/browserViewerHandler.js",
+      "size": 41380,
+      "sha256": "b31f8e481524e2aba2f743f119967c0589cb7469d4c4cc1d74dc9bcaf3ed815c"
+    },
+    {
+      "file": "dist/browserStream/browserViewerTabDriver.js",
+      "size": 17836,
+      "sha256": "9fa25f8f19241a10bfa103a0db8a4c1ef88bdc6ad605cda7c591c5f8d6372e8b"
+    },
+    {
+      "file": "dist/browserStream/browserViewerTabSnapshot.js",
+      "size": 23758,
+      "sha256": "cfd29f7300b3e52789d62d1fd8cc58df370519e0412d8f5714bb000167fdbb3d"
+    },
+    {
+      "file": "dist/browserStream/browserViewerUrlPolicy.js",
+      "size": 15913,
+      "sha256": "ba05e0d0f27b8c203e8f782a5dac6a3fd3ed63bbb4738d5975501955ba0d61d5"
+    },
+    {
+      "file": "dist/browserStream/capturePage.js",
+      "size": 23766,
+      "sha256": "735952e8e1d92383d0381f7cb44fee05ff1c7ed65ba7844373695ac1a36b8114"
+    },
+    {
+      "file": "dist/browserStream/capturePreload.js",
+      "size": 2540,
+      "sha256": "5fa9b7a99bdd9202a878782b5978bfaf1f0e161d91072ab24a4a8bb2eeaf5711"
+    },
+    {
+      "file": "dist/browserStream/captureWindow.js",
+      "size": 24845,
+      "sha256": "9f2afeff21515c51534f84f227439f2df78b3068c115a29805ac20f412c7bbb1"
+    },
+    {
+      "file": "dist/chromeCookieCdp.js",
+      "size": 14354,
+      "sha256": "a109954e74ae7127f0238e38dba32e19e72d41fb4697cfac3889702514f6118e"
+    },
+    {
+      "file": "dist/chromeCookieDecrypt.js",
+      "size": 10220,
+      "sha256": "3b21be73537eda95ea93f30c764e7da5c99941607c9010683942143e13762cff"
+    },
+    {
+      "file": "dist/chromeCookieImportIpc.js",
+      "size": 8309,
+      "sha256": "2b2f6ba8e735576c55afc96f608153d1942e2fd753d5c419567a275197eb16d9"
+    },
+    {
+      "file": "dist/chromeCookieImporter.js",
+      "size": 14556,
+      "sha256": "36413dfcca1b2366d0db30522ccd355b78a0a86dbb4d91c303ed42adb223a18a"
+    },
+    {
+      "file": "dist/chromeCookieSqlite.js",
+      "size": 8128,
+      "sha256": "1836a3639d954ac5f6d05e4450c6e2aa1d16d0bc33a2528bd494f351c847dd9f"
+    },
+    {
+      "file": "dist/chromeCookieWriter.js",
+      "size": 12017,
+      "sha256": "e6d0eaf67587b4b79e125b0b648d805f53455b8be2e95da13e9d5d3c4aa3c762"
+    },
+    {
+      "file": "dist/chromePaths.js",
+      "size": 3289,
+      "sha256": "160f28332a82803b174f2e30e40a9e613a4249a6fdc19579b06752bb040f35bd"
+    },
+    {
+      "file": "dist/chromeProfileGate.js",
+      "size": 16909,
+      "sha256": "3298c47c6efc2e2f91dccb858c564d0e56063c3e28f54ec042e2a175b95fc49c"
+    },
+    {
+      "file": "dist/computer/actuatorGrants.js",
+      "size": 3925,
+      "sha256": "0ed91ef0b2ed780e69d658b5b072980e89aa96c5612c5f3c988fd073ce23d4e4"
+    },
+    {
+      "file": "dist/computer/appConsent.js",
+      "size": 7807,
+      "sha256": "9a95bea5f9ee1a80c26c61e59e5aa372393925403ce4b5a92951249662727305"
+    },
+    {
+      "file": "dist/computer/appIconCache.js",
+      "size": 23066,
+      "sha256": "f82eaf81054ecd4c1fe66f36dbfd6e932bd7a04a6c487801a898f47233a808a4"
+    },
+    {
+      "file": "dist/computer/appIconFormat.js",
+      "size": 5227,
+      "sha256": "42a93541b41c3d36a649c0fe1f47e0146b2c0ddbb5f9da8dae3a576211ff19ad"
+    },
+    {
+      "file": "dist/computer/appIdCodec.js",
+      "size": 6965,
+      "sha256": "4646571b3879c9b22c4a75d3ddc95498e6c1dce51458ac1e8a9935027bea9775"
+    },
+    {
+      "file": "dist/computer/appPolicyHooks.js",
+      "size": 4460,
+      "sha256": "0454c34ecb6fb59943590da18c93d605c2edc1c2137229f9fba75dabd8ef2b1f"
+    },
+    {
+      "file": "dist/computer/appPolicyStore.js",
+      "size": 15071,
+      "sha256": "c83b022c94938ecbc2342f24f722a559c78edaa6855be45e6d6822b35cb4f168"
+    },
+    {
+      "file": "dist/computer/appTiers.js",
+      "size": 5489,
+      "sha256": "dde068cc3cc63c30957cb2f39326ca348c10099fc4fd2a01779d39cd7be070af"
+    },
+    {
+      "file": "dist/computer/browserDeniedNotice.js",
+      "size": 20221,
+      "sha256": "88765a2985833e4750e1b1da1914cd29a92f43d13dd1b9e815f3857c943bf3ec"
+    },
+    {
+      "file": "dist/computer/computerTray.js",
+      "size": 7967,
+      "sha256": "bf92330c810b5ca8ea09e728acf90104e09babd442a812ec7557553cba1a9506"
+    },
+    {
+      "file": "dist/computer/desktopHelper.js",
+      "size": 30258,
+      "sha256": "806089b91824f35ae4fc4d8d400997d62313eebe2d038a946a7913ca94c0ce41"
+    },
+    {
+      "file": "dist/computer/desktopHelperContract.js",
+      "size": 1795,
+      "sha256": "1c7997e8a615e190bfa498ea59f6416c722ba835853729cf2cb146fbef53c000"
+    },
+    {
+      "file": "dist/computer/desktopHelperDriver.js",
+      "size": 121398,
+      "sha256": "b816d9c11ac1994814a901c0cae6f0aa1e37f479dd45b17b388387c3107428cc"
+    },
+    {
+      "file": "dist/computer/desktopTrayController.js",
+      "size": 17126,
+      "sha256": "30a9e270db7f8491fe5f0861a6343bb249f7b696d88468dcb5fd57af539d6aa8"
+    },
+    {
+      "file": "dist/computer/fgStage.js",
+      "size": 144393,
+      "sha256": "6933664434de2e4c88fb5762a69bb42917dc9a7559e03cedd33041e4c834c976"
+    },
+    {
+      "file": "dist/computer/gate.js",
+      "size": 8665,
+      "sha256": "02e2fbf8a36a74acde4f1a3f38cfb5e077d6fa549c875db33e14850ea4fe9a44"
+    },
+    {
+      "file": "dist/computer/hubWindowSpace.js",
+      "size": 15323,
+      "sha256": "6dead8f09b559bffe46390840cf19374d562ea43527f69db95badd3e377d9695"
+    },
+    {
+      "file": "dist/computer/idleProbe.js",
+      "size": 1525,
+      "sha256": "74e36c278828fe3475ff0029904122ca1cb9132f42e3c39481e2d4d04f70b91b"
+    },
+    {
+      "file": "dist/computer/index.js",
+      "size": 54361,
+      "sha256": "8c056eb1f17ef7ee8fcce1973e54d5a5e7f57aa52146918ca19565b8089c9d70"
+    },
+    {
+      "file": "dist/computer/overlay.js",
+      "size": 3261,
+      "sha256": "8325f32c45377f90db7d46477439ae16d790401e3800ea4b81583382887f3542"
+    },
+    {
+      "file": "dist/computer/permissionGuide.js",
+      "size": 13438,
+      "sha256": "6fcb4c337bb60627a57d3ca8dc9505e5022d93fe3acdd6610339bfd92d227687"
+    },
+    {
+      "file": "dist/computer/permissions.js",
+      "size": 3515,
+      "sha256": "df93eccf4b545161ae0e4b3fb502f3ab61bc45444e5bd55f4fd250cf5106a53d"
+    },
+    {
+      "file": "dist/computer/permissionsIpc.js",
+      "size": 24119,
+      "sha256": "d6e978cb0b1d5abd3fa60f496f95009ce9ba25ceb46a4882f76c976408866d57"
+    },
+    {
+      "file": "dist/computer/previewIpc.js",
+      "size": 19246,
+      "sha256": "87e853d927a81ea794f5a3f129e4670ee4869c3f3ef87d7f25d5af726284672d"
+    },
+    {
+      "file": "dist/computer/previewViewers.js",
+      "size": 14154,
+      "sha256": "8684862bdcaa6887af18911781eaeb1e4e0532f07cf49fbe81aae2e4f9fc25f7"
+    },
+    {
+      "file": "dist/computer/screenLock.js",
+      "size": 1135,
+      "sha256": "856fcc5f825d0a5006ef845e39a35ef0065e5e717ef47f3755ebdc5ac9991f14"
+    },
+    {
+      "file": "dist/computer/scriptJailRunner.js",
+      "size": 3109,
+      "sha256": "60fbcc9fa05f84fb46d02a0f080dc5bbde6495b9cacc512a7176ea14935b4379"
+    },
+    {
+      "file": "dist/computerActuator/appAdmission.js",
+      "size": 6195,
+      "sha256": "2d9077e9b840573fb4feb7822c4c6fce0f98f9a800f969a48fc7f47b68331578"
+    },
+    {
+      "file": "dist/computerActuator/axDiff.js",
+      "size": 17091,
+      "sha256": "98ef439a8df1e76868ce6f3ff1b5031a22e11209378f4ef17042939b8fcdf89f"
+    },
+    {
+      "file": "dist/computerActuator/computerActuatorHandler.js",
+      "size": 557218,
+      "sha256": "7bf17352d47b5ce79362931092268285eb3c08a3f972f18ab0dace6ed87e3566"
+    },
+    {
+      "file": "dist/computerActuator/computerOps.js",
+      "size": 53276,
+      "sha256": "212072f7ca366f60723d25f814f19b7a91610915d91ff42e99f73bde458e273f"
+    },
+    {
+      "file": "dist/computerActuator/driver/backgroundDriver.js",
+      "size": 1884,
+      "sha256": "5749c5da346a0a641c03c8c7384644d5d65ab70342932d5e9253311d9c22ff6f"
+    },
+    {
+      "file": "dist/computerActuator/driver/computerDriver.js",
+      "size": 1400,
+      "sha256": "91dcd7fa04b1ce45e101458c523bc986c4e8a28fd57df7a8e05029c508732723"
+    },
+    {
+      "file": "dist/computerActuator/driver/errors.js",
+      "size": 18645,
+      "sha256": "076167e504a1a12d92a11c296154d279dac3e47260e9c189d9c362df5f204c61"
+    },
+    {
+      "file": "dist/computerActuator/driver/index.js",
+      "size": 2174,
+      "sha256": "14d9708df2e7a2dd2a315b3e0dc352b61b16a668b23d38764c710f0435a45c21"
+    },
+    {
+      "file": "dist/computerActuator/fakeComputerDriver.js",
+      "size": 28329,
+      "sha256": "66ea49af435a44c23f77c01c81bec0a8eda3007c418090cbd8723f71b9df6435"
+    },
+    {
+      "file": "dist/computerActuator/index.js",
+      "size": 6361,
+      "sha256": "ec2928d9256e56d18e9d0cfa44ff91e7c6b0479e187d08beac19e5cab7b4554a"
+    },
+    {
+      "file": "dist/computerActuator/intentFacade.js",
+      "size": 43582,
+      "sha256": "2409f60cc723b728c26c310bccb6721844885aee9af002a363dcbc73957cd4e1"
+    },
+    {
+      "file": "dist/computerActuator/intentMediator.js",
+      "size": 75304,
+      "sha256": "d34ce98d6af574e0f85205f130cac1513e358aee13649a78b4628e6c83e22da7"
+    },
+    {
+      "file": "dist/computerActuator/intentPolicy.js",
+      "size": 53306,
+      "sha256": "fbd126e5a67614832ab2ae03d2eeb3c6fc31d4e2682b67c17da15d804c3dcc55"
+    },
+    {
+      "file": "dist/computerActuator/occludedFreezePolicy.js",
+      "size": 12250,
+      "sha256": "cf8a0c7ba41c2374470b8f4260513b5e68c574973da90f823e474679dfea808b"
+    },
+    {
+      "file": "dist/computerActuator/parkedOps.js",
+      "size": 32362,
+      "sha256": "ca3f893c5cf495e35c4e7966bd2a779efe6c332941dd11516697f55c376d8e4d"
+    },
+    {
+      "file": "dist/computerActuator/registerComputerActuator.js",
+      "size": 4119,
+      "sha256": "d066f79ab9ffdef8fba7bda3e748cd1b5306a161c048166c041ac25fdd631931"
+    },
+    {
+      "file": "dist/computerActuator/scriptJailRunner.js",
+      "size": 29262,
+      "sha256": "b627f82610addc97f27ca064340226acb24078771d77829fd1e8da9ec68ba115"
+    },
+    {
+      "file": "dist/computerActuator/scriptMediator.js",
+      "size": 85389,
+      "sha256": "7fd725a4023178c68cb351b41e5a54f5bf5f9d3a97a7154f30763227a5ec53a9"
+    },
+    {
+      "file": "dist/computerActuator/scriptRunner.js",
+      "size": 28004,
+      "sha256": "f769039b460530e1777c79f6c417c386e5b6b6d7c3a12d74d0f68a74ba97a39f"
+    },
+    {
+      "file": "dist/customWindowControls.js",
+      "size": 3968,
+      "sha256": "38a01a40053163ae4917af755604afbf471da9a91df8b132b5283fe93fc2a1dc"
+    },
+    {
+      "file": "dist/desktopHost/activityThrottle.js",
+      "size": 2850,
+      "sha256": "a5b84ece4eb2fef9294c8e8f35efea5baedcbcad7b3d9395b7e970a800722f37"
+    },
+    {
+      "file": "dist/desktopHost/actuatorClient.js",
+      "size": 1371,
+      "sha256": "fa467cd9efc8c1c685ac30350b7b2d9993b5274f920d12f2c6f4136a7b418660"
+    },
+    {
+      "file": "dist/desktopHost/agentCursor.js",
+      "size": 2072,
+      "sha256": "f43ca339690011e2d448ae57b5cadd8269d23f64522363b4e049960210600451"
+    },
+    {
+      "file": "dist/desktopHost/appLock.js",
+      "size": 35915,
+      "sha256": "5b9afdd8ad496daa7d96d6bfbf4abeba540e33c54024de04a3cf21fda51787f9"
+    },
+    {
+      "file": "dist/desktopHost/colors.js",
+      "size": 2108,
+      "sha256": "ed0470af806d21c26a7b8a885c7a95ed3cd76ca6617002fa06bf7288e1a009f2"
+    },
+    {
+      "file": "dist/desktopHost/config.js",
+      "size": 4279,
+      "sha256": "e8667ab5f62b8f4a3fb22835f4a584b203f5effa285cc7d0843fcfb2c5dfb2a4"
+    },
+    {
+      "file": "dist/desktopHost/finalScreenshots.js",
+      "size": 29006,
+      "sha256": "23b1d044c154d6bfeaa56e4506115ed8b591d0c974b73a6494b3984ca9f7fd08"
+    },
+    {
+      "file": "dist/desktopHost/frames.js",
+      "size": 7225,
+      "sha256": "80c22b1a16faef80e38a90dd37853fbb3bb5210096fd42ec9ea9aa48f6f7c49d"
+    },
+    {
+      "file": "dist/desktopHost/host.js",
+      "size": 112295,
+      "sha256": "14f958a15ae6b7218318bb90226271013de41cd437e74c06c876c11465632687"
+    },
+    {
+      "file": "dist/desktopHost/index.js",
+      "size": 2045,
+      "sha256": "6fa8ab857dcdd7fc12c40c19ad1cd7fcc853569acdd0c6105313b961dc91f83a"
+    },
+    {
+      "file": "dist/desktopHost/localPreviewPort.js",
+      "size": 8447,
+      "sha256": "3719b957fd800e362a9d8be86ec45eebd98807c8b92b31fead16cab1f1519aae"
+    },
+    {
+      "file": "dist/desktopHost/main.js",
+      "size": 8061,
+      "sha256": "27863a9253b2f2c9494dfcb7f545cc3ea318ef824124025bed429daebbabb661"
+    },
+    {
+      "file": "dist/desktopHost/pairing.js",
+      "size": 8244,
+      "sha256": "21b02e9270f1104bd5b82199760956d897eac32ebf4c4655b42dbb1ae502fa26"
+    },
+    {
+      "file": "dist/desktopHost/previewManager.js",
+      "size": 100964,
+      "sha256": "3bbc0cc35cdacd9c4824b884087a789f67cd80004f1ebe64a74d7961a9606ca4"
+    },
+    {
+      "file": "dist/desktopHost/protocol.js",
+      "size": 6364,
+      "sha256": "b2191844a6d43094b782b7efbd499771586678cee0c136393428bdc38a1ea134"
+    },
+    {
+      "file": "dist/desktopHost/rtcSender.js",
+      "size": 70525,
+      "sha256": "77c62084ed8f8ca613ade47c8649478ca086264a0ff6c5d896771f803ad8165e"
+    },
+    {
+      "file": "dist/desktopHost/rtcTransport.js",
+      "size": 5386,
+      "sha256": "f6e9387f2860b6523b210c4f6fd38398db2a0a738b69f94f54438f630166ead1"
+    },
+    {
+      "file": "dist/desktopHost/scriptSelftest.js",
+      "size": 5787,
+      "sha256": "fac56ad8fc44100e0951438a1aa4286fcf9270d21dfe65df4bf8d843b0505f0a"
+    },
+    {
+      "file": "dist/desktopHost/takeovers.js",
+      "size": 3659,
+      "sha256": "e0dc6497ddf21c8ae391b549a4ce6007f58aca43b9a3be1a31c454456b5e1c50"
+    },
+    {
+      "file": "dist/desktopHost/viewerHandler.js",
+      "size": 13431,
+      "sha256": "abc31cdbc66e739e8e7bf4b0b1aaa82c1619a0b9f0afde075d3c519786e99d01"
+    },
+    {
+      "file": "dist/hubWindows.js",
+      "size": 751,
+      "sha256": "b06af40c0c5efabeed2087ff0e8177845f97c72ce60cf7eae6ba3a8c7dfb2c9c"
+    },
+    {
+      "file": "dist/mcpAppViewPreload.js",
+      "size": 1564,
+      "sha256": "3058885e6af2eb63cb6b667662d9711aef964f333b54a5ad3cdfa1bc8b642004"
+    },
+    {
+      "file": "dist/mcpAppViews.js",
+      "size": 20960,
+      "sha256": "947dd534d02c76bd5c971dc024139ea12b81e8d27ef1d93a9eeac71f31847e6e"
+    },
+    {
+      "file": "dist/mendelFlagSync.js",
+      "size": 15098,
+      "sha256": "26418773a86bc228b2e2744432594d93e4853e8eb85ee29d1a977425e1bddbdc"
+    },
+    {
+      "file": "dist/proto/actuator_pb.js",
+      "size": 15941,
+      "sha256": "132556ac9be4b30d7fa6b9671895260b2f996f051a68faa6dae669b16a2f3c95"
+    },
+    {
+      "file": "dist/proto/browser_viewer_pb.js",
+      "size": 15784,
+      "sha256": "279ce9ed0759dfdeedcc38fcf53590aa3fecd35137d3b0840ddcd95c24c23c66"
+    },
+    {
+      "file": "dist/proto/computer_payload_pb.js",
+      "size": 43749,
+      "sha256": "d0dc745de4ffa893e825d478e91f1851b9272ceacb446534149a44b08c9b767e"
+    },
+    {
+      "file": "dist/proto/computer_viewer_pb.js",
+      "size": 5013,
+      "sha256": "bc5d07a6e0c531110bafd2dada7e1fe7bc49374d518c4e287c10412191c9e391"
+    },
+    {
+      "file": "dist/remote/hostQuestions.js",
+      "size": 6116,
+      "sha256": "3578028a57d269bcf67d1ecbd49651da386bd2d10a00715cfdaeb8e1aade50e9"
+    },
+    {
+      "file": "dist/remote/serverVersion.js",
+      "size": 1065,
+      "sha256": "68d43a367d800d4a6793f98ea4ee1781df4976ffc3fe6c49c11c4c8570dfd32c"
+    },
+    {
+      "file": "dist/remote/signInReturn.js",
+      "size": 1693,
+      "sha256": "734c17b88adef098c7e567a7a8ac3f16c5a43f5ad17cb9da5c5c8c2244437963"
+    },
+    {
+      "file": "dist/remote/sshWindowRestore.js",
+      "size": 14435,
+      "sha256": "55c84731780b4a1f74a9c78530a7b9f5c303efdc01916686bda3b3c7477c2c6b"
+    },
+    {
+      "file": "dist/scriptJailLockdown.js",
+      "size": 9148,
+      "sha256": "a30d36508cccb8aeb118648ec0c21a49c8b975f3ec245ecc69c978d8aacf060d"
+    },
+    {
+      "file": "dist/siteSuffixes.js",
+      "size": 6004,
+      "sha256": "b4fb35b4dbd06f16abc32a98fd14d4a3363245a5d10374fdf85925e5c215eb26"
+    },
+    {
+      "file": "dist/vendor/actuator/actuatorClient.js",
+      "size": 57437,
+      "sha256": "415542e5cfc26c5b170732654269aeff5cffd0d45a44c6225091cc004e07f79c"
+    },
+    {
+      "file": "dist/vendor/actuator/actuatorHandler.js",
+      "size": 341,
+      "sha256": "64ad4dc8360a6378417917b8f3bf2a8561d4c37179a1820354003b116280b7fa"
+    },
+    {
+      "file": "dist/vendor/actuator/backoff.js",
+      "size": 6775,
+      "sha256": "e197ffb1398e513d4b7da01390908e62f75b08db00cb72dfbe16076b97cbf30d"
+    },
+    {
+      "file": "dist/vendor/actuator/index.js",
+      "size": 2813,
+      "sha256": "15230bd5d7aea33596c732703378c7102f6e7c48bf96c5ca7f31bd7b899276a4"
+    },
+    {
+      "file": "dist/vendor/actuator/limits.js",
+      "size": 6235,
+      "sha256": "acecbe3d265f1b26dd5d450506e6576c03f65066440b8942011da9c29593894d"
+    },
+    {
+      "file": "dist/webviewCookieSites.js",
+      "size": 11474,
+      "sha256": "bd6640637a410afb00b2f8723abb8b1db78c03b6e7cfa15e35002cd6f25249c5"
+    }
+  ],
+  "modified": [
+    {
+      "file": "dist/__mocks__/electron-updater.js",
+      "oldSize": 896,
+      "newSize": 1026,
+      "oldSha256": "85cb2918690b2a96c083f295bc5cdb7c2c9b85416565d631e9bc03e06afea07d",
+      "newSha256": "4e821bc5ac7422e02be8336b8e3dc499a2be748334b38955256febf625333dfe"
+    },
+    {
+      "file": "dist/__mocks__/electron.js",
+      "oldSize": 13899,
+      "newSize": 15113,
+      "oldSha256": "f7d0afb0843532c3069822f96ac7d08427cdfc0c07aa6e80f935b6895084d623",
+      "newSha256": "f337426e165e2752a597b532f3d03faa270261c3b61583a3f71c98ef21c766e8"
+    },
+    {
+      "file": "dist/beyondcorpPac.js",
+      "oldSize": 13393,
+      "newSize": 12393,
+      "oldSha256": "a072a784aa6c0b82f77b176fd5ec5c5495192ab0acdcfc5b884f54311e768734",
+      "newSha256": "a77a6988862b6741c28609016970a59250f79219e88ed9b26159ce72064a068a"
+    },
+    {
+      "file": "dist/cablev2.js",
+      "oldSize": 82064,
+      "newSize": 78667,
+      "oldSha256": "9587de6e9ad895e6cccfee05f89cc094c3f3a789c86d62515ecf86bf05dbce33",
+      "newSha256": "fc108fab352d23b016ccdd8f31d73f17248b437957c46e009abe0935065ab8e1"
+    },
+    {
+      "file": "dist/constants.js",
+      "oldSize": 355,
+      "newSize": 1438,
+      "oldSha256": "769ad44506db2723f25c831f63d55cf6409a71ff0c8a6b7db601da184c4f786b",
+      "newSha256": "d17ee076da6e4e825240c3f6ae22ecf9cb623e52fafaf0c254edc703c440ddad"
+    },
+    {
+      "file": "dist/customScheme.js",
+      "oldSize": 3974,
+      "newSize": 4858,
+      "oldSha256": "0f89f7f12dc23a4b5151e592cb4ce3aa856f4da5479dd6caec04ee73ddf4ef1e",
+      "newSha256": "ba52046ec711787fc162cafa19244070e12668bf1f76e08ccc020a7bd6414fce"
+    },
+    {
+      "file": "dist/deviceChooser.js",
+      "oldSize": 15929,
+      "newSize": 15633,
+      "oldSha256": "2a1ea396868055a9024201e9702fddfd65805cd12230520d67dabb0e110cf113",
+      "newSha256": "cbf298119a024383baf19bd40c2ce83aa7ccf5cded46a5d0de043810dd80ce21"
+    },
+    {
+      "file": "dist/guestAgentControl.js",
+      "oldSize": 2476,
+      "newSize": 3590,
+      "oldSha256": "24c74c2d97e38154a376c1459f0231e9e37171028c404de0ecf613c2d9ba554d",
+      "newSha256": "e6778581c2ab96ca7b18d62461c3c7e831389659dcdb85755b4753558b2da2f1"
+    },
+    {
+      "file": "dist/guestCrossSiteCredentials.js",
+      "oldSize": 14110,
+      "newSize": 10327,
+      "oldSha256": "11bd6b4066642dc9144b5f7588540eaf805cf7582f89af646dfae80cadee624f",
+      "newSha256": "e7d7380168934740c8aaac20323cb13c260e4021bc848d7b132d976ebfcaf650"
+    },
+    {
+      "file": "dist/guestDialogController.js",
+      "oldSize": 38113,
+      "newSize": 39035,
+      "oldSha256": "09ca6470c362d24a2462a82f8d04d96d86f54a89e3550dbb98b2574dc82b3d98",
+      "newSha256": "b6f53fafeaec8745c069b18fa925662b16bd4c2b8b2d54f1ed9977f687eb5821"
+    },
+    {
+      "file": "dist/guestFrameBridge.js",
+      "oldSize": 20069,
+      "newSize": 22976,
+      "oldSha256": "8c5ee8900b40587b4bb40f16a4d8e47efa3358dedb92f421a4bac5c2f57e698c",
+      "newSha256": "d99148b45f50021362bfe5c9155ece64355aead97adf9562ff5374e20e1aa7b8"
+    },
+    {
+      "file": "dist/guestFramePolicy.js",
+      "oldSize": 13300,
+      "newSize": 15075,
+      "oldSha256": "b1e7421e24d57e58acd2afcf0ead27dccc25b8f9e94815c76ba747f82d99dd8c",
+      "newSha256": "3ddb26830ed834c370a414aa7ec2ce87f82a35646b1574927dd0f0fcb5121802"
+    },
+    {
+      "file": "dist/guestNetworkSanitizer.js",
+      "oldSize": 16075,
+      "newSize": 46430,
+      "oldSha256": "f71a27b370aac1ccf16479b47d329b891c93483057378b9ab1143cf7dbb2fca4",
+      "newSha256": "dbcb573ed59d1f25840b7c5d3dd084e85541ab120f7c53e330bbd437bb0662c3"
+    },
+    {
+      "file": "dist/guestPermissionPolicy.js",
+      "oldSize": 2660,
+      "newSize": 7154,
+      "oldSha256": "2e8429cbbd5e2607c97cf6e0c70f14d01f472a5201939beb4cedafdf408fe3a7",
+      "newSha256": "31058e5eb099c17b8fe5dc86847036ca7c3b3170a20244f7471131261e00b946"
+    },
+    {
+      "file": "dist/guestPromptController.js",
+      "oldSize": 12121,
+      "newSize": 11959,
+      "oldSha256": "acdec4c90df03f22e353d483329211fab0b21db5b9661f825e838a1894a0d9ea",
+      "newSha256": "b2e44ebc8c7f0a02544d4fb3a58f94d1ab863982580f4f63f82ceec4f68a6df5"
+    },
+    {
+      "file": "dist/ideInstall/wizard.js",
+      "oldSize": 6220,
+      "newSize": 6579,
+      "oldSha256": "20814ba365ceb5f386afe856277f5dc85bf9db994d1a77579430f100f3725666",
+      "newSha256": "73f83f8724973fdba615840ff91a576bba3dd0d0c6a4adbfbfb498e05c75e89a"
+    },
+    {
+      "file": "dist/ipcHandlers.js",
+      "oldSize": 48583,
+      "newSize": 52573,
+      "oldSha256": "6560bab35ffee59cacae6c24714b0817ced54c0c2940ab9ae460ee5daabf0820",
+      "newSha256": "fcfc1d89a3f444f0691b3385c037aedeca1bb9850ab8cc54c1a21a96f54872ee"
+    },
+    {
+      "file": "dist/keybindings.js",
+      "oldSize": 1061,
+      "newSize": 1549,
+      "oldSha256": "8f4acfd08f7d3c2f8d47de44b2ddd941478659950e8c3ea32aa9b44494b584dd",
+      "newSha256": "33fae3149f28ee816bd0ece9e52629153d28b8668f985bfa69934f060da3a1fa"
+    },
+    {
+      "file": "dist/languageServer.js",
+      "oldSize": 19309,
+      "newSize": 25202,
+      "oldSha256": "89d9fe0b57fc85ac590c91bd8d5248ed5b3fdef79dbe2dc5f5086fc6af681b79",
+      "newSha256": "b0ea09f8f201027f04571da230dbfa19f2d7e31b1f14eb61b5291076ec6ddd36"
+    },
+    {
+      "file": "dist/loadingOverlay.js",
+      "oldSize": 3526,
+      "newSize": 7576,
+      "oldSha256": "a4b2cc2ae9e73c81fcec511dee72d60f0d8cb1ba1f02a6170896bb595267bb1f",
+      "newSha256": "50e864cb482887073d68ea99007e93ecce871c130eeae7930401141b094492bd"
+    },
+    {
+      "file": "dist/lsDefaults.js",
+      "oldSize": 1000,
+      "newSize": 1166,
+      "oldSha256": "a423ac7026b38c4e98d82217b50ead0d22ede92c62e752fdf1fd4c6d189e5af4",
+      "newSha256": "078b2238b2153c210f157a66fb02b7c3fb796432eb03e89f5ed6b79860940124"
+    },
+    {
+      "file": "dist/main.js",
+      "oldSize": 28756,
+      "newSize": 48121,
+      "oldSha256": "b1d133d4aacd31170a23e277008f45b5d4bdc150ae44059a9d27059c8780cd62",
+      "newSha256": "e725cb857f787ff2ac97f29b7d8d14767f90b935d78d64dc64c341dc5a4702a9"
+    },
+    {
+      "file": "dist/menu.js",
+      "oldSize": 9896,
+      "newSize": 15349,
+      "oldSha256": "34ce3fabe919e74eae9034fa1ee32c3202f3c40b2f5ffa642bee23a0958a5820",
+      "newSha256": "f3fd85a0a37228287e5e73d353b6b1c70762b86a6bcefac170c03e0a290144b9"
+    },
+    {
+      "file": "dist/paths.js",
+      "oldSize": 4904,
+      "newSize": 5597,
+      "oldSha256": "fd0f261f580a8a8944a653794727367a9929fe9cdb3dc0a6e09fcebc468335a7",
+      "newSha256": "4c1d974a1d16694f97337319d8a5a192abe276b46bcbc25abc38e6ecff7feecf"
+    },
+    {
+      "file": "dist/preload.js",
+      "oldSize": 30251,
+      "newSize": 97328,
+      "oldSha256": "43592a8470cb6c0aa92e5c9879d6093d9e7f50be7d4106c3d4e97bf3c780aaba",
+      "newSha256": "edeae07dc42cabebfa3490673bf15c91ae2dfc2d77700895847b03595dda02de"
+    },
+    {
+      "file": "dist/provisionSplash.js",
+      "oldSize": 2811,
+      "newSize": 3003,
+      "oldSha256": "737f40f02130440a9ec9a3fed83c2e62290029aece6d0ad558136fa510c45f35",
+      "newSha256": "920010a228d15c2742251b9a4ae077ba7ac6865092a9fc3c5966f9a28df38831"
+    },
+    {
+      "file": "dist/remote/bootstrapProtocol.js",
+      "oldSize": 6055,
+      "newSize": 7662,
+      "oldSha256": "b62d405b565e6483531ce5adf6075c2a622068fb58765d8ca9e278d992bc817d",
+      "newSha256": "0a1cfcf8f3ab5d6f75827ead2da8efa9fbf0b9a0f57d4f936d7a7b4143203574"
+    },
+    {
+      "file": "dist/remote/bootstrapScript.js",
+      "oldSize": 42163,
+      "newSize": 61745,
+      "oldSha256": "71f78adc4ccf280651595c11e6c4d0a580b0d2f8a5c1965ff4954b64e3730c21",
+      "newSha256": "ad761c705fb8e5876a3c49b0141af15e75da6634109fa44b5ea8ca183180a0ba"
+    },
+    {
+      "file": "dist/remote/disconnectedPage.js",
+      "oldSize": 6690,
+      "newSize": 8242,
+      "oldSha256": "01b291dabab1c50b0c11938f5a0b853a71db216a340e2e20a319a85d6ed5e251",
+      "newSha256": "16a012902fcdcd17437e79c5f84acca6f06d059f2943cb8da8a07b71a46898b7"
+    },
+    {
+      "file": "dist/remote/remoteIpcChannels.js",
+      "oldSize": 1576,
+      "newSize": 1829,
+      "oldSha256": "eaa3968f62d224d718e9f430200c9b846f771f568d4dc437f7706f99d5c39b15",
+      "newSha256": "683d12d840dacd29c692ef66181583c6137f90e4b9927b1177bc95aeb4cea3d6"
+    },
+    {
+      "file": "dist/remote/remoteLsArgs.js",
+      "oldSize": 1265,
+      "newSize": 1296,
+      "oldSha256": "61e21fe797b0d40b51482e7433111058521e1047c418d8ddc77c0222bb02dc43",
+      "newSha256": "45ec013f9e533ca8f5dc2bd7b26a1bfaaeaa8ddcff621a5d959890eb3388c30c"
+    },
+    {
+      "file": "dist/remote/remoteManager.js",
+      "oldSize": 35163,
+      "newSize": 70717,
+      "oldSha256": "7bebb38cd47ac74aaa94380b3e5085720e3b5b39e54efb36c2679fac19fcf67a",
+      "newSha256": "dfe2b6d688798f404798d559d5b6768f655cfe3cf3730daa71cde706574212c0"
+    },
+    {
+      "file": "dist/remote/remoteWindowSecurity.js",
+      "oldSize": 9236,
+      "newSize": 13604,
+      "oldSha256": "46a46aac1aa14d9fcd9d8c7d88179ad763e7577bde44eab1b711140a5a11591a",
+      "newSha256": "e16711e230b3dac59c7d1bd21f827bc81c70dd1f32b00b911d90e19e3e179e45"
+    },
+    {
+      "file": "dist/remote/signInCallback.js",
+      "oldSize": 7372,
+      "newSize": 11812,
+      "oldSha256": "a9dfc8c72163d6354f6af675f93bef983a8f4b5da710ef21e15f1178ab28c085",
+      "newSha256": "d16d94dd034a64ac04a78a8ca36ab9e08110a1797d6a2140a310157fb88be055"
+    },
+    {
+      "file": "dist/remote/signInUrls.js",
+      "oldSize": 5684,
+      "newSize": 12577,
+      "oldSha256": "cc268b0bdef51f77e33b9452fffd2917b4389c133daea04f777dc9040e0de052",
+      "newSha256": "ab5596bb6f448a78f81040016d767afd1c3c53efd0f974a6f70ebeb555be1360"
+    },
+    {
+      "file": "dist/remote/sshArgs.js",
+      "oldSize": 12331,
+      "newSize": 16040,
+      "oldSha256": "c2cc367026cc8bcd4a6db25360481c4ccaa117a8faccf851abe02d9d3e9bd26c",
+      "newSha256": "cc7dd7666c0a310c24258fb03246b279cffa1ae9be8a561dfb3dcd82cfbc9b8b"
+    },
+    {
+      "file": "dist/remote/sshBridge.js",
+      "oldSize": 5654,
+      "newSize": 6315,
+      "oldSha256": "33853dd5ee77edaaac04114965c2aab9a4f35c65ea25cf8962ff1b8080b09ddd",
+      "newSha256": "04d969ac021c38f2cbf7c37f353cf5ce4a768339cfe4c4749769b5ddca85a964"
+    },
+    {
+      "file": "dist/remote/sshConfigHosts.js",
+      "oldSize": 15393,
+      "newSize": 22319,
+      "oldSha256": "9bae3e2ef10e0ec457d4b19d4734b5f1e04259a6063261309a37491f29c1ced7",
+      "newSha256": "b27ffa4fb5a6f47d9e7edd93dfc353549f278a2a4d45ad0ee086028898daf1d4"
+    },
+    {
+      "file": "dist/remote/sshConnection.js",
+      "oldSize": 52715,
+      "newSize": 70899,
+      "oldSha256": "cf3465b4fd8f2d849894277135fa1daa5d4685055eb418a1c6a68a1e759107d9",
+      "newSha256": "75b04213ce4fa5c9c92a29825346c2d9c44bb357668e636e51584153678437f2"
+    },
+    {
+      "file": "dist/remote/sshErrorText.js",
+      "oldSize": 2471,
+      "newSize": 2881,
+      "oldSha256": "2a11c2e1e532853ac60e508f1456d2dac29d1cd0567474683c6d0b030979748a",
+      "newSha256": "702a2f0d988abb2292a1d7e39bddeaa3b7f2b28eda361db46fe3d8a44b6de7b2"
+    },
+    {
+      "file": "dist/remote/sshPromptPreload.js",
+      "oldSize": 1947,
+      "newSize": 2164,
+      "oldSha256": "c76ee56fbb43324b4f9f3aa5ebf1d5739d0af94e66953e1b220f6e3f13d2e6e5",
+      "newSha256": "3da66b3c8b47ce2d010d0604c5c24ae1e5c1a4f401acde908352a36a88588603"
+    },
+    {
+      "file": "dist/remote/sshPrompts.js",
+      "oldSize": 9150,
+      "newSize": 22175,
+      "oldSha256": "40908158b1e5ca7563b2dedd6de405e9ab83e3f4dcfc732129e9581c6d591a32",
+      "newSha256": "12908e31a5d01ff5680ad363119b0d9c607a7f2ee06d7625491a861afe050e19"
+    },
+    {
+      "file": "dist/remote/sshRecentHosts.js",
+      "oldSize": 4411,
+      "newSize": 5227,
+      "oldSha256": "d745f129cce8800fb985639a85f7432567544733b3b677c6552fdbb01f3ddee3",
+      "newSha256": "127f3ff848b5493cf269a86d71a27ee547eee465b5e5a7a36d93ed9375a36d1c"
+    },
+    {
+      "file": "dist/remote/transport.js",
+      "oldSize": 3666,
+      "newSize": 3243,
+      "oldSha256": "23416702bdc89b6e06bca9a774771a58ca009f01158d4e8126cd3949025107b2",
+      "newSha256": "e7f0b1220a94e47c891018dad0ad62ecbd55648cf709bfa35d343cd5dbc9346c"
+    },
+    {
+      "file": "dist/remote/types.js",
+      "oldSize": 2224,
+      "newSize": 2316,
+      "oldSha256": "655a66d798ecda00fdc8ba53715ac4d594ed571d791bc76f86cde3f898f8e1e8",
+      "newSha256": "596ec2e6dd4c6841ac1730716f1cf1c2954244570f9c5958874d5da5d61221ba"
+    },
+    {
+      "file": "dist/scriptJail.js",
+      "oldSize": 40885,
+      "newSize": 98155,
+      "oldSha256": "798a3a5ceee9df0dfb5c9c491086eb7817f06f2211d1105dd6248c98620ef992",
+      "newSha256": "5d437bdc23e890bcf26226f9bb81e725fe5d45f3ab7a5cac4f5dc5cdab4e200d"
+    },
+    {
+      "file": "dist/services/settingsService.js",
+      "oldSize": 2342,
+      "newSize": 2481,
+      "oldSha256": "7528d6d535f15f6fecd1e18e81821107096517b31d57bed533f025fdbfc1eeaa",
+      "newSha256": "13cec09b9f91123ed6f0dd1c1be81cd13a06cea6418e4824412f38516aee47f2"
+    },
+    {
+      "file": "dist/tray.js",
+      "oldSize": 3765,
+      "newSize": 6981,
+      "oldSha256": "6c6b0968b45a1c7088e459657d57a9efd72d3733614349095f17b6ee94b47135",
+      "newSha256": "7bd3c220612fc9d67f545445eeb740df1a8a98c4948e14757222187b9dc8692e"
+    },
+    {
+      "file": "dist/updater.js",
+      "oldSize": 14642,
+      "newSize": 16390,
+      "oldSha256": "ef38da806d1db759ff94ec8b1181f057440150cedbab7992b633df8933951e04",
+      "newSha256": "8f6caf943af19dc5531da69d124dcc173e6fc3f1d3c57b798a35a016cca8cf44"
+    },
+    {
+      "file": "dist/utils.js",
+      "oldSize": 48664,
+      "newSize": 64493,
+      "oldSha256": "17879de917b8129ab7a4aa0c760d13f28c1afb1af44150f7f0950799e6af5d50",
+      "newSha256": "af9d406df9a4499160697376501cfda83c50a2d5167ab42e4a6f50b4c93ddcc3"
+    },
+    {
+      "file": "dist/wcvBrowserRegistry.js",
+      "oldSize": 73793,
+      "newSize": 101224,
+      "oldSha256": "a140bd2ca033084b9447a34f44c6b727501f2657053b1258610ba531156444f3",
+      "newSha256": "82e0b5a0ae77a3f9fadb755ff0fa50963103ed0fe8d8020a31648959ee7faee0"
+    },
+    {
+      "file": "dist/wcvIpcHandlers.js",
+      "oldSize": 23425,
+      "newSize": 36208,
+      "oldSha256": "fa9a9f7e20b0e03b9c98059cb8c07acb22e1073509934da9aaa010d1601ab837",
+      "newSha256": "3b4a8c4ab184134a1e98f41aa526abaa85406998c17026368aa4322abb65cf2f"
+    },
+    {
+      "file": "dist/wcvZOrderController.js",
+      "oldSize": 152508,
+      "newSize": 165630,
+      "oldSha256": "cfc3073d37084c9b5c27f794476b33059c7d1658647b90fcf5c6ee36ca148977",
+      "newSha256": "65bcc65fdf06c84a4c1dd49ed35a9c4dc07c1a40268d14377adf594f5385db82"
+    },
+    {
+      "file": "dist/webauthn.js",
+      "oldSize": 11329,
+      "newSize": 11082,
+      "oldSha256": "006f2e03302059a6c6155b2e94405976df697bc488775dd9a7869fecb05828cf",
+      "newSha256": "1c325b063d69d18880e8306f54a637dd529fb25a69a330ccaa19d9da05b7373c"
+    },
+    {
+      "file": "dist/webviewBrowser.js",
+      "oldSize": 123859,
+      "newSize": 138522,
+      "oldSha256": "5398fa1b4be69be345c186adf1876be8afb53a676098eacf8ee8c1733f5292ed",
+      "newSha256": "1ea4d825a8628cb94453eb42b8c0894ffb8a40153ebe1255915e47ca86e21c73"
+    },
+    {
+      "file": "dist/webviewDownloadRouting.js",
+      "oldSize": 38729,
+      "newSize": 40323,
+      "oldSha256": "732df9f09daa16ce6681dfa43ca3059f11af3c7be63c5a5ce59a3b5aa4d2c826",
+      "newSha256": "8c820429252683e5bcb685f8d7f54d297906bc042fca7e4db3f045343967dc87"
+    },
+    {
+      "file": "dist/webviewPromptPreload.js",
+      "oldSize": 8227,
+      "newSize": 8756,
+      "oldSha256": "c07a4218f25e9cd816ee218fea42a5e8969a056c396a4a7a722469b010b92cb8",
+      "newSha256": "32728c95cebfdd06899205fe826c0d8b4cf2ce4ddeb5f7e989c52232681136b3"
+    },
+    {
+      "file": "dist/webviewUploadValidation.js",
+      "oldSize": 16150,
+      "newSize": 16280,
+      "oldSha256": "fbdb712a3a1140192c99889eecfe5b7868a31ac72cca4a37ec8d3b56d0ae949d",
+      "newSha256": "6017e1cd91599caab1bcbaa1145080289e6255f6ea3f91d4b8dbd0f5e351fe19"
+    },
+    {
+      "file": "dist/webviewWebAuthnPreload.js",
+      "oldSize": 21815,
+      "newSize": 22155,
+      "oldSha256": "07219970839c0e169dab9e18690a7c5fd622a661c850fe58e51f2e950420f527",
+      "newSha256": "17d949adb98c8b9e5e855d5085d5d462921bc4bc8a2a46e91b18f3b61831d683"
+    },
+    {
+      "file": "dist/windowState.js",
+      "oldSize": 17853,
+      "newSize": 19112,
+      "oldSha256": "ff457dd24575199bb748c2dfc241106816645ca6d9e66e0005dcf41fafe109bf",
+      "newSha256": "7eb46783f9a875be3ec32be2e0563c862d2ca455e21cf9ec5d8fa69eea8a30d7"
+    },
+    {
+      "file": "dist/wsl.js",
+      "oldSize": 14265,
+      "newSize": 28915,
+      "oldSha256": "3c8e7e066aa72700d3f9df33929c3ff22f931cdc71638e302ce17126b019dde7",
+      "newSha256": "c59ddeb4c49314a4f51d7bbabad63c7576eafc59b4b5abbc4e051d466adaaf28"
+    }
+  ],
+  "unchanged": [
+    {
+      "file": "dist/__mocks__/electron-log/main.js",
+      "size": 522,
+      "sha256": "ef091b5bb1a6fa6d03cd8da4a6396131cf5e0316f0dc71b3597d9e11d88a0fbc"
+    },
+    {
+      "file": "dist/catcherChannels.js",
+      "size": 1030,
+      "sha256": "6ba354ab3b5c6295a5a76e75cab6efc16a5519d7149e54a03f1c629415fc8e70"
+    },
+    {
+      "file": "dist/catcherPreload.js",
+      "size": 15280,
+      "sha256": "7f809a6ade437f136043e91909735e0cf552698b36d4e89a90df335f6d089fd9"
+    },
+    {
+      "file": "dist/debugConsole.js",
+      "size": 1090,
+      "sha256": "f162798e3be25c38a2ae6df32ed7d5f2b02f7aac18ef900f8e38d63aced2f7f6"
+    },
+    {
+      "file": "dist/externalUrl.js",
+      "size": 4294,
+      "sha256": "c19e4d7ad51d1415677ca2a8daf6113679d49905e619906761f1a72d4dbff67e"
+    },
+    {
+      "file": "dist/faviconStore.js",
+      "size": 4298,
+      "sha256": "9676922523a7bc95eab0557123d46f1b61ab0e78d5ba86a9431bbac3ead6aa34"
+    },
+    {
+      "file": "dist/guestDebugger.js",
+      "size": 1669,
+      "sha256": "ab4f5739975202b4b0c6610e88d53eeb4095f1119b35b5d908bed2799c57ee4c"
+    },
+    {
+      "file": "dist/guestFileAttachment.js",
+      "size": 22548,
+      "sha256": "1ccf68204b924374a4ade15b4ada32dca6e14d73247b689b769836f392cacd10"
+    },
+    {
+      "file": "dist/guestFileChooserController.js",
+      "size": 17327,
+      "sha256": "8cdda895be6ad4536be29f48de3180157939da4e99ff13526af4b4d06df766e0"
+    },
+    {
+      "file": "dist/guestNetworkController.js",
+      "size": 16792,
+      "sha256": "dd000f1bc0fce871b94eaf72e96f9a31df16fe96872fdea25a30a22df2703d36"
+    },
+    {
+      "file": "dist/guestRequestHeaders.js",
+      "size": 1995,
+      "sha256": "c59d229eee6e196ebfce854899c259ad8245675337f1dde0a725e0e7f9e565d4"
+    },
+    {
+      "file": "dist/guestWebMcpController.js",
+      "size": 17969,
+      "sha256": "bede6ba8666cdae6998afc8aed2e5dba3ae34781cbc5cf86cae9432ebfa1336d"
+    },
+    {
+      "file": "dist/hostBridgeServer.js",
+      "size": 8578,
+      "sha256": "db4d7dc0e356828ac26ecf461c2c5d34c96612d69c7a9a765221513351378784"
+    },
+    {
+      "file": "dist/hubZoom.js",
+      "size": 3182,
+      "sha256": "4ae0db506d760aad94afeed4698a2052a0e953d7468e257e4daa3d9e36e3691f"
+    },
+    {
+      "file": "dist/ideInstall/constants.js",
+      "size": 5457,
+      "sha256": "f829d5482beae571d9cec1aa8edcdbebcb23e428b99fa1eea5417dcc2b03f9da"
+    },
+    {
+      "file": "dist/ideInstall/index.js",
+      "size": 2734,
+      "sha256": "82caa9059ecae03826a241c8d6817aa83e488b07656aa4a9c757b94c890554a6"
+    },
+    {
+      "file": "dist/ideInstall/service.js",
+      "size": 8342,
+      "sha256": "cc26510310e2bf7e90dfe4cf42b11c54d360c0920e5a28e6aeb1a8d6962ac043"
+    },
+    {
+      "file": "dist/ideInstall/wizardHtml.js",
+      "size": 6676,
+      "sha256": "5eff5a777d5cfc26877ee1ea7889310c2afe0aa66d596f87f9bdc57ed41264b9"
+    },
+    {
+      "file": "dist/ideInstall/wizardPreload.js",
+      "size": 879,
+      "sha256": "4d222bac7a93aafd5cb8cd59dfb1de35bafc35e267ba7b8ef24f74db151068d5"
+    },
+    {
+      "file": "dist/isolatedWorldExec.js",
+      "size": 12894,
+      "sha256": "d7a7029866d181f3546352073102e2e21ef44ca51d7b9f948094c83b5f1a6f08"
+    },
+    {
+      "file": "dist/loginShellEnv.js",
+      "size": 10967,
+      "sha256": "bd08603ee9c210dd0eebb5e5eb2124522660f198b2e12f53a4fbd2c9763a6e44"
+    },
+    {
+      "file": "dist/loginShellEnvReads.js",
+      "size": 2336,
+      "sha256": "668b6c7ff54172cc27fe7ff2e4dba98729d4ca83d4fb6a61f171862aa98a7f09"
+    },
+    {
+      "file": "dist/loginShellPolicy.js",
+      "size": 1472,
+      "sha256": "8d5c6ec4ff5c5f879a01b4275fc91c91fb5797ffa2f92af9c94ebda30c2da3f8"
+    },
+    {
+      "file": "dist/nodeWrapper.js",
+      "size": 2726,
+      "sha256": "1347e8b0fbe89fd6ae5c94bea07b999c9737ebb83578b8eac021fc728fee0253"
+    },
+    {
+      "file": "dist/proto/host_bridge_pb.js",
+      "size": 3211,
+      "sha256": "f80259dd94c70ce6befb46d6d9a08617e7ebee97e1e2975d60b657603bab417d"
+    },
+    {
+      "file": "dist/qrEncoder.js",
+      "size": 36335,
+      "sha256": "f091829020d04f9a7d22dc2be66e0810b6e53a55249c0317e034c118cbfd27f3"
+    },
+    {
+      "file": "dist/redirects.js",
+      "size": 5931,
+      "sha256": "a8613a2f921ce85ebb36d3444bcb56ee26787b96041236fb8ecf9b6f9753f024"
+    },
+    {
+      "file": "dist/remote/connectionInputs.js",
+      "size": 2315,
+      "sha256": "0365c14950ac1f163a47b33a1e8f4ac47e761f5a66462feb2f285b1495b5c802"
+    },
+    {
+      "file": "dist/remote/hostStores.js",
+      "size": 7771,
+      "sha256": "756f66f6023c9bb0e4c83646b807b9b7c3e0ee767e1aa4f17e4d16d2a2bb416f"
+    },
+    {
+      "file": "dist/remote/localNetwork.js",
+      "size": 5843,
+      "sha256": "3c0db677db3e8be36c6862dcbf9dc3725b445d86cb910cc214a6cb4433b35d14"
+    },
+    {
+      "file": "dist/remote/pausableTimeout.js",
+      "size": 1008,
+      "sha256": "45fd20da2400513f14c1e100d54626e8bcf3a21e6a850d9b2ff4d8359cb9769a"
+    },
+    {
+      "file": "dist/remote/privateDir.js",
+      "size": 3892,
+      "sha256": "8fd7eb4ea5a3db29c76456bf3b9e95000fb5ab364ceb48277859943789a56895"
+    },
+    {
+      "file": "dist/remote/remoteSidecars.js",
+      "size": 11775,
+      "sha256": "eaf0540dc235227420610fde3bbca9c9dcce6d9e653a3147d667cc84a910e976"
+    },
+    {
+      "file": "dist/remote/serverArtifacts.js",
+      "size": 3047,
+      "sha256": "758610e4c174d52d4b9e2c29c56fb9943bca06ad4c87a9fb502edf5712e03185"
+    },
+    {
+      "file": "dist/remote/sshAskpass.js",
+      "size": 13595,
+      "sha256": "539bbff0185189334699d72d39c3b8893cbd7172fc9e13607bb026738dd901b2"
+    },
+    {
+      "file": "dist/remote/sshDestination.js",
+      "size": 10176,
+      "sha256": "712594590af059ab850b04d33aec1dd5bf26f2aa34f53191b420626a4c12d77f"
+    },
+    {
+      "file": "dist/remote/windowBackends.js",
+      "size": 2279,
+      "sha256": "282f47b80da9cd10b956eb754814cd025089cab0e4bef162ddc1f1d29b9e9957"
+    },
+    {
+      "file": "dist/scriptJailPreload.js",
+      "size": 1165,
+      "sha256": "31cb455104e8b608d0af0930c73aa35fed757da160feb01fa594a347d3ae6e75"
+    },
+    {
+      "file": "dist/storage.js",
+      "size": 11420,
+      "sha256": "e727b061049e23ff7f2221f12b65a63137a7781488f014ce2d450130f0fcde4f"
+    },
+    {
+      "file": "dist/test/helpers.js",
+      "size": 941,
+      "sha256": "28a2241328150622cf9fc324cdb262fdfb6332c2900403539cd07b3edfdf4f4b"
+    },
+    {
+      "file": "dist/types.js",
+      "size": 985,
+      "sha256": "fcf21a4531ed8379e8583b65f8d03a5dd0980133d1440c08b9e57c5f93dd8243"
+    },
+    {
+      "file": "dist/webviewPopupSecurity.js",
+      "size": 5594,
+      "sha256": "d5a01ab622eebe65dba00ca1b276dc8842c7f2f0c435f354738ea31492c5c26d"
+    },
+    {
+      "file": "dist/webviewSecurityState.js",
+      "size": 30249,
+      "sha256": "733e345d3c4523b38515cc4e32018a7de5d745a6460c35a15c31685b2e6433a9"
+    }
+  ],
+  "removed": [
+    {
+      "file": "dist/browserEngine/browserEngine.js",
+      "oldSize": 10639,
+      "oldSha256": "0ad46b20645e3722433071f2bc780f127dbdd4701917b3605456970d0cfda1d3"
+    },
+    {
+      "file": "dist/browserEngine/cdpPipe.js",
+      "oldSize": 4166,
+      "oldSha256": "4f9b7c6e5d5988f1f955b3ba4c4bd731950894c848db6e08dce52d39fae2833e"
+    },
+    {
+      "file": "dist/browserEngine/chromeDiscovery.js",
+      "oldSize": 3374,
+      "oldSha256": "4423a1bb891a0b144e6f70f379bb3c30924516e2ca9375c1477e56cc65c6bab5"
+    }
+  ]
+}

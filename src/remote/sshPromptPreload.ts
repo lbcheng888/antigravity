@@ -11,15 +11,20 @@ const ARMING_MS = 500;
 
 interface SshPromptShowPayload {
   label: string;
+  title: string;
   message: string;
   retry?: boolean;
 }
 
 ipcRenderer.once(
   'ssh-prompt:show',
-  (_event: IpcRendererEvent, { label, message, retry }: SshPromptShowPayload) => {
-    const [asks, text, note, long, input, ok, cancel] = [
-      'asks',
+  (
+    _event: IpcRendererEvent,
+    { label, title, message, retry }: SshPromptShowPayload,
+  ) => {
+    const [host, heading, text, note, long, input, ok, cancel] = [
+      'label',
+      'title',
       'message',
       'retry',
       'long',
@@ -31,15 +36,28 @@ ipcRenderer.once(
       HTMLElement | null,
       HTMLElement | null,
       HTMLElement | null,
+      HTMLElement | null,
       HTMLInputElement | null,
       HTMLElement | null,
       HTMLElement | null,
     ];
-    if (!asks || !text || !note || !long || !input || !ok || !cancel) {
+    if (
+      !host ||
+      !heading ||
+      !text ||
+      !note ||
+      !long ||
+      !input ||
+      !ok ||
+      !cancel
+    ) {
       return;
     }
-    asks.textContent = `${label} asks:`;
+    // As text: a host words the message, and in part the title.
+    host.textContent = label;
+    heading.textContent = title;
     text.textContent = message;
+    text.hidden = !message;
     note.hidden = !retry;
     // Armed once writable: nothing typed or pressed before then counts.
     input.readOnly = true;

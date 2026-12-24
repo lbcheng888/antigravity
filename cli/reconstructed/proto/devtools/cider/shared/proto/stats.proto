@@ -1,12 +1,17 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d1d22e (va 0x103d1d22e, __TEXT.__rodata), descriptor length 268 B, sha256 baef89f6247a2520
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55317f2 (va 0x1055317f2, __TEXT.__rodata), descriptor length 338 B, sha256 3c5cd4991a05b2e6
+// boundary: option_dependency_end; machine-code length cross-check OK
 
-edition = "2023";
+edition = "2024";
 
 package editorservices.logging;
 
-message Activity {
+import option "third_party/java/protobuf/java_features.proto";
+
+option java_outer_classname = "Stats";
+
+export message Activity {
+  option features.(unresolved_option_1001) = "(\002";
   string activity_type = 1;
   int32 count = 2;
   int64 walltime_usec = 3;

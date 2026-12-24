@@ -24,22 +24,38 @@ import {
   newMarker,
   parseBootstrapLine,
 } from './bootstrapProtocol';
-import { buildBootstrapScript } from './bootstrapScript';
+import {
+  type BootstrapDisplace,
+  buildBootstrapScript,
+} from './bootstrapScript';
 import { isRemoteOpenableUrl } from './localNetwork';
 import { PausableTimeout } from './pausableTimeout';
 import { makePrivateDir } from './privateDir';
 import { buildRemoteLsArgs } from './remoteLsArgs';
 import { RemoteSidecarRoutes } from './remoteSidecars';
 import type { ResolvedRemoteServerArtifacts } from './serverArtifacts';
-import { type SignInCallback, startSignInCallback } from './signInCallback';
-import { classifyOpenUrl, isSignInOrigin } from './signInUrls';
+import {
+  SIGN_IN_CALLBACK_PATH,
+  type SignInCallback,
+  startSignInCallback,
+} from './signInCallback';
+import {
+  classifyLoopbackSignInUrl,
+  classifyOpenUrl,
+  isSignInOrigin,
+  redirectsToLocalNetwork,
+  withConsentPrompt,
+  withState,
+} from './signInUrls';
 import {
   buildControlSshArgs,
   classifySshFailure,
   otherForwardFailed,
   resolveSshBinary,
   socksListenFailed,
+  sshConfigProblem,
   usesProxy,
+  windowsShellLine,
 } from './sshArgs';
 import { type AskpassOptions, AskpassRelay } from './sshAskpass';
 import { readSshConfigFile } from './sshConfigHosts';
@@ -60,8 +76,17 @@ const FIRST_LINE_TIMEOUT_MS = 60000;
 const HEALTH_TIMEOUT_MS = 20000;
 /** For the Exit RPC, then again for the bootstrap to end. */
 const STOP_TIMEOUT_MS = 10000;
+/** POST /auth/mint: the LS answers at once. */
+const MINT_TIMEOUT_MS = 10000;
+/** How long a failed mint gives a drop to show before blaming the server. */
+const MINT_DROP_GRACE_MS = 500;
+/** callRemoteLs()'s defaults. */
+const RPC_TIMEOUT_MS = 20000;
+const MAX_RPC_ANSWER_BYTES = 16 * 1024 * 1024;
+/** The LS's one-time UI bootstrap tokens are 32 hex digits. */
+const UI_BOOTSTRAP_TOKEN = /^[A-Za-z0-9_-]{16,256}$/;
 /** The LS's own login times out at 5 min. */
-const SIGN_IN_CALLBACK_TTL_MS = 5 * 60000;
+export const SIGN_IN_CALLBACK_TTL_MS = 5 * 60000;
 const SIGN_IN_RELAY_TIMEOUT_MS = 15000;
 /** The same sign-in URL opens at most this often. */
 const SIGN_IN_REOPEN_MS = 30000;
@@ -83,6 +108,14 @@ const PLAIN_PATH = /^[A-Za-z0-9._/+@=:,-]+$/;
 const PROXY_CHECK_TIMEOUT_MS = 5000;
 /** `ssh -G` prints a few KiB; a longer dump counts as no answer. */
 const MAX_CONFIG_DUMP_CHARS = 1024 * 1024;
+/** What's kept of `ssh -G`'s stderr, and how many of its lines are logged. */
+const MAX_CONFIG_ERROR_CHARS = 16 * 1024;
+const MAX_CONFIG_ERROR_LINES_LOGGED = 20;
+/**
+ * After `ssh -G` exits: its output is read by then, but a Match exec
+ * command's child (e.g. setsid) may hold its pipes open.
+ */
+const CONFIG_CHECK_GRACE_MS = 250;
 
 export type SshConnectionState =
   | 'idle'
@@ -110,12 +143,32 @@ export interface SshConnectionTestOverrides {
   signInCallbackTtlMs?: number;
 }
 
+export interface RemoteLsCallOptions {
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+  maxBytes?: number;
+}
+
+export interface RemoteLsCallResult {
+  status: number;
+  body: unknown;
+}
+
+interface SignInCallbackTarget {
+  port: number;
+  path: string;
+  hostState: string;
+  listenHosts: readonly string[];
+  issuer?: string;
+}
+
 export interface SshConnectionOptions {
   destination: string;
   configFile?: string;
   label?: string;
   server: ResolvedRemoteServerArtifacts;
   attachOnly?: boolean;
+  displace?: BootstrapDisplace;
   askpass?: AskpassOptions;
   userDataDir: string;
   appDataDirName: string;
@@ -125,6 +178,12 @@ export interface SshConnectionOptions {
     provider: string,
     signal: AbortSignal,
   ) => Promise<boolean> | boolean;
+  confirmLoopbackSignIn?: (
+    origin: string,
+    signal: AbortSignal,
+  ) => Promise<boolean> | boolean;
+  signInSuccessUrl?: string;
+  onSignedIn?: () => void;
   env?: NodeJS.ProcessEnv;
   fetch: (url: string, init?: RequestInit) => Promise<Response>;
   log?: (line: string) => void;
@@ -232,6 +291,9 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
   private askingSignIn = false;
   private recentSignIns: Array<{ href: string; at: number }> = [];
   private mismatchReported = false;
+  /** What the server can do, as the bootstrap reported before READY. */
+  private serverFeatures: string[] = [];
+  private localRedirectReported = false;
   private lastStatus = '';
   /** Writing the copy: teardown waits for it. */
   private copying: Promise<unknown> = Promise.resolve();
@@ -239,6 +301,7 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
   private transport?: Transport;
   private fatal?: RemoteError;
   private configDir?: string;
+  private configCopy?: string;
   private disposing?: Promise<void>;
   private relay?: Promise<AskpassRelay>;
   private child?: ChildProcess;
@@ -257,8 +320,10 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
   private get stderrTail(): string {
     const raw = this.rawStderrTail;
     // Once full, its first line may be cut, maybe inside a secret.
-    return this.redact(
-      raw.length < STDERR_TAIL_BYTES ? raw : raw.slice(raw.indexOf('\n') + 1),
+    return this.withUserPaths(
+      this.redact(
+        raw.length < STDERR_TAIL_BYTES ? raw : raw.slice(raw.indexOf('\n') + 1),
+      ),
     );
   }
 
@@ -280,6 +345,14 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
   /** Aborts when the connection drops or is disposed. */
   get closedSignal(): AbortSignal {
     return this.closing.signal;
+  }
+
+  /**
+   * The server takes one-time UI tokens, and its page then needs one to sign
+   * in (mintUiBootstrapToken); as the bootstrap reported.
+   */
+  get uiBootstrap(): boolean {
+    return this.serverFeatures.includes('ui-bootstrap');
   }
 
   /** Fetches for the window's sidecar pages while the session is up. */
@@ -364,7 +437,16 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     );
     const copy = path.join(this.configDir, 'config');
     await fs.promises.writeFile(copy, bytes, { mode: 0o600 });
+    this.configCopy = copy;
     return copy;
+  }
+
+  /** ssh names the -F file it got: `text` with the user's, not our copy. */
+  private withUserPaths(text: string): string {
+    const { configFile } = this.opts;
+    return this.configCopy && configFile
+      ? text.split(this.configCopy).join(configFile)
+      : text;
   }
 
   private async removeConfigCopy(): Promise<void> {
@@ -376,22 +458,29 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
   }
 
   /**
-   * Whether ssh reaches the host through a ProxyJump or ProxyCommand, as
-   * `ssh -G` with the run's own argv says (Match can test its command); false
-   * if it can't tell, as the run then shows any problem.
+   * `ssh -G` with the run's own argv (Match can test its command), before
+   * every run. It connects nowhere, so SSH_CONFIG_INVALID comes only from
+   * here, with ssh's own words: rejects with it if ssh refuses its config
+   * files. Else resolves whether ssh reaches the host through a ProxyJump or
+   * ProxyCommand; false if it can't tell, as the run then shows any problem.
    */
-  private viaProxy(sshBin: string, args: string[]): Promise<boolean> {
+  private checkConfig(
+    sshBin: string,
+    args: string[],
+  ): Promise<{ proxied: boolean }> {
     const { signal } = this.closing;
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       // -G connects nowhere and runs no command, but runs Match exec commands:
       // in ssh's own process group, ended on the timeout or a teardown.
+      // Windows has no process groups to signal: there, ssh.exe itself.
+      const detached = process.platform !== 'win32';
       const child = spawn(sshBin, ['-G', ...args], {
-        stdio: ['ignore', 'pipe', 'ignore'],
+        stdio: ['ignore', 'pipe', 'pipe'],
         env: this.opts.env ?? process.env,
-        detached: true,
+        detached,
         windowsHide: true,
       });
-      trackChild(child, true);
+      trackChild(child, detached);
       const stop = (): void => signalChild(child, 'SIGTERM');
       const timer = setTimeout(
         stop,
@@ -406,19 +495,65 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
           stop();
         }
       });
-      const done = (proxied: boolean): void => {
+      // Its first lines: ssh names the problem before its summary.
+      let errors = '';
+      child.stderr.setEncoding('utf8');
+      child.stderr.on('data', (chunk: string) => {
+        errors += chunk.slice(0, MAX_CONFIG_ERROR_CHARS - errors.length);
+      });
+      let finished = false;
+      let graceTimer: ReturnType<typeof setTimeout> | undefined;
+      /** Whether this is the first end; then stops the timers. */
+      const done = (): boolean => {
+        if (finished) {
+          return false;
+        }
+        finished = true;
         clearTimeout(timer);
+        clearTimeout(graceTimer);
         signal.removeEventListener('abort', stop);
-        resolve(proxied);
+        return true;
       };
-      child.once('error', () => done(false));
-      child.once('close', (code) =>
-        done(
-          code === 0 &&
-            dump.length <= MAX_CONFIG_DUMP_CHARS &&
-            usesProxy(dump),
-        ),
-      );
+      child.once('error', () => {
+        if (done()) {
+          resolve({ proxied: false });
+        }
+      });
+      const onEnd = (code: number | null): void => {
+        if (!done()) {
+          return;
+        }
+        // Not left to whoever still holds them.
+        child.stdout.destroy();
+        child.stderr.destroy();
+        const problem = code === 255 ? sshConfigProblem(errors) : undefined;
+        if (problem === undefined) {
+          resolve({
+            proxied:
+              code === 0 &&
+              dump.length <= MAX_CONFIG_DUMP_CHARS &&
+              usesProxy(dump),
+          });
+          return;
+        }
+        const lines = errors.split(/\r\n|\r|\n/).filter(Boolean);
+        for (const line of lines.slice(0, MAX_CONFIG_ERROR_LINES_LOGGED)) {
+          this.log(`ssh -G: ${sanitizeRemoteText(this.withUserPaths(line))}`);
+        }
+        reject(
+          new RemoteError(
+            'SSH_CONFIG_INVALID',
+            describeExit(code, null, this.withUserPaths(problem)),
+          ),
+        );
+      };
+      // 'close' comes once its output is read; 'exit' plus a grace, if a
+      // Match exec command's child holds the pipes.
+      child.once('exit', (code) => {
+        graceTimer = setTimeout(() => onEnd(code), CONFIG_CHECK_GRACE_MS);
+        graceTimer.unref();
+      });
+      child.once('close', onEnd);
     });
   }
 
@@ -507,6 +642,156 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     }
   }
 
+  /**
+   * Calls the remote LS's LanguageServerService/`method` (Connect JSON)
+   * through the tunnel with its CSRF token; `headers` come on top. Resolves
+   * with the HTTP status and the JSON body (undefined if none or not JSON);
+   * rejects when not connected, on a transport error or timeout, or for an
+   * answer over `maxBytes`. The remote is untrusted: check what comes back.
+   */
+  async callRemoteLs(
+    method: string,
+    body: unknown = {},
+    {
+      headers = {},
+      timeoutMs = RPC_TIMEOUT_MS,
+      maxBytes = MAX_RPC_ANSWER_BYTES,
+    }: RemoteLsCallOptions = {},
+  ): Promise<RemoteLsCallResult> {
+    if (!/^[A-Z][A-Za-z0-9]{0,99}$/.test(method)) {
+      throw new Error(`Invalid language server method: ${method}`);
+    }
+    const d = this.session?.discovery;
+    const transport = this.transport;
+    if (!d || !transport || this._state !== 'ready' || d.httpPort === 0) {
+      throw new RemoteError('CONNECTION_CLOSED', 'Not connected.');
+    }
+    const res = await transport.fetch(
+      `http://${REMOTE_LOOPBACK}:${d.httpPort}/exa.language_server_pb.LanguageServerService/${method}`,
+      {
+        method: 'POST',
+        headers: {
+          ...headers,
+          'content-type': 'application/json',
+          'connect-protocol-version': '1',
+          'x-codeium-csrf-token': d.csrfToken,
+        },
+        body: JSON.stringify(body),
+        redirect: 'manual',
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+    );
+    const text = await readTextCapped(res, maxBytes);
+    let parsed: unknown;
+    try {
+      parsed = text ? JSON.parse(text) : undefined;
+    } catch {
+      parsed = undefined;
+    }
+    return { status: res.status, body: parsed };
+  }
+
+  /**
+   * A one-time token (60 s) for one load of the LS's UI as `#t=<token>`,
+   * which the page trades for the CSRF token (POST /auth). Once the LS has
+   * minted one, its start page (GET /) leaves the token out, so others on
+   * the host can't take it from there. Undefined for a server without the
+   * `ui-bootstrap` feature: its page carries the token.
+   * @throws RemoteError CANCELLED once the session is gone (also when the
+   *   request failed as it went), else UNKNOWN (explainsItself) naming why
+   *   the server gave none: its HTTP status, an invalid answer, or the
+   *   request's error
+   */
+  async mintUiBootstrapToken(): Promise<string | undefined> {
+    // Older servers may mint tokens that their page can't use.
+    if (!this.uiBootstrap) {
+      return undefined;
+    }
+    const d = this.session?.discovery;
+    const transport = this.transport;
+    if (!d || !transport || this._state !== 'ready') {
+      throw new RemoteError('CANCELLED', 'Connection cancelled.');
+    }
+    let why: string;
+    if (d.httpPort === 0) {
+      why = 'it has no HTTP port';
+    } else {
+      try {
+        // From the main process, with no Origin: as a host, not a page.
+        const res = await transport.fetch(
+          `http://${REMOTE_LOOPBACK}:${d.httpPort}/auth/mint`,
+          {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              'x-codeium-csrf-token': d.csrfToken,
+            },
+            body: '{}',
+            redirect: 'manual',
+            signal: AbortSignal.timeout(MINT_TIMEOUT_MS),
+          },
+        );
+        if (res.status === 200) {
+          const token = bootstrapTokenOf(await readTextCapped(res, 64 * 1024));
+          if (token !== undefined) {
+            this.secrets.add(token);
+            return token;
+          }
+          why = 'an invalid answer';
+        } else {
+          await res.body?.cancel().catch(() => {});
+          why = `HTTP ${res.status}`;
+        }
+      } catch (err: unknown) {
+        // Ended meanwhile (a drop, Stop or quit): not the server's failure.
+        // A request through a dying ssh fails a few ms before the drop shows;
+        // an exited ssh ends the session even while a helper delays that.
+        await this.untilClosed(MINT_DROP_GRACE_MS);
+        if (this.disposed || this._state !== 'ready' || this.sshExited) {
+          throw new RemoteError('CANCELLED', 'Connection cancelled.');
+        }
+        why = sanitizeRemoteText(errorMessage(err), 200);
+      }
+    }
+    this.log(`The Antigravity server gave no UI token: ${why}.`);
+    throw new RemoteError(
+      'UNKNOWN',
+      `The Antigravity server on ${this.label} didn't give this window a sign-in token (${why}).`,
+      { explainsItself: true },
+    );
+  }
+
+  /**
+   * Whether the remote LS answers its /healthz through the tunnel within
+   * `timeoutMs`. After the computer sleeps, a connection whose packets are now
+   * dropped still looks alive to ssh until ServerAlive gives up (~45 s). True
+   * when there's nothing to ask (no HTTP port): only a failed answer counts.
+   */
+  async isResponsive(timeoutMs: number): Promise<boolean> {
+    const d = this.session?.discovery;
+    const transport = this.transport;
+    if (!d || !transport || this._state !== 'ready') {
+      return false;
+    }
+    if (d.httpPort === 0) {
+      return true;
+    }
+    try {
+      const res = await transport.fetch(
+        `http://${REMOTE_LOOPBACK}:${d.httpPort}/healthz`,
+        { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) },
+      );
+      await res.body?.cancel().catch(() => {});
+      if (res.status === 200) {
+        return true;
+      }
+      this.log(`The Antigravity server answered HTTP ${res.status}.`);
+    } catch (err: unknown) {
+      this.log(`The Antigravity server didn't answer: ${errorMessage(err)}`);
+    }
+    return false;
+  }
+
   /** The remote LS keeps running. */
   dispose(): Promise<void> {
     this.disposing ??= (async () => {
@@ -553,6 +838,7 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
       },
       serverPath: artifacts.remotePath,
       attachOnly: this.opts.attachOnly,
+      displace: this.opts.displace,
       appDataDir: this.opts.appDataDirName,
       discoveryFileName: discoveryFileNameFor(REMOTE_LS_WORKSPACE_ID),
       lsArgs: buildRemoteLsArgs({
@@ -581,10 +867,10 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
         connectTimeout,
         configFile,
       });
-    // ConnectTimeout would also bound a proxy's login, which may ask.
-    const args = argsFor(
-      !this.opts.askpass || !(await this.viaProxy(sshBin, argsFor(true))),
-    );
+    // Every run, BatchMode too: it's how a config error shows. ConnectTimeout
+    // would also bound a proxy's login, which may ask.
+    const { proxied } = await this.checkConfig(sshBin, argsFor(true));
+    const args = argsFor(!this.opts.askpass || !proxied);
     this.throwIfCancelled();
     const starting =
       this.opts.askpass &&
@@ -610,6 +896,7 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
       let settled = false;
       let readySeen = false;
       let uploading = false;
+      let otherHost: { state: 'live' | 'unknown'; pid: number; host: string; here: string } | undefined;
       const settleReject = (err: unknown): void => {
         if (!settled) {
           settled = true;
@@ -749,6 +1036,9 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
               }
               readySeen = true;
               this.secrets.add(ev.discovery.csrfToken);
+              if (ev.discovery.credentialImportToken !== undefined) {
+                this.secrets.add(ev.discovery.credentialImportToken);
+              }
               this.onReady(ev.discovery, artifacts.version).then(
                 (session) => {
                   if (!settled && !this.aborted && !this.disposed) {
@@ -764,6 +1054,21 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
             case 'openUrl':
               void this.handleOpenUrl(ev.url);
               break;
+            case 'features':
+              if (!readySeen) {
+                this.serverFeatures = ev.features;
+              }
+              break;
+            case 'serverGone':
+              // Now, not when ssh exits: it waits for every forwarded channel
+              // to close, and a browser's idle pooled socket can hold one open.
+              if (settled && !this.disposed && this._state === 'ready') {
+                this.handleDisconnect(this.serverGoneError());
+              }
+              break;
+            case 'otherHost':
+              otherHost = ev.otherHost;
+              break;
             case 'error':
               this.log(
                 `Remote error ${ev.code}: ${sanitizeRemoteText(ev.message)}`,
@@ -774,6 +1079,15 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
                   ? new RemoteError('INSTALL_FAILED', resolutionError)
                   : new RemoteError(ev.code, sanitizeRemoteText(ev.message), {
                       reportedByRemote: true,
+                      otherHost:
+                        ev.code === 'SHARED_HOME_UNSUPPORTED'
+                          ? otherHost
+                          : undefined,
+                      // A pool's next pick may be the machine that runs it.
+                      retryable:
+                        this.opts.attachOnly === true &&
+                        ev.code === 'SHARED_HOME_UNSUPPORTED' &&
+                        otherHost?.state === 'live',
                     });
               settleReject(this.fatal);
               break;
@@ -874,6 +1188,12 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     this.log(
       `${this.label} could not download the server: ${sanitizeRemoteText(reason, 200)}`,
     );
+    // The script's own write failed already: ssh or the bootstrap ended, and
+    // they report why.
+    if (stdin.destroyed) {
+      this.log('No upload: the connection already ended');
+      return;
+    }
     this.status(`Uploading the Antigravity server to ${this.label}…`);
     const { signal } = this.closing;
     let failed: 'upload' | 'download' | undefined;
@@ -914,6 +1234,18 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     }
   }
 
+  /**
+   * The LS this session served is gone. Retryable: an attach-only reconnect
+   * finds the server another Hub replaced it with, or else fails at once.
+   */
+  private serverGoneError(): RemoteError {
+    return new RemoteError(
+      'LS_STOPPED',
+      `The Antigravity server on ${this.label} stopped.`,
+      { retryable: true },
+    );
+  }
+
   private exitError(
     code: number | null,
     signal: NodeJS.Signals | null,
@@ -921,10 +1253,7 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     if (this.sessionStarted) {
       // The bootstrap exits 0 by itself only when the LS it serves is gone.
       return code === 0
-        ? new RemoteError(
-            'LS_STOPPED',
-            `The Antigravity server on ${this.label} stopped.`,
-          )
+        ? this.serverGoneError()
         : new RemoteError(
             'CONNECTION_CLOSED',
             `The connection to ${this.label} was lost: ${describeExit(code, signal, this.stderrTail)}`,
@@ -934,8 +1263,12 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     const { code: kind, explained } = classifySshFailure(this.stderrTail, code);
     const network =
       kind === 'CONNECTION_FAILED' || kind === 'CONNECTION_CLOSED';
+    // A Windows shell's line saying it has no sh, not its last line.
+    const detail =
+      (kind === 'UNSUPPORTED_HOST' && windowsShellLine(this.stderrTail)) ||
+      this.stderrTail;
     // Unexplained: retried only on a reconnect, where it may be the network.
-    return new RemoteError(kind, describeExit(code, signal, this.stderrTail), {
+    return new RemoteError(kind, describeExit(code, signal, detail), {
       retryable: network && (explained || this.opts.attachOnly === true),
       couldPrompt: Boolean(this.opts.askpass),
     });
@@ -955,11 +1288,9 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
       throw new RemoteError('CANCELLED', 'Connection cancelled.');
     }
     this.transport = transport;
-    if (discovery.httpPort > 0) {
-      await this.waitHealthy(transport, discovery.httpPort);
-    }
+    await this.waitHealthy(transport, discovery.httpPort);
     return {
-      url: `https://${REMOTE_LOOPBACK}:${discovery.httpsPort}/`,
+      url: `http://${REMOTE_LOOPBACK}:${discovery.httpPort}/`,
       socksPort: this.socksPort,
       discovery,
       expectedVersion,
@@ -1007,10 +1338,57 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
   }
 
   /**
-   * Opens only the LS's own sign-in URLs, as parsed, and only once it listens
-   * for the callback: if that port is taken locally, nothing opens, so the
-   * code can't reach an unrelated local service.
+   * Opens a URL this host's window asked to open (a link, window.open or
+   * openExternal). The LS's own sign-ins go as from its log. Another sign-in
+   * whose callback is a loopback port on the host (e.g. a plugin's) gets that
+   * callback relayed there once the user agrees, and one that can't be relayed
+   * doesn't open: its code would reach whatever listens on that port here.
+   * Anything else just opens.
    */
+  async openFromWindow(url: string): Promise<void> {
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return;
+    }
+    const origin = sanitizeRemoteText(parsed.origin, 200);
+    if (!isRemoteOpenableUrl(url)) {
+      this.log(
+        `Not opening ${origin}: only web addresses outside the local network can be opened.`,
+      );
+      return;
+    }
+    if (classifyOpenUrl(parsed)) {
+      return this.handleOpenUrl(url);
+    }
+    const signIn = this.opts.confirmLoopbackSignIn
+      ? classifyLoopbackSignInUrl(parsed)
+      : undefined;
+    if (signIn) {
+      return this.relayWindowSignIn(parsed, signIn);
+    }
+    if (redirectsToLocalNetwork(parsed)) {
+      this.log(
+        `Not opening ${origin}: its sign-in would end on this computer, not on ${this.label}.`,
+      );
+      if (!this.localRedirectReported) {
+        // Once: the remote could repeat it.
+        this.localRedirectReported = true;
+        this.emit(
+          'signInError',
+          new RemoteError(
+            'UNKNOWN',
+            `${this.label} asked to open a sign-in at ${origin} that can't finish on that host, so it was not opened.`,
+          ),
+        );
+      }
+      return;
+    }
+    await this.openExternal(parsed.href);
+  }
+
+  /** The LS's own sign-in URLs, from its log or its window, as parsed. */
   private async handleOpenUrl(url: string): Promise<void> {
     if (this.finished) {
       return;
@@ -1046,46 +1424,131 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
       }
       return;
     }
-    const port = signIn.callbackPort;
-    const handledElsewhere = (): boolean => {
-      const owner = callbackPortOwners.get(port);
-      if (owner && owner !== this) {
-        this.log(
-          `Sign-in callback port ${port} is handled by another connection.`,
-        );
-        return true;
-      }
-      return false;
-    };
-    if (handledElsewhere()) {
-      return;
-    }
-    if (!this.allowSignIn(parsed.href)) {
+    const { callbackPort: port, provider } = signIn;
+    if (this.portHandledElsewhere(port) || !this.allowSignIn(parsed.href)) {
       return;
     }
     // Asked before listening: a declined sign-in gets nothing.
-    if (signIn.provider !== undefined) {
-      if (callbackPortsAsking.has(port)) {
-        this.log(
-          `Not asking again about the sign-in on callback port ${port}: an answer is pending.`,
-        );
-        return;
-      }
-      callbackPortsAsking.add(port);
-      let yes: boolean;
-      try {
-        yes = await this.confirmOrganizationSignIn(signIn.provider);
-      } finally {
-        callbackPortsAsking.delete(port);
-      }
-      if (!yes || this.finished || handledElsewhere()) {
+    if (provider !== undefined) {
+      const yes = await this.askAboutSignIn(
+        port,
+        `the organization sign-in for ${provider}`,
+        () => this.opts.confirmOrganizationSignIn(provider, this.closing.signal),
+      );
+      if (!yes || this.finished || this.portHandledElsewhere(port)) {
         return;
       }
     }
-    // No await since the check: a connection seeing it meanwhile backs off.
-    callbackPortOwners.set(port, this);
+    await this.listenThenOpen(parsed.href, {
+      port,
+      path: SIGN_IN_CALLBACK_PATH,
+      hostState: signIn.state,
+      // Its redirect may say "localhost", which browsers resolve to either
+      // loopback: both must be ours, or whoever holds [::1]:<port> gets it.
+      listenHosts: ['127.0.0.1', '::1'],
+    });
+  }
+
+  /** A window's loopback sign-in: asked about, then relayed like the LS's. */
+  private async relayWindowSignIn(
+    parsed: URL,
+    signIn: {
+      callbackPort: number;
+      callbackPath: string;
+      listenHosts: readonly string[];
+      state: string;
+      origin: string;
+    },
+  ): Promise<void> {
+    const confirm = this.opts.confirmLoopbackSignIn;
+    const port = signIn.callbackPort;
+    if (
+      !confirm ||
+      this.finished ||
+      this.portHandledElsewhere(port) ||
+      !this.allowSignIn(parsed.href)
+    ) {
+      return;
+    }
+    const yes = await this.askAboutSignIn(
+      port,
+      `the sign-in at ${sanitizeRemoteText(signIn.origin, 200)}`,
+      () => confirm(signIn.origin, this.closing.signal),
+    );
+    if (!yes || this.finished || this.portHandledElsewhere(port)) {
+      return;
+    }
+    // The sheet can't tell which app asks; the provider's consent screen can.
+    await this.listenThenOpen(withConsentPrompt(parsed).href, {
+      port,
+      path: signIn.callbackPath,
+      hostState: signIn.state,
+      listenHosts: signIn.listenHosts,
+      issuer: signIn.origin,
+    });
+  }
+
+  /** Two connections to one LS ("devbox" and "me@devbox") see its sign-ins. */
+  private portHandledElsewhere(port: number): boolean {
+    const owner = callbackPortOwners.get(port);
+    if (owner && owner !== this) {
+      this.log(
+        `Sign-in callback port ${port} is handled by another connection.`,
+      );
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Only a yes is a yes; one question per connection, and per callback port
+   * across connections.
+   */
+  private async askAboutSignIn(
+    port: number,
+    what: string,
+    ask: () => Promise<boolean> | boolean,
+  ): Promise<boolean> {
+    if (callbackPortsAsking.has(port)) {
+      this.log(
+        `Not asking again about the sign-in on callback port ${port}: an answer is pending.`,
+      );
+      return false;
+    }
+    if (this.askingSignIn) {
+      this.log(`Not opening ${what}: another one is waiting for an answer.`);
+      return false;
+    }
+    callbackPortsAsking.add(port);
+    this.askingSignIn = true;
     try {
-      await this.ensureSignInCallback(port, signIn.state);
+      const yes = await ask();
+      // Aborted: declined, even if the answer came first.
+      return yes === true && !this.closing.signal.aborted;
+    } catch (err: unknown) {
+      this.log(`Could not ask about ${what}: ${errorMessage(err)}`);
+      return false;
+    } finally {
+      callbackPortsAsking.delete(port);
+      this.askingSignIn = false;
+    }
+  }
+
+  /**
+   * Opens a sign-in only once this listens for its callback: if that port is
+   * taken locally, nothing opens, so the code can't reach an unrelated local
+   * service.
+   */
+  private async listenThenOpen(
+    href: string,
+    target: SignInCallbackTarget,
+  ): Promise<void> {
+    const { port } = target;
+    // No await since the caller's check: a connection seeing it meanwhile backs off.
+    callbackPortOwners.set(port, this);
+    let state: string;
+    try {
+      state = await this.ensureSignInCallback(target);
     } catch (err: unknown) {
       if (callbackPortOwners.get(port) === this) {
         callbackPortOwners.delete(port);
@@ -1106,36 +1569,15 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     if (this.finished) {
       return;
     }
-    try {
-      await this.opts.openExternal(parsed.href);
-    } catch (err: unknown) {
-      this.log(`Could not open the browser: ${errorMessage(err)}`);
-    }
+    // With the Hub's state: only the callback to this request is relayed.
+    await this.openExternal(withState(new URL(href), state).href);
   }
 
-  /** Only a yes is a yes; one question at a time. */
-  private async confirmOrganizationSignIn(provider: string): Promise<boolean> {
-    if (this.askingSignIn) {
-      this.log(
-        `Not opening the organization sign-in for ${provider}: another one is waiting for an answer.`,
-      );
-      return false;
-    }
-    this.askingSignIn = true;
+  private async openExternal(href: string): Promise<void> {
     try {
-      const yes = await this.opts.confirmOrganizationSignIn(
-        provider,
-        this.closing.signal,
-      );
-      // Aborted: declined, even if the answer came first.
-      return yes === true && !this.closing.signal.aborted;
+      await this.opts.openExternal(href);
     } catch (err: unknown) {
-      this.log(
-        `Could not ask about the organization sign-in: ${errorMessage(err)}`,
-      );
-      return false;
-    } finally {
-      this.askingSignIn = false;
+      this.log(`Could not open the browser: ${errorMessage(err)}`);
     }
   }
 
@@ -1163,22 +1605,40 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     return true;
   }
 
-  /** One listener at a time: a new sign-in replaces the last one's. */
-  private ensureSignInCallback(port: number, state: string): Promise<void> {
+  /**
+   * One listener at a time: a new sign-in replaces the last one's. Resolves
+   * with the state to open the sign-in with: the Hub's, not the host's.
+   */
+  private ensureSignInCallback(target: SignInCallbackTarget): Promise<string> {
     const run = this.signInQueue.then(() =>
-      this.replaceSignInCallback(port, state),
+      this.replaceSignInCallback(target),
     );
-    this.signInQueue = run.catch(() => {});
+    this.signInQueue = run.then(
+      () => undefined,
+      () => undefined,
+    );
     return run;
   }
 
-  private async replaceSignInCallback(
-    port: number,
-    state: string,
-  ): Promise<void> {
+  private async replaceSignInCallback({
+    port,
+    path: callbackPath,
+    hostState,
+    listenHosts,
+    issuer,
+  }: SignInCallbackTarget): Promise<string> {
     const existing = this.signIn;
-    if (existing?.port === port && existing.state === state) {
-      return; // The same sign-in again.
+    const hosts = this.opts.testOverrides?.callbackListenHosts ?? listenHosts;
+    if (
+      existing &&
+      existing.port === port &&
+      existing.path === callbackPath &&
+      existing.hostState === hostState &&
+      existing.issuer === issuer &&
+      // Else, e.g. 127.0.0.1 first, then localhost: [::1] would be anyone's.
+      existing.listenHosts.join() === hosts.join()
+    ) {
+      return existing.state; // The same sign-in again.
     }
     // The port stays this connection's while it replaces its listener there.
     await this.closeSignInCallback(port);
@@ -1191,12 +1651,17 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
     const overrides = this.opts.testOverrides;
     const callback = await startSignInCallback({
       port,
-      state,
-      // Browsers resolve "localhost" to either loopback: both must be ours,
-      // or whoever holds [::1]:<port> could get the code.
-      listenHosts: overrides?.callbackListenHosts ?? ['127.0.0.1', '::1'],
+      path: callbackPath,
+      // Never logged: whoever has it can bring a code here.
+      state: crypto.randomBytes(24).toString('base64url'),
+      hostState,
+      issuer,
+      listenHosts: hosts,
       ttlMs: overrides?.signInCallbackTtlMs ?? SIGN_IN_CALLBACK_TTL_MS,
-      // Only the path and query, to the LS's listener on the same port.
+      successUrl: this.opts.signInSuccessUrl,
+      onSignedIn: () => this.opts.onSignedIn?.(),
+      hostLabel: this.label,
+      // Only the path and query, to the host's listener on the same port.
       relay: async (pathAndQuery: string): Promise<number> => {
         const transport = this.transport;
         if (!transport) {
@@ -1212,7 +1677,7 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
             },
           );
         } catch (err: unknown) {
-          // The LS answers a good callback with a redirect (see Transport).
+          // A good callback gets a redirect to the success page (Transport).
           if (isManualRedirect(err)) {
             return 302;
           }
@@ -1237,6 +1702,7 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
       }
     });
     this.log(`Waiting for the sign-in callback on port ${port}.`);
+    return callback.state;
   }
 
   private async closeSignInCallback(keepPort?: number): Promise<void> {
@@ -1262,17 +1728,28 @@ export class SshConnection extends EventEmitter<SshConnectionEvents> {
   private untilClosed(ms: number): Promise<void> {
     const { signal } = this.closing;
     return new Promise((resolve) => {
-      const timer = setTimeout(resolve, ms);
       const done = (): void => {
         clearTimeout(timer);
+        signal.removeEventListener('abort', done);
         resolve();
       };
+      const timer = setTimeout(done, ms);
       if (signal.aborted) {
         done();
       } else {
         signal.addEventListener('abort', done, { once: true });
       }
     });
+  }
+
+  /**
+   * ssh has exited (or is gone): the session is over, even while its
+   * `disconnected` waits CLOSE_GRACE_MS for a helper (e.g. a slow
+   * ProxyCommand) still holding ssh's stdio.
+   */
+  private get sshExited(): boolean {
+    const child = this.child;
+    return !child || child.exitCode !== null || child.signalCode !== null;
   }
 
   /** The connection ended after READY (synchronous state change). */
@@ -1468,6 +1945,23 @@ export function readLines(
   };
 }
 
+/** The `bootstrapToken` of an /auth/mint answer, if it's a valid one. */
+function bootstrapTokenOf(text: string): string | undefined {
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  const token =
+    typeof body === 'object' && body !== null && 'bootstrapToken' in body
+      ? (body as { bootstrapToken: unknown }).bootstrapToken
+      : undefined;
+  return typeof token === 'string' && UI_BOOTSTRAP_TOKEN.test(token)
+    ? token
+    : undefined;
+}
+
 /** The bootstrap's STATUS texts; any other is the remote's, never shown. */
 export function describeStatus(text: string, label: string): string | undefined {
   switch (text) {
@@ -1485,6 +1979,12 @@ export function describeStatus(text: string, label: string): string | undefined 
       return `Starting the Antigravity server on ${label}…`;
     case 'attached':
       return `Connecting to the running server on ${label}…`;
+    case 'replacing':
+      return `Restarting the Antigravity server on ${label}…`;
+    case 'checking other host':
+      return `Checking whether another host still runs your Antigravity server…`;
+    case 'taking over':
+      return `Moving the Antigravity server to ${label}…`;
     default:
       return undefined;
   }
@@ -1517,6 +2017,29 @@ export function toRemoteError(err: unknown): RemoteError {
 
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
+}
+
+/** The body as text; fails past `max` bytes (the remote is untrusted). */
+async function readTextCapped(res: Response, max: number): Promise<string> {
+  const reader = res.body?.getReader();
+  if (!reader) {
+    return '';
+  }
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      throw new Error(`the answer is over ${max} bytes`);
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf8');
 }
 
 function sleep(ms: number): Promise<void> {

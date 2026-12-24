@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3fc26a8 (va 0x103fc26a8, __TEXT.__rodata), descriptor length 11905 B, sha256 f6e7abca40417a1c
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x58c6b3f (va 0x1058c6b3f, __TEXT.__rodata), descriptor length 17321 B, sha256 a2f55d46629a2727
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -21,6 +21,7 @@ import "storage/datapol/annotations/proto/semantic_annotations.proto";
 option java_package = "com.google.cloud.businessaicode.v1beta";
 option java_outer_classname = "ManagementServiceProto";
 option java_multiple_files = true;
+option (unresolved_option_1053) = "\n-discoveryengine.googleapis.com/DevToolsConfig\0226projects/{project}/locations/{location}/devToolsConfig*\017devToolsConfigs2\016devToolsConfig";
 option (unresolved_option_244132745) = "\n;google/cloud/businessaicode/v1main/management_service.proto\022\"google.cloud.businessaicode.v1main\032\006v1beta\"B\n&com.google.cloud.businessaicode.v1mainB\026ManagementServiceProtoP\001";
 
 message FetchConfigRequest {
@@ -34,15 +35,17 @@ message FetchConfigResponse {
   repeated string allowed_third_party_models = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 3000, (unresolved_option_72295727) = "\022\034BUSINESSACODE_INTERNAL_USAGE"];
   repeated Experience available_experiences = 4 [(unresolved_option_1052) = "\003"];
   AgySurfaceConfig agy_surface_config = 5 [(unresolved_option_1052) = "\003"];
-  ExperimentConfig experiment_config = 6 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL"];
+  ExperimentConfig experiment_config = 6 [(unresolved_option_1052) = "\003"];
 }
 
 message FetchDefaultConfigRequest {
+  string vertex_location = 1 [(unresolved_option_1052) = "\001", (unresolved_option_1055) = "\n!locations.googleapis.com/Location", (unresolved_option_40075780) = 1100];
 }
 
 message FetchDefaultConfigResponse {
   repeated Experience available_experiences = 1 [(unresolved_option_1052) = "\003"];
   AgySurfaceConfig agy_surface_config = 2 [(unresolved_option_1052) = "\003"];
+  ExperimentConfig experiment_config = 3 [(unresolved_option_1052) = "\003"];
 }
 
 message ModelExperimentValue {
@@ -84,6 +87,7 @@ message AgySurfaceConfig {
   ExperienceGroup tiered_flash_lite_experiences = 7 [(unresolved_option_1052) = "\003"];
   ExperienceGroup tiered_flash_experiences = 8 [(unresolved_option_1052) = "\003"];
   ExperienceGroup tiered_pro_experiences = 9 [(unresolved_option_1052) = "\003"];
+  ExperienceGroup audio_transcription_experiences = 10 [(unresolved_option_1052) = "\003"];
 
   message ExperienceGroup {
     repeated string experience_names = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12028];
@@ -92,7 +96,6 @@ message AgySurfaceConfig {
 }
 
 message ExperimentConfig {
-  option (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL";
   repeated int32 enabled_experiment_ids = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2301];
   repeated ExperimentFlag experiment_flags = 2 [(unresolved_option_1052) = "\003"];
 
@@ -138,6 +141,8 @@ message AdminControls {
     bool sandbox_mode_enabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
     FileAccessPolicy outside_workspace_file_access_policy = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
     TerminalCommandAutoExecutionPolicy terminal_command_auto_execution_policy = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    PermissionPreset permission_preset = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    PermissionPreset remote_permission_preset = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
 
     enum FileAccessPolicy {
       FILE_ACCESS_POLICY_UNSPECIFIED = 0;
@@ -152,6 +157,15 @@ message AdminControls {
       TERMINAL_COMMAND_AUTO_EXECUTION_POLICY_PROCEED_IN_SANDBOX = 2;
       TERMINAL_COMMAND_AUTO_EXECUTION_POLICY_NOT_ENFORCED = 3;
     }
+
+    enum PermissionPreset {
+      reserved 2;
+      PERMISSION_PRESET_UNSPECIFIED = 0;
+      PERMISSION_PRESET_LEGACY_V1 = 1;
+      PERMISSION_PRESET_REQUEST_REVIEW = 3;
+      PERMISSION_PRESET_AUTO = 4;
+      PERMISSION_PRESET_TURBO = 5;
+    }
   }
 
   message McpControls {
@@ -165,8 +179,13 @@ message AdminControls {
   }
 
   message FeatureControls {
-    bool remote_control_enabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906, (unresolved_option_72295727) = "\022\034BUSINESSACODE_INTERNAL_USAGE"];
+    reserved 4;
+    reserved "github_connections_disabled";
+    bool remote_control_enabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
     MultiagentControls multiagent_controls = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    bool remote_agents_enabled = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    bool local_agents_disabled = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    bool live_voice_enabled = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
 
     message MultiagentControls {
       bool boost_command_disabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
@@ -190,6 +209,65 @@ message AdminControls {
   message PluginControls {
     bool plugins_disabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
     bool marketplace_disabled = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    repeated Catalog catalogs = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906, (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL"];
+    bool strict_mode_enabled = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906, (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL"];
+    repeated PluginPolicyRule plugin_rules = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906, (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL"];
+
+    message Catalog {
+      option (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL";
+      oneof source {
+        HttpsSource https_source = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+        InlineSource inline_source = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+      }
+      string name = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+      string display_name = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+      bool disabled = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+
+      message HttpsSource {
+        string url = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+      }
+
+      message InlineSource {
+        repeated Plugin plugins = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+
+        message Plugin {
+          oneof source {
+            UrlSource url_source = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+          }
+          string name = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+          string display_name = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+          string description = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+          string logo_url = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+          string version = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+
+          message UrlSource {
+            string url = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+            string sha256 = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+          }
+        }
+      }
+    }
+
+    message PluginPolicyRule {
+      option (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL";
+      oneof target {
+        PluginRef plugin = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+        string catalog = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+      }
+      Disposition disposition = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+
+      enum Disposition {
+        DISPOSITION_UNSPECIFIED = 0;
+        DISPOSITION_AVAILABLE = 1;
+        DISPOSITION_INSTALLED_BY_DEFAULT = 2;
+        DISPOSITION_BLOCKED = 3;
+      }
+
+      message PluginRef {
+        string catalog = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+        string name = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+      }
+    }
   }
 }
 
@@ -216,6 +294,15 @@ message License {
   string project_id = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1111];
   string location = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1700, (unresolved_option_69646961) = "\010\001\020\000"];
   string processing_location = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1700, (unresolved_option_69646961) = "\010\001\020\000", (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL"];
+  Source source = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 3000];
+  string organization_display_name = 7 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 12003];
+
+  enum Source {
+    SOURCE_UNSPECIFIED = 0;
+    GEMINI_ENTERPRISE_CLASSIC = 1;
+    GEMINI_ENTERPRISE_SAAS = 2;
+    GEMINI_ENTERPRISE_WORKSPACE = 3;
+  }
 }
 
 message FetchLicenseLocationsRequest {
@@ -229,6 +316,42 @@ message FetchLicenseLocationsResponse {
 message LicenseLocation {
   string location = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1700, (unresolved_option_69646961) = "\010\001\020\000"];
   string processing_location = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1700, (unresolved_option_69646961) = "\010\001\020\000"];
+}
+
+message FetchExperiencesRequest {
+  option (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL";
+  string dev_tools_config = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n-discoveryengine.googleapis.com/DevToolsConfig", (unresolved_option_40075780) = 1100, (unresolved_option_158361448) = "\032\010RESOURCE\"\033AUDIT,AUDIT_TARGET_RESOURCE"];
+}
+
+message FetchExperiencesResponse {
+  option (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL";
+  repeated ConfigurableExperience experiences = 1 [(unresolved_option_1052) = "\003"];
+}
+
+message ConfigurableExperience {
+  option (unresolved_option_41149386) = 12028;
+  option (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL";
+  string name = 1 [(unresolved_option_1052) = "\003"];
+  string display_name = 2 [(unresolved_option_1052) = "\003"];
+  ModelProvider model_provider = 3 [(unresolved_option_1052) = "\003"];
+  bool preview = 4 [(unresolved_option_1052) = "\003"];
+  bool deprecated = 5 [(unresolved_option_1052) = "\003"];
+  ThirdPartyModelTermsOfServiceMetadata third_party_model_tos_metadata = 6 [(unresolved_option_1052) = "\003"];
+  repeated string supported_locations = 7 [(unresolved_option_1052) = "\003"];
+
+  enum ModelProvider {
+    MODEL_PROVIDER_UNSPECIFIED = 0;
+    GOOGLE = 1;
+    ANTHROPIC = 2;
+    OPENAI = 3;
+  }
+
+  message ThirdPartyModelTermsOfServiceMetadata {
+    option (unresolved_option_41149386) = 12028;
+    string service_term_id = 1 [(unresolved_option_1052) = "\003"];
+    string service_term_version = 2 [(unresolved_option_1052) = "\003"];
+    string service_term_model_display_name = 3 [(unresolved_option_1052) = "\003"];
+  }
 }
 
 service ManagementService {
@@ -258,6 +381,13 @@ service ManagementService {
     option (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL";
     option (unresolved_option_72295728) = "\022=/v1beta/{parent=projects/*/locations/*}:fetchLicenseLocations";
     option (unresolved_option_161893301) = "\022\202\001\n\006parent\022:businessaicode.googleapis.com/locations.queryConfiguration\032/RESOURCE,businessaicode.googleapis.com/Location0\001b\tDATA_READ\"*CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT*!\n\034axt.googleprod.com/axt_level\022\0013*:\n+cloudaudit.googleapis.com/onboarding_ticket\022\013b/473989094*=\n)gin.googleprod.com/accessing_process_name\022\020business-ai-code2\016AUTO_CLOUD_IAM";
+    option (unresolved_option_8) = 0x4024000000000000;
+  }
+  rpc FetchExperiences(FetchExperiencesRequest) returns (FetchExperiencesResponse) {
+    option (unresolved_option_1051) = "dev_tools_config";
+    option (unresolved_option_72295727) = "\022\027BUSINESSAICODE_INTERNAL";
+    option (unresolved_option_72295728) = "\022Q/v1beta/{dev_tools_config=projects/*/locations/*/devToolsConfig}:fetchExperiences";
+    option (unresolved_option_161893301) = "\022\243\001\n\020dev_tools_config\0222discoveryengine.googleapis.com/devToolsConfigs.get\0327RESOURCE, discoveryengine.googleapis.com/DevToolsConfig0\001:\020dev_tools_configb\016META_DATA_READ\"\"CLOUD_AUDIT_REQUEST_ONLY,GIN_AUDIT*!\n\034axt.googleprod.com/axt_level\022\0013*:\n+cloudaudit.googleapis.com/onboarding_ticket\022\013b/473989094*=\n)gin.googleprod.com/accessing_process_name\022\020business-ai-code2\016AUTO_CLOUD_IAM";
     option (unresolved_option_8) = 0x4024000000000000;
   }
 }

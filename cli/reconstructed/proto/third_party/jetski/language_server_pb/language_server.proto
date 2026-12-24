@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x43f1aff (va 0x1043f1aff, __TEXT.__rodata), descriptor length 179102 B, sha256 6b68fc5f045e7178
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5d00a07 (va 0x105d00a07, __TEXT.__rodata), descriptor length 274435 B, sha256 07d22e5c34d4ce90
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -15,8 +15,6 @@ import "google/protobuf/timestamp.proto";
 import "third_party/gemini_coder/proto/trajectory.proto";
 import "third_party/jetski/cascade_plugins_pb/cascade_plugins.proto";
 import "third_party/jetski/chat_client_server_pb/chat_client_server.proto";
-import "third_party/jetski/chat_pb/chat.proto";
-import "third_party/jetski/code_edit/code_edit_pb/code_edit.proto";
 import "third_party/jetski/codeium_common_pb/codeium_common.proto";
 import "third_party/jetski/config_pb/config.proto";
 import "third_party/jetski/cortex_pb/cortex.proto";
@@ -76,12 +74,29 @@ enum UnifiedDiffChangeType {
   UNIFIED_DIFF_CHANGE_TYPE_UNCHANGED = 3;
 }
 
-enum EditorThemeType {
-  EDITOR_THEME_TYPE_UNSPECIFIED = 0;
-  EDITOR_THEME_TYPE_LIGHT = 1;
-  EDITOR_THEME_TYPE_DARK = 2;
-  EDITOR_THEME_TYPE_HIGH_CONTRAST = 3;
-  EDITOR_THEME_TYPE_HIGH_CONTRAST_LIGHT = 4;
+enum ActivitySurface {
+  ACTIVITY_SURFACE_UNSPECIFIED = 0;
+  ACTIVITY_SURFACE_APP = 1;
+  ACTIVITY_SURFACE_IDE = 2;
+  ACTIVITY_SURFACE_CLI = 3;
+  ACTIVITY_SURFACE_REMOTE = 4;
+  ACTIVITY_SURFACE_MOBILE = 5;
+}
+
+enum ActivityWorkflow {
+  ACTIVITY_WORKFLOW_UNSPECIFIED = 0;
+  ACTIVITY_WORKFLOW_SUBAGENTS = 1;
+  ACTIVITY_WORKFLOW_SWARM = 2;
+  ACTIVITY_WORKFLOW_WORKFLOWS = 3;
+  ACTIVITY_WORKFLOW_BROWSER = 4;
+  ACTIVITY_WORKFLOW_PLUGINS_MCP = 5;
+  ACTIVITY_WORKFLOW_PLAN = 6;
+}
+
+enum AgentHarness {
+  AGENT_HARNESS_UNSPECIFIED = 0;
+  AGENT_HARNESS_CORTEX = 1;
+  AGENT_HARNESS_ONEHARNESS = 2;
 }
 
 enum ClientTrajectoryVerbosity {
@@ -89,6 +104,13 @@ enum ClientTrajectoryVerbosity {
   CLIENT_TRAJECTORY_VERBOSITY_DEBUG = 1 [deprecated = true];
   CLIENT_TRAJECTORY_VERBOSITY_PROD_UI = 2;
   CLIENT_TRAJECTORY_VERBOSITY_FULL = 3;
+}
+
+enum FeedPostActionKind {
+  FEED_POST_ACTION_KIND_UNSPECIFIED = 0;
+  FEED_POST_ACTION_KIND_SEND = 1;
+  FEED_POST_ACTION_KIND_OPEN = 2;
+  FEED_POST_ACTION_KIND_DONE = 3;
 }
 
 enum AgentMessageOrigin {
@@ -124,6 +146,12 @@ enum CodeRevertActionType {
   CODE_REVERT_ACTION_TYPE_DELETE = 3;
 }
 
+enum McpServerAuthRequirement {
+  MCP_SERVER_AUTH_REQUIREMENT_UNSPECIFIED = 0;
+  MCP_SERVER_AUTH_REQUIREMENT_NONE = 1;
+  MCP_SERVER_AUTH_REQUIREMENT_OAUTH = 2;
+}
+
 enum CustomizationFileType {
   CUSTOMIZATION_FILE_TYPE_UNSPECIFIED = 0;
   CUSTOMIZATION_FILE_TYPE_RULES = 1;
@@ -147,11 +175,47 @@ enum FileType {
   FILE_TYPE_SYMLINK = 3;
 }
 
+enum GetModelResponseMessageRole {
+  GET_MODEL_RESPONSE_MESSAGE_ROLE_UNSPECIFIED = 0;
+  GET_MODEL_RESPONSE_MESSAGE_ROLE_USER = 1;
+  GET_MODEL_RESPONSE_MESSAGE_ROLE_MODEL = 2;
+  GET_MODEL_RESPONSE_MESSAGE_ROLE_TOOL = 3;
+}
+
+enum GetModelResponseToolChoiceMode {
+  GET_MODEL_RESPONSE_TOOL_CHOICE_MODE_UNSPECIFIED = 0;
+  GET_MODEL_RESPONSE_TOOL_CHOICE_MODE_NONE = 1;
+  GET_MODEL_RESPONSE_TOOL_CHOICE_MODE_AUTO = 2;
+  GET_MODEL_RESPONSE_TOOL_CHOICE_MODE_REQUIRED = 3;
+}
+
+enum GetModelResponseThinkingLevel {
+  GET_MODEL_RESPONSE_THINKING_LEVEL_UNSPECIFIED = 0;
+  GET_MODEL_RESPONSE_THINKING_LEVEL_LOW = 1;
+  GET_MODEL_RESPONSE_THINKING_LEVEL_MEDIUM = 2;
+  GET_MODEL_RESPONSE_THINKING_LEVEL_HIGH = 3;
+  GET_MODEL_RESPONSE_THINKING_LEVEL_MINIMAL = 4;
+  GET_MODEL_RESPONSE_THINKING_LEVEL_XHIGH = 5;
+}
+
 enum CustomizationPathsOperation {
   CUSTOMIZATION_PATHS_OPERATION_UNSPECIFIED = 0;
   CUSTOMIZATION_PATHS_OPERATION_ADD = 1;
   CUSTOMIZATION_PATHS_OPERATION_REMOVE = 2;
   CUSTOMIZATION_PATHS_OPERATION_SET = 3;
+}
+
+enum PluginAuthAccountSource {
+  PLUGIN_AUTH_ACCOUNT_SOURCE_UNSPECIFIED = 0;
+  PLUGIN_AUTH_ACCOUNT_SOURCE_LOCAL = 1;
+  PLUGIN_AUTH_ACCOUNT_SOURCE_REMOTE = 2;
+}
+
+enum PluginPermissionGrantScope {
+  PLUGIN_PERMISSION_GRANT_SCOPE_UNSPECIFIED = 0;
+  PLUGIN_PERMISSION_GRANT_SCOPE_GLOBAL = 1;
+  PLUGIN_PERMISSION_GRANT_SCOPE_PROJECT = 2;
+  PLUGIN_PERMISSION_GRANT_SCOPE_DEFAULT = 3;
 }
 
 enum PluginAuthSignInMode {
@@ -164,6 +228,14 @@ enum MarketplaceSort {
   MARKETPLACE_SORT_UNSPECIFIED = 0;
   MARKETPLACE_SORT_MOST_INSTALLED = 1;
   MARKETPLACE_SORT_NAME = 2;
+  MARKETPLACE_SORT_NEWEST = 3;
+}
+
+enum MarketplacePluginAutoUpdateKind {
+  MARKETPLACE_PLUGIN_AUTO_UPDATE_KIND_UNSPECIFIED = 0;
+  MARKETPLACE_PLUGIN_AUTO_UPDATE_KIND_UPDATED = 1;
+  MARKETPLACE_PLUGIN_AUTO_UPDATE_KIND_ADDED_BY_BUNDLE = 2;
+  MARKETPLACE_PLUGIN_AUTO_UPDATE_KIND_REMOVED_BY_BUNDLE = 3;
 }
 
 enum CaseSensitivity {
@@ -313,11 +385,354 @@ enum CogSquashMode {
   COG_SQUASH_MODE_PRUNE_AND_ABANDON_CHANGE = 2;
 }
 
+enum PlanSourceStatus {
+  PLAN_SOURCE_STATUS_UNSPECIFIED = 0;
+  PLAN_SOURCE_STATUS_OK = 1;
+  PLAN_SOURCE_STATUS_DISABLED = 2;
+}
+
+enum LicenseKind {
+  LICENSE_KIND_UNSPECIFIED = 0;
+  LICENSE_KIND_CONSUMER = 1;
+}
+
+enum LicenseType {
+  LICENSE_TYPE_UNSPECIFIED = 0;
+  LICENSE_TYPE_CLASSIC = 1;
+  LICENSE_TYPE_GE_SAAS = 2;
+  LICENSE_TYPE_WORKSPACE = 3;
+}
+
+enum RemoteAgentStatus {
+  REMOTE_AGENT_STATUS_UNSPECIFIED = 0;
+  REMOTE_AGENT_STATUS_PROVISIONING = 1;
+  REMOTE_AGENT_STATUS_ACTIVE = 2;
+  REMOTE_AGENT_STATUS_STOPPED = 3;
+  REMOTE_AGENT_STATUS_FAILED = 4;
+  REMOTE_AGENT_STATUS_UPDATING = 5;
+  REMOTE_AGENT_STATUS_DISABLED = 6;
+}
+
+enum RemoteAgentRole {
+  REMOTE_AGENT_ROLE_UNSPECIFIED = 0;
+  REMOTE_AGENT_ROLE_TEAM = 1 [deprecated = true];
+  REMOTE_AGENT_ROLE_ADMIN = 2;
+  REMOTE_AGENT_ROLE_CONTROLLER = 3;
+}
+
+enum RemoteAgentScope {
+  REMOTE_AGENT_SCOPE_UNSPECIFIED = 0;
+  REMOTE_AGENT_SCOPE_PERSONAL = 1;
+  REMOTE_AGENT_SCOPE_SHARED = 2;
+}
+
+enum RemoteAgentPeerCoordinationPolicy {
+  REMOTE_AGENT_PEER_COORDINATION_POLICY_UNSPECIFIED = 0;
+  REMOTE_AGENT_PEER_COORDINATION_POLICY_OFF = 1;
+  REMOTE_AGENT_PEER_COORDINATION_POLICY_READ_ONLY = 2;
+  REMOTE_AGENT_PEER_COORDINATION_POLICY_READ_WRITE = 3;
+}
+
+enum AgentRemoteSessionVisibility {
+  AGENT_REMOTE_SESSION_VISIBILITY_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_VISIBILITY_PRIVATE = 1;
+  AGENT_REMOTE_SESSION_VISIBILITY_CONTROLLERS = 2;
+}
+
+enum AgentRemoteSessionAuthor {
+  AGENT_REMOTE_SESSION_AUTHOR_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_AUTHOR_USER = 1;
+  AGENT_REMOTE_SESSION_AUTHOR_AGENT = 2;
+  AGENT_REMOTE_SESSION_AUTHOR_GUEST_AGENT = 3;
+}
+
+enum AgentRemoteSessionDeliveryState {
+  AGENT_REMOTE_SESSION_DELIVERY_STATE_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_DELIVERY_STATE_NOT_DELIVERED = 1;
+  AGENT_REMOTE_SESSION_DELIVERY_STATE_DELIVERED = 2;
+  AGENT_REMOTE_SESSION_DELIVERY_STATE_PENDING = 3;
+  AGENT_REMOTE_SESSION_DELIVERY_STATE_FAILED = 4;
+  AGENT_REMOTE_SESSION_DELIVERY_STATE_CANCELED = 5;
+}
+
+enum AgentRemoteSessionQueuedReason {
+  AGENT_REMOTE_SESSION_QUEUED_REASON_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_QUEUED_REASON_DELIVERING = 1;
+  AGENT_REMOTE_SESSION_QUEUED_REASON_STARTING_CAPSULE = 2;
+  AGENT_REMOTE_SESSION_QUEUED_REASON_WAITING_FOR_CAPSULE = 3;
+  AGENT_REMOTE_SESSION_QUEUED_REASON_QUEUED_FOR_NEXT_TURN = 4;
+  AGENT_REMOTE_SESSION_QUEUED_REASON_CHECKING_WITH_BACKUP = 5;
+}
+
+enum AgentRemoteSessionCardKind {
+  AGENT_REMOTE_SESSION_CARD_KIND_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_CARD_KIND_QUESTION = 1;
+  AGENT_REMOTE_SESSION_CARD_KIND_APPROVAL = 2;
+  AGENT_REMOTE_SESSION_CARD_KIND_REVIEW = 3;
+  AGENT_REMOTE_SESSION_CARD_KIND_ACTION = 4;
+}
+
+enum AgentRemoteSessionSubscriptionPreference {
+  AGENT_REMOTE_SESSION_SUBSCRIPTION_PREFERENCE_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_SUBSCRIPTION_PREFERENCE_DEFAULT = 1;
+  AGENT_REMOTE_SESSION_SUBSCRIPTION_PREFERENCE_SUBSCRIBED = 2;
+  AGENT_REMOTE_SESSION_SUBSCRIPTION_PREFERENCE_MUTED = 3;
+}
+
+enum AgentRemoteSessionTopicFilter {
+  AGENT_REMOTE_SESSION_TOPIC_FILTER_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_TOPIC_FILTER_ALL = 1;
+  AGENT_REMOTE_SESSION_TOPIC_FILTER_OPEN = 2;
+  AGENT_REMOTE_SESSION_TOPIC_FILTER_CLOSED = 3;
+}
+
+enum AgentRemoteSessionTopicSort {
+  AGENT_REMOTE_SESSION_TOPIC_SORT_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_TOPIC_SORT_RECENT_ACTIVITY = 1;
+  AGENT_REMOTE_SESSION_TOPIC_SORT_NEWEST = 2;
+}
+
+enum AgentRemoteSessionOrigin {
+  AGENT_REMOTE_SESSION_ORIGIN_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_ORIGIN_PROACTIVE = 1;
+}
+
+enum AgentRemoteSessionTaskState {
+  AGENT_REMOTE_SESSION_TASK_STATE_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_TASK_STATE_IN_PROGRESS = 1;
+  AGENT_REMOTE_SESSION_TASK_STATE_READY = 2;
+  AGENT_REMOTE_SESSION_TASK_STATE_BLOCKED = 3;
+  AGENT_REMOTE_SESSION_TASK_STATE_DONE = 4;
+  AGENT_REMOTE_SESSION_TASK_STATE_FAILED = 5;
+}
+
+enum AgentRemoteSessionMessageKind {
+  AGENT_REMOTE_SESSION_MESSAGE_KIND_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_MESSAGE_KIND_STANDARD = 1;
+  AGENT_REMOTE_SESSION_MESSAGE_KIND_STATUS = 2;
+  AGENT_REMOTE_SESSION_MESSAGE_KIND_NUDGE = 3;
+  AGENT_REMOTE_SESSION_MESSAGE_KIND_MERGE_BRIEF = 4;
+  AGENT_REMOTE_SESSION_MESSAGE_KIND_BACKUP_REPLY = 5;
+}
+
+enum AgentRemoteSessionMessagesView {
+  AGENT_REMOTE_SESSION_MESSAGES_VIEW_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_MESSAGES_VIEW_BASIC = 1;
+  AGENT_REMOTE_SESSION_MESSAGES_VIEW_FULL = 2;
+}
+
+enum AgentTopicMergeSuggestionAction {
+  AGENT_TOPIC_MERGE_SUGGESTION_ACTION_UNSPECIFIED = 0;
+  AGENT_TOPIC_MERGE_SUGGESTION_ACTION_ACCEPT = 1;
+  AGENT_TOPIC_MERGE_SUGGESTION_ACTION_APPROVE_CONSENT = 2;
+  AGENT_TOPIC_MERGE_SUGGESTION_ACTION_KEEP_SEPARATE = 3;
+  AGENT_TOPIC_MERGE_SUGGESTION_ACTION_CANCEL_PENDING = 4;
+  AGENT_TOPIC_MERGE_SUGGESTION_ACTION_EXPIRE_STALE = 5;
+}
+
+enum AgentFeedViewScope {
+  AGENT_FEED_VIEW_SCOPE_UNSPECIFIED = 0;
+  AGENT_FEED_VIEW_SCOPE_PERSONAL = 1;
+  AGENT_FEED_VIEW_SCOPE_TEAM = 2;
+}
+
+enum AgentFeedViewTopicFilter {
+  AGENT_FEED_VIEW_TOPIC_FILTER_UNSPECIFIED = 0;
+  AGENT_FEED_VIEW_TOPIC_FILTER_OPEN = 1;
+  AGENT_FEED_VIEW_TOPIC_FILTER_CLOSED = 2;
+  AGENT_FEED_VIEW_TOPIC_FILTER_ALL = 3;
+}
+
+enum AgentFeedViewMentionSource {
+  AGENT_FEED_VIEW_MENTION_SOURCE_UNSPECIFIED = 0;
+  AGENT_FEED_VIEW_MENTION_SOURCE_HUMAN = 1;
+  AGENT_FEED_VIEW_MENTION_SOURCE_AGENT = 2;
+}
+
+enum AgentMembershipManagementMode {
+  AGENT_MEMBERSHIP_MANAGEMENT_MODE_UNSPECIFIED = 0;
+  AGENT_MEMBERSHIP_MANAGEMENT_MODE_DIRECT = 1;
+  AGENT_MEMBERSHIP_MANAGEMENT_MODE_EXTERNAL = 2;
+}
+
+enum AgentMembershipStatus {
+  AGENT_MEMBERSHIP_STATUS_UNSPECIFIED = 0;
+  AGENT_MEMBERSHIP_STATUS_ACTIVE = 1;
+  AGENT_MEMBERSHIP_STATUS_INVITED = 2;
+  AGENT_MEMBERSHIP_STATUS_REQUESTED = 3;
+}
+
+enum AgentMembershipAction {
+  AGENT_MEMBERSHIP_ACTION_UNSPECIFIED = 0;
+  AGENT_MEMBERSHIP_ACTION_INVITE = 1;
+  AGENT_MEMBERSHIP_ACTION_ACCEPT_INVITE = 2;
+  AGENT_MEMBERSHIP_ACTION_DECLINE_INVITE = 3;
+  AGENT_MEMBERSHIP_ACTION_CANCEL_INVITE = 4;
+  AGENT_MEMBERSHIP_ACTION_REQUEST_ACCESS = 5;
+  AGENT_MEMBERSHIP_ACTION_APPROVE_REQUEST = 6;
+  AGENT_MEMBERSHIP_ACTION_DECLINE_REQUEST = 7;
+  AGENT_MEMBERSHIP_ACTION_UPDATE_ROLE = 8;
+  AGENT_MEMBERSHIP_ACTION_REMOVE_MEMBER = 9;
+  AGENT_MEMBERSHIP_ACTION_LEAVE = 10;
+  AGENT_MEMBERSHIP_ACTION_CLAIM_EMERGENCY_ADMIN = 11;
+}
+
+enum AgentRemoteTopicRouteMode {
+  AGENT_REMOTE_TOPIC_ROUTE_MODE_UNSPECIFIED = 0;
+  AGENT_REMOTE_TOPIC_ROUTE_MODE_SINGLE_PASS = 1;
+  AGENT_REMOTE_TOPIC_ROUTE_MODE_TWO_STAGE = 2;
+}
+
+enum AgentRemoteTopicRouteDecision {
+  AGENT_REMOTE_TOPIC_ROUTE_DECISION_UNSPECIFIED = 0;
+  AGENT_REMOTE_TOPIC_ROUTE_DECISION_ROUTE = 1;
+  AGENT_REMOTE_TOPIC_ROUTE_DECISION_CREATE = 2;
+  AGENT_REMOTE_TOPIC_ROUTE_DECISION_AMBIGUOUS = 3;
+}
+
+enum AgentRemoteTopicRouteProgressStage {
+  AGENT_REMOTE_TOPIC_ROUTE_PROGRESS_STAGE_UNSPECIFIED = 0;
+  AGENT_REMOTE_TOPIC_ROUTE_PROGRESS_STAGE_LOADING_CONTEXT = 1;
+  AGENT_REMOTE_TOPIC_ROUTE_PROGRESS_STAGE_ANALYZING = 2;
+  AGENT_REMOTE_TOPIC_ROUTE_PROGRESS_STAGE_READING_TRANSCRIPTS = 3;
+  AGENT_REMOTE_TOPIC_ROUTE_PROGRESS_STAGE_RANKING = 4;
+}
+
+enum CancelAgentTurnQueueAction {
+  CANCEL_AGENT_TURN_QUEUE_ACTION_UNSPECIFIED = 0;
+  CANCEL_AGENT_TURN_QUEUE_ACTION_PAUSE_QUEUE = 1;
+  CANCEL_AGENT_TURN_QUEUE_ACTION_ADVANCE_QUEUE = 2;
+}
+
+enum WatchAgentRemoteSessionTopic {
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_UNSPECIFIED = 0;
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_SESSIONS = 1;
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_SESSION_MESSAGES = 2;
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_COORDINATION = 3;
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_CONVERSATIONS = 4;
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_PRESENCE = 5;
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_CALLER_SESSIONS = 6;
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_READ_RECEIPTS = 7;
+  WATCH_AGENT_REMOTE_SESSION_TOPIC_AGENT_SIDECARS = 8;
+}
+
+enum AgentRemoteSessionPresenceState {
+  AGENT_REMOTE_SESSION_PRESENCE_STATE_UNSPECIFIED = 0;
+  AGENT_REMOTE_SESSION_PRESENCE_STATE_VIEWING = 1;
+  AGENT_REMOTE_SESSION_PRESENCE_STATE_TYPING = 2;
+  AGENT_REMOTE_SESSION_PRESENCE_STATE_LEFT = 3;
+}
+
+enum AgentAccessState {
+  AGENT_ACCESS_STATE_UNSPECIFIED = 0;
+  AGENT_ACCESS_STATE_ACTIVE = 1;
+  AGENT_ACCESS_STATE_INVITED = 2;
+  AGENT_ACCESS_STATE_ELIGIBLE = 3;
+  AGENT_ACCESS_STATE_JOIN_REQUESTED = 4;
+}
+
+enum RemoteAgentBrainStyle {
+  REMOTE_AGENT_BRAIN_STYLE_UNSPECIFIED = 0;
+  REMOTE_AGENT_BRAIN_STYLE_ONESWARM = 1;
+  REMOTE_AGENT_BRAIN_STYLE_DISPATCHER = 2;
+  REMOTE_AGENT_BRAIN_STYLE_OTTO = 3;
+}
+
+enum RemoteAgentMemoryMode {
+  REMOTE_AGENT_MEMORY_MODE_UNSPECIFIED = 0;
+  REMOTE_AGENT_MEMORY_MODE_OFF = 1;
+  REMOTE_AGENT_MEMORY_MODE_ON = 2;
+  REMOTE_AGENT_MEMORY_MODE_PER_KEY = 3;
+}
+
+enum RemoteAgentConnectorMode {
+  REMOTE_AGENT_CONNECTOR_MODE_UNSPECIFIED = 0;
+  REMOTE_AGENT_CONNECTOR_MODE_READ_WRITE = 1;
+  REMOTE_AGENT_CONNECTOR_MODE_READ_ONLY = 2;
+}
+
+enum RemoteAgentPluginKind {
+  REMOTE_AGENT_PLUGIN_KIND_UNSPECIFIED = 0;
+  REMOTE_AGENT_PLUGIN_KIND_PLUGIN = 1;
+  REMOTE_AGENT_PLUGIN_KIND_SKILL = 2;
+}
+
+enum RemoteAgentTeamRoomWakeMode {
+  REMOTE_AGENT_TEAM_ROOM_WAKE_MODE_UNSPECIFIED = 0;
+  REMOTE_AGENT_TEAM_ROOM_WAKE_MODE_ALWAYS = 1;
+  REMOTE_AGENT_TEAM_ROOM_WAKE_MODE_MENTION_ONLY = 2;
+}
+
+enum RemoteAgentBusyThreadPolicy {
+  REMOTE_AGENT_BUSY_THREAD_POLICY_UNSPECIFIED = 0;
+  REMOTE_AGENT_BUSY_THREAD_POLICY_QUEUE = 1;
+  REMOTE_AGENT_BUSY_THREAD_POLICY_TRIAGE = 2;
+  REMOTE_AGENT_BUSY_THREAD_POLICY_TRIAGE_MULTI_USER = 3;
+}
+
+enum RemoteAgentExecutionProfile {
+  REMOTE_AGENT_EXECUTION_PROFILE_UNSPECIFIED = 0;
+  REMOTE_AGENT_EXECUTION_PROFILE_STANDARD = 1;
+  REMOTE_AGENT_EXECUTION_PROFILE_RESTRICTED_SUPPORT = 2;
+}
+
+enum AgentWorkspacePermission {
+  AGENT_WORKSPACE_PERMISSION_UNSPECIFIED = 0;
+  AGENT_WORKSPACE_PERMISSION_GMAIL_READONLY = 1;
+  AGENT_WORKSPACE_PERMISSION_DRIVE_READONLY = 2;
+  AGENT_WORKSPACE_PERMISSION_CALENDAR_EVENTS_READONLY = 3;
+  AGENT_WORKSPACE_PERMISSION_WORKSPACE_CHAT_READONLY = 4;
+}
+
+enum AgentSidecarEnvironmentState {
+  AGENT_SIDECAR_ENVIRONMENT_STATE_UNSPECIFIED = 0;
+  AGENT_SIDECAR_ENVIRONMENT_STATE_ACTIVE = 1;
+  AGENT_SIDECAR_ENVIRONMENT_STATE_STARTING = 2;
+  AGENT_SIDECAR_ENVIRONMENT_STATE_SLEEPING = 3;
+}
+
+enum RemoteAgentSessionKey {
+  REMOTE_AGENT_SESSION_KEY_UNSPECIFIED = 0;
+  REMOTE_AGENT_SESSION_KEY_THREAD = 1;
+  REMOTE_AGENT_SESSION_KEY_INCIDENT = 2;
+}
+
+enum RemoteIdentityType {
+  REMOTE_IDENTITY_TYPE_UNSPECIFIED = 0;
+  REMOTE_IDENTITY_TYPE_SELF = 1;
+  REMOTE_IDENTITY_TYPE_CORP_AGENT = 2;
+  REMOTE_IDENTITY_TYPE_GROUP_AGENT = 3;
+}
+
+enum RemoteUserCredentialKind {
+  REMOTE_USER_CREDENTIAL_KIND_UNSPECIFIED = 0;
+  REMOTE_USER_CREDENTIAL_KIND_HTTP_SECRET = 1;
+  REMOTE_USER_CREDENTIAL_KIND_RAW_SECRET = 2;
+}
+
+enum RemoteUserCredentialDeliveryLocation {
+  REMOTE_USER_CREDENTIAL_DELIVERY_LOCATION_UNSPECIFIED = 0;
+  REMOTE_USER_CREDENTIAL_DELIVERY_LOCATION_HEADER = 1;
+  REMOTE_USER_CREDENTIAL_DELIVERY_LOCATION_BEARER = 2;
+  REMOTE_USER_CREDENTIAL_DELIVERY_LOCATION_BASIC = 3;
+  REMOTE_USER_CREDENTIAL_DELIVERY_LOCATION_COOKIE = 4;
+  REMOTE_USER_CREDENTIAL_DELIVERY_LOCATION_QUERY = 5;
+  REMOTE_USER_CREDENTIAL_DELIVERY_LOCATION_ENV = 6;
+}
+
+enum LocalMachineBridgeState {
+  LOCAL_MACHINE_BRIDGE_STATE_UNSPECIFIED = 0;
+  LOCAL_MACHINE_BRIDGE_STATE_DISCONNECTED = 1;
+  LOCAL_MACHINE_BRIDGE_STATE_CONNECTING = 2;
+  LOCAL_MACHINE_BRIDGE_STATE_CONNECTED = 3;
+}
+
 message GetCapabilitiesRequest {
 }
 
 message GetCapabilitiesResponse {
   bool supports_hook_result_proto_bytes = 1;
+  bool supports_org_only_inheritance = 2;
 }
 
 message GetServerConfigurationRequest {
@@ -337,12 +752,13 @@ message LanguageServerConfig {
   string app_data_dir = 7;
   bool running_in_xbox = 8;
   bool running_in_actor = 9;
-  bool use_local_chrome = 10;
+  bool use_local_chrome = 10 [deprecated = true];
   bool antigravity_hub = 11;
   int32 max_num_tracked_workspaces = 12;
   string subclient_type = 13;
   string config_dir = 14;
   optional bool sandbox_available = 15;
+  bool supports_remote_session_cancel_running_turn = 16;
 }
 
 message SidecarConfig {
@@ -375,8 +791,23 @@ message RetrieveUserQuotaSummaryRequest {
   bool force_refresh = 2;
 }
 
+message QuotaOverageInfo {
+  bool enabled = 1;
+}
+
 message RetrieveUserQuotaSummaryResponse {
   google.internal.cloud.code.v1internal.RetrieveUserQuotaSummaryResponse response = 1;
+  QuotaOverageInfo overage_info = 2;
+  bool from_business_ai_code = 3;
+}
+
+message ClaimBankedQuotaResetRequest {
+  string reset_id = 1;
+  string request_id = 2;
+}
+
+message ClaimBankedQuotaResetResponse {
+  google.internal.cloud.code.v1internal.ClaimBankedQuotaResetResponse response = 1;
 }
 
 message HandleStreamingCommandRequest {
@@ -402,6 +833,8 @@ message HandleStreamingCommandRequest {
 }
 
 message HandleStreamingCommandResponse {
+  reserved 11;
+  reserved "closest_changed_line";
   string completion_id = 1;
   string prompt_id = 2;
   diff_action_pb.UnifiedDiff diff = 3;
@@ -418,7 +851,6 @@ message HandleStreamingCommandResponse {
   gemini_coder.Trajectory trajectory = 15;
   string raw_text = 16;
   string trace_id = 17;
-  optional uint64 closest_changed_line = 11 [deprecated = true];
 }
 
 message MultilineConfig {
@@ -439,17 +871,6 @@ message GetCompletionsRequest {
   codeium_common_pb.Model requested_model_id = 12;
   MultilineConfig multiline_config = 13;
   codeium_common_pb.ExperimentConfig experiment_config = 7 [deprecated = true];
-}
-
-message GetCompletionsResponse {
-  State state = 1;
-  repeated CompletionItem completion_items = 2;
-  repeated CompletionItem filtered_completion_items = 7;
-  RequestInfo request_info = 3;
-  LatencyInfo latency_info = 4;
-  string model_tag = 5;
-  string prompt_id = 6;
-  repeated CodeRange code_ranges = 8;
 }
 
 message ProvideCompletionFeedbackRequest {
@@ -475,10 +896,17 @@ message ProvideCompletionFeedbackRequest {
 message ProvideCompletionFeedbackResponse {
 }
 
+message LocalConversationFocus {
+  string client_id = 1;
+  repeated string cascade_ids = 2;
+  bool window_focused = 3;
+}
+
 message HeartbeatRequest {
   codeium_common_pb.Metadata metadata = 1 [deprecated = true];
   repeated codeium_common_pb.ErrorTrace previous_error_traces = 2;
   codeium_common_pb.ExperimentConfig experiment_config = 3 [deprecated = true];
+  LocalConversationFocus local_focus = 4;
 }
 
 message HeartbeatResponse {
@@ -492,6 +920,123 @@ message GetRemoteControlInfoResponse {
   bool enabled = 1;
   string instance_id = 2;
   string companion_origin = 3;
+  bool enterprise_mode = 4;
+  bool host_pairing_enabled = 5;
+}
+
+message SubscribeToRemoteControlLocationsRequest {
+}
+
+message SubscribeToRemoteControlLocationsResponse {
+  repeated RemoteControlLocation locations = 1;
+}
+
+message RemoteControlSession {
+  string session_id = 1;
+  string client_instance_id = 2;
+  string device_label = 3;
+  google.protobuf.Timestamp connected_at = 4;
+  google.protobuf.Timestamp last_activity_at = 5;
+}
+
+message SubscribeRemoteControlSessionsRequest {
+}
+
+message SubscribeRemoteControlSessionsResponse {
+  repeated RemoteControlSession sessions = 1;
+  bool paused = 2;
+}
+
+message UnpairRemoteControlDeviceRequest {
+  string client_instance_id = 1;
+}
+
+message UnpairRemoteControlDeviceResponse {
+}
+
+message DisconnectRemoteControlSessionRequest {
+  string session_id = 1;
+  bool disconnect_all = 2;
+}
+
+message DisconnectRemoteControlSessionResponse {
+  int32 disconnected_count = 1;
+}
+
+message PauseRemoteControlRequest {
+  bool paused = 1;
+}
+
+message PauseRemoteControlResponse {
+  bool paused = 1;
+}
+
+message MintRemoteControlPairingSecretRequest {
+}
+
+message MintRemoteControlPairingSecretResponse {
+  string qr_secret = 1;
+  string pairing_code = 2;
+  int64 expires_at_unix = 3;
+  bool pairing_required = 4;
+  string instance_id = 5;
+  string companion_origin = 6;
+}
+
+message PendingRemoteControlPairing {
+  string pairing_id = 1;
+  string device_label = 2;
+  int64 created_at_unix = 3;
+  int64 expires_at_unix = 4;
+}
+
+message SubscribeRemoteControlPendingPairingsRequest {
+}
+
+message SubscribeRemoteControlPendingPairingsResponse {
+  repeated PendingRemoteControlPairing pairings = 1;
+}
+
+message ResolveRemoteControlPairingRequest {
+  string pairing_id = 1;
+  bool approve = 2;
+}
+
+message ResolveRemoteControlPairingResponse {
+}
+
+message RotateRemoteControlHostIdentityRequest {
+}
+
+message RotateRemoteControlHostIdentityResponse {
+  string instance_id = 1;
+  string host_public_key = 2;
+}
+
+message RemoteControlLocation {
+  string instance_id = 1;
+  string display_name = 2;
+  Status status = 3;
+  ConnectionType connection_type = 4;
+  string ls_version = 5;
+  bool update_required = 6;
+  bool read_only = 7;
+  string home_dir_uri = 8;
+
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    STATUS_CONNECTED = 1;
+    STATUS_CONNECTING = 2;
+    STATUS_DISCONNECTED = 3;
+    STATUS_NOT_RESPONDING = 4;
+  }
+
+  enum ConnectionType {
+    CONNECTION_TYPE_UNSPECIFIED = 0;
+    CONNECTION_TYPE_PROXY = 1;
+    CONNECTION_TYPE_WEBRTC_DIRECT = 2;
+    CONNECTION_TYPE_WEBRTC_RELAY = 3;
+  }
 }
 
 message ReconnectExtensionServerRequest {
@@ -517,84 +1062,6 @@ message GetStatusResponse {
   codeium_common_pb.Status status = 1;
 }
 
-message GetCascadeModelConfigsRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  optional bool filter = 2;
-}
-
-message GetCascadeModelConfigsResponse {
-  repeated codeium_common_pb.ClientModelConfig client_model_configs = 1;
-  repeated codeium_common_pb.ClientModelSort client_model_sorts = 2;
-  optional codeium_common_pb.DefaultOverrideModelConfig default_override_model_config = 3;
-}
-
-message TeamOrganizationalControls {
-  string team_id = 1;
-  repeated string cascade_model_labels = 2;
-  repeated string command_model_labels = 3;
-  google.protobuf.Timestamp created_at = 4;
-  google.protobuf.Timestamp updated_at = 5;
-  repeated string extension_model_labels = 6;
-}
-
-message GetTeamOrganizationalControlsRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetTeamOrganizationalControlsResponse {
-  codeium_common_pb.TeamOrganizationalControls controls = 1;
-}
-
-message GetMcpServerTemplatesRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetMcpServerTemplatesResponse {
-  repeated codeium_common_pb.McpServerTemplate templates = 1;
-}
-
-message GetCommandModelConfigsRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetCommandModelConfigsResponse {
-  repeated codeium_common_pb.ClientModelConfig client_model_configs = 1;
-}
-
-message RecordEventRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  codeium_common_pb.Event event = 2;
-}
-
-message RecordEventResponse {
-}
-
-message CancelRequestRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  uint64 request_id = 2;
-}
-
-message CancelRequestResponse {
-}
-
-message EditConfigurationRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  codeium_common_pb.CompletionConfiguration completion_configuration = 2;
-}
-
-message EditConfigurationResponse {
-  codeium_common_pb.CompletionConfiguration completion_configuration = 1;
-}
-
-message GetTranscriptionRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  bytes audio_data = 2;
-}
-
-message GetTranscriptionResponse {
-  string transcribed_text = 1;
-}
-
 message RegisterGdmUserRequest {
 }
 
@@ -605,54 +1072,13 @@ message RegisterGdmUserResponse {
   string api_key = 4;
 }
 
-message MigrateApiKeyRequest {
-  string api_key = 1 [json_name = "api_key"];
-}
-
-message MigrateApiKeyResponse {
-  string session_token = 1 [json_name = "session_token"];
-}
-
-message WellSupportedLanguagesRequest {
-}
-
-message WellSupportedLanguagesResponse {
-  repeated codeium_common_pb.Language languages = 1;
-}
-
-message RecordSearchDocOpenRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  string result_id = 2;
-}
-
-message RecordSearchDocOpenResponse {
-}
-
-message RecordSearchResultsViewRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  string cluster_search_id = 2;
-  string exact_search_id = 3;
-  repeated string search_result_ids = 4;
-}
-
-message RecordSearchResultsViewResponse {
-}
-
-message ContextInfoRequest {
-}
-
-message ContextInfoResponse {
-  repeated string active_workspaces = 1;
-  repeated string ignored_workspaces = 2;
-}
-
 message RefreshContextForIdeActionRequest {
+  reserved 2, 3;
+  reserved "open_document_filepaths_migrate_me_to_uri", "workspace_paths_migrate_me_to_uri";
   codeium_common_pb.Metadata metadata = 8 [deprecated = true];
   codeium_common_pb.Document active_document = 1;
-  repeated string open_document_filepaths_migrate_me_to_uri = 2 [deprecated = true];
   repeated string open_document_uris = 6;
   repeated codeium_common_pb.Document other_documents = 5;
-  repeated string workspace_paths_migrate_me_to_uri = 3 [deprecated = true];
   repeated string workspace_uris = 7;
   bool blocking = 4;
   codeium_common_pb.ExperimentConfig experiment_config = 9 [deprecated = true];
@@ -662,42 +1088,10 @@ message RefreshContextForIdeActionRequest {
 message RefreshContextForIdeActionResponse {
 }
 
-message RecordChatFeedbackRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  string message_id = 2;
-  chat_pb.ChatFeedbackType feedback = 3;
-  string reason = 4;
-  google.protobuf.Timestamp timestamp = 5;
-}
-
-message RecordChatFeedbackResponse {
-}
-
-message RecordChatPanelSessionRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  google.protobuf.Timestamp start_timestamp = 2;
-  google.protobuf.Timestamp end_timestamp = 3;
-}
-
-message RecordChatPanelSessionResponse {
-}
-
-message GetUserAnalyticsSummaryRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  string time_zone = 2;
-  google.protobuf.Timestamp start_timestamp = 3;
-  google.protobuf.Timestamp end_timestamp = 4;
-}
-
-message GetUserAnalyticsSummaryResponse {
-  codeium_common_pb.CompletionStatistics completion_statistics = 1;
-  repeated codeium_common_pb.CompletionByDateEntry completions_by_day = 2;
-  repeated codeium_common_pb.CompletionByLanguageEntry completions_by_language = 3;
-  repeated codeium_common_pb.ChatStatsByModelEntry chats_by_model = 4;
-}
-
 message GetUserStatusRequest {
   codeium_common_pb.Metadata metadata = 1 [deprecated = true];
+  string remote_control_instance_id = 2;
+  bool force_refresh = 3;
 }
 
 message GetUserStatusResponse {
@@ -731,11 +1125,6 @@ message RestartRequest {
 }
 
 message RestartResponse {
-}
-
-message State {
-  CodeiumState state = 1;
-  string message = 2;
 }
 
 message RequestInfo {
@@ -800,20 +1189,6 @@ message RemoveTrackedWorkspaceResponse {
   option deprecated = true;
 }
 
-message GetWorkspaceEditStateRequest {
-}
-
-message WorkspaceEditState {
-  string repo_root = 1;
-  uint64 num_additions = 2;
-  uint64 num_deletions = 3;
-  repeated cortex_pb.ActionResultEdit edits = 4;
-}
-
-message GetWorkspaceEditStateResponse {
-  repeated WorkspaceEditState workspace_edits = 1;
-}
-
 message BranchInfo {
   string name = 1;
   bool is_current_branch = 2;
@@ -829,6 +1204,7 @@ message RepoInfo {
   bool abfs_workspace = 6;
   string github_repo = 7;
   string head_commit = 8;
+  string rift_workspace_name = 9;
 }
 
 message GetRepoInfosRequest {
@@ -889,13 +1265,14 @@ message GetJJWorktreesResponse {
 }
 
 message CreateWorktreeRequest {
+  reserved 6;
+  reserved "images";
   codeium_common_pb.Metadata metadata = 1 [deprecated = true];
   string repo_path = 2 [deprecated = true];
   string repo_uri = 9;
   string base_branch_name = 3;
   codeium_common_pb.PlanInfo plan_info = 4;
   repeated codeium_common_pb.TextOrScopeItem items = 5;
-  repeated codeium_common_pb.ImageData images = 6 [deprecated = true];
   repeated codeium_common_pb.Media media = 7;
   optional string worktree_name = 8;
 }
@@ -976,10 +1353,11 @@ message GenerateCommitMessageRequest {
 }
 
 message CommitMessageData {
+  reserved 4;
+  reserved "changed_files_migrate_me_to_uri";
   string repo_root = 1;
   string commit_message_summary = 2;
   string commit_message_description = 3;
-  repeated string changed_files_migrate_me_to_uri = 4 [deprecated = true];
   repeated string changed_file_uris = 5;
 }
 
@@ -1035,6 +1413,7 @@ message FetchUserInfoRequest {
 
 message FetchUserInfoResponse {
   google.internal.cloud.code.v1internal.UserSettings user_settings = 1;
+  bool telemetry_lock_relaxed = 2;
 }
 
 message SetUserInfoRequest {
@@ -1050,26 +1429,6 @@ message GetDebugDiagnosticsRequest {
 
 message GetDebugDiagnosticsResponse {
   codeium_common_pb.LanguageServerDiagnostics language_server_diagnostics = 1;
-}
-
-message CodeRange {
-  codeium_common_pb.CodeSource source = 1;
-  uint64 start_offset = 2;
-  uint64 end_offset = 3;
-  bool modified = 4;
-  string completion_id = 5;
-  codeium_common_pb.CompletionType completion_type = 6;
-  codeium_common_pb.ProviderSource provider_source = 7;
-}
-
-message CodeTrackerState {
-  string absolute_path_migrate_me_to_uri = 1 [deprecated = true];
-  string absolute_uri = 6;
-  string text = 2;
-  repeated CodeRange ranges = 3;
-  string commit = 4;
-  string repo_root_migrate_me_to_uri = 5 [deprecated = true];
-  string repo_root_uri = 7;
 }
 
 message GetMatchingContextScopeItemsRequest {
@@ -1088,13 +1447,6 @@ message GetMatchingContextScopeItemsResponse {
   repeated codeium_common_pb.ContextScopeItem items = 1;
 }
 
-message SetupUniversitySandboxRequest {
-}
-
-message SetupUniversitySandboxResponse {
-  string base_directory = 1;
-}
-
 message UnifiedDiffChange {
   string text = 1;
   UnifiedDiffChangeType type = 2;
@@ -1104,54 +1456,9 @@ message UnifiedDiff {
   repeated UnifiedDiffChange changes = 1;
 }
 
-message CodeTheme {
-  string background = 1;
-  string text = 2;
-  string whitespace = 3;
-  string other = 4;
-  string literal = 5;
-  string literal_string = 6;
-  string number = 7;
-  string operator = 8;
-  string punctuation = 9;
-  string generic = 10;
-  string name = 11;
-  string keyword = 12;
-  string comment = 13;
-  string error = 14;
-}
-
-message OnboardingItemState {
-  option deprecated = true;
-  codeium_common_pb.OnboardingActionType action_type = 1;
-  bool completed = 2;
-}
-
-message OnboardingState {
-  option deprecated = true;
-  bool has_skipped = 1;
-  repeated OnboardingItemState items = 2;
-}
-
-message ResetOnboardingRequest {
-  option deprecated = true;
-  bool clear_history = 1;
-}
-
-message ResetOnboardingResponse {
-  option deprecated = true;
-}
-
-message SkipOnboardingRequest {
-  option deprecated = true;
-}
-
-message SkipOnboardingResponse {
-  option deprecated = true;
-}
-
 message GetUserTrajectoryDebugRequest {
-  bool include_all_trajectories = 1 [deprecated = true];
+  reserved 1;
+  reserved "include_all_trajectories";
 }
 
 message GetUserTrajectoryDebugResponse {
@@ -1165,32 +1472,52 @@ message SupercompletePromptTrajectory {
   repeated int32 included_steps = 2;
 }
 
-message GetUserTrajectoryDescriptionsRequest {
+message GetActivityStatsRequest {
+  string time_zone = 1;
 }
 
-message GetUserTrajectoryDescriptionsResponse {
-  repeated cortex_pb.ImplicitTrajectoryDescription trajectories = 1;
+message ActivitySurfaceCount {
+  ActivitySurface surface = 1;
+  int64 count = 2;
 }
 
-message ForceBackgroundResearchRefreshRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  string mainline_trajectory_id = 2;
-  bool blocking = 3;
-  bool full_refresh = 4;
+message ActivityWorkflowCount {
+  ActivityWorkflow workflow = 1;
+  int64 count = 2;
 }
 
-message ForceBackgroundResearchRefreshResponse {
+message ActivityCount {
+  string name = 1;
+  int64 count = 2;
 }
 
-message ReplayGroundTruthTrajectoryRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  repeated gemini_coder.Step replay_steps = 2;
-  string cascade_id = 3;
-  cortex_pb.CascadeConfig cascade_config = 4;
+message ActivityDayBucket {
+  string date = 1;
+  int64 sessions = 2;
+  int64 subagent_runs = 3;
+  int64 automation_runs = 4;
+  int64 prompts = 5;
+  int64 input_tokens = 6;
+  int64 output_tokens = 7;
+  int64 cache_read_tokens = 8;
+  int64 thinking_tokens = 9;
+  repeated ActivitySurfaceCount surface_sessions = 10;
+  repeated ActivityCount model_turns = 11;
+  repeated ActivityWorkflowCount workflow_sessions = 12;
+  repeated ActivityCount workspace_sessions = 13;
+  repeated int32 hourly_sessions = 14;
+  int64 longest_run_seconds = 15;
+  int64 longest_run_steps = 16;
 }
 
-message ReplayGroundTruthTrajectoryResponse {
-  gemini_coder.Trajectory trajectory = 1;
+message GetActivityStatsResponse {
+  string time_zone = 1;
+  string window_start_date = 2;
+  string today_date = 3;
+  string first_active_date = 4;
+  google.protobuf.Timestamp computed_at = 5;
+  bool truncated = 6;
+  repeated ActivityDayBucket days = 7;
 }
 
 message InitializeCascadePanelStateRequest {
@@ -1234,6 +1561,7 @@ message FetchSandboxPortRequest {
   repeated remote_agent_proxy_pb.SandboxHttpHeader headers = 5;
   bytes body = 6;
   bool user_initiated = 7;
+  bool background_poll = 8;
 }
 
 message FetchSandboxPortResponse {
@@ -1275,6 +1603,7 @@ message GetTrajectoryFileDiffsRequest {
 message GetTrajectoryFileDiffsResponse {
   repeated cortex_pb.TrajectoryFileDiff diffs = 1;
   repeated string unavailable_uris = 2;
+  repeated string over_budget_uris = 3;
 }
 
 message GetCodeActionDiffRequest {
@@ -1340,6 +1669,8 @@ message StartCascadeRequest {
   codeium_common_pb.RemoteControlDetails remote_control_details = 22;
   project_pb.BackendType backend = 24;
   CloudOptions cloud_options = 23;
+  cortex_pb.InteractionMode interaction_mode = 25;
+  AgentHarness harness = 26;
   codeium_common_pb.Metadata metadata = 1 [deprecated = true];
   codeium_common_pb.ExperimentConfig experiment_config = 2 [deprecated = true];
 
@@ -1350,15 +1681,17 @@ message StartCascadeRequest {
   }
 
   message CloudOptions {
+    reserved 4;
+    reserved "force_third_party_routing";
     EnvironmentType environment_type = 1;
     string capsule_id = 2;
     string execution_identity = 3;
-    bool force_third_party_routing = 4 [deprecated = true];
 
     enum EnvironmentType {
+      reserved 2;
+      reserved "ENVIRONMENT_TYPE_ACE";
       ENVIRONMENT_TYPE_UNSPECIFIED = 0;
       ENVIRONMENT_TYPE_CAPSULE = 1;
-      ENVIRONMENT_TYPE_ACE = 2 [deprecated = true];
     }
   }
 }
@@ -1366,6 +1699,7 @@ message StartCascadeRequest {
 message StartCascadeResponse {
   string cascade_id = 1;
   ProjectEnvironmentInfo project_env_info = 2;
+  repeated string workspace_uris = 3;
 }
 
 message SlashCommandArgument {
@@ -1383,11 +1717,11 @@ message SlashCommandDefinition {
 }
 
 message GetSlashCommandsRequest {
+  reserved 4, 5;
+  reserved "active_profile", "enable_personal";
   cortex_pb.CascadeConfig cascade_config = 1;
   string cascade_id = 2;
   repeated string workspace_uris = 3;
-  optional string active_profile = 4 [deprecated = true];
-  optional bool enable_personal = 5 [deprecated = true];
   cortex_pb.CustomAgentSpec custom_agent_spec = 6;
   cortex_pb.AgentScriptItem selected_agent_script = 7;
   string project_id = 8;
@@ -1396,16 +1730,6 @@ message GetSlashCommandsRequest {
 
 message GetSlashCommandsResponse {
   repeated SlashCommandDefinition commands = 1;
-}
-
-message SetOrVerifyStaticConfigRequest {
-  option deprecated = true;
-  string cascade_id = 1;
-  cortex_pb.CustomAgentSpec custom_agent_spec = 2;
-}
-
-message SetOrVerifyStaticConfigResponse {
-  option deprecated = true;
 }
 
 message GetCascadeTrajectoryRequest {
@@ -1429,14 +1753,6 @@ message GetArtifactSnapshotsRequest {
 
 message GetArtifactSnapshotsResponse {
   repeated cortex_pb.ArtifactSnapshot artifact_snapshots = 1;
-}
-
-message GetUserTrajectoryRequest {
-  string trajectory_id = 1;
-}
-
-message GetUserTrajectoryResponse {
-  gemini_coder.Trajectory trajectory = 1;
 }
 
 message GetCascadeTrajectoryStepsRequest {
@@ -1473,6 +1789,24 @@ message GetChapterTitlesRequest {
 
 message GetChapterTitlesResponse {
   repeated jetski_cortex_pb.ConversationChapter chapters = 1;
+}
+
+message GetFeedPostRequest {
+  string cascade_id = 1;
+}
+
+message FeedPostAction {
+  string id = 1;
+  string label = 2;
+  string prompt = 3;
+  FeedPostActionKind kind = 4;
+}
+
+message GetFeedPostResponse {
+  string headline = 1;
+  repeated FeedPostAction actions = 2;
+  int32 step_count = 3;
+  bool generated = 4;
 }
 
 message GetCascadeTrajectoryGeneratorMetadataRequest {
@@ -1527,16 +1861,6 @@ message CancelCascadeStepsRequest {
 message CancelCascadeStepsResponse {
 }
 
-message SendStepsToBackgroundRequest {
-  option deprecated = true;
-  string conversation_id = 1 [deprecated = true];
-  repeated uint32 step_indices = 2 [deprecated = true];
-}
-
-message SendStepsToBackgroundResponse {
-  option deprecated = true;
-}
-
 message SkipBrowserSubagentRequest {
   option deprecated = true;
   string cascade_id = 1 [deprecated = true];
@@ -1571,8 +1895,8 @@ message SendUserCascadeMessageRequest {
   repeated gemini_coder.Step additional_steps = 9;
   chat_client_server_pb.ChatClientRequestStreamClientType client_type = 11;
   bool propagate_error = 16;
-  cortex_pb.CortexStepPlannerResponse planner_response = 17;
-  bool continue_after_injection = 20;
+  cortex_pb.CortexStepPlannerResponse planner_response = 17 [deprecated = true];
+  bool continue_after_injection = 20 [deprecated = true];
   AgentMessageOrigin message_origin = 18;
   repeated string tags = 21;
   cortex_pb.MessageDeliveryStrategy delivery_strategy = 22;
@@ -1672,15 +1996,6 @@ message WaitForConversationFullyIdleResponse {
   bool timed_out = 1;
 }
 
-message SendAllQueuedMessagesRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  string cascade_id = 2;
-  cortex_pb.CascadeConfig cascade_config = 3;
-}
-
-message SendAllQueuedMessagesResponse {
-}
-
 message DeleteQueuedUserInputStepRequest {
   string cascade_id = 1;
   int32 step_index = 2;
@@ -1718,6 +2033,7 @@ message RevertToCascadeStepRequest {
 
 message RevertToCascadeStepResponse {
   cortex_pb.RevertMetadata metadata = 1;
+  bool sent_as_prompt = 2;
 }
 
 message CodeEditRevertPreview {
@@ -1735,15 +2051,6 @@ message GetRevertPreviewRequest {
 
 message GetRevertPreviewResponse {
   repeated CodeEditRevertPreview code_edit_previews = 1;
-}
-
-message RecordUserStepSnapshotRequest {
-  string cascade_id = 1;
-  int32 step_index = 2;
-  cortex_pb.UserStepSnapshot snapshot = 3;
-}
-
-message RecordUserStepSnapshotResponse {
 }
 
 message HandleCascadeUserInteractionRequest {
@@ -1809,38 +2116,7 @@ message DeleteCascadeTrajectoryRequest {
 message DeleteCascadeTrajectoryResponse {
 }
 
-message ResolveOutstandingStepsRequest {
-  option deprecated = true;
-  string cascade_id = 1;
-}
-
-message ResolveOutstandingStepsResponse {
-  option deprecated = true;
-}
-
 message StreamTerminalShellCommandResponse {
-}
-
-message GetWebDocsOptionsRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetWebDocsOptionsResponse {
-  repeated codeium_common_pb.WebDocsOption options = 1;
-}
-
-message UpdateDevExperimentsRequest {
-  codeium_common_pb.ExperimentConfig experiment_config = 1;
-}
-
-message UpdateDevExperimentsResponse {
-}
-
-message SetBaseExperimentsRequest {
-  codeium_common_pb.ExperimentConfig experiment_config = 1;
-}
-
-message SetBaseExperimentsResponse {
 }
 
 message SetMendelFlagOverridesRequest {
@@ -1853,64 +2129,10 @@ message SetMendelFlagOverridesResponse {
 message GetCascadeModelConfigDataRequest {
 }
 
-message GetCascadeMemoriesRequest {
-}
-
-message GetCascadeMemoriesResponse {
-  repeated cortex_pb.CortexMemory memories = 1;
-}
-
-message GetModelStatusesRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetModelStatusesResponse {
-  repeated codeium_common_pb.ModelStatusInfo model_status_infos = 1;
-}
-
-message DeleteCascadeMemoryRequest {
-  string memory_id = 1;
-}
-
-message DeleteCascadeMemoryResponse {
-}
-
-message UpdateCascadeMemoryRequest {
-  string memory_id = 1;
-  string title = 2;
-  string content = 3;
-  repeated string tags = 4;
-}
-
-message UpdateCascadeMemoryResponse {
-}
-
-message GetUserMemoriesRequest {
-}
-
-message GetUserMemoriesResponse {
-  repeated cortex_pb.CortexMemory memories = 1;
-}
-
-message GetConversationTagsRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetConversationTagsResponse {
-  map<string, ConversationTagList> conversation_tags = 1;
-}
-
-message ConversationTagList {
-  repeated string tags = 1;
-}
-
 message UpdateConversationTagsRequest {
   codeium_common_pb.Metadata metadata = 1 [deprecated = true];
   string cascade_id = 2;
   repeated string tags = 3;
-}
-
-message UpdateConversationTagsResponse {
 }
 
 message UpdateConversationAnnotationsRequest {
@@ -1981,22 +2203,23 @@ message StartMcpOAuthSignInResponse {
   PluginAuthSignInMode mode = 2;
 }
 
+message ProbeMcpServerAuthRequest {
+  string server_url = 1;
+}
+
+message ProbeMcpServerAuthResponse {
+  McpServerAuthRequirement requirement = 1;
+}
+
 message GetAllWorkflowsRequest {
+  reserved 2, 3;
+  reserved "active_profile", "enable_personal";
   repeated string workspace_uris = 1;
-  optional string active_profile = 2 [deprecated = true];
-  optional bool enable_personal = 3 [deprecated = true];
 }
 
 message GetAllWorkflowsResponse {
   reserved 1;
   repeated cortex_pb.WorkflowSpec workflows = 2;
-}
-
-message GetAllCustomAgentConfigsRequest {
-}
-
-message GetAllCustomAgentConfigsResponse {
-  map<string, string> config_map = 1;
 }
 
 message CopyBuiltinWorkflowToWorkspaceRequest {
@@ -2009,9 +2232,9 @@ message CopyBuiltinWorkflowToWorkspaceResponse {
 }
 
 message GetAllRulesRequest {
+  reserved 2, 3;
+  reserved "active_profile", "enable_personal";
   repeated string workspace_uris = 1;
-  optional string active_profile = 2 [deprecated = true];
-  optional bool enable_personal = 3 [deprecated = true];
 }
 
 message GetAllRulesResponse {
@@ -2028,23 +2251,16 @@ message GetCustomizationStatesResponse {
 }
 
 message GetAllSkillsRequest {
+  reserved 2, 3;
+  reserved "active_profile", "enable_personal";
   repeated string workspace_uris = 1;
-  optional string active_profile = 2 [deprecated = true];
-  optional bool enable_personal = 3 [deprecated = true];
   optional bool include_shadowed = 4;
   repeated string global_customization_dirs = 5;
+  repeated project_pb.BackendType backends = 6;
 }
 
 message GetAllSkillsResponse {
   repeated cortex_pb.WorkflowSpec skills = 1;
-}
-
-message GetSkillMarketplaceLinkRequest {
-  string skill_path = 1;
-}
-
-message GetSkillMarketplaceLinkResponse {
-  string marketplace_url = 1;
 }
 
 message ScanSkillsConfigFileRequest {
@@ -2092,6 +2308,7 @@ message GetMcpAppResourceResponse {
   string html = 1;
   string mime_type = 2;
   string meta_json = 3;
+  string server_origin = 4;
 }
 
 message LaunchMcpAppRequest {
@@ -2115,26 +2332,6 @@ message CallMcpAppToolRequest {
 
 message CallMcpAppToolResponse {
   string call_tool_result_json = 1;
-}
-
-message UpdateEnterpriseExperimentsFromUrlRequest {
-  string portal_url = 1;
-}
-
-message UpdateEnterpriseExperimentsFromUrlResponse {
-  bool success = 1;
-  string error_message = 2;
-  codeium_common_pb.ExperimentConfig experiment_config = 3;
-}
-
-message ImportFromCursorRequest {
-  string source_path = 1;
-}
-
-message ImportFromCursorResponse {
-  repeated string copied_files = 1;
-  repeated string duplicate_files = 2;
-  repeated string problem_files = 3;
 }
 
 message CreateCustomizationFileRequest {
@@ -2164,40 +2361,13 @@ message RecordUserGrepRequest {
 message RecordUserGrepResponse {
 }
 
-message GetUnleashDataRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  map<string, string> properties = 2;
-}
-
-message GetUnleashDataResponse {
-  codeium_common_pb.UnleashContext context = 1;
-  codeium_common_pb.ExperimentConfig experiment_config = 2;
-}
-
 message GetMendelFlagsRequest {
+  project_pb.BackendType backend = 1;
 }
 
 message GetMendelFlagsResponse {
   codeium_common_pb.ExperimentConfig experiment_config = 1;
   optional bool webrtc_mesh_ready = 2;
-}
-
-message ShouldEnableUnleashRequest {
-}
-
-message ShouldEnableUnleashResponse {
-  bool should_enable = 1;
-}
-
-message GetPatchAndCodeChangeRequest {
-  string intent = 1;
-  codeium_common_pb.GitRepoInfo base_state_repo_info = 2;
-  string repo_path = 3;
-}
-
-message GetPatchAndCodeChangeResponse {
-  string patch_string = 1;
-  code_edit.code_edit_pb.CodeChangeWithContext code_change_with_context = 2;
 }
 
 message ConvertTrajectoryToMarkdownRequest {
@@ -2217,9 +2387,10 @@ message LoadTrajectoryResponse {
 }
 
 message ImportProjectFromUrlRequest {
+  reserved 3;
+  reserved "gcp_group_name";
   string blob_id = 1;
   string signature = 2;
-  optional string gcp_group_name = 3 [deprecated = true];
 }
 
 message ImportProjectFromUrlResponse {
@@ -2267,15 +2438,6 @@ message GetCascadePluginByIdRequest {
 
 message GetCascadePluginByIdResponse {
   cascade_plugins_pb.CascadePluginTemplate plugin = 1;
-}
-
-message RecordLintsRequest {
-  codeium_common_pb.Language current_language = 1;
-  repeated codeium_common_pb.CodeDiagnostic lints = 2;
-  google.protobuf.Timestamp timestamp = 3;
-}
-
-message RecordLintsResponse {
 }
 
 message StatUriRequest {
@@ -2397,24 +2559,6 @@ message SetBrowserOpenConversationRequest {
 message SetBrowserOpenConversationResponse {
 }
 
-message GetBrowserOpenConversationRequest {
-}
-
-message GetBrowserOpenConversationResponse {
-  optional string cascade_id = 1;
-}
-
-message RecordInteractiveCascadeFeedbackRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  string cascade_id = 2;
-  int32 step_index = 3;
-  int32 chunk_index = 4;
-  cortex_pb.AcknowledgementType acknowledgement_type = 5;
-}
-
-message RecordInteractiveCascadeFeedbackResponse {
-}
-
 message GetCascadeNuxesRequest {
   codeium_common_pb.Metadata metadata = 1 [deprecated = true];
 }
@@ -2423,20 +2567,44 @@ message GetCascadeNuxesResponse {
   repeated codeium_common_pb.CascadeNUXConfig nuxes = 1;
 }
 
+message SubscribeToNuxesRequest {
+}
+
+message SubscribeToNuxesResponse {
+  repeated codeium_common_pb.CascadeNUXConfig catalog_nuxes = 1;
+  repeated EphemeralNuxEvent ephemeral_events = 2;
+  bool catalog_loaded = 3;
+}
+
+message PlanChangedNuxPayload {
+  string tier_id = 1;
+  string plan_name = 2;
+  string subtitle = 3;
+}
+
+message EphemeralNuxEvent {
+  string event_id = 1;
+  codeium_common_pb.CascadeNUXLocation location = 2;
+  int32 priority = 3;
+  string analytics_event_name = 4;
+  oneof payload {
+    PlanChangedNuxPayload plan_changed = 10;
+  }
+}
+
+message DismissNuxEventRequest {
+  string event_id = 1;
+}
+
+message DismissNuxEventResponse {
+}
+
 message RegisterInteractionRequest {
   google.internal.cloud.code.v1internal.Interaction interaction = 1;
 }
 
 message RegisterInteractionResponse {
   string message = 1;
-}
-
-message GetStaticExperimentStatusRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetStaticExperimentStatusResponse {
-  repeated chat_pb.ChatExperimentStatus status = 1;
 }
 
 message AnalyticsEvent {
@@ -2477,23 +2645,6 @@ message RecordObservabilityDataRequest {
 message RecordObservabilityDataResponse {
 }
 
-message GetTermsOfServiceRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetTermsOfServiceResponse {
-  string terms_of_service_text = 1;
-  string version = 2;
-}
-
-message AcceptTermsOfServiceRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-  string version = 2;
-}
-
-message AcceptTermsOfServiceResponse {
-}
-
 message DumpFlightRecorderRequest {
   codeium_common_pb.Metadata metadata = 1 [deprecated = true];
   string trace_file_path = 2;
@@ -2520,28 +2671,7 @@ message OAuthTokenInfo {
   google.protobuf.Timestamp expiry = 4;
   bool is_gcp_tos = 6;
   bool enable_business_login = 7 [deprecated = true];
-}
-
-message SaveOAuthTokenInfoRequest {
-  OAuthTokenInfo token_info = 1;
-}
-
-message SaveOAuthTokenInfoResponse {
-}
-
-message RemoveOAuthTokenInfoRequest {
-}
-
-message RemoveOAuthTokenInfoResponse {
-}
-
-message LoadReplayConversationRequest {
-  string workspace_name = 1;
-  string user = 2;
-  string cascade_id = 3;
-}
-
-message LoadReplayConversationResponse {
+  bool unified = 8;
 }
 
 message ListPagesRequest {
@@ -2579,52 +2709,12 @@ message FocusUserPageRequest {
 message FocusUserPageResponse {
 }
 
-message AddToBrowserWhitelistRequest {
-  string hostname = 1 [deprecated = true];
-  repeated string hostnames = 2;
-}
-
-message AddToBrowserWhitelistResponse {
-}
-
 message CaptureConsoleLogsRequest {
   string page_id = 1;
 }
 
 message CaptureConsoleLogsResponse {
   codeium_common_pb.ConsoleLogScopeItem console_logs = 1;
-}
-
-message StartScreenRecordingRequest {
-  string cascade_id = 1;
-  bool onboarded = 2;
-}
-
-message StartScreenRecordingResponse {
-}
-
-message SaveScreenRecordingRequest {
-  bytes video_data = 1;
-  string filename = 2;
-  string cascade_id = 3;
-}
-
-message SaveScreenRecordingResponse {
-  string file_path = 1;
-}
-
-message GetBrowserWhitelistFilePathRequest {
-}
-
-message GetBrowserWhitelistFilePathResponse {
-  string path = 1;
-}
-
-message GetAllBrowserWhitelistedUrlsRequest {
-}
-
-message GetAllBrowserWhitelistedUrlsResponse {
-  repeated string whitelisted_urls = 1;
 }
 
 message CaptureScreenshotRequest {
@@ -2658,51 +2748,79 @@ message HandleScreenRecordingResponse {
   bytes video_data = 1;
 }
 
-message PatchStats {
-  int32 num_files_changed = 1;
-  int32 num_line_additions = 2;
-  int32 num_line_deletions = 3;
+message GetModelResponseToolCall {
+  string id = 1;
+  string name = 2;
+  string arguments_json = 3;
+  bytes thinking_signature = 4;
 }
 
-message GetRevisionArtifactRequest {
-  string repo_path_uri = 1;
-  optional string base_commit = 2;
+message GetModelResponseMessage {
+  GetModelResponseMessageRole role = 1;
+  string text = 2;
+  repeated codeium_common_pb.Media media = 3;
+  repeated GetModelResponseToolCall tool_calls = 4;
+  string tool_call_id = 5;
+  bool tool_result_is_error = 6;
+  string thinking = 7;
+  bytes thinking_signature = 8;
+  bool thinking_redacted = 9;
 }
 
-message GetRevisionArtifactResponse {
-  PatchStats stats = 1;
-  string patch = 2;
+message GetModelResponseTool {
+  string name = 1;
+  string description = 2;
+  string json_schema_string = 3;
+  string response_json_schema_string = 4;
+}
+
+message GetModelResponseToolChoice {
+  oneof choice {
+    GetModelResponseToolChoiceMode mode = 1;
+    string tool_name = 2;
+  }
 }
 
 message GetModelResponseRequest {
   string prompt = 1;
   codeium_common_pb.Model model = 2;
+  repeated codeium_common_pb.Media media = 3;
+  string system_prompt = 4;
+  repeated GetModelResponseMessage messages = 5;
+  repeated GetModelResponseTool tools = 6;
+  GetModelResponseToolChoice tool_choice = 7;
+  string conversation_id = 8;
+  GetModelResponseThinkingLevel thinking_level = 9;
 }
 
 message GetModelResponseResponse {
   string response = 1;
+  repeated GetModelResponseToolCall tool_calls = 2;
+  string thinking = 3;
+  bytes thinking_signature = 4;
+  bool thinking_redacted = 5;
+  codeium_common_pb.StopReason stop_reason = 6;
+  string stop_message = 7;
+  codeium_common_pb.ModelUsageStats usage = 8;
+  string served_model = 9;
+}
+
+message StreamModelResponseResponse {
+  string delta_text = 1;
+  string delta_thinking = 2;
+  codeium_common_pb.StopReason stop_reason = 3;
+  string stop_message = 4;
 }
 
 message GetAgentScriptsRequest {
+  reserved 2;
+  reserved "active_profile";
   repeated string workspace_uris = 1;
-  optional string active_profile = 2 [deprecated = true];
 }
 
 message GetAgentScriptsResponse {
   repeated cortex_pb.AgentScriptItem agent_scripts = 1 [deprecated = true];
   repeated cortex_pb.AgentCustomization agent_customizations = 2;
-}
-
-message SaveAgentScriptCommandSpecRequest {
-  string name = 1;
-  bool save_to_workspace = 2;
-  bool overwrite = 3;
-  cortex_pb.AgentScriptCommandSpec command_spec = 4;
-}
-
-message SaveAgentScriptCommandSpecResponse {
-  bool created = 1;
-  cortex_pb.AgentScriptItem agent_script = 2;
 }
 
 message ListCustomizationPathsByFileRequest {
@@ -2740,8 +2858,9 @@ message UpdateCustomizationResponse {
 }
 
 message GetAllPluginsRequest {
+  reserved 2;
+  reserved "active_profile";
   repeated string workspace_uris = 1;
-  optional string active_profile = 2 [deprecated = true];
 }
 
 message PluginSidecar {
@@ -2783,15 +2902,25 @@ message Plugin {
   string connect_uri = 31;
   repeated string bundle_members = 32;
   string runtime_version = 33;
+  cortex_pb.CustomizationScope customization_scope = 34;
+  string depot_path = 35;
+  repeated cortex_pb.OrgPolicyProvenance org_policy_provenance = 36;
 }
 
 message PluginAccount {
   string account = 1;
   bool is_authenticated = 2;
+  bool is_default = 3;
+}
+
+message OrgPolicySummary {
+  repeated string blocked_plugins = 1;
+  repeated string blocked_skills = 2;
 }
 
 message GetAllPluginsResponse {
   repeated Plugin plugins = 1;
+  OrgPolicySummary org_policy = 2;
 }
 
 message SubscribeToPluginsRequest {
@@ -2814,6 +2943,7 @@ message ResolveCommandPluginRequest {
   string cascade_id = 1;
   string command_line = 2;
   string shell_name = 3;
+  bool custom_grant = 4;
 }
 
 message ResolveCommandPluginResponse {
@@ -2866,6 +2996,9 @@ message PluginAuthProvider {
   string setup_url = 18;
   bool kept_on_server = 19;
   string remote_plugin_id = 20;
+  repeated PluginAuthAccount unused_accounts = 21;
+  string alternative_group = 22;
+  string label = 23;
 }
 
 message PluginAuthAccount {
@@ -2876,6 +3009,8 @@ message PluginAuthAccount {
   string needs_auth_reason = 5;
   bool is_default = 6;
   string label = 7;
+  PluginAuthAccountSource source = 8;
+  bool cannot_be_default = 9;
 }
 
 message ListPluginAuthProvidersRequest {
@@ -2883,8 +3018,16 @@ message ListPluginAuthProvidersRequest {
   bool sync_remote_sign_ins = 2;
 }
 
+message CatalogPluginMcpServer {
+  string plugin = 1;
+  string server_name = 2;
+  string remote_plugin_id = 3;
+  bool kept_on_server = 4;
+}
+
 message ListPluginAuthProvidersResponse {
   repeated PluginAuthProvider providers = 1;
+  repeated CatalogPluginMcpServer catalog_mcp_servers = 2;
 }
 
 message SignInPluginAuthProviderRequest {
@@ -2928,18 +3071,70 @@ message SetPluginAuthAccountLabelRequest {
 message SetPluginAuthAccountLabelResponse {
 }
 
+message PluginPermissionGrant {
+  string grant = 1;
+  string plugin_id = 2;
+  string plugin = 3;
+  string description = 4;
+  string action = 5;
+  string action_label = 6;
+  string resource_name = 7;
+  bool any_resource = 8;
+  PluginPermissionGrantScope scope = 9;
+  string project_id = 10;
+  string project_name = 11;
+}
+
+message ListPluginPermissionGrantsRequest {
+  string plugin = 1;
+}
+
+message ListPluginPermissionGrantsResponse {
+  repeated PluginPermissionGrant grants = 1;
+}
+
+message RevokePluginPermissionGrantRequest {
+  string grant = 1;
+  PluginPermissionGrantScope scope = 2;
+  string project_id = 3;
+}
+
+message RevokePluginPermissionGrantResponse {
+}
+
 message StartPluginAuthSignInRequest {
   string plugin = 1;
   string provider = 2;
   string account_id = 3;
   bool add_account = 4;
   PluginAuthSignInMode mode = 5;
+  repeated string additional_plugins = 6;
 }
 
 message StartPluginAuthSignInResponse {
   string auth_url = 1;
   string account_id = 2;
   PluginAuthSignInMode mode = 3;
+}
+
+message GetRemotePluginAccessTokenRequest {
+  string plugin_id = 1;
+  string account = 2;
+  string user_scope = 3;
+  bool force_refresh = 4;
+}
+
+message GetRemotePluginAccessTokenResponse {
+  string access_token = 1;
+  string token_type = 2;
+  google.protobuf.Timestamp expiry = 3;
+}
+
+message ValidateRemotePluginSessionRequest {
+  string user_scope = 1;
+}
+
+message ValidateRemotePluginSessionResponse {
 }
 
 message DeleteSkillRequest {
@@ -2979,6 +3174,7 @@ message CustomizationSource {
 }
 
 message PluginFacet {
+  bool has_hooks = 1;
 }
 
 message SkillFacet {
@@ -3002,6 +3198,10 @@ message MarketplaceCustomization {
   optional int64 install_count = 13;
   google.protobuf.Timestamp first_seen_time = 14;
   optional int64 user_count = 15;
+  string renamed_to = 16;
+  bool force_disabled = 17;
+  string disabled_reason = 18;
+  repeated cortex_pb.OrgPolicyProvenance org_policy_provenance = 19;
 }
 
 message MarketplaceBundle {
@@ -3013,6 +3213,7 @@ message MarketplaceBundle {
   optional string repository = 6;
   repeated string member_ids = 7;
   int32 member_count = 8;
+  string depot_path = 9;
 }
 
 message GetMarketplaceBundlesRequest {
@@ -3029,6 +3230,9 @@ message SearchMarketplaceRequest {
   string group_id = 2;
   string page_token = 3;
   MarketplaceSort sort = 4;
+  project_pb.BackendType backend = 5;
+  string agent_id = 6;
+  string marketplace = 7;
 }
 
 message ResultGroup {
@@ -3054,6 +3258,7 @@ message PluginPromotionShelf {
   int32 position = 5;
   repeated string customization_ids = 6;
   PluginShelfQuery query = 7;
+  bool preserve_order = 8;
 }
 
 message PluginPromotions {
@@ -3108,6 +3313,64 @@ message GetMarketplaceFeaturedResponse {
   repeated MarketplaceCustomization customizations = 2;
 }
 
+message CustomMarketplace {
+  string name = 1;
+  string display_name = 2;
+  string source = 3 [debug_redact = true];
+  string git_ref = 4;
+  repeated string sparse_paths = 5;
+  bool auto_sync = 6;
+  string last_synced_commit = 7;
+  google.protobuf.Timestamp last_synced_at = 8;
+  int32 plugin_count = 9;
+  string last_error = 10;
+  string description = 11;
+  string owner = 12;
+}
+
+message ListCustomMarketplacesRequest {
+}
+
+message ListCustomMarketplacesResponse {
+  repeated CustomMarketplace marketplaces = 1;
+}
+
+message AddCustomMarketplaceRequest {
+  string source = 1 [debug_redact = true];
+  string git_ref = 2;
+  repeated string sparse_paths = 3;
+  bool auto_sync = 4;
+  bool validate_only = 5;
+}
+
+message AddCustomMarketplaceResponse {
+  CustomMarketplace marketplace = 1;
+}
+
+message SyncCustomMarketplaceRequest {
+  string name = 1;
+}
+
+message SyncCustomMarketplaceResponse {
+  CustomMarketplace marketplace = 1;
+}
+
+message UpdateCustomMarketplaceRequest {
+  string name = 1;
+  optional bool auto_sync = 2;
+}
+
+message UpdateCustomMarketplaceResponse {
+  CustomMarketplace marketplace = 1;
+}
+
+message RemoveCustomMarketplaceRequest {
+  string name = 1;
+}
+
+message RemoveCustomMarketplaceResponse {
+}
+
 message OnboardingPersonaSuggestion {
   string label = 1;
   string customization_id = 2;
@@ -3142,10 +3405,147 @@ message GetOnboardingPersonasResponse {
   repeated MarketplaceCustomization customizations = 3;
 }
 
+message DetectExternalAgentMigrationsRequest {
+}
+
+message ExternalAgentMigrationItem {
+  string id = 1;
+  string kind = 2;
+  string name = 3;
+  string detail = 4;
+  bool needs_approval = 5;
+}
+
+message ExternalAgentMigrationSource {
+  string id = 1;
+  string name = 2;
+  string display_root = 3;
+  repeated ExternalAgentMigrationItem items = 4;
+}
+
+message ExternalAgentSessionSummary {
+  string id = 1;
+  string source_app = 2;
+  string title = 3;
+  int32 turn_count = 4;
+  string source_id = 5;
+  string display_root = 6;
+}
+
+message ExternalAgentProjectSummary {
+  string id = 1;
+  string source_id = 2;
+  string source_app = 3;
+  string name = 4;
+  string path = 5;
+  bool already_registered = 6;
+}
+
+message ExternalAgentMemorySummary {
+  string id = 1;
+  string source_id = 2;
+  string source_app = 3;
+  string name = 4;
+  string project_path = 5;
+}
+
+message DetectExternalAgentMigrationsResponse {
+  repeated ExternalAgentMigrationSource tools_and_setup = 1;
+  repeated ExternalAgentSessionSummary chat_sessions = 2;
+  repeated string warnings = 3;
+  repeated ExternalAgentProjectSummary projects = 4;
+  repeated ExternalAgentMemorySummary memories = 5;
+}
+
+message ImportExternalAgentMigrationsRequest {
+  repeated string selected_item_ids = 1;
+  repeated string selected_session_ids = 2;
+  repeated string selected_project_ids = 3;
+  repeated string selected_memory_ids = 4;
+}
+
+message ExternalAgentMigrationPluginResult {
+  string name = 1;
+  string display_path = 2;
+  int32 items_imported = 3;
+  bool disabled_by_default = 4;
+}
+
+message ExternalAgentImportedSessionResult {
+  string cascade_id = 1;
+  string title = 2;
+  int32 turns = 3;
+  bool skipped = 4;
+}
+
+message ExternalAgentImportedProjectResult {
+  string project_id = 1;
+  string name = 2;
+  string path = 3;
+  bool skipped = 4;
+}
+
+message ExternalAgentImportedMemoryResult {
+  string scope = 1;
+  string path = 2;
+  string name = 3;
+  bool skipped = 4;
+}
+
+message ImportExternalAgentMigrationsResponse {
+  int32 imported_count = 1;
+  repeated ExternalAgentMigrationPluginResult plugins = 2;
+  repeated ExternalAgentImportedSessionResult imported_sessions = 3;
+  repeated string warnings = 4;
+  repeated ExternalAgentImportedProjectResult imported_projects = 5;
+  repeated ExternalAgentImportedMemoryResult imported_memories = 6;
+}
+
+message MarketplacePluginUpdate {
+  string plugin_id = 1;
+  string installed_version = 2;
+  MarketplaceCustomization customization = 3;
+  repeated string owning_bundle_names = 4;
+  repeated string added_member_names = 5;
+  repeated string removed_member_names = 6;
+}
+
+message MarketplacePluginAutoUpdate {
+  string id = 1;
+  string plugin_id = 2;
+  string customization_id = 3;
+  string marketplace = 4;
+  string display_name = 5;
+  string logo = 6;
+  string previous_version = 7;
+  string new_version = 8;
+  MarketplacePluginAutoUpdateKind kind = 9;
+  repeated string bundle_names = 10;
+  int64 updated_at_unix_ms = 11;
+  bool needs_setup = 12;
+}
+
+message GetMarketplacePluginUpdatesRequest {
+}
+
+message GetMarketplacePluginUpdatesResponse {
+  repeated MarketplacePluginUpdate updates = 1;
+  repeated MarketplacePluginAutoUpdate recent_auto_updates = 2;
+}
+
+message DismissMarketplacePluginUpdatesRequest {
+  repeated string ids = 1;
+}
+
+message DismissMarketplacePluginUpdatesResponse {
+}
+
 message SearchMarketplaceResponse {
   repeated MarketplaceCustomization customizations = 1;
   string next_page_token = 2;
   repeated ResultGroup groups = 3;
+  repeated MarketplaceBundle bundles = 4;
+  repeated MarketplaceCustomization bundle_customizations = 5;
 }
 
 message GetMarketplaceCustomizationRequest {
@@ -3170,6 +3570,8 @@ message InstallCustomizationRequest {
   reserved "marketplace";
   string id = 2;
   string bundle_id = 3;
+  bool is_upgrade = 4;
+  repeated string excluded_member_ids = 5;
 }
 
 message InstallCustomizationResponse {
@@ -3191,9 +3593,10 @@ message IncludeBundleMemberResponse {
 }
 
 message GetTokenBaseRequest {
+  reserved 3;
+  reserved "active_profile";
   cortex_pb.CascadeConfig cascade_config = 1;
   repeated string workspace_uris = 2;
-  optional string active_profile = 3 [deprecated = true];
 }
 
 message GetTokenBaseResponse {
@@ -3263,6 +3666,21 @@ message JetboxReadUserConfigRequest {
 message JetboxReadUserConfigResponse {
 }
 
+message GetClientStorageItemsRequest {
+}
+
+message GetClientStorageItemsResponse {
+  map<string, string> items = 1;
+}
+
+message UpdateClientStorageItemsRequest {
+  map<string, string> items = 1;
+  repeated string keys_to_delete = 2;
+}
+
+message UpdateClientStorageItemsResponse {
+}
+
 message JetboxWriteSummaryRequest {
   string cascade_id = 1;
   jetski_cortex_pb.CascadeTrajectorySummary summary = 2;
@@ -3282,11 +3700,13 @@ message JetboxSubscribeToSummariesRequest {
   reserved 1;
   reserved "cloud";
   project_pb.BackendType backend = 2;
+  bool force_refresh = 3;
 }
 
 message JetboxSubscribeToSummariesResponse {
   map<string, jetski_cortex_pb.CascadeTrajectorySummary> updates = 1;
   repeated string deletes = 2;
+  bool listing_permission_denied = 3;
 }
 
 message GcertStatus {
@@ -3373,6 +3793,7 @@ message SearchConversationsRequest {
   string query = 1;
   int32 limit = 2;
   SearchConversationsFilters filters = 3;
+  project_pb.BackendType backend = 4;
 }
 
 message StringMatchRange {
@@ -3409,17 +3830,6 @@ message GenerateSkillInstallationCLRequest {
 message GenerateSkillInstallationCLResponse {
   int64 cl_number = 1;
   string cl_url = 2;
-}
-
-message SearchMarketplaceCustomizationsRequest {
-  string query = 1;
-  int32 page_size = 2;
-  repeated string extension_types = 3;
-}
-
-message SearchMarketplaceCustomizationsResponse {
-  repeated cortex_pb.WorkflowSpec extensions = 1;
-  bool has_more = 2;
 }
 
 message GetAgentTeamMetadataRequest {
@@ -3574,18 +3984,59 @@ message ResolveSidecarConfigResponse {
 message ManageSidecarResponse {
 }
 
+message ListConversationSidecarsRequest {
+  string conversation_id = 1;
+  bool start_if_needed = 2;
+}
+
+message ListConversationSidecarsResponse {
+  repeated cortex_pb.SidecarStatusInfo sidecars = 1;
+  map<string, remote_agent_proxy_pb.ConversationSidecarIngress> ingress = 2;
+  remote_agent_proxy_pb.ConversationSidecarCallbackMode callback_mode = 3;
+  bool sandbox_running = 4;
+  string server_conversation_id = 5;
+}
+
+message ManageConversationSidecarRequest {
+  string conversation_id = 1;
+  string sidecar_id = 2;
+  remote_agent_proxy_pb.ConversationSidecarAction action = 3;
+}
+
+message ManageConversationSidecarResponse {
+  cortex_pb.SidecarStatusInfo sidecar = 1;
+  remote_agent_proxy_pb.ConversationSidecarIngress ingress = 2;
+}
+
+message GetConversationSidecarLogsRequest {
+  string conversation_id = 1;
+  string sidecar_id = 2;
+  string log_filename = 3;
+  int32 tail_lines = 4;
+}
+
+message GetConversationSidecarLogsResponse {
+  string logs = 1;
+  repeated string log_filenames = 2;
+}
+
 message ListTriggerOptionsRequest {
   project_pb.BackendType backend = 1;
+  string agent_id = 2;
 }
 
 message ListTriggerOptionsResponse {
   repeated remote_agent_proxy_pb.TriggerOption options = 1;
+  bool oauth_consent_required = 2;
+  string oauth_authorize_uri = 3;
 }
 
 message ListTriggersRequest {
   project_pb.BackendType backend = 1;
   int32 page_size = 2;
   string page_token = 3;
+  string agent_id = 4;
+  remote_agent_proxy_pb.TriggerDeliveryPath delivery_path = 5;
 }
 
 message ListTriggersResponse {
@@ -3596,6 +4047,7 @@ message ListTriggersResponse {
 message CreateTriggerRequest {
   project_pb.BackendType backend = 1;
   remote_agent_proxy_pb.RemoteTrigger trigger = 2;
+  string agent_id = 3;
 }
 
 message CreateTriggerResponse {
@@ -3606,6 +4058,8 @@ message UpdateTriggerRequest {
   project_pb.BackendType backend = 1;
   remote_agent_proxy_pb.RemoteTrigger trigger = 2;
   repeated string update_mask = 3;
+  string agent_id = 4;
+  bool reset_plugin_prompt = 5;
 }
 
 message UpdateTriggerResponse {
@@ -3615,6 +4069,7 @@ message UpdateTriggerResponse {
 message DeleteTriggerRequest {
   project_pb.BackendType backend = 1;
   string trigger_id = 2;
+  string agent_id = 3;
 }
 
 message DeleteTriggerResponse {
@@ -3623,9 +4078,49 @@ message DeleteTriggerResponse {
 message RunTriggerRequest {
   project_pb.BackendType backend = 1;
   string trigger_id = 2;
+  string agent_id = 3;
 }
 
 message RunTriggerResponse {
+}
+
+message AgentConnectorTrigger {
+  string trigger_id = 1;
+  string surface = 2;
+  bool admin_paused = 3;
+}
+
+message ListAgentTriggersRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message ListAgentTriggersResponse {
+  repeated AgentConnectorTrigger triggers = 1;
+}
+
+message SetAgentTriggerPausedRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string trigger_id = 3;
+  bool paused = 4;
+}
+
+message SetAgentTriggerPausedResponse {
+  AgentConnectorTrigger trigger = 1;
+}
+
+message RenewTriggerCredentialsRequest {
+  project_pb.BackendType backend = 1;
+  repeated string trigger_ids = 2;
+  string agent_id = 3;
+}
+
+message RenewTriggerCredentialsResponse {
+  int32 renewed_count = 1;
+  int32 trigger_count = 2;
+  google.protobuf.Timestamp agent_credential_expire_time = 3;
+  bool agent_credential_refresh_required = 4;
 }
 
 message ListEnvironmentsRequest {
@@ -3666,6 +4161,9 @@ message StartAudioTranscriptionRequest {
   bool continuous = 6;
   repeated AudioTranscriptionContext context = 7;
   repeated string language_codes = 8;
+  bool language_codes_explicit = 9;
+  int32 attempt = 10;
+  int32 silence_duration_ms = 11;
 }
 
 message AudioTranscriptionContext {
@@ -3678,6 +4176,7 @@ message StreamAudioTranscriptionResponse {
     AudioStreamReady ready = 1;
     TranscriptionUpdate transcription = 2;
     AudioStreamComplete complete = 3;
+    AudioStreamGoAway go_away = 4;
   }
 }
 
@@ -3691,6 +4190,10 @@ message TranscriptionUpdate {
 }
 
 message AudioStreamComplete {
+}
+
+message AudioStreamGoAway {
+  int64 time_left_ms = 1;
 }
 
 message SendAudioChunkRequest {
@@ -3775,22 +4278,13 @@ message SendInputCompletionFeedbackRequest {
 message SendInputCompletionFeedbackResponse {
 }
 
-message GetKnowledgeItemsRequest {
-  option deprecated = true;
+message GetSuggestedUserInputRequest {
+  string cascade_id = 1;
 }
 
-message KnowledgeItem {
-  option deprecated = true;
-  string dir_name = 1;
-  string dir_uri = 2;
-  string metadata_uri = 3;
-  string metadata_contents = 4;
-  repeated string artifact_source_uris = 5;
-}
-
-message GetKnowledgeItemsResponse {
-  option deprecated = true;
-  repeated KnowledgeItem items = 1;
+message GetSuggestedUserInputResponse {
+  string suggested_user_input = 1;
+  int32 step_index = 2;
 }
 
 message CreateProjectRequest {
@@ -3819,6 +4313,41 @@ message CreateMagicProjectResponse {
   string project_id = 1;
 }
 
+message OpenRiftWorkspaceRequest {
+  oneof workspace {
+    string existing_workspace_uri = 1;
+    NewWorkspace new_workspace = 2;
+  }
+
+  message NewWorkspace {
+    string root_uri = 1;
+    string name = 2;
+    string gerrit_cl = 3;
+    repeated codeium_common_pb.TextOrScopeItem prompt_items = 4;
+  }
+}
+
+message OpenRiftWorkspaceResponse {
+  string project_id = 1;
+  string environment_id = 2;
+  string workspace_uri = 3;
+}
+
+message ListRiftWorkspacesRequest {
+  string root_uri = 1;
+}
+
+message ListRiftWorkspacesResponse {
+  string root_uri = 1;
+  repeated Workspace workspaces = 2;
+
+  message Workspace {
+    string name = 1;
+    string uri = 2;
+    bool is_protected = 3;
+  }
+}
+
 message GetPermissionSettingsRequest {
 }
 
@@ -3826,12 +4355,14 @@ message GetPermissionSettingsResponse {
   codeium_common_pb.AgentPermissionPreset global_preset = 1;
   codeium_common_pb.ArtifactReviewMode global_artifact_review_mode = 2;
   codeium_common_pb.PermissionGrantsConfig global_grants = 3;
+  codeium_common_pb.CliSettings global_cli_settings = 4;
 }
 
 message UpdatePermissionSettingsRequest {
   codeium_common_pb.AgentPermissionPreset preset = 1;
   codeium_common_pb.ArtifactReviewMode artifact_review_mode = 2;
   codeium_common_pb.PermissionGrantsConfig grants = 3;
+  codeium_common_pb.CliSettings cli_settings = 4;
 }
 
 message UpdatePermissionSettingsResponse {
@@ -3844,6 +4375,14 @@ message UpdateProjectRequest {
 }
 
 message UpdateProjectResponse {
+}
+
+message SetProjectArchivedRequest {
+  string id = 1;
+  optional bool archived = 2;
+}
+
+message SetProjectArchivedResponse {
 }
 
 message ListResourceProvidersRequest {
@@ -3881,6 +4420,15 @@ message DisconnectRemotePluginRequest {
 }
 
 message DisconnectRemotePluginResponse {
+}
+
+message SetDefaultRemotePluginRequest {
+  project_pb.BackendType backend = 1;
+  string plugin_id = 2;
+  string account = 3;
+}
+
+message SetDefaultRemotePluginResponse {
 }
 
 message DeleteProjectRequest {
@@ -3987,14 +4535,17 @@ message GetAuthStatusRequest {
 }
 
 message TosErrorInfo {
-  string message = 1 [deprecated = true];
+  reserved 1;
+  reserved "message";
   string appeal_url = 2;
   string appeal_link_text = 3;
 }
 
 message IneligibleInfo {
-  string reason = 1 [deprecated = true];
+  reserved 1;
+  reserved "reason";
   string verification_url = 2;
+  string upgrade_uri = 3;
 }
 
 message VerificationRequired {
@@ -4006,7 +4557,10 @@ message HeadlessAuthRequired {
 }
 
 message GeneralError {
-  string reason = 1 [deprecated = true];
+  reserved 1;
+  reserved "reason";
+  string action_url = 2;
+  string action_link_text = 3;
 }
 
 message ProjectRequiredInfo {
@@ -4031,6 +4585,10 @@ message AuthResult {
   repeated string granted_scopes = 8;
   string wif_provider = 14;
   AuthMode auth_mode = 15;
+  LicenseType license_type = 16;
+  string organization_name = 17;
+  bool unified = 18;
+  int64 session_generation = 19;
 
   enum AuthMode {
     AUTH_MODE_UNSPECIFIED = 0;
@@ -4046,17 +4604,6 @@ message GetAuthStatusResponse {
   AuthResult auth_result = 1;
 }
 
-message LoginWithBrowserRequest {
-  option deprecated = true;
-  bool is_gcp_tos = 1;
-  repeated string additional_scopes = 2;
-}
-
-message LoginWithBrowserResponse {
-  option deprecated = true;
-  AuthResult auth_result = 1;
-}
-
 message WifLoginInfo {
   string provider_name = 1;
   optional string email = 2;
@@ -4067,6 +4614,7 @@ message LoginRequest {
   repeated string additional_scopes = 2;
   bool enable_business_login = 3;
   optional WifLoginInfo wif_login_info = 4;
+  bool unified = 5;
 }
 
 message LoginResponse {
@@ -4122,6 +4670,12 @@ message HasAuthTokenResponse {
   string project_id = 3;
   string location = 4;
   string wif_provider = 5;
+  LicenseType license_type = 6;
+  string organization_name = 7;
+  bool unified = 8;
+  bool supports_unified_login = 9;
+  bool has_uncommitted_candidate = 10;
+  int64 session_generation = 11;
 }
 
 message GetHubOAuthAccessTokenRequest {
@@ -4201,6 +4755,7 @@ message GetChangelistStatusRequest {
   repeated int64 cl_numbers = 1;
   bool include_content = 2;
   bool include_checks = 3;
+  bool include_review_details = 4;
 }
 
 message ChangelistCheckItem {
@@ -4220,6 +4775,11 @@ message ChangelistChecks {
   bool awaiting_runs = 7;
 }
 
+message ChangelistMissingApproval {
+  string type = 1;
+  string note = 2;
+}
+
 message ChangelistStatus {
   reserved 7;
   int64 cl_number = 1;
@@ -4230,6 +4790,15 @@ message ChangelistStatus {
   string description = 6;
   bool has_missing_approvals = 8;
   ChangelistChecks checks = 9;
+  repeated string pending_reviewers = 10;
+  repeated string approved_reviewers = 11;
+  int64 parent_cl_number = 12;
+  repeated string pair_users = 13;
+  repeated string cc_usernames = 14;
+  repeated ChangelistMissingApproval missing_approvals = 15;
+  optional int32 num_reviewers_required = 16;
+  int64 original_cl_number = 17;
+  int64 submitted_cl_number = 18;
 }
 
 message GetChangelistStatusResponse {
@@ -4292,6 +4861,15 @@ message GetGoogleChatLinkInfoRequest {
 
 message GetGoogleChatLinkInfoResponse {
   repeated GoogleChatLinkInfo infos = 1;
+}
+
+message GetChatskiNotificationCountRequest {
+}
+
+message GetChatskiNotificationCountResponse {
+  int32 unread_count = 1;
+  bool capped = 2;
+  bool is_active_chatski_user = 3;
 }
 
 message GetWorkspaceChangelistsRequest {
@@ -4366,10 +4944,25 @@ message CreateScratchProjectFolderResponse {
   string error_message = 3;
 }
 
+message GoogleChatSidecarOptions {
+  string origin_tag = 1;
+  bool disable_global_forward_to_chat = 2;
+  repeated string exclude_project_ids = 3;
+  optional bool default_mirror_web_messages = 4;
+  bool default_disable_progress_cards = 5;
+  repeated string always_mirror_step_tags = 6;
+  bool hide_chat_context_in_ui = 7;
+  bool minimal_chat_ui = 8;
+  bool tool_based_replies = 9;
+  bool enable_unmentioned_thread_replies = 10;
+}
+
 message SetupJetskiChatRequest {
   string display_name = 1;
   string avatar_url = 2;
   string version_info = 3;
+  string sidecar_id = 4;
+  GoogleChatSidecarOptions sidecar_options = 5;
 }
 
 message SetupJetskiChatResponse {
@@ -4378,19 +4971,12 @@ message SetupJetskiChatResponse {
   string oauth_url = 3;
 }
 
-message GetVersionControlStateRequest {
-  optional string workspace_path = 1;
-}
-
-message GetVersionControlStateResponse {
-  vcs_pb.VcsWorkspaceState state = 1;
-}
-
 message CreateTerminalRequest {
   string workspace_uri = 1;
   string conversation_id = 2;
   string project_id = 3;
   string split_from_terminal_id = 4;
+  bool skip_adopt = 5;
 }
 
 message CreateTerminalResponse {
@@ -4479,6 +5065,12 @@ message WatchVersionControlStateRequest {
 
 message WatchVersionControlStateResponse {
   vcs_pb.VcsWorkspaceState state = 1;
+  EnvironmentState environment_state = 2;
+
+  enum EnvironmentState {
+    ENVIRONMENT_STATE_UNSPECIFIED = 0;
+    ENVIRONMENT_STATE_STOPPED = 1;
+  }
 }
 
 message GetVersionControlFileContentRequest {
@@ -4699,6 +5291,7 @@ message ListProfilesResponse {
 message GitStageRequest {
   string workspace_uri = 1;
   repeated string uris = 2;
+  string conversation_id = 3;
 }
 
 message GitStageResponse {
@@ -4707,6 +5300,7 @@ message GitStageResponse {
 message GitUnstageRequest {
   string workspace_uri = 1;
   repeated string uris = 2;
+  string conversation_id = 3;
 }
 
 message GitUnstageResponse {
@@ -4716,6 +5310,7 @@ message GitCommitRequest {
   string workspace_uri = 1;
   string message = 2;
   bool amend = 3;
+  string conversation_id = 4;
 }
 
 message GitCommitResponse {
@@ -4726,6 +5321,7 @@ message GitDiscardRequest {
   string workspace_uri = 1;
   repeated string uris = 2;
   bool unstaged_only = 3;
+  string conversation_id = 4;
 }
 
 message GitDiscardResponse {
@@ -4733,6 +5329,7 @@ message GitDiscardResponse {
 
 message GitPushRequest {
   string workspace_uri = 1;
+  string conversation_id = 2;
 }
 
 message GitPushResponse {
@@ -4752,6 +5349,7 @@ message FetchAdminControlsResponse {
   McpControls mcp_controls = 4;
   FeatureControls feature_controls = 5;
   PluginControls plugin_controls = 6;
+  OrgPolicyControls org_policy_controls = 7;
 
   enum JavascriptExecutionPolicy {
     JAVASCRIPT_EXECUTION_POLICY_UNSPECIFIED = 0;
@@ -4765,6 +5363,11 @@ message FetchAdminControlsResponse {
     FileAccessPolicy outside_workspace_file_access_policy = 2;
     TerminalCommandAutoExecutionPolicy terminal_command_auto_execution_policy = 3;
     bool permission_preset_locked = 4;
+    codeium_common_pb.AgentPermissionPreset max_permission_preset = 5;
+    codeium_common_pb.AgentPermissionPreset max_remote_permission_preset = 6;
+    repeated string locked_deny_grants = 7;
+    codeium_common_pb.AgentPermissionPreset default_permission_preset = 8;
+    bool permission_preset_frozen = 9;
 
     enum FileAccessPolicy {
       FILE_ACCESS_POLICY_UNSPECIFIED = 0;
@@ -4795,6 +5398,8 @@ message FetchAdminControlsResponse {
   message FeatureControls {
     MultiagentControls multiagent_controls = 1;
     bool remote_control_enabled = 2;
+    bool remote_agents_enabled = 3;
+    bool local_agents_disabled = 4;
 
     message MultiagentControls {
       bool boost_command_disabled = 1;
@@ -4805,6 +5410,26 @@ message FetchAdminControlsResponse {
   message PluginControls {
     bool plugins_disabled = 1;
     bool marketplace_disabled = 2;
+  }
+
+  message PolicyNotice {
+    string display_name = 1;
+    string contact = 2;
+    string learn_more_url = 3;
+  }
+
+  message ProductSkinControl {
+    jetbox_state_pb.ProductSkin skin = 1;
+    bool locked = 2;
+  }
+
+  message OrgPolicyControls {
+    bool jetski_chat_setup_disabled = 1;
+    ProductSkinControl product_skin = 2;
+    PolicyNotice permission_preset_notice = 3;
+    PolicyNotice deny_grants_notice = 4;
+    PolicyNotice product_skin_notice = 5;
+    PolicyNotice jetski_chat_setup_notice = 6;
   }
 }
 
@@ -4821,8 +5446,20 @@ message ListLicensesRequest {
 }
 
 message ListLicensesResponse {
+  reserved 2;
+  reserved "data_sharing_disclaimer";
   repeated License licenses = 1;
-  string data_sharing_disclaimer = 2 [deprecated = true];
+  PlanSourceStatus consumer_status = 3;
+  PlanSourceStatus business_status = 4;
+  PlanLookupError lookup_error = 5;
+  bool is_workspace_user = 6;
+  bool user_data_collection_force_disabled = 7;
+}
+
+message PlanLookupError {
+  string message = 1;
+  string action_url = 2;
+  string action_link_text = 3;
 }
 
 message License {
@@ -4830,6 +5467,12 @@ message License {
   string tier_display_name = 2;
   string project_id = 3;
   string location = 4;
+  LicenseType license_type = 5;
+  string organization_name = 6;
+  LicenseKind kind = 7;
+  string upgrade_text = 8;
+  string upgrade_uri = 9;
+  string upgrade_button_text = 10;
 }
 
 message SelectLicenseRequest {
@@ -4837,6 +5480,9 @@ message SelectLicenseRequest {
   string project_id = 2;
   string location = 3;
   string tier_display_name = 4;
+  LicenseType license_type = 5;
+  string organization_name = 6;
+  LicenseKind kind = 7;
 }
 
 message SelectLicenseResponse {
@@ -4849,13 +5495,15 @@ message SelfAssignLicenseRequest {
 }
 
 message SelfAssignLicenseResponse {
+  reserved 4;
+  reserved "data_sharing_disclaimer";
   License license = 1;
   bool assigned = 2;
   string error_message = 3;
-  string data_sharing_disclaimer = 4 [deprecated = true];
 }
 
 message LicenseRequiredInfo {
+  ListLicensesResponse plans = 1;
 }
 
 message GcpProject {
@@ -5117,15 +5765,2020 @@ message GetVoiceCallDebugResponse {
   repeated VoiceContextSnapshot sessions = 1;
 }
 
+message RemoteAgentEnvironment {
+  int32 replica_index = 1;
+  string environment_id = 2;
+  State state = 3;
+  google.protobuf.Timestamp check_in_time = 4;
+  google.protobuf.Timestamp expire_time = 5;
+  string error_message = 6;
+  Provider provider = 7;
+  ResourceMetrics metrics = 8;
+
+  enum Provider {
+    PROVIDER_UNSPECIFIED = 0;
+    CAPSULE = 1;
+  }
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    PENDING = 1;
+    STARTING = 2;
+    ACTIVE = 3;
+    DEGRADED = 4;
+    STOPPING = 5;
+    STOPPED = 6;
+    FAILED = 7;
+  }
+
+  message ResourceMetrics {
+    double load_average = 1;
+    int32 cpu_count = 2;
+    int64 ram_used_mib = 3;
+    int64 ram_total_mib = 4;
+    int64 disk_used_mib = 5;
+    int64 disk_total_mib = 6;
+  }
+}
+
+message RemoteAgentErrorInfo {
+  string reason = 1;
+  string domain = 2;
+  map<string, string> metadata = 3;
+}
+
+message RemoteAgentOperationError {
+  int32 code = 1;
+  string message = 2;
+  RemoteAgentErrorInfo error_info = 3;
+}
+
+message RemoteAgentStatusDetail {
+  string message = 1;
+  RemoteAgentOperationError error = 2;
+  string failed_phase = 3;
+  string operation_name = 4;
+  int64 status_time_micros = 5;
+}
+
+message RemoteAgentBuildQuotaStatus {
+  State state = 1;
+  string pending_proposal_id = 2;
+  string pending_product_display_name = 3;
+  string pending_requester = 4;
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    ASSOCIATED = 1;
+    UNASSOCIATED = 2;
+    PENDING_APPROVAL = 3;
+  }
+}
+
+message RemoteAgentEventBacklogTrigger {
+  string trigger_id = 1;
+  string display_name = 2;
+  int64 pending_event_count = 3;
+}
+
+message RemoteAgentEventBacklogStuckSession {
+  string remote_session_id = 1;
+  string title = 2;
+  int64 pending_event_count = 3;
+  google.protobuf.Timestamp oldest_pending_event_time = 4;
+}
+
+message RemoteAgentEventBacklog {
+  int64 pending_event_count = 1;
+  google.protobuf.Timestamp oldest_pending_event_time = 2;
+  repeated RemoteAgentEventBacklogTrigger top_triggers = 3;
+  RemoteAgentEventBacklogStuckSession stuck_session = 4;
+}
+
+message RemoteAgent {
+  reserved 19;
+  reserved "replaced_deployment_id";
+  string agent_id = 1;
+  string display_name = 2;
+  string execution_identity = 3;
+  RemoteAgentStatus status = 4;
+  int64 create_time_micros = 5;
+  int64 update_time_micros = 6;
+  string icon = 7;
+  string color = 8;
+  string goal = 9;
+  repeated string workspace_resources = 10;
+  RemoteAgentRole caller_role = 11;
+  string capsule_id = 12;
+  repeated RemoteAgentEnvironment environments = 13;
+  RemoteAgentStatusDetail status_detail = 14;
+  string current_operation_name = 15;
+  RemoteAgentPeerCoordinationPolicy peer_coordination_policy = 16;
+  google.protobuf.Timestamp credential_expire_time = 17;
+  RemoteAgentScope scope = 18;
+  string deployment_id = 20;
+  string avatar_uri = 21;
+  bool is_primary = 22;
+  bool credential_refresh_required = 23;
+  bool pending_identity_creation = 24;
+  RemoteAgentBuildQuotaStatus build_quota_status = 25;
+  bool environment_sync_required = 26;
+  RemoteAgentEventBacklog event_backlog = 27;
+  string model = 28;
+  string agent_blueprint_id = 29;
+  string identity_display_name = 30;
+}
+
+message ListRemoteAgentsRequest {
+  project_pb.BackendType backend = 1;
+}
+
+message ListRemoteAgentsResponse {
+  repeated RemoteAgent agents = 1;
+}
+
+message CreateRemoteAgentIdentityParams {
+  string username_suffix = 1;
+  string controller_group_name = 2;
+  bool preprovisioned_pool_enabled = 3;
+}
+
+message CreateRemoteAgentRequest {
+  project_pb.BackendType backend = 1;
+  string display_name = 2;
+  string icon = 3;
+  string color = 4;
+  string goal = 5;
+  repeated string workspace_resources = 6;
+  string execution_identity = 7;
+  RemoteAgentConfig agent_config = 8;
+  bool proactive_sweeps_enabled = 9;
+  CreateRemoteAgentIdentityParams new_identity = 10;
+  RemoteAgentScope scope = 11;
+}
+
+message CreateRemoteAgentResponse {
+  RemoteAgent agent = 1;
+  string operation_name = 2;
+}
+
+message AgentRemoteSessionCardOption {
+  string id = 1;
+  string label = 2;
+  string description = 3;
+  bool recommended = 4;
+}
+
+message AgentRemoteSessionCardDetail {
+  string label = 1;
+  string value = 2;
+}
+
+message AgentRemoteSessionConnectorRequest {
+  string surface = 1;
+  repeated string event_sources = 2;
+  string approve_option_id = 3;
+}
+
+message AgentRemoteSessionCardPreview {
+  Format format = 1;
+  string content = 2;
+  bool read_only = 3;
+
+  enum Format {
+    FORMAT_UNSPECIFIED = 0;
+    TEXT = 1;
+    MARKDOWN = 2;
+  }
+}
+
+message AgentRemoteSessionCard {
+  string id = 1;
+  AgentRemoteSessionCardKind kind = 2;
+  string title = 3;
+  string context = 4;
+  repeated AgentRemoteSessionCardDetail details = 5;
+  repeated AgentRemoteSessionCardOption options = 6;
+  AgentRemoteSessionConnectorRequest connector_request = 7;
+  string due_label = 8;
+  string review_ref = 9;
+  repeated string target_usernames = 10;
+  string icon = 11;
+  AgentRemoteSessionCardPreview preview = 12;
+}
+
+message AgentRemoteSessionCardAnswer {
+  string card_id = 1;
+  oneof decision {
+    string option_id = 2;
+    Dismissed dismissed = 3;
+    Freeform freeform = 4;
+  }
+  string edited_preview = 5;
+
+  message Dismissed {
+  }
+
+  message Freeform {
+  }
+}
+
+message AgentRemoteSessionTaskSummaryBullet {
+  string label = 1;
+  string text = 2;
+}
+
+message AgentRemoteSessionTaskSummaryLink {
+  string title = 1;
+  string uri = 2;
+  string description = 3;
+  google.protobuf.Timestamp update_time = 4;
+}
+
+message AgentRemoteSessionTaskSummaryMediaAnnotation {
+  double time_seconds = 1;
+  string label = 2;
+  Point cursor = 3;
+  Rect target_rect = 4;
+
+  message Point {
+    double x = 1;
+    double y = 2;
+  }
+
+  message Rect {
+    double x = 1;
+    double y = 2;
+    double width = 3;
+    double height = 4;
+  }
+}
+
+message AgentRemoteSessionTaskSummaryMedia {
+  string title = 1;
+  string uri = 2;
+  string description = 3;
+  string thumbnail_uri = 4;
+  google.protobuf.Timestamp update_time = 5;
+  repeated AgentRemoteSessionTaskSummaryMediaAnnotation annotations = 6;
+}
+
+message AgentRemoteSessionTaskSummary {
+  AgentRemoteSessionTaskState state = 1;
+  string lead = 2 [deprecated = true];
+  string latest = 3 [deprecated = true];
+  repeated AgentRemoteSessionTaskSummaryBullet bullets = 4;
+  repeated AgentRemoteSessionTaskSummaryLink links = 5;
+  repeated AgentRemoteSessionTaskSummaryMedia media = 6;
+  bool authoritative = 7;
+  string description = 8;
+  string status_line = 9;
+}
+
+message AgentRemoteSessionViewerState {
+  bool starred = 1;
+  AgentRemoteSessionSubscriptionPreference subscription_preference = 2;
+  google.protobuf.Timestamp last_read_time = 3;
+  bool unread = 4;
+  bool unread_mention = 5;
+  google.protobuf.Timestamp last_mention_time = 6;
+  google.protobuf.Timestamp last_human_mention_time = 7;
+  google.protobuf.Timestamp last_agent_mention_time = 8;
+  google.protobuf.Timestamp feed_dismiss_time = 9;
+  google.protobuf.Timestamp snooze_until_time = 10;
+}
+
+message AgentRemoteSession {
+  reserved 31, 32;
+  string session_id = 1;
+  string agent_id = 2;
+  string session_key = 3;
+  string title = 4;
+  google.protobuf.Timestamp create_time = 5;
+  google.protobuf.Timestamp last_message_time = 6;
+  bool direct = 7;
+  AgentRemoteSessionVisibility visibility = 8;
+  google.protobuf.Timestamp close_time = 9;
+  int64 message_count = 10;
+  string last_message_preview = 11;
+  AgentRemoteSessionAuthor last_message_author = 12;
+  repeated string linked_refs = 13;
+  AgentRemoteSessionViewerState viewer_state = 14;
+  bool closed = 15;
+  bool flat = 16;
+  string pending_card_message_id = 17;
+  string model = 18;
+  repeated string participant_usernames = 19;
+  AgentRemoteSessionLiveness liveness = 20;
+  string merge_target_session_id = 21;
+  string originating_author_username = 22;
+  AgentRemoteSessionOrigin origin = 23;
+  AgentRemoteSessionTaskSummary task_summary = 24;
+  google.protobuf.Timestamp task_summary_update_time = 25;
+  repeated string pending_card_target_usernames = 27;
+  string wait_for_message_id = 28;
+  google.protobuf.Timestamp wait_for_time = 29;
+  repeated string wait_for_target_usernames = 30;
+  repeated AgentRemoteSessionLinkedTask linked_tasks = 33;
+  repeated string follower_usernames = 34;
+  repeated string assignee_usernames = 35;
+  string wait_for_preview = 36;
+  bool queue_paused = 37;
+}
+
+message AgentRemoteSessionLinkedTask {
+  string session_key = 1;
+  AgentRemoteSessionLiveness.State state = 2;
+  string title = 3;
+  google.protobuf.Timestamp last_activity_time = 4;
+  repeated string linked_refs = 5;
+}
+
+message AgentRemoteSessionAttachment {
+  string attachment_id = 1;
+  string file_name = 2;
+  string mime_type = 3;
+  int64 size_bytes = 4;
+  int32 width_px = 5;
+  int32 height_px = 6;
+  bool deleted = 7;
+}
+
+message AgentRemoteSessionGuestAuthor {
+  string agent_id = 1;
+  string display_name = 2;
+  string icon = 3;
+  string color = 4;
+}
+
+message AgentRemoteSessionArtifactTextSelection {
+  string content = 1;
+  int32 start_line = 2;
+  int32 end_line = 3;
+  string before_text = 4;
+  string after_text = 5;
+}
+
+message AgentRemoteSessionArtifactSelection {
+  oneof selection {
+    AgentRemoteSessionArtifactTextSelection text_selection = 1;
+  }
+}
+
+message AgentRemoteSessionArtifactComment {
+  string artifact_path = 1;
+  repeated AgentRemoteSessionArtifactSelection selections = 2;
+  string comment = 3;
+}
+
+message AgentRemoteSessionMessage {
+  string message_id = 1;
+  AgentRemoteSessionAuthor author = 2;
+  string author_conversation_id = 3;
+  string body = 4;
+  google.protobuf.Timestamp create_time = 5;
+  string author_username = 6;
+  string reply_to_message_id = 7;
+  string thread_id = 8;
+  int32 reply_count = 9;
+  bool quiet = 10;
+  AgentRemoteSessionCard card = 11;
+  repeated string suggestions = 12;
+  AgentRemoteSessionCardAnswer card_answer = 13;
+  repeated AgentRemoteSessionMessageReaction reactions = 14;
+  AgentRemoteSessionDeliveryState delivery_state = 15;
+  string delivery_error = 16;
+  string author_display_name = 17;
+  string author_avatar_uri = 18;
+  repeated AgentRemoteSessionAttachment attachments = 19;
+  repeated string closed_card_message_ids = 20;
+  AgentRemoteSessionMessageKind kind = 21;
+  AgentRemoteSessionQueuedReason queued_reason = 22;
+  AgentRemoteSessionGuestAuthor guest_author = 23;
+  repeated AgentRemoteSessionArtifactComment artifact_comments = 24;
+  bool delivery_skipped = 25;
+  bool coordinator_origin = 26;
+}
+
+message AgentRemoteSessionMessageReaction {
+  string emoji = 1;
+  int32 count = 2;
+  bool caller_reacted = 3;
+  bool agent_reacted = 4;
+  repeated string reactor_usernames = 5;
+}
+
+message AgentRemoteSessionMessageReactionUpdate {
+  string message_id = 1;
+  repeated AgentRemoteSessionMessageReaction reactions = 2;
+}
+
+message AgentRemoteSessionMessageDeliveryUpdate {
+  string message_id = 1;
+  AgentRemoteSessionDeliveryState delivery_state = 2;
+  string delivery_error = 3;
+  AgentRemoteSessionQueuedReason queued_reason = 4;
+}
+
+message AgentRemoteSessionLiveness {
+  State state = 1;
+  google.protobuf.Timestamp last_activity_time = 2;
+  string conversation_id = 3;
+  string error_message = 4;
+  string error_details = 5;
+  FailureInfo failure_info = 6;
+  AgentRemoteSessionQueuedReason queued_reason = 7;
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    RUNNING = 1;
+    IDLE = 2;
+    STALLED = 3;
+    FAILED = 4;
+    QUEUED = 5;
+  }
+
+  message FailureInfo {
+    Reason reason = 1;
+    google.protobuf.Timestamp quota_reset_time = 2;
+    string model = 3;
+
+    enum Reason {
+      REASON_UNSPECIFIED = 0;
+      MODEL_QUOTA_EXHAUSTED = 1;
+      MODEL_RATE_LIMITED = 2;
+      MODEL_UNAVAILABLE = 3;
+      TURN_BUDGET_EXCEEDED = 4;
+      TURN_TIMEOUT = 5;
+      MODEL_NOT_FOUND = 6;
+    }
+  }
+}
+
+message ListAgentRemoteSessionsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+  AgentRemoteSessionVisibility visibility = 5;
+  AgentRemoteSessionTopicFilter topic_filter = 6;
+  AgentRemoteSessionTopicSort topic_sort = 7;
+  bool include_viewer_state = 8;
+  bool include_topic_counts = 9;
+}
+
+message ListAgentRemoteSessionsResponse {
+  repeated AgentRemoteSession sessions = 1;
+  string next_page_token = 2;
+  optional int32 open_topic_count = 3;
+  optional int32 closed_topic_count = 4;
+}
+
+message CreateAgentRemoteSessionRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string title = 3;
+  bool direct = 4;
+  AgentRemoteSessionVisibility visibility = 5;
+  string initial_message_body = 6;
+  repeated string linked_refs = 7;
+  bool starred = 8;
+  string model = 9;
+  bool onboarding = 10;
+  string parent_session_id = 11;
+}
+
+message CreateAgentRemoteSessionResponse {
+  AgentRemoteSession session = 1;
+  AgentRemoteSessionMessage initial_message = 2;
+  AgentRemoteSessionDeliveryState delivery_state = 3;
+  string delivery_error = 4;
+  string conversation_id = 5;
+}
+
+message UpdateAgentRemoteSessionRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  string title = 4;
+  bool closed = 5;
+  repeated string linked_refs = 6;
+  repeated string update_mask = 7;
+  string model = 8;
+  string merge_target_session_id = 9;
+  repeated string assignee_usernames = 10;
+  bool queue_paused = 11;
+}
+
+message UpdateAgentRemoteSessionResponse {
+  AgentRemoteSession session = 1;
+}
+
+message UpdateAgentRemoteSessionViewerStateRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  optional bool starred = 4;
+  AgentRemoteSessionSubscriptionPreference subscription_preference = 5;
+  google.protobuf.Timestamp last_read_time = 6;
+  bool read_now = 7;
+  bool dismiss_feed_now = 8;
+  bool clear_feed_dismissed = 9;
+  google.protobuf.Timestamp snooze_until_time = 10;
+  bool clear_snooze = 11;
+}
+
+message UpdateAgentRemoteSessionViewerStateResponse {
+  AgentRemoteSessionViewerState viewer_state = 1;
+}
+
+message ListAgentRemoteSessionMessagesRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+  string since_cursor = 6;
+  string thread_id = 7;
+  bool roots_only = 8;
+  AgentRemoteSessionMessagesView view = 9;
+  string around_message_id = 10;
+  string newer_page_token = 11;
+  repeated string pending_message_ids = 12;
+  google.protobuf.Timestamp around_time = 13;
+}
+
+message ListAgentRemoteSessionMessagesResponse {
+  repeated AgentRemoteSessionMessage messages = 1;
+  string next_page_token = 2;
+  string cursor = 3;
+  AgentRemoteSessionLiveness liveness = 4;
+  repeated AgentRemoteSessionMessageReactionUpdate reaction_updates = 5;
+  bool reaction_updates_truncated = 6;
+  string newer_page_token = 7;
+  string conversation_id = 8;
+  repeated AgentRemoteSessionMessageDeliveryUpdate delivery_updates = 9;
+  repeated string canceled_message_ids = 10;
+  bool canceled_message_ids_truncated = 11;
+  string voice_conversation_id = 12;
+}
+
+message SearchAgentRemoteSessionMessagesRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  string query = 4;
+  string thread_id = 5;
+  int32 page_size = 6;
+  string page_token = 7;
+}
+
+message SearchAgentRemoteSessionMessagesResponse {
+  repeated AgentRemoteSessionMessage matches = 1;
+  map<string, AgentRemoteSessionMessage> thread_roots = 2;
+  string next_page_token = 3;
+}
+
+message SearchAgentRemoteSessionsRequest {
+  project_pb.BackendType backend = 1;
+  string query = 2;
+  int32 limit = 3;
+  bool include_closed = 4;
+  string agent_id = 5;
+  AgentRemoteSessionVisibility visibility = 6;
+}
+
+message AgentRemoteSessionSearchResult {
+  string agent_id = 1;
+  string agent_display_name = 2;
+  string agent_icon = 3;
+  string session_id = 4;
+  string title = 5;
+  string snippet = 6;
+  google.protobuf.Timestamp last_message_time = 7;
+  bool closed = 8;
+  bool needs_attention = 9;
+  repeated StringMatchRange title_match_ranges = 10;
+  repeated StringMatchRange snippet_match_ranges = 11;
+  repeated StringMatchRange agent_name_match_ranges = 12;
+  string matched_message_id = 13;
+}
+
+message SearchAgentRemoteSessionsResponse {
+  repeated AgentRemoteSessionSearchResult results = 1;
+}
+
+message SearchAgentRemoteTopicsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string query = 3;
+  AgentRemoteSessionVisibility visibility = 4;
+  AgentRemoteSessionTopicFilter topic_filter = 5;
+  int32 max_results = 6;
+}
+
+message AgentRemoteTopicSearchMatch {
+  string session_id = 1;
+  string title = 2;
+  bool closed = 3;
+  string reason = 4;
+}
+
+message SearchAgentRemoteTopicsResponse {
+  repeated AgentRemoteTopicSearchMatch matches = 1;
+  int32 inspected_topic_count = 2;
+}
+
+message AgentTopicMergeSourceDigest {
+  string session_id = 1;
+  string title_snapshot = 2;
+  string status_summary = 3;
+  string merge_brief_markdown = 4;
+  repeated string restorable_refs = 5;
+  bool has_conflict_warning = 6;
+  string consent_owner_username = 7;
+}
+
+message AgentTopicMergeSuggestion {
+  string agent_id = 1;
+  string suggestion_id = 2;
+  string target_session_id = 3;
+  repeated string source_session_ids = 4;
+  string proposed_title = 5;
+  string reason = 6;
+  State state = 7;
+  string merge_rationale = 8;
+  string proposed_umbrella_brief = 9;
+  repeated AgentTopicMergeSourceDigest source_digests = 10;
+  repeated string selected_source_session_ids = 11;
+  string edited_title = 12;
+  string merged_brief_message_id = 13;
+  repeated string pending_consent_usernames = 14;
+  repeated string approved_usernames = 15;
+  bool caller_needs_consent = 16;
+  google.protobuf.Timestamp create_time = 17;
+  google.protobuf.Timestamp update_time = 18;
+  google.protobuf.Timestamp terminal_time = 19;
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    OPEN = 1;
+    PENDING_CONSENT = 2;
+    PENDING_TURN_END = 3;
+    MERGED = 4;
+    DISMISSED = 5;
+  }
+}
+
+message AgentTopicMergeDismissal {
+  string pair_key = 1;
+  string reason = 2;
+  google.protobuf.Timestamp create_time = 3;
+}
+
+message MergeAgentRemoteTopicsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string target_session_id = 3;
+  repeated string source_session_ids = 4;
+  string title = 5;
+  string merge_brief_markdown = 6;
+  string suggestion_id = 7;
+  string reason = 8;
+}
+
+message MergeAgentRemoteTopicsResponse {
+  AgentRemoteSession target_session = 1;
+  repeated AgentRemoteSession source_sessions = 2;
+  AgentRemoteSessionMessage brief_message = 3;
+  string suggestion_id = 4;
+  repeated string transferred_linked_refs = 5;
+  int32 transferred_viewer_count = 6;
+}
+
+message UnmergeAgentRemoteTopicRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string source_session_id = 3;
+  string undo_note = 4;
+}
+
+message UnmergeAgentRemoteTopicResponse {
+  AgentRemoteSession source_session = 1;
+  AgentRemoteSession target_session = 2;
+  repeated string restored_linked_refs = 3;
+  AgentRemoteSessionMessage undo_message = 4;
+}
+
+message ListAgentTopicMergeSuggestionsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  bool include_dismissals = 3;
+  int32 max_dismissals = 4;
+}
+
+message ListAgentTopicMergeSuggestionsResponse {
+  repeated AgentTopicMergeSuggestion suggestions = 1;
+  repeated AgentTopicMergeDismissal dismissals = 2;
+}
+
+message ResolveAgentTopicMergeSuggestionRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string suggestion_id = 3;
+  AgentTopicMergeSuggestionAction action = 4;
+  repeated string selected_source_session_ids = 5;
+  string edited_title = 6;
+  string reason = 7;
+  bool immediate_commit = 8;
+}
+
+message ResolveAgentTopicMergeSuggestionResponse {
+  AgentTopicMergeSuggestion suggestion = 1;
+  MergeAgentRemoteTopicsResponse merge_result = 2;
+}
+
+message AgentFeedViewManualFilter {
+  repeated AgentFeedViewMentionSource mention_sources = 1;
+  bool bookmarked_only = 2;
+  bool has_open_card = 3;
+  AgentFeedViewTopicFilter topic_filter = 4;
+  repeated AgentRemoteSessionTaskState task_states = 5;
+  repeated string starter_usernames = 6;
+  string query = 7;
+}
+
+message AgentFeedViewFilter {
+  AgentFeedViewManualFilter manual = 1;
+  string smart_match = 2;
+  repeated string visible_columns = 3;
+}
+
+message AgentFeedViewMatch {
+  string session_id = 1;
+  string reason = 2;
+}
+
+message AgentFeedView {
+  string agent_id = 1;
+  string view_id = 2;
+  AgentFeedViewScope scope = 3;
+  string display_name = 4;
+  int64 position = 5;
+  bool pinned = 6;
+  AgentFeedViewFilter filter = 7;
+  int64 filter_revision = 8;
+  repeated AgentFeedViewMatch matches = 9;
+  google.protobuf.Timestamp create_time = 10;
+  google.protobuf.Timestamp update_time = 11;
+}
+
+message ListAgentFeedViewsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  bool include_matches = 3;
+}
+
+message ListAgentFeedViewsResponse {
+  repeated AgentFeedView views = 1;
+}
+
+message CreateAgentFeedViewRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  AgentFeedViewScope scope = 3;
+  string display_name = 4;
+  int64 position = 5;
+  optional bool pinned = 6;
+  AgentFeedViewFilter filter = 7;
+  string prompt = 8;
+}
+
+message CreateAgentFeedViewResponse {
+  AgentFeedView view = 1;
+}
+
+message UpdateAgentFeedViewRequest {
+  project_pb.BackendType backend = 1;
+  AgentFeedView agent_feed_view = 2;
+  repeated string update_mask = 3;
+}
+
+message UpdateAgentFeedViewResponse {
+  AgentFeedView view = 1;
+}
+
+message DeleteAgentFeedViewRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string view_id = 3;
+}
+
+message DeleteAgentFeedViewResponse {
+}
+
+message AgentMembershipManagementLink {
+  RemoteAgentRole role = 1;
+  string label = 2;
+  string description = 3;
+  string uri = 4;
+  string group_id = 5;
+}
+
+message AgentMembershipManagement {
+  AgentMembershipManagementMode mode = 1;
+  string provider_display_name = 2;
+  repeated AgentMembershipManagementLink links = 3;
+}
+
+message AgentParticipant {
+  string username = 1;
+  string display_name = 2;
+  string avatar_uri = 3;
+  RemoteAgentRole role = 4;
+  AgentMembershipStatus status = 5;
+  string invited_by_username = 6;
+  string request_note = 7;
+}
+
+message ListAgentParticipantsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  int32 page_size = 3;
+}
+
+message ListAgentParticipantsResponse {
+  repeated AgentParticipant participants = 1;
+  bool truncated = 2;
+  AgentMembershipManagement management = 3;
+  repeated AgentParticipant pending_invitations = 4;
+  repeated AgentParticipant join_requests = 5;
+  repeated AgentParticipant eligible_candidates = 6;
+  bool can_leave = 7;
+}
+
+message ListAgentInvitationsRequest {
+  project_pb.BackendType backend = 1;
+}
+
+message AgentInvitation {
+  string agent_id = 1;
+  string display_name = 2;
+  string avatar_uri = 3;
+  string execution_identity = 4;
+  RemoteAgentRole role = 5;
+  string invited_by_username = 6;
+  google.protobuf.Timestamp update_time = 7;
+}
+
+message ListAgentInvitationsResponse {
+  repeated AgentInvitation invitations = 1;
+  bool explicit_membership_enabled = 2;
+}
+
+message ManageAgentMembershipRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  AgentMembershipAction action = 3;
+  string target_username = 4;
+  RemoteAgentRole role = 5;
+  string request_note = 6;
+}
+
+message ManageAgentMembershipResponse {
+  AgentParticipant member = 1;
+}
+
+message GetAgentRemoteSessionRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  bool include_viewer_state = 4;
+}
+
+message GetAgentRemoteSessionResponse {
+  AgentRemoteSession session = 1;
+}
+
+message AgentRemoteTopicRouteCandidate {
+  string session_id = 1;
+  string title = 2;
+  string reason = 3;
+  repeated string linked_refs = 4;
+  google.protobuf.Timestamp last_message_time = 5;
+  int64 message_count = 6;
+  string summary = 7;
+  google.protobuf.Timestamp create_time = 8;
+  repeated string participant_usernames = 9;
+  string creator_username = 10;
+  AgentRemoteSessionLiveness liveness = 11;
+  AgentRemoteSessionTaskSummary task_summary = 12;
+}
+
+message PreviewAgentRemoteTopicRouteRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string draft_message = 3;
+  AgentRemoteSessionVisibility visibility = 4;
+  AgentRemoteTopicRouteMode mode = 5;
+  string excluded_session_id = 6;
+}
+
+message PreviewAgentRemoteTopicRouteResponse {
+  AgentRemoteTopicRouteDecision decision = 1;
+  repeated AgentRemoteTopicRouteCandidate candidates = 2;
+  string reason = 3;
+  string proposed_title = 4;
+  int32 inspected_topic_count = 5;
+  AgentRemoteTopicRouteMode effective_mode = 6;
+}
+
+message AgentRemoteTopicRouteProgress {
+  AgentRemoteTopicRouteProgressStage stage = 1;
+  int32 open_topic_count = 2;
+  int32 digest_count = 3;
+  repeated AgentRemoteTopicRouteCandidate shortlisted_candidates = 4;
+  string thought_delta = 5;
+}
+
+message StreamPreviewAgentRemoteTopicRouteResponse {
+  oneof event {
+    AgentRemoteTopicRouteProgress progress = 1;
+    PreviewAgentRemoteTopicRouteResponse result = 2;
+  }
+}
+
+message AppendAgentRemoteSessionMessageRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  string body = 4;
+  string request_id = 5;
+  string reply_to_message_id = 6;
+  string thread_id = 7;
+  bool quiet = 8;
+  AgentRemoteSessionCardAnswer card_answer = 9;
+  string retry_message_id = 10;
+  bool cancel_running_turn = 11;
+  repeated string attachment_ids = 12;
+  repeated AgentRemoteSessionArtifactComment artifact_comments = 13;
+  optional string last_seen_message_id = 14;
+}
+
+message AppendAgentRemoteSessionMessageResponse {
+  AgentRemoteSessionMessage message = 1;
+  AgentRemoteSessionDeliveryState delivery_state = 2;
+  string delivery_error = 3;
+  string conversation_id = 4;
+}
+
+message CancelAgentRemoteSessionMessageRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  string message_id = 4;
+}
+
+message CancelAgentRemoteSessionMessageResponse {
+}
+
+message CancelAgentTurnRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  oneof target {
+    string session_id = 3;
+    string conversation_id = 4;
+  }
+  string thread_id = 5;
+  CancelAgentTurnQueueAction queue_action = 6;
+}
+
+message CancelAgentTurnResponse {
+  bool stopped = 1;
+  int32 canceled_pending_message_count = 2;
+  bool queue_paused = 3;
+}
+
+message SetAgentRemoteSessionMessageReactionRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  string message_id = 4;
+  string emoji = 5;
+  bool removed = 6;
+  AgentRemoteSessionAuthor reactor = 7;
+}
+
+message SetAgentRemoteSessionMessageReactionResponse {
+  repeated AgentRemoteSessionMessageReaction reactions = 1;
+}
+
+message UploadAgentRemoteSessionAttachmentRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  string file_name = 4;
+  bytes content = 5;
+  int32 width_px = 6;
+  int32 height_px = 7;
+}
+
+message UploadAgentRemoteSessionAttachmentResponse {
+  AgentRemoteSessionAttachment attachment = 1;
+}
+
+message GetAgentRemoteSessionAttachmentRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  string attachment_id = 4;
+}
+
+message GetAgentRemoteSessionAttachmentResponse {
+  AgentRemoteSessionAttachment attachment = 1;
+  bytes content = 2;
+}
+
+message WatchAgentRemoteSessionRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  WatchAgentRemoteSessionTopic topic = 4;
+}
+
+message WatchAgentRemoteSessionResponse {
+  EventKind kind = 1;
+  string generation = 2;
+
+  enum EventKind {
+    EVENT_KIND_UNSPECIFIED = 0;
+    EVENT_KIND_READY = 1;
+    EVENT_KIND_CHANGED = 2;
+    EVENT_KIND_UNHEALTHY = 3;
+  }
+}
+
+message AgentRemoteSessionUnreadState {
+  string agent_id = 1;
+  bool has_unread = 2;
+  bool has_unread_dm = 3;
+  bool has_unread_group_chat = 4;
+  google.protobuf.Timestamp latest_unread_message_time = 5;
+  bool has_unread_mention = 6;
+  int32 unread_mention_count = 7;
+  bool has_pending_card = 8;
+  int32 pending_card_count = 9;
+  int32 actionable_session_count = 10;
+  google.protobuf.Timestamp latest_actionable_time = 11;
+}
+
+message GetAgentRemoteSessionUnreadStatesRequest {
+  project_pb.BackendType backend = 1;
+  repeated string agent_ids = 2;
+}
+
+message GetAgentRemoteSessionUnreadStatesResponse {
+  repeated AgentRemoteSessionUnreadState states = 1;
+}
+
+message AgentRemoteSessionViewer {
+  string username = 1;
+  bool typing = 2;
+  google.protobuf.Timestamp last_seen_time = 3;
+  google.protobuf.Timestamp typing_expire_time = 4;
+}
+
+message AgentRemoteSessionPresenceSnapshot {
+  repeated AgentRemoteSessionViewer viewers = 1;
+  bool truncated = 2;
+  int32 heartbeat_interval_seconds = 3;
+  int32 typing_ttl_seconds = 4;
+  int32 idle_after_seconds = 5;
+  int32 viewer_ttl_seconds = 6;
+}
+
+message ReportAgentRemoteSessionPresenceRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+  string tab_id = 4;
+  AgentRemoteSessionPresenceState state = 5;
+}
+
+message ReportAgentRemoteSessionPresenceResponse {
+  AgentRemoteSessionPresenceSnapshot presence = 1;
+}
+
+message GetAgentRemoteSessionPresenceRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+}
+
+message GetAgentRemoteSessionPresenceResponse {
+  AgentRemoteSessionPresenceSnapshot presence = 1;
+}
+
+message AgentRemoteSessionReadReceipt {
+  string username = 1;
+  google.protobuf.Timestamp last_read_time = 2;
+  string display_name = 3;
+}
+
+message GetAgentRemoteSessionReadReceiptsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string session_id = 3;
+}
+
+message GetAgentRemoteSessionReadReceiptsResponse {
+  repeated AgentRemoteSessionReadReceipt receipts = 1;
+  bool truncated = 2;
+}
+
+message ReadAgentFileRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string path = 3;
+  optional int64 offset = 4;
+  optional int64 max_content_bytes = 5;
+}
+
+message ReadAgentFileResponse {
+  bytes content = 1;
+  int64 size_bytes = 2;
+  google.protobuf.Timestamp update_time = 3;
+  bool eof = 4;
+  bool truncated = 5;
+}
+
+message AgentAccessPreview {
+  string agent_id = 1;
+  string display_name = 2;
+  string avatar_uri = 3;
+  RemoteAgentRole invited_role = 4;
+  string invited_by_username = 5;
+  string request_note = 6;
+  string icon = 7;
+  bool can_claim_emergency_admin = 8;
+}
+
+message GetAgentRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  bool include_access_preview = 3;
+}
+
+message GetAgentResponse {
+  RemoteAgent agent = 1;
+  AgentAccessState access_state = 2;
+  AgentAccessPreview access_preview = 3;
+}
+
+message UpdateAgentRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string display_name = 3;
+  string icon = 4;
+  string color = 5;
+  string goal = 6;
+  repeated string workspace_resources = 7;
+  RemoteAgentPeerCoordinationPolicy peer_coordination_policy = 8;
+  repeated string update_mask = 9;
+  bool is_primary = 10;
+  string identity_display_name = 11;
+}
+
+message UpdateAgentResponse {
+  RemoteAgent agent = 1;
+}
+
+message RemoteAgentChatskiConnector {
+  string handle = 1;
+  string instance_plugin_dir = 2;
+}
+
+message RemoteAgentGitHubConnector {
+  repeated string allowed_usernames = 1;
+  string prompt = 2;
+  repeated string repos = 3;
+}
+
+message RemoteAgentConnectorAccess {
+  string surface = 1;
+  RemoteAgentConnectorMode mode = 2;
+  repeated string enabled_event_sources = 3;
+}
+
+message RemoteAgentConnectors {
+  reserved 1, 2;
+  RemoteAgentGitHubConnector github = 3;
+  repeated RemoteAgentConnectorAccess data_sources = 4;
+}
+
+message RemoteAgentPluginConfig {
+  string plugin_id = 1;
+  bool enabled = 2;
+  map<string, string> argument_values = 3;
+  bool default_view = 4;
+}
+
+message RemoteAgentPluginMetadata {
+  string plugin_id = 1;
+  string display_name = 2;
+  string description = 3;
+  string logo_url = 4;
+  string depot_path = 5;
+  RemoteAgentPluginKind kind = 6;
+  bool unavailable = 7;
+}
+
+message RemoteAgentModelFallbackPolicy {
+  Mode mode = 1;
+  repeated Target targets = 2;
+  optional int32 quota_fallback_threshold_percent = 3;
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    PLATFORM_DEFAULT = 1;
+    DISABLED = 2;
+    CUSTOM = 3;
+  }
+
+  enum ModelTier {
+    MODEL_TIER_UNSPECIFIED = 0;
+    FLASH_LITE = 1;
+    FLASH = 2;
+    PRO = 3;
+  }
+
+  message Target {
+    oneof target {
+      string model_id = 1;
+      ModelTier model_tier = 2;
+    }
+  }
+}
+
+message RemoteAgentSharingConfig {
+  bool shared = 1;
+  repeated string github_repositories = 2;
+}
+
+message RemoteAgentWorkspaceConfig {
+  Mode mode = 1;
+  repeated Entry entries = 2;
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    NONE = 1;
+    EXPLICIT = 2;
+  }
+
+  message Google3Workspace {
+  }
+
+  message CogWorkspace {
+    string gob_repo = 1;
+    string branch_ref = 2;
+  }
+
+  message Entry {
+    oneof workspace {
+      Google3Workspace google3 = 1;
+      CogWorkspace cog = 2;
+    }
+  }
+}
+
+message RemoteAgentClPolicy {
+  optional bool controllers_only_mailing_enabled = 1;
+  optional bool piper_path_restriction_enabled = 2;
+  repeated string allowed_piper_paths = 3;
+}
+
+message RemoteBuganizerRestrictedPermission {
+  ScopeMode file_bug_scope = 1;
+  repeated int64 allowed_file_component_ids = 2;
+  int32 max_bugs_per_space_per_hour = 3;
+  ScopeMode search_bugs_scope = 4;
+  repeated int64 allowed_search_component_ids = 5;
+
+  enum ScopeMode {
+    SCOPE_MODE_UNSPECIFIED = 0;
+    OFF = 1;
+    ALLOWLIST = 2;
+    ANY = 3;
+  }
+}
+
+message RemoteGchatRestrictedPermission {
+  string pickup_emoji = 1;
+  bool trigger_message_reactions_enabled = 2;
+  repeated string allowed_reaction_emojis = 3;
+}
+
+message RemoteDogfoodFeedbackRestrictedPermission {
+  bool enabled = 1;
+  int32 max_reports_per_space_per_hour = 2;
+}
+
+message RemoteAgentRestrictedPermissions {
+  RemoteBuganizerRestrictedPermission buganizer = 1;
+  RemoteGchatRestrictedPermission gchat = 2;
+  RemoteDogfoodFeedbackRestrictedPermission dogfood_feedback = 3;
+}
+
+message RemoteAgentConfig {
+  reserved 25;
+  reserved "workspace_turbo";
+  string agent_blueprint_id = 1;
+  RemoteAgentBrainStyle brain_style = 2;
+  RemoteAgentMemoryMode memory = 3;
+  string model = 4;
+  int32 pool_size = 5;
+  RemoteAgentChatskiConnector chatski_connector = 6;
+  optional bool send_session_message = 7;
+  string managed_by_piper_path = 8;
+  RemoteAgentConnectors connectors = 9;
+  string icon = 10;
+  string color = 11;
+  string goal = 12;
+  repeated string workspace_resources = 13;
+  RemoteAgentPeerCoordinationPolicy peer_coordination_policy = 14;
+  repeated RemoteAgentPluginConfig plugins = 15;
+  RemoteAgentModelFallbackPolicy model_fallback_policy = 16;
+  RemoteAgentTeamRoomWakeMode team_room_wake_mode = 17;
+  bool primary = 18;
+  string feed_model = 19;
+  bool respond_to_gchat_dms = 20;
+  optional bool telemetry_enabled = 21;
+  RemoteAgentSharingConfig sharing = 22;
+  RemoteAgentWorkspaceConfig workspaces = 23;
+  RemoteAgentClPolicy cl_policy = 24;
+  bool personal_agent_tracking_disabled = 26;
+  RemoteAgentBusyThreadPolicy busy_thread_policy = 27;
+  string default_thread_model = 28;
+  string capsule_accounting_group = 29;
+  RemoteAgentExecutionProfile execution_profile = 30;
+  RemoteAgentPoolAutoscalingConfig pool_autoscaling = 31;
+  RemoteAgentRestrictedPermissions restricted_permissions = 32;
+}
+
+message RemoteAgentPoolAutoscalingConfig {
+  bool enabled = 1;
+}
+
+message RemoteAgentTelemetryStatus {
+  bool effective_enabled = 1;
+  bool force_disabled = 2;
+  ForceDisabledReason force_disabled_reason = 3;
+
+  enum ForceDisabledReason {
+    FORCE_DISABLED_REASON_UNSPECIFIED = 0;
+    OPT_OUT_GROUP_MEMBER = 1;
+    POLICY_CHECK_FAILED = 2;
+  }
+}
+
+message RemoteAgentEnvironmentUpdate {
+  RemoteAgentOperationError status = 1;
+  repeated string capsule_pool_updated_fields = 2;
+}
+
+message GetAgentConfigRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message GetAgentConfigResponse {
+  RemoteAgentConfig config = 1;
+  string etag = 2;
+  repeated RemoteAgentPluginMetadata plugin_metadata = 3;
+  RemoteAgentTelemetryStatus telemetry_status = 4;
+}
+
+message UpdateAgentConfigRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  RemoteAgentConfig config = 3;
+  string etag = 4;
+}
+
+message UpdateAgentConfigResponse {
+  RemoteAgentConfig config = 1;
+  string etag = 2;
+  RemoteAgentEnvironmentUpdate environment_update = 3;
+  repeated RemoteAgentPluginMetadata plugin_metadata = 4;
+  RemoteAgentTelemetryStatus telemetry_status = 5;
+}
+
+message RemoteAgentOperationMetadata {
+  string agent_id = 1;
+  string phase = 2;
+  string message = 3;
+  int64 update_time_micros = 4;
+}
+
+message DisableAgentRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message DisableAgentResponse {
+  RemoteAgent agent = 1;
+}
+
+message EnableAgentRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message EnableAgentResponse {
+  RemoteAgent agent = 1;
+}
+
+message DeleteAgentRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message DeleteAgentResponse {
+}
+
+message GetOperationRequest {
+  project_pb.BackendType backend = 1;
+  string name = 2;
+}
+
+message GetOperationResponse {
+  string name = 1;
+  bool done = 2;
+  RemoteAgentOperationMetadata metadata = 3;
+  oneof result {
+    RemoteAgentOperationError error = 4;
+    RemoteAgent agent = 5;
+  }
+}
+
+message SyncAgentEnvironmentRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message SyncAgentEnvironmentResponse {
+  RemoteAgentEnvironmentUpdate environment_update = 1;
+}
+
+message MigrateAgentToPoolRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message MigrateAgentToPoolResponse {
+  string deployment_id = 1;
+  string operation_name = 2;
+}
+
+message RemoteModelOption {
+  codeium_common_pb.Model model = 1;
+  string display_name = 2;
+  string description = 3;
+  bool is_default = 4;
+  codeium_common_pb.QuotaInfo quota_info = 5;
+  string model_id = 6;
+  string tag_title = 7;
+  string tag_description = 8;
+  codeium_common_pb.IconDetails icon_details = 9;
+}
+
+message RemoteModelTiers {
+  repeated RemoteModelOption flash_lite_models = 1;
+  repeated RemoteModelOption flash_models = 2;
+  repeated RemoteModelOption pro_models = 3;
+}
+
+message ListAgentWorkspacePermissionsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message ListAgentWorkspacePermissionsResponse {
+  repeated AgentWorkspacePermission permissions = 1;
+}
+
+message SetAgentWorkspacePermissionsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  repeated AgentWorkspacePermission granted_permissions = 3;
+  repeated AgentWorkspacePermission revoked_permissions = 4;
+}
+
+message SetAgentWorkspacePermissionsResponse {
+}
+
+message ListAvailableModelsRequest {
+  project_pb.BackendType backend = 1;
+  string execution_identity = 2;
+}
+
+message ListAvailableModelsResponse {
+  repeated RemoteModelOption models = 1;
+  RemoteModelTiers model_tiers = 2;
+  map<string, codeium_common_pb.ModelVariantList> grouped_models = 3;
+  string default_agent_model_id = 4;
+  string default_thread_model_id = 5;
+}
+
+message GetUserQuotaSummaryRequest {
+  project_pb.BackendType backend = 1;
+  string execution_identity = 2;
+}
+
+message GetUserQuotaSummaryResponse {
+  RetrieveUserQuotaSummaryResponse summary = 1;
+}
+
+message RequestAgentQuotaRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  repeated string buckets = 3;
+  double multiplier = 4;
+  google.protobuf.Timestamp start_time = 5;
+  google.protobuf.Timestamp end_time = 6;
+  bool standing = 7;
+  string reason = 8;
+  string target_override = 9;
+}
+
+message RequestAgentQuotaResponse {
+  int64 bug_id = 1;
+  string bug_url = 2;
+  string normalized_target = 3;
+}
+
+message AgentCoordinationMention {
+  string session_key = 1;
+  State state = 2;
+  string reason = 3;
+  string acked_by = 4;
+  google.protobuf.Timestamp update_time = 5;
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    PENDING = 1;
+    ACKED = 2;
+    NACKED = 3;
+    FAILED = 4;
+  }
+}
+
+message AgentCoordinationThreadSummary {
+  int64 reply_count = 1;
+  google.protobuf.Timestamp last_reply_time = 2;
+  repeated string replier_session_keys = 3;
+  string latest_reply_body = 4;
+}
+
+message AgentCoordinationMessage {
+  string message_id = 1;
+  string session_key = 2;
+  string envelope = 3;
+  string reply_to = 4;
+  string thread_id = 5;
+  string body = 6;
+  google.protobuf.Timestamp create_time = 7;
+  repeated AgentCoordinationMention mentions = 8;
+  AgentCoordinationThreadSummary thread = 9;
+  string corr = 10;
+  string sender_agent_id = 11;
+}
+
+message ListAgentCoordinationMessagesRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+  string thread_id = 5;
+  bool roots_only = 6;
+  string since_cursor = 7;
+  string corr = 8;
+  string mention_target = 9;
+  AgentCoordinationMention.State mention_state = 10;
+}
+
+message ListAgentCoordinationMessagesResponse {
+  repeated AgentCoordinationMessage messages = 1;
+  string next_page_token = 2;
+  string cursor = 3;
+}
+
+message AgentConversationSession {
+  string session_key = 1;
+  string source_uri = 2;
+}
+
+message AgentConversation {
+  reserved 5;
+  string conversation_id = 1;
+  repeated string session_keys = 2;
+  int64 create_time_micros = 3;
+  int64 update_time_micros = 4;
+  repeated AgentConversationSession sessions = 6;
+  string parent_conversation_id = 7;
+  string root_conversation_id = 8;
+  string subagent_role = 9;
+  string subagent_type = 10;
+  AgentRemoteSessionLiveness.State last_run_state = 11;
+  AgentRemoteSessionLiveness.FailureInfo last_failure = 12;
+}
+
+message ListAgentConversationsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+  bool include_subagents = 5;
+}
+
+message ListAgentConversationsResponse {
+  repeated AgentConversation conversations = 1;
+  string next_page_token = 2;
+}
+
+message ListAgentSidecarsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+}
+
+message ListAgentSidecarsResponse {
+  repeated cortex_pb.SidecarStatusInfo sidecars = 1;
+  google.protobuf.Timestamp update_time = 2;
+  string capsule_id = 3;
+  AgentSidecarEnvironmentState environment_state = 4;
+}
+
+message RemoteAgentBlueprint {
+  reserved 5;
+  string id = 1;
+  string display_name = 2;
+  string description = 3;
+  RemoteAgentConfig defaults = 4;
+  RemoteAgentSessionKey session_key = 6;
+  string extends_path = 7;
+}
+
+message ListAgentBlueprintsRequest {
+  project_pb.BackendType backend = 1;
+}
+
+message ListAgentBlueprintsResponse {
+  repeated RemoteAgentBlueprint blueprints = 1;
+}
+
+message RemoteIdentityOption {
+  string username = 1;
+  string display_name = 2;
+  RemoteIdentityType identity_type = 3;
+  bool has_active_otto = 5;
+}
+
+message ListRemoteAgentIdentitiesRequest {
+  project_pb.BackendType backend = 1;
+  string page_token = 2;
+  int32 page_size = 3;
+  bool admin_only = 4;
+  string execution_identity = 5;
+}
+
+message ListRemoteAgentIdentitiesResponse {
+  repeated RemoteIdentityOption identities = 1;
+  string next_page_token = 2;
+  bool can_create_agent_identity = 3;
+  bool default_personal_agent_to_corp_agent = 4;
+  bool block_human_identity_personal_agents = 5;
+}
+
+message GenerateAgentAvatarsRequest {
+  project_pb.BackendType backend = 1;
+  string prompt = 2;
+  string color = 3;
+  string execution_identity = 4;
+  bytes reference_image = 5;
+}
+
+message GenerateAgentAvatarsResponse {
+  repeated string icons = 1;
+}
+
+message AgentFileEntry {
+  string name = 1;
+  string path = 2;
+  Type type = 3;
+  int64 size_bytes = 4;
+  google.protobuf.Timestamp update_time = 5;
+
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    TYPE_FILE = 1;
+    TYPE_DIRECTORY = 2;
+    TYPE_SYMLINK = 3;
+    TYPE_OTHER = 4;
+  }
+}
+
+message ListAgentFilesRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string path = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+}
+
+message ListAgentFilesResponse {
+  repeated AgentFileEntry entries = 1;
+  string next_page_token = 2;
+}
+
+message AgentArtifactEntry {
+  string name = 1;
+  string path = 2;
+  int64 size_bytes = 3;
+  google.protobuf.Timestamp update_time = 4;
+  string topic_session_id = 5;
+  string topic_title = 6;
+  bool viewer_attributed = 7;
+}
+
+message ListAgentArtifactsRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  int32 page_size = 3;
+  bool viewer_only = 4;
+}
+
+message ListAgentArtifactsResponse {
+  repeated AgentArtifactEntry artifacts = 1;
+  int32 total_count = 2;
+  int32 viewer_count = 3;
+  bool truncated = 4;
+}
+
+message WriteAgentFileRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string path = 3;
+  bytes content = 4;
+}
+
+message WriteAgentFileResponse {
+  AgentFileEntry entry = 1;
+  string mime_type = 2;
+}
+
+message CreateAgentDirectoryRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string path = 3;
+}
+
+message CreateAgentDirectoryResponse {
+  AgentFileEntry entry = 1;
+}
+
+message DeleteAgentFileRequest {
+  project_pb.BackendType backend = 1;
+  string agent_id = 2;
+  string path = 3;
+  bool recursive = 4;
+}
+
+message DeleteAgentFileResponse {
+}
+
+message RemoteUploadedSkill {
+  string skill_id = 1;
+  string content_hash = 2;
+  int64 size_bytes = 3;
+  string display_name = 4;
+  string skill_description = 5;
+  bool disable_slash_command = 6;
+  google.protobuf.Timestamp update_time = 7;
+}
+
+message UploadRemoteSkillRequest {
+  project_pb.BackendType backend = 1;
+  string skill_id = 2;
+  bytes archive_tar_gz = 3;
+}
+
+message UploadRemoteSkillResponse {
+  RemoteUploadedSkill skill = 1;
+}
+
+message DeleteRemoteSkillRequest {
+  project_pb.BackendType backend = 1;
+  string skill_id = 2;
+}
+
+message DeleteRemoteSkillResponse {
+}
+
+message GetGeminiApiKeyStatusRequest {
+}
+
+message GetGeminiApiKeyStatusResponse {
+  bool has_saved_key = 1;
+  bool supported = 2;
+  string error_message = 3;
+  bool active = 4;
+  string restart_message = 5;
+  int32 saved_key_length = 6;
+  string saved_key_suffix = 7;
+}
+
+message SetGeminiApiKeyRequest {
+  string api_key = 1 [debug_redact = true];
+}
+
+message SetGeminiApiKeyResponse {
+}
+
+message RemoteUserCredentialDelivery {
+  string header_name = 1;
+  string header_prefix = 2;
+  RemoteUserCredentialDeliveryLocation location = 3;
+  bool raw_opt_in = 4;
+}
+
+message RemoteUserCredential {
+  string credential_id = 1;
+  string project_id = 2;
+  RemoteUserCredentialKind kind = 3;
+  string label = 4;
+  repeated string allowed_hosts = 5;
+  string env_var_name = 6;
+  string username = 7;
+  RemoteUserCredentialDelivery delivery = 8;
+}
+
+message GetRemoteUserCredentialsConfigRequest {
+  project_pb.BackendType backend = 1;
+}
+
+message GetRemoteUserCredentialsConfigResponse {
+  bool enabled = 1;
+  bool raw_secrets_enabled = 2;
+}
+
+message ListRemoteUserCredentialsRequest {
+  project_pb.BackendType backend = 1;
+  optional string project_id = 2;
+}
+
+message ListRemoteUserCredentialsResponse {
+  repeated RemoteUserCredential credentials = 1;
+}
+
+message SaveRemoteUserCredentialRequest {
+  project_pb.BackendType backend = 1;
+  RemoteUserCredential credential = 2;
+  string secret_value = 3 [debug_redact = true];
+}
+
+message SaveRemoteUserCredentialResponse {
+  RemoteUserCredential credential = 1;
+}
+
+message DeleteRemoteUserCredentialRequest {
+  project_pb.BackendType backend = 1;
+  string credential_id = 2;
+}
+
+message DeleteRemoteUserCredentialResponse {
+}
+
+message NativeMemoryFile {
+  string scope = 1;
+  string path = 2;
+  string content = 3;
+  string etag = 4;
+  string description = 5;
+  string type = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message ListNativeMemoriesRequest {
+  string scope = 1;
+  bool include_content = 2;
+}
+
+message ListNativeMemoriesResponse {
+  repeated string scopes = 1;
+  repeated NativeMemoryFile files = 2;
+  string memory_root = 3;
+  bool enabled = 4;
+  bool available = 5;
+  bool yielded_to_plugin = 6;
+}
+
+message GetNativeMemoryRequest {
+  string scope = 1;
+  string path = 2;
+}
+
+message GetNativeMemoryResponse {
+  NativeMemoryFile file = 1;
+}
+
+message PutNativeMemoryRequest {
+  string scope = 1;
+  string path = 2;
+  string content = 3;
+  string expected_etag = 4;
+}
+
+message PutNativeMemoryResponse {
+  NativeMemoryFile file = 1;
+}
+
+message DeleteNativeMemoryRequest {
+  string scope = 1;
+  string path = 2;
+  string expected_etag = 3;
+}
+
+message DeleteNativeMemoryResponse {
+}
+
+message ClearNativeMemoriesRequest {
+  string scope = 1;
+}
+
+message ClearNativeMemoriesResponse {
+  int32 deleted_count = 1;
+}
+
+message GetLocalMachineBridgeStatusRequest {
+}
+
+message GetLocalMachineBridgeStatusResponse {
+  bool available = 1;
+  bool enabled = 2;
+  LocalMachineBridgeState state = 3;
+  string machine_id = 4;
+  string display_name = 5;
+  string last_error = 6;
+  string hostname = 7;
+  string hardware = 8;
+}
+
+message SetLocalMachineBridgeConnectedRequest {
+  bool connected = 1;
+}
+
+message SetLocalMachineBridgeConnectedResponse {
+  GetLocalMachineBridgeStatusResponse status = 1;
+}
+
+message ListLocalMachinesRequest {
+}
+
+message RemoteLocalMachineInfo {
+  string machine_id = 1;
+  string display_name = 2;
+  string hostname = 3;
+  string os = 4;
+  string arch = 5;
+  string hardware = 6;
+  string language_server_version = 7;
+  string default_cwd = 8;
+  google.protobuf.Timestamp connect_time = 9;
+  google.protobuf.Timestamp heartbeat_time = 10;
+}
+
+message ListLocalMachinesResponse {
+  repeated RemoteLocalMachineInfo machines = 1;
+}
+
 service LanguageServerService {
   rpc ProvideCompletionFeedback(ProvideCompletionFeedbackRequest) returns (ProvideCompletionFeedbackResponse);
   rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
   rpc GetRemoteControlInfo(GetRemoteControlInfoRequest) returns (GetRemoteControlInfoResponse);
+  rpc SubscribeToRemoteControlLocations(SubscribeToRemoteControlLocationsRequest) returns (stream SubscribeToRemoteControlLocationsResponse);
+  rpc SubscribeRemoteControlSessions(SubscribeRemoteControlSessionsRequest) returns (stream SubscribeRemoteControlSessionsResponse);
+  rpc UnpairRemoteControlDevice(UnpairRemoteControlDeviceRequest) returns (UnpairRemoteControlDeviceResponse);
+  rpc DisconnectRemoteControlSession(DisconnectRemoteControlSessionRequest) returns (DisconnectRemoteControlSessionResponse);
+  rpc PauseRemoteControl(PauseRemoteControlRequest) returns (PauseRemoteControlResponse);
+  rpc MintRemoteControlPairingSecret(MintRemoteControlPairingSecretRequest) returns (MintRemoteControlPairingSecretResponse);
+  rpc SubscribeRemoteControlPendingPairings(SubscribeRemoteControlPendingPairingsRequest) returns (stream SubscribeRemoteControlPendingPairingsResponse);
+  rpc ResolveRemoteControlPairing(ResolveRemoteControlPairingRequest) returns (ResolveRemoteControlPairingResponse);
+  rpc RotateRemoteControlHostIdentity(RotateRemoteControlHostIdentityRequest) returns (RotateRemoteControlHostIdentityResponse);
+  rpc GetLocalMachineBridgeStatus(GetLocalMachineBridgeStatusRequest) returns (GetLocalMachineBridgeStatusResponse);
+  rpc SetLocalMachineBridgeConnected(SetLocalMachineBridgeConnectedRequest) returns (SetLocalMachineBridgeConnectedResponse);
+  rpc ListLocalMachines(ListLocalMachinesRequest) returns (ListLocalMachinesResponse);
   rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
-  rpc GetCommandModelConfigs(GetCommandModelConfigsRequest) returns (GetCommandModelConfigsResponse);
-  rpc GetCascadeModelConfigs(GetCascadeModelConfigsRequest) returns (GetCascadeModelConfigsResponse);
   rpc GetStandaloneDir(GetStandaloneDirRequest) returns (GetStandaloneDirResponse);
-  rpc RecordEvent(RecordEventRequest) returns (RecordEventResponse);
   rpc RecordSidecarEvent(RecordSidecarEventRequest) returns (RecordSidecarEventResponse);
   rpc GetSidecars(GetSidecarsRequest) returns (GetSidecarsResponse);
   rpc SubscribeToSidecars(SubscribeToSidecarsRequest) returns (stream SubscribeToSidecarsResponse);
@@ -5134,22 +7787,87 @@ service LanguageServerService {
   rpc ListSidecarLogFiles(ListSidecarLogFilesRequest) returns (ListSidecarLogFilesResponse);
   rpc ManageSidecar(ManageSidecarRequest) returns (ManageSidecarResponse);
   rpc ResolveSidecarConfig(ResolveSidecarConfigRequest) returns (ResolveSidecarConfigResponse);
+  rpc ListConversationSidecars(ListConversationSidecarsRequest) returns (ListConversationSidecarsResponse);
+  rpc ManageConversationSidecar(ManageConversationSidecarRequest) returns (ManageConversationSidecarResponse);
+  rpc GetConversationSidecarLogs(GetConversationSidecarLogsRequest) returns (GetConversationSidecarLogsResponse);
   rpc ListTriggerOptions(ListTriggerOptionsRequest) returns (ListTriggerOptionsResponse);
   rpc ListTriggers(ListTriggersRequest) returns (ListTriggersResponse);
   rpc CreateTrigger(CreateTriggerRequest) returns (CreateTriggerResponse);
   rpc UpdateTrigger(UpdateTriggerRequest) returns (UpdateTriggerResponse);
   rpc DeleteTrigger(DeleteTriggerRequest) returns (DeleteTriggerResponse);
   rpc RunTrigger(RunTriggerRequest) returns (RunTriggerResponse);
+  rpc ListAgentTriggers(ListAgentTriggersRequest) returns (ListAgentTriggersResponse);
+  rpc SetAgentTriggerPaused(SetAgentTriggerPausedRequest) returns (SetAgentTriggerPausedResponse);
+  rpc RenewTriggerCredentials(RenewTriggerCredentialsRequest) returns (RenewTriggerCredentialsResponse);
   rpc ListEnvironments(ListEnvironmentsRequest) returns (ListEnvironmentsResponse);
   rpc DeleteAllUserData(DeleteAllUserDataRequest) returns (DeleteAllUserDataResponse);
   rpc GetUserDataDeletionStatus(GetUserDataDeletionStatusRequest) returns (GetUserDataDeletionStatusResponse);
+  rpc ListRemoteAgents(ListRemoteAgentsRequest) returns (ListRemoteAgentsResponse);
+  rpc CreateRemoteAgent(CreateRemoteAgentRequest) returns (CreateRemoteAgentResponse);
+  rpc ListAgentRemoteSessions(ListAgentRemoteSessionsRequest) returns (ListAgentRemoteSessionsResponse);
+  rpc GetAgentRemoteSession(GetAgentRemoteSessionRequest) returns (GetAgentRemoteSessionResponse);
+  rpc ListAgentParticipants(ListAgentParticipantsRequest) returns (ListAgentParticipantsResponse);
+  rpc ListAgentInvitations(ListAgentInvitationsRequest) returns (ListAgentInvitationsResponse);
+  rpc ManageAgentMembership(ManageAgentMembershipRequest) returns (ManageAgentMembershipResponse);
+  rpc PreviewAgentRemoteTopicRoute(PreviewAgentRemoteTopicRouteRequest) returns (PreviewAgentRemoteTopicRouteResponse);
+  rpc StreamPreviewAgentRemoteTopicRoute(PreviewAgentRemoteTopicRouteRequest) returns (stream StreamPreviewAgentRemoteTopicRouteResponse);
+  rpc CreateAgentRemoteSession(CreateAgentRemoteSessionRequest) returns (CreateAgentRemoteSessionResponse);
+  rpc UpdateAgentRemoteSession(UpdateAgentRemoteSessionRequest) returns (UpdateAgentRemoteSessionResponse);
+  rpc UpdateAgentRemoteSessionViewerState(UpdateAgentRemoteSessionViewerStateRequest) returns (UpdateAgentRemoteSessionViewerStateResponse);
+  rpc ListAgentRemoteSessionMessages(ListAgentRemoteSessionMessagesRequest) returns (ListAgentRemoteSessionMessagesResponse);
+  rpc SearchAgentRemoteSessionMessages(SearchAgentRemoteSessionMessagesRequest) returns (SearchAgentRemoteSessionMessagesResponse);
+  rpc SearchAgentRemoteSessions(SearchAgentRemoteSessionsRequest) returns (SearchAgentRemoteSessionsResponse);
+  rpc SearchAgentRemoteTopics(SearchAgentRemoteTopicsRequest) returns (SearchAgentRemoteTopicsResponse);
+  rpc AppendAgentRemoteSessionMessage(AppendAgentRemoteSessionMessageRequest) returns (AppendAgentRemoteSessionMessageResponse);
+  rpc CancelAgentRemoteSessionMessage(CancelAgentRemoteSessionMessageRequest) returns (CancelAgentRemoteSessionMessageResponse);
+  rpc CancelAgentTurn(CancelAgentTurnRequest) returns (CancelAgentTurnResponse);
+  rpc SetAgentRemoteSessionMessageReaction(SetAgentRemoteSessionMessageReactionRequest) returns (SetAgentRemoteSessionMessageReactionResponse);
+  rpc UploadAgentRemoteSessionAttachment(UploadAgentRemoteSessionAttachmentRequest) returns (UploadAgentRemoteSessionAttachmentResponse);
+  rpc GetAgentRemoteSessionAttachment(GetAgentRemoteSessionAttachmentRequest) returns (GetAgentRemoteSessionAttachmentResponse);
+  rpc WatchAgentRemoteSession(WatchAgentRemoteSessionRequest) returns (stream WatchAgentRemoteSessionResponse);
+  rpc GetAgentRemoteSessionUnreadStates(GetAgentRemoteSessionUnreadStatesRequest) returns (GetAgentRemoteSessionUnreadStatesResponse);
+  rpc ReportAgentRemoteSessionPresence(ReportAgentRemoteSessionPresenceRequest) returns (ReportAgentRemoteSessionPresenceResponse);
+  rpc GetAgentRemoteSessionPresence(GetAgentRemoteSessionPresenceRequest) returns (GetAgentRemoteSessionPresenceResponse);
+  rpc GetAgentRemoteSessionReadReceipts(GetAgentRemoteSessionReadReceiptsRequest) returns (GetAgentRemoteSessionReadReceiptsResponse);
+  rpc MergeAgentRemoteTopics(MergeAgentRemoteTopicsRequest) returns (MergeAgentRemoteTopicsResponse);
+  rpc UnmergeAgentRemoteTopic(UnmergeAgentRemoteTopicRequest) returns (UnmergeAgentRemoteTopicResponse);
+  rpc ListAgentTopicMergeSuggestions(ListAgentTopicMergeSuggestionsRequest) returns (ListAgentTopicMergeSuggestionsResponse);
+  rpc ResolveAgentTopicMergeSuggestion(ResolveAgentTopicMergeSuggestionRequest) returns (ResolveAgentTopicMergeSuggestionResponse);
+  rpc ListAgentFeedViews(ListAgentFeedViewsRequest) returns (ListAgentFeedViewsResponse);
+  rpc CreateAgentFeedView(CreateAgentFeedViewRequest) returns (CreateAgentFeedViewResponse);
+  rpc UpdateAgentFeedView(UpdateAgentFeedViewRequest) returns (UpdateAgentFeedViewResponse);
+  rpc DeleteAgentFeedView(DeleteAgentFeedViewRequest) returns (DeleteAgentFeedViewResponse);
+  rpc ReadAgentFile(ReadAgentFileRequest) returns (ReadAgentFileResponse);
+  rpc GetAgent(GetAgentRequest) returns (GetAgentResponse);
+  rpc GetAgentConfig(GetAgentConfigRequest) returns (GetAgentConfigResponse);
+  rpc UpdateAgent(UpdateAgentRequest) returns (UpdateAgentResponse);
+  rpc UpdateAgentConfig(UpdateAgentConfigRequest) returns (UpdateAgentConfigResponse);
+  rpc DisableAgent(DisableAgentRequest) returns (DisableAgentResponse);
+  rpc EnableAgent(EnableAgentRequest) returns (EnableAgentResponse);
+  rpc DeleteAgent(DeleteAgentRequest) returns (DeleteAgentResponse);
+  rpc GetOperation(GetOperationRequest) returns (GetOperationResponse);
+  rpc SyncAgentEnvironment(SyncAgentEnvironmentRequest) returns (SyncAgentEnvironmentResponse);
+  rpc MigrateAgentToPool(MigrateAgentToPoolRequest) returns (MigrateAgentToPoolResponse);
+  rpc ListAgentWorkspacePermissions(ListAgentWorkspacePermissionsRequest) returns (ListAgentWorkspacePermissionsResponse);
+  rpc SetAgentWorkspacePermissions(SetAgentWorkspacePermissionsRequest) returns (SetAgentWorkspacePermissionsResponse);
+  rpc ListAvailableModels(ListAvailableModelsRequest) returns (ListAvailableModelsResponse);
+  rpc GetUserQuotaSummary(GetUserQuotaSummaryRequest) returns (GetUserQuotaSummaryResponse);
+  rpc RequestAgentQuota(RequestAgentQuotaRequest) returns (RequestAgentQuotaResponse);
+  rpc ListAgentCoordinationMessages(ListAgentCoordinationMessagesRequest) returns (ListAgentCoordinationMessagesResponse);
+  rpc ListAgentConversations(ListAgentConversationsRequest) returns (ListAgentConversationsResponse);
+  rpc ListAgentSidecars(ListAgentSidecarsRequest) returns (ListAgentSidecarsResponse);
+  rpc ListAgentBlueprints(ListAgentBlueprintsRequest) returns (ListAgentBlueprintsResponse);
+  rpc ListRemoteAgentIdentities(ListRemoteAgentIdentitiesRequest) returns (ListRemoteAgentIdentitiesResponse);
+  rpc GenerateAgentAvatars(GenerateAgentAvatarsRequest) returns (GenerateAgentAvatarsResponse);
+  rpc ListAgentFiles(ListAgentFilesRequest) returns (ListAgentFilesResponse);
+  rpc ListAgentArtifacts(ListAgentArtifactsRequest) returns (ListAgentArtifactsResponse);
+  rpc WriteAgentFile(WriteAgentFileRequest) returns (WriteAgentFileResponse);
+  rpc CreateAgentDirectory(CreateAgentDirectoryRequest) returns (CreateAgentDirectoryResponse);
+  rpc DeleteAgentFile(DeleteAgentFileRequest) returns (DeleteAgentFileResponse);
+  rpc UploadRemoteSkill(UploadRemoteSkillRequest) returns (UploadRemoteSkillResponse);
+  rpc DeleteRemoteSkill(DeleteRemoteSkillRequest) returns (DeleteRemoteSkillResponse);
   rpc RegisterGdmUser(RegisterGdmUserRequest) returns (RegisterGdmUserResponse);
-  rpc MigrateApiKey(MigrateApiKeyRequest) returns (MigrateApiKeyResponse);
-  rpc WellSupportedLanguages(WellSupportedLanguagesRequest) returns (WellSupportedLanguagesResponse);
-  rpc RecordSearchDocOpen(RecordSearchDocOpenRequest) returns (RecordSearchDocOpenResponse);
-  rpc RecordSearchResultsView(RecordSearchResultsViewRequest) returns (RecordSearchResultsViewResponse);
   rpc HandleStreamingCommand(HandleStreamingCommandRequest) returns (stream HandleStreamingCommandResponse);
-  rpc GetMcpServerTemplates(GetMcpServerTemplatesRequest) returns (GetMcpServerTemplatesResponse);
   rpc AddTrackedWorkspace(AddTrackedWorkspaceRequest) returns (AddTrackedWorkspaceResponse) {
     option deprecated = true;
   }
@@ -5167,19 +7885,9 @@ service LanguageServerService {
   rpc DeleteFileOrDirectory(DeleteFileOrDirectoryRequest) returns (DeleteFileOrDirectoryResponse);
   rpc CreateDirectory(CreateDirectoryRequest) returns (CreateDirectoryResponse);
   rpc WatchDirectory(WatchDirectoryRequest) returns (stream WatchDirectoryResponse);
-  rpc GetKnowledgeItems(GetKnowledgeItemsRequest) returns (GetKnowledgeItemsResponse) {
-    option deprecated = true;
-  }
   rpc SetBrowserOpenConversation(SetBrowserOpenConversationRequest) returns (SetBrowserOpenConversationResponse);
-  rpc GetBrowserOpenConversation(GetBrowserOpenConversationRequest) returns (GetBrowserOpenConversationResponse);
   rpc RefreshContextForIdeAction(RefreshContextForIdeActionRequest) returns (RefreshContextForIdeActionResponse);
   rpc GetMatchingContextScopeItems(GetMatchingContextScopeItemsRequest) returns (GetMatchingContextScopeItemsResponse);
-  rpc RecordChatFeedback(RecordChatFeedbackRequest) returns (RecordChatFeedbackResponse);
-  rpc RecordChatPanelSession(RecordChatPanelSessionRequest) returns (RecordChatPanelSessionResponse);
-  rpc ShouldEnableUnleash(ShouldEnableUnleashRequest) returns (ShouldEnableUnleashResponse) {
-    option deprecated = true;
-  }
-  rpc GetWorkspaceEditState(GetWorkspaceEditStateRequest) returns (GetWorkspaceEditStateResponse);
   rpc GetRepoInfos(GetRepoInfosRequest) returns (GetRepoInfosResponse);
   rpc ListGobRepos(ListGobReposRequest) returns (ListGobReposResponse);
   rpc GetWorkspaceInfos(GetWorkspaceInfosRequest) returns (GetWorkspaceInfosResponse) {
@@ -5194,6 +7902,7 @@ service LanguageServerService {
   rpc GetChangelistStatus(GetChangelistStatusRequest) returns (GetChangelistStatusResponse);
   rpc GetGerritChangeStatus(GetGerritChangeStatusRequest) returns (GetGerritChangeStatusResponse);
   rpc GetGoogleChatLinkInfo(GetGoogleChatLinkInfoRequest) returns (GetGoogleChatLinkInfoResponse);
+  rpc GetChatskiNotificationCount(GetChatskiNotificationCountRequest) returns (GetChatskiNotificationCountResponse);
   rpc GetWorkspaceChangelists(GetWorkspaceChangelistsRequest) returns (GetWorkspaceChangelistsResponse);
   rpc GetGitHubPullRequests(GetGitHubPullRequestsRequest) returns (GetGitHubPullRequestsResponse);
   rpc CreateWorktree(CreateWorktreeRequest) returns (CreateWorktreeResponse);
@@ -5205,8 +7914,6 @@ service LanguageServerService {
   rpc SetWorkingDirectories(SetWorkingDirectoriesRequest) returns (SetWorkingDirectoriesResponse);
   rpc GetWorkingDirectories(GetWorkingDirectoriesRequest) returns (GetWorkingDirectoriesResponse);
   rpc GetJJWorktrees(GetJJWorktreesRequest) returns (GetJJWorktreesResponse);
-  rpc GetRevisionArtifact(GetRevisionArtifactRequest) returns (GetRevisionArtifactResponse);
-  rpc GetVersionControlState(GetVersionControlStateRequest) returns (GetVersionControlStateResponse);
   rpc WatchVersionControlState(WatchVersionControlStateRequest) returns (stream WatchVersionControlStateResponse);
   rpc GetVersionControlFileContent(GetVersionControlFileContentRequest) returns (GetVersionControlFileContentResponse);
   rpc GetCommitDetails(GetCommitDetailsRequest) returns (GetCommitDetailsResponse);
@@ -5242,43 +7949,24 @@ service LanguageServerService {
   }
   rpc GetUserSettings(GetUserSettingsRequest) returns (GetUserSettingsResponse);
   rpc SetUserSettings(SetUserSettingsRequest) returns (SetUserSettingsResponse);
+  rpc GetGeminiApiKeyStatus(GetGeminiApiKeyStatusRequest) returns (GetGeminiApiKeyStatusResponse);
+  rpc SetGeminiApiKey(SetGeminiApiKeyRequest) returns (SetGeminiApiKeyResponse);
   rpc FetchUserInfo(FetchUserInfoRequest) returns (FetchUserInfoResponse);
   rpc SetUserInfo(SetUserInfoRequest) returns (SetUserInfoResponse);
   rpc GetDebugDiagnostics(GetDebugDiagnosticsRequest) returns (GetDebugDiagnosticsResponse);
   rpc DumpFlightRecorder(DumpFlightRecorderRequest) returns (DumpFlightRecorderResponse);
   rpc DumpPprof(DumpPprofRequest) returns (DumpPprofResponse);
-  rpc GetUserAnalyticsSummary(GetUserAnalyticsSummaryRequest) returns (GetUserAnalyticsSummaryResponse);
   rpc GetUserStatus(GetUserStatusRequest) returns (GetUserStatusResponse);
   rpc GetProfileData(GetProfileDataRequest) returns (GetProfileDataResponse);
   rpc GetChangelog(GetChangelogRequest) returns (GetChangelogResponse);
-  rpc SetupUniversitySandbox(SetupUniversitySandboxRequest) returns (SetupUniversitySandboxResponse);
   rpc Exit(ExitRequest) returns (ExitResponse);
   rpc Restart(RestartRequest) returns (RestartResponse);
-  rpc ResetOnboarding(ResetOnboardingRequest) returns (ResetOnboardingResponse) {
-    option deprecated = true;
-  }
-  rpc SkipOnboarding(SkipOnboardingRequest) returns (SkipOnboardingResponse) {
-    option deprecated = true;
-  }
-  rpc GetTermsOfService(GetTermsOfServiceRequest) returns (GetTermsOfServiceResponse) {
-    option deprecated = true;
-  }
-  rpc AcceptTermsOfService(AcceptTermsOfServiceRequest) returns (AcceptTermsOfServiceResponse) {
-    option deprecated = true;
-  }
   rpc ListLicenses(ListLicensesRequest) returns (ListLicensesResponse);
   rpc SelectLicense(SelectLicenseRequest) returns (SelectLicenseResponse);
   rpc SelfAssignLicense(SelfAssignLicenseRequest) returns (SelfAssignLicenseResponse);
   rpc SearchGcpProjects(SearchGcpProjectsRequest) returns (SearchGcpProjectsResponse);
   rpc GetUserTrajectoryDebug(GetUserTrajectoryDebugRequest) returns (GetUserTrajectoryDebugResponse);
-  rpc GetUserTrajectoryDescriptions(GetUserTrajectoryDescriptionsRequest) returns (GetUserTrajectoryDescriptionsResponse);
-  rpc StreamUserTrajectoryReactiveUpdates(reactive_component_pb.StreamReactiveUpdatesRequest) returns (stream reactive_component_pb.StreamReactiveUpdatesResponse) {
-    option deprecated = true;
-  }
-  rpc GetCascadeMemories(GetCascadeMemoriesRequest) returns (GetCascadeMemoriesResponse);
-  rpc DeleteCascadeMemory(DeleteCascadeMemoryRequest) returns (DeleteCascadeMemoryResponse);
-  rpc UpdateCascadeMemory(UpdateCascadeMemoryRequest) returns (UpdateCascadeMemoryResponse);
-  rpc GetUserMemories(GetUserMemoriesRequest) returns (GetUserMemoriesResponse);
+  rpc GetActivityStats(GetActivityStatsRequest) returns (GetActivityStatsResponse);
   rpc UpdateConversationAnnotations(UpdateConversationAnnotationsRequest) returns (UpdateConversationAnnotationsResponse);
   rpc StartCascade(StartCascadeRequest) returns (StartCascadeResponse);
   rpc LoadSharedTrajectory(LoadSharedTrajectoryRequest) returns (LoadSharedTrajectoryResponse);
@@ -5287,16 +7975,10 @@ service LanguageServerService {
   rpc GetContribVariants(GetContribVariantsRequest) returns (GetContribVariantsResponse);
   rpc EndBattleMode(EndBattleModeRequest) returns (EndBattleModeResponse);
   rpc EliminateBattleModeArm(EliminateBattleModeArmRequest) returns (EliminateBattleModeArmResponse);
-  rpc SetOrVerifyStaticConfig(SetOrVerifyStaticConfigRequest) returns (SetOrVerifyStaticConfigResponse) {
-    option deprecated = true;
-  }
   rpc ForkConversation(ForkConversationRequest) returns (ForkConversationResponse);
   rpc CancelCascadeInvocation(CancelCascadeInvocationRequest) returns (CancelCascadeInvocationResponse);
   rpc ForceStopCascadeTree(ForceStopCascadeTreeRequest) returns (ForceStopCascadeTreeResponse);
   rpc CancelCascadeSteps(CancelCascadeStepsRequest) returns (CancelCascadeStepsResponse);
-  rpc SendStepsToBackground(SendStepsToBackgroundRequest) returns (SendStepsToBackgroundResponse) {
-    option deprecated = true;
-  }
   rpc SkipBrowserSubagent(SkipBrowserSubagentRequest) returns (SkipBrowserSubagentResponse) {
     option deprecated = true;
   }
@@ -5305,15 +7987,11 @@ service LanguageServerService {
   rpc DetectBattleModeAutoTrigger(DetectBattleModeAutoTriggerRequest) returns (DetectBattleModeAutoTriggerResponse);
   rpc SignalExecutableIdle(SignalExecutableIdleRequest) returns (SignalExecutableIdleResponse);
   rpc WaitForConversationFullyIdle(WaitForConversationFullyIdleRequest) returns (WaitForConversationFullyIdleResponse);
-  rpc SendAllQueuedMessages(SendAllQueuedMessagesRequest) returns (SendAllQueuedMessagesResponse) {
-    option deprecated = true;
-  }
   rpc DeleteQueuedUserInputStep(DeleteQueuedUserInputStepRequest) returns (DeleteQueuedUserInputStepResponse) {
     option deprecated = true;
   }
   rpc RevertToCascadeStep(RevertToCascadeStepRequest) returns (RevertToCascadeStepResponse);
   rpc GetRevertPreview(GetRevertPreviewRequest) returns (GetRevertPreviewResponse);
-  rpc RecordUserStepSnapshot(RecordUserStepSnapshotRequest) returns (RecordUserStepSnapshotResponse);
   rpc GetAllCascadeTrajectories(GetAllCascadeTrajectoriesRequest) returns (GetAllCascadeTrajectoriesResponse);
   rpc HandleCascadeUserInteraction(HandleCascadeUserInteractionRequest) returns (HandleCascadeUserInteractionResponse);
   rpc AcknowledgeCascadeCodeEdit(AcknowledgeCascadeCodeEditRequest) returns (AcknowledgeCascadeCodeEditResponse);
@@ -5331,21 +8009,11 @@ service LanguageServerService {
   rpc InitializeCascadePanelState(InitializeCascadePanelStateRequest) returns (InitializeCascadePanelStateResponse) {
     option deprecated = true;
   }
-  rpc StreamCascadePanelReactiveUpdates(reactive_component_pb.StreamReactiveUpdatesRequest) returns (stream reactive_component_pb.StreamReactiveUpdatesResponse) {
-    option deprecated = true;
-  }
   rpc StreamCascadeReactiveUpdates(reactive_component_pb.StreamReactiveUpdatesRequest) returns (stream reactive_component_pb.StreamReactiveUpdatesResponse) {
-    option deprecated = true;
-  }
-  rpc StreamCascadeSummariesReactiveUpdates(reactive_component_pb.StreamReactiveUpdatesRequest) returns (stream reactive_component_pb.StreamReactiveUpdatesResponse) {
     option deprecated = true;
   }
   rpc StreamAgentStateUpdates(jetski_cortex_pb.StreamAgentStateUpdatesRequest) returns (stream jetski_cortex_pb.StreamAgentStateUpdatesResponse);
   rpc RequestAgentStatePageUpdate(jetski_cortex_pb.AgentStatePageUpdateRequest) returns (jetski_cortex_pb.AgentStatePageUpdateResponse);
-  rpc ForceBackgroundResearchRefresh(ForceBackgroundResearchRefreshRequest) returns (ForceBackgroundResearchRefreshResponse);
-  rpc ResolveOutstandingSteps(ResolveOutstandingStepsRequest) returns (ResolveOutstandingStepsResponse) {
-    option deprecated = true;
-  }
   rpc RefreshMcpServers(RefreshMcpServersRequest) returns (RefreshMcpServersResponse);
   rpc ToggleMcpServer(ToggleMcpServerRequest) returns (ToggleMcpServerResponse);
   rpc GetMcpServerStates(GetMcpServerStatesRequest) returns (GetMcpServerStatesResponse);
@@ -5353,6 +8021,7 @@ service LanguageServerService {
   rpc CompleteMcpOAuth(CompleteMcpOAuthRequest) returns (CompleteMcpOAuthResponse);
   rpc DisconnectMcpOAuth(DisconnectMcpOAuthRequest) returns (DisconnectMcpOAuthResponse);
   rpc StartMcpOAuthSignIn(StartMcpOAuthSignInRequest) returns (StartMcpOAuthSignInResponse);
+  rpc ProbeMcpServerAuth(ProbeMcpServerAuthRequest) returns (ProbeMcpServerAuthResponse);
   rpc StreamTerminalShellCommand(stream codeium_common_pb.TerminalShellCommandStreamChunk) returns (StreamTerminalShellCommandResponse);
   rpc CreateTerminal(CreateTerminalRequest) returns (CreateTerminalResponse);
   rpc StreamTerminalOutput(StreamTerminalOutputRequest) returns (stream StreamTerminalOutputResponse);
@@ -5361,30 +8030,17 @@ service LanguageServerService {
   rpc ListTerminals(ListTerminalsRequest) returns (ListTerminalsResponse);
   rpc ListBackgroundTasks(ListBackgroundTasksRequest) returns (ListBackgroundTasksResponse);
   rpc GetModelResponse(GetModelResponseRequest) returns (GetModelResponseResponse);
+  rpc StreamModelResponse(GetModelResponseRequest) returns (stream StreamModelResponseResponse);
   rpc SaveMediaAsArtifact(SaveMediaAsArtifactRequest) returns (SaveMediaAsArtifactResponse);
   rpc DeleteMediaArtifact(DeleteMediaArtifactRequest) returns (DeleteMediaArtifactResponse);
-  rpc GetWebDocsOptions(GetWebDocsOptionsRequest) returns (GetWebDocsOptionsResponse);
-  rpc UpdateDevExperiments(UpdateDevExperimentsRequest) returns (UpdateDevExperimentsResponse) {
-    option deprecated = true;
-  }
-  rpc SetBaseExperiments(SetBaseExperimentsRequest) returns (SetBaseExperimentsResponse) {
-    option deprecated = true;
-  }
-  rpc GetUnleashData(GetUnleashDataRequest) returns (GetUnleashDataResponse) {
-    option deprecated = true;
-  }
   rpc GetMendelFlags(GetMendelFlagsRequest) returns (GetMendelFlagsResponse);
   rpc SetMendelFlagOverrides(SetMendelFlagOverridesRequest) returns (SetMendelFlagOverridesResponse);
-  rpc GetModelStatuses(GetModelStatusesRequest) returns (GetModelStatusesResponse);
   rpc GetAllWorkflows(GetAllWorkflowsRequest) returns (GetAllWorkflowsResponse);
-  rpc GetAllCustomAgentConfigs(GetAllCustomAgentConfigsRequest) returns (GetAllCustomAgentConfigsResponse);
   rpc CopyBuiltinWorkflowToWorkspace(CopyBuiltinWorkflowToWorkspaceRequest) returns (CopyBuiltinWorkflowToWorkspaceResponse);
   rpc GetAllRules(GetAllRulesRequest) returns (GetAllRulesResponse);
   rpc GetAllSkills(GetAllSkillsRequest) returns (GetAllSkillsResponse);
   rpc GetCustomizationStates(GetCustomizationStatesRequest) returns (GetCustomizationStatesResponse);
-  rpc GetSkillMarketplaceLink(GetSkillMarketplaceLinkRequest) returns (GetSkillMarketplaceLinkResponse);
   rpc GenerateSkillInstallationCL(GenerateSkillInstallationCLRequest) returns (GenerateSkillInstallationCLResponse);
-  rpc SearchMarketplaceCustomizations(SearchMarketplaceCustomizationsRequest) returns (SearchMarketplaceCustomizationsResponse);
   rpc ScanSkillsConfigFile(ScanSkillsConfigFileRequest) returns (ScanSkillsConfigFileResponse);
   rpc ListMcpResources(ListMcpResourcesRequest) returns (ListMcpResourcesResponse);
   rpc ListMcpPrompts(ListMcpPromptsRequest) returns (ListMcpPromptsResponse);
@@ -5392,25 +8048,19 @@ service LanguageServerService {
   rpc GetMcpAppResource(GetMcpAppResourceRequest) returns (GetMcpAppResourceResponse);
   rpc LaunchMcpApp(LaunchMcpAppRequest) returns (LaunchMcpAppResponse);
   rpc CallMcpAppTool(CallMcpAppToolRequest) returns (CallMcpAppToolResponse);
-  rpc UpdateEnterpriseExperimentsFromUrl(UpdateEnterpriseExperimentsFromUrlRequest) returns (UpdateEnterpriseExperimentsFromUrlResponse) {
-    option deprecated = true;
-  }
-  rpc ImportFromCursor(ImportFromCursorRequest) returns (ImportFromCursorResponse);
   rpc CreateCustomizationFile(CreateCustomizationFileRequest) returns (CreateCustomizationFileResponse);
   rpc ListCustomizationPathsByFile(ListCustomizationPathsByFileRequest) returns (ListCustomizationPathsByFileResponse);
   rpc UpdateCustomizationPathsFile(UpdateCustomizationPathsFileRequest) returns (UpdateCustomizationPathsFileResponse);
-  rpc GetTeamOrganizationalControls(GetTeamOrganizationalControlsRequest) returns (GetTeamOrganizationalControlsResponse);
   rpc RecordUserGrep(RecordUserGrepRequest) returns (RecordUserGrepResponse);
   rpc CreateTrajectoryShare(CreateTrajectoryShareRequest) returns (CreateTrajectoryShareResponse);
   rpc GetCascadeTrajectory(GetCascadeTrajectoryRequest) returns (GetCascadeTrajectoryResponse);
   rpc GetArtifactSnapshots(GetArtifactSnapshotsRequest) returns (GetArtifactSnapshotsResponse);
-  rpc GetUserTrajectory(GetUserTrajectoryRequest) returns (GetUserTrajectoryResponse);
   rpc GetCascadeTrajectorySteps(GetCascadeTrajectoryStepsRequest) returns (GetCascadeTrajectoryStepsResponse);
   rpc GetTrajectoryTurns(GetTrajectoryTurnsRequest) returns (GetTrajectoryTurnsResponse);
   rpc GetChapterTitles(GetChapterTitlesRequest) returns (GetChapterTitlesResponse);
+  rpc GetFeedPost(GetFeedPostRequest) returns (GetFeedPostResponse);
   rpc GetCascadeTrajectoryGeneratorMetadata(GetCascadeTrajectoryGeneratorMetadataRequest) returns (GetCascadeTrajectoryGeneratorMetadataResponse);
   rpc GetCascadeTrajectoryExecutorMetadatas(GetCascadeTrajectoryExecutorMetadatasRequest) returns (GetCascadeTrajectoryExecutorMetadatasResponse);
-  rpc GetPatchAndCodeChange(GetPatchAndCodeChangeRequest) returns (GetPatchAndCodeChangeResponse);
   rpc ConvertTrajectoryToMarkdown(ConvertTrajectoryToMarkdownRequest) returns (ConvertTrajectoryToMarkdownResponse);
   rpc LoadTrajectory(LoadTrajectoryRequest) returns (LoadTrajectoryResponse);
   rpc ImportProjectFromUrl(ImportProjectFromUrlRequest) returns (ImportProjectFromUrlResponse);
@@ -5427,6 +8077,10 @@ service LanguageServerService {
   rpc StartPluginAuthSignIn(StartPluginAuthSignInRequest) returns (StartPluginAuthSignInResponse);
   rpc SetDefaultPluginAuthAccount(SetDefaultPluginAuthAccountRequest) returns (SetDefaultPluginAuthAccountResponse);
   rpc SetPluginAuthAccountLabel(SetPluginAuthAccountLabelRequest) returns (SetPluginAuthAccountLabelResponse);
+  rpc GetRemotePluginAccessToken(GetRemotePluginAccessTokenRequest) returns (GetRemotePluginAccessTokenResponse);
+  rpc ValidateRemotePluginSession(ValidateRemotePluginSessionRequest) returns (ValidateRemotePluginSessionResponse);
+  rpc ListPluginPermissionGrants(ListPluginPermissionGrantsRequest) returns (ListPluginPermissionGrantsResponse);
+  rpc RevokePluginPermissionGrant(RevokePluginPermissionGrantRequest) returns (RevokePluginPermissionGrantResponse);
   rpc GetBuildWithGooglePlugins(GetBuildWithGooglePluginsRequest) returns (GetBuildWithGooglePluginsResponse);
   rpc DownloadBuildWithGooglePlugin(DownloadBuildWithGooglePluginRequest) returns (DownloadBuildWithGooglePluginResponse);
   rpc DeletePlugin(DeletePluginRequest) returns (DeletePluginResponse);
@@ -5436,25 +8090,26 @@ service LanguageServerService {
   rpc GetMarketplaceBundles(GetMarketplaceBundlesRequest) returns (GetMarketplaceBundlesResponse);
   rpc GetMarketplaceFeatured(GetMarketplaceFeaturedRequest) returns (GetMarketplaceFeaturedResponse);
   rpc GetOnboardingPersonas(GetOnboardingPersonasRequest) returns (GetOnboardingPersonasResponse);
+  rpc DetectExternalAgentMigrations(DetectExternalAgentMigrationsRequest) returns (DetectExternalAgentMigrationsResponse);
+  rpc ImportExternalAgentMigrations(ImportExternalAgentMigrationsRequest) returns (ImportExternalAgentMigrationsResponse);
+  rpc GetMarketplacePluginUpdates(GetMarketplacePluginUpdatesRequest) returns (GetMarketplacePluginUpdatesResponse);
+  rpc DismissMarketplacePluginUpdates(DismissMarketplacePluginUpdatesRequest) returns (DismissMarketplacePluginUpdatesResponse);
   rpc InstallCustomization(InstallCustomizationRequest) returns (InstallCustomizationResponse);
   rpc IncludeBundleMember(IncludeBundleMemberRequest) returns (IncludeBundleMemberResponse);
+  rpc ListCustomMarketplaces(ListCustomMarketplacesRequest) returns (ListCustomMarketplacesResponse);
+  rpc AddCustomMarketplace(AddCustomMarketplaceRequest) returns (AddCustomMarketplaceResponse);
+  rpc SyncCustomMarketplace(SyncCustomMarketplaceRequest) returns (SyncCustomMarketplaceResponse);
+  rpc UpdateCustomMarketplace(UpdateCustomMarketplaceRequest) returns (UpdateCustomMarketplaceResponse);
+  rpc RemoveCustomMarketplace(RemoveCustomMarketplaceRequest) returns (RemoveCustomMarketplaceResponse);
   rpc UpdateCustomization(UpdateCustomizationRequest) returns (UpdateCustomizationResponse);
   rpc GetAgentScripts(GetAgentScriptsRequest) returns (GetAgentScriptsResponse);
   rpc ListProfiles(ListProfilesRequest) returns (ListProfilesResponse) {
     option deprecated = true;
   }
-  rpc SaveAgentScriptCommandSpec(SaveAgentScriptCommandSpecRequest) returns (SaveAgentScriptCommandSpecResponse) {
-    option deprecated = true;
-  }
-  rpc RecordLints(RecordLintsRequest) returns (RecordLintsResponse);
-  rpc ReplayGroundTruthTrajectory(ReplayGroundTruthTrajectoryRequest) returns (ReplayGroundTruthTrajectoryResponse) {
-    option deprecated = true;
-  }
-  rpc LoadReplayConversation(LoadReplayConversationRequest) returns (LoadReplayConversationResponse);
-  rpc RecordInteractiveCascadeFeedback(RecordInteractiveCascadeFeedbackRequest) returns (RecordInteractiveCascadeFeedbackResponse);
   rpc GetCascadeNuxes(GetCascadeNuxesRequest) returns (GetCascadeNuxesResponse);
+  rpc SubscribeToNuxes(SubscribeToNuxesRequest) returns (stream SubscribeToNuxesResponse);
+  rpc DismissNuxEvent(DismissNuxEventRequest) returns (DismissNuxEventResponse);
   rpc RegisterInteraction(RegisterInteractionRequest) returns (RegisterInteractionResponse);
-  rpc GetTranscription(GetTranscriptionRequest) returns (GetTranscriptionResponse);
   rpc StreamAudioTranscription(StartAudioTranscriptionRequest) returns (stream StreamAudioTranscriptionResponse);
   rpc SendAudioChunk(SendAudioChunkRequest) returns (SendAudioChunkResponse);
   rpc EndAudioSession(EndAudioSessionRequest) returns (EndAudioSessionResponse);
@@ -5463,9 +8118,7 @@ service LanguageServerService {
   rpc EndNarration(EndNarrationRequest) returns (EndNarrationResponse);
   rpc GetInputCompletion(GetInputCompletionRequest) returns (GetInputCompletionResponse);
   rpc SendInputCompletionFeedback(SendInputCompletionFeedbackRequest) returns (SendInputCompletionFeedbackResponse);
-  rpc GetStaticExperimentStatus(GetStaticExperimentStatusRequest) returns (GetStaticExperimentStatusResponse) {
-    option deprecated = true;
-  }
+  rpc GetSuggestedUserInput(GetSuggestedUserInputRequest) returns (GetSuggestedUserInputResponse);
   rpc RecordAnalyticsEvent(RecordAnalyticsEventRequest) returns (RecordAnalyticsEventResponse);
   rpc RecordError(RecordErrorRequest) returns (RecordErrorResponse);
   rpc RecordObservabilityData(RecordObservabilityDataRequest) returns (RecordObservabilityDataResponse);
@@ -5473,17 +8126,8 @@ service LanguageServerService {
   rpc BrowserValidateCascadeOrCancelOverlay(BrowserValidateCascadeOrCancelOverlayRequest) returns (BrowserValidateCascadeOrCancelOverlayResponse);
   rpc OpenUrl(OpenUrlRequest) returns (OpenUrlResponse);
   rpc FocusUserPage(FocusUserPageRequest) returns (FocusUserPageResponse);
-  rpc AddToBrowserWhitelist(AddToBrowserWhitelistRequest) returns (AddToBrowserWhitelistResponse);
   rpc CaptureConsoleLogs(CaptureConsoleLogsRequest) returns (CaptureConsoleLogsResponse);
-  rpc StartScreenRecording(StartScreenRecordingRequest) returns (StartScreenRecordingResponse) {
-    option deprecated = true;
-  }
-  rpc SaveScreenRecording(SaveScreenRecordingRequest) returns (SaveScreenRecordingResponse) {
-    option deprecated = true;
-  }
-  rpc GetBrowserWhitelistFilePath(GetBrowserWhitelistFilePathRequest) returns (GetBrowserWhitelistFilePathResponse);
   rpc HandleScreenRecording(HandleScreenRecordingRequest) returns (HandleScreenRecordingResponse);
-  rpc GetAllBrowserWhitelistedUrls(GetAllBrowserWhitelistedUrlsRequest) returns (GetAllBrowserWhitelistedUrlsResponse);
   rpc CaptureScreenshot(CaptureScreenshotRequest) returns (CaptureScreenshotResponse);
   rpc SmartOpenBrowser(SmartOpenBrowserRequest) returns (SmartOpenBrowserResponse);
   rpc SimulateSegFault(SimulateSegFaultRequest) returns (SimulateSegFaultResponse);
@@ -5500,6 +8144,8 @@ service LanguageServerService {
   rpc JetboxReadUserConfig(JetboxReadUserConfigRequest) returns (JetboxReadUserConfigResponse);
   rpc JetboxWriteSummary(JetboxWriteSummaryRequest) returns (JetboxWriteSummaryResponse);
   rpc JetboxDeleteSummary(JetboxDeleteSummaryRequest) returns (JetboxDeleteSummaryResponse);
+  rpc GetClientStorageItems(GetClientStorageItemsRequest) returns (GetClientStorageItemsResponse);
+  rpc UpdateClientStorageItems(UpdateClientStorageItemsRequest) returns (UpdateClientStorageItemsResponse);
   rpc JetboxSubscribeToSummaries(JetboxSubscribeToSummariesRequest) returns (stream JetboxSubscribeToSummariesResponse);
   rpc JetboxSubscribeToGcertState(JetboxSubscribeToGcertStateRequest) returns (stream JetboxSubscribeToGcertStateResponse);
   rpc JetboxSubscribeToOAuthState(JetboxSubscribeToOAuthStateRequest) returns (stream JetboxSubscribeToOAuthStateResponse);
@@ -5514,11 +8160,15 @@ service LanguageServerService {
   rpc GetLoadCodeAssist(GetLoadCodeAssistRequest) returns (GetLoadCodeAssistResponse);
   rpc GetAvailableModels(GetAvailableModelsRequest) returns (GetAvailableModelsResponse);
   rpc RetrieveUserQuotaSummary(RetrieveUserQuotaSummaryRequest) returns (RetrieveUserQuotaSummaryResponse);
+  rpc ClaimBankedQuotaReset(ClaimBankedQuotaResetRequest) returns (ClaimBankedQuotaResetResponse);
   rpc CreateProject(CreateProjectRequest) returns (CreateProjectResponse);
   rpc CreateMagicProject(CreateMagicProjectRequest) returns (CreateMagicProjectResponse);
+  rpc OpenRiftWorkspace(OpenRiftWorkspaceRequest) returns (OpenRiftWorkspaceResponse);
+  rpc ListRiftWorkspaces(ListRiftWorkspacesRequest) returns (ListRiftWorkspacesResponse);
   rpc GetPermissionSettings(GetPermissionSettingsRequest) returns (GetPermissionSettingsResponse);
   rpc UpdatePermissionSettings(UpdatePermissionSettingsRequest) returns (UpdatePermissionSettingsResponse);
   rpc UpdateProject(UpdateProjectRequest) returns (UpdateProjectResponse);
+  rpc SetProjectArchived(SetProjectArchivedRequest) returns (SetProjectArchivedResponse);
   rpc DeleteProject(DeleteProjectRequest) returns (DeleteProjectResponse);
   rpc GenerateEnvironmentName(GenerateEnvironmentNameRequest) returns (GenerateEnvironmentNameResponse);
   rpc AddEnvironmentToProject(AddEnvironmentToProjectRequest) returns (AddEnvironmentToProjectResponse);
@@ -5534,11 +8184,13 @@ service LanguageServerService {
   rpc ListAvailableResources(ListAvailableResourcesRequest) returns (ListAvailableResourcesResponse);
   rpc ListRemotePlugins(ListRemotePluginsRequest) returns (ListRemotePluginsResponse);
   rpc DisconnectRemotePlugin(DisconnectRemotePluginRequest) returns (DisconnectRemotePluginResponse);
+  rpc SetDefaultRemotePlugin(SetDefaultRemotePluginRequest) returns (SetDefaultRemotePluginResponse);
+  rpc GetRemoteUserCredentialsConfig(GetRemoteUserCredentialsConfigRequest) returns (GetRemoteUserCredentialsConfigResponse);
+  rpc ListRemoteUserCredentials(ListRemoteUserCredentialsRequest) returns (ListRemoteUserCredentialsResponse);
+  rpc SaveRemoteUserCredential(SaveRemoteUserCredentialRequest) returns (SaveRemoteUserCredentialResponse);
+  rpc DeleteRemoteUserCredential(DeleteRemoteUserCredentialRequest) returns (DeleteRemoteUserCredentialResponse);
   rpc GetDefaultProjectDir(GetDefaultProjectDirRequest) returns (GetDefaultProjectDirResponse);
   rpc GetAuthStatus(GetAuthStatusRequest) returns (GetAuthStatusResponse);
-  rpc LoginWithBrowser(LoginWithBrowserRequest) returns (LoginWithBrowserResponse) {
-    option deprecated = true;
-  }
   rpc Login(LoginRequest) returns (LoginResponse);
   rpc GetLoginSession(GetLoginSessionRequest) returns (GetLoginSessionResponse);
   rpc CancelLogin(CancelLoginRequest) returns (CancelLoginResponse);
@@ -5562,4 +8214,9 @@ service LanguageServerService {
   rpc SubscribeToAgentBrowserRequests(SubscribeToAgentBrowserRequestsRequest) returns (stream SubscribeToAgentBrowserRequestsResponse);
   rpc FulfillAgentBrowserRequest(FulfillAgentBrowserRequestRequest) returns (FulfillAgentBrowserRequestResponse);
   rpc UpdateAgentBrowserSubscription(UpdateAgentBrowserSubscriptionRequest) returns (UpdateAgentBrowserSubscriptionResponse);
+  rpc ListNativeMemories(ListNativeMemoriesRequest) returns (ListNativeMemoriesResponse);
+  rpc GetNativeMemory(GetNativeMemoryRequest) returns (GetNativeMemoryResponse);
+  rpc PutNativeMemory(PutNativeMemoryRequest) returns (PutNativeMemoryResponse);
+  rpc DeleteNativeMemory(DeleteNativeMemoryRequest) returns (DeleteNativeMemoryResponse);
+  rpc ClearNativeMemories(ClearNativeMemoriesRequest) returns (ClearNativeMemoriesResponse);
 }

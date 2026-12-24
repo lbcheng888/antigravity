@@ -26,11 +26,16 @@ One directory per swarm, under the coordinator's conversation:
 | `view.json` | the narrator's Overview data (written by the narrator member; see below) |
 | `view.html` | the narrator's Overview template |
 | `<appData>/brain/<memberConv>/.system_generated/logs/transcript.jsonl` | each member's compact transcript, for its step count, current activity and whether its last step failed |
+| `<appData>/brain/<memberConv>/.system_generated/messages/` | each parked member's undelivered messages (`undelivered/<id>` and `<id>.json`), read only when the transcript shows a background command still running, so low-priority cancellation and stop notices clear it immediately |
 
-`appData` is the sidecar's own app data dir (derived from
-`ANTIGRAVITY_EXECUTABLE_DATA_DIR`). Opened standalone without it, the board
-reads every `~/.gemini/<product>` dir that has a `brain/`. Finding a worker's
-swarm scans the brain dirs for rosters; that scan is cached for 3 s.
+`appData` resolves from `ANTIGRAVITY_SIDECAR_APP_DATA_DIR` when set (a single
+absolute path), else from the sidecar's own `ANTIGRAVITY_EXECUTABLE_DATA_DIR`.
+Opened standalone without either, the board reads every `~/.gemini/<product>`
+dir that has a `brain/`. Both flat `<brain>/<conv>` UUIDs and nested
+`<brain>/v1/<realm>/<actor>/<id>` remote conversation dirs are supported, with
+`brain/` containment checks; single-match bare-UUID fallback is
+coordinator-only. Finding a
+worker's swarm scans the brain dirs for rosters; that scan is cached for 3 s.
 
 Member status follows `manage_swarm status` (`board.StateOf`): `killed` if
 killed, `waiting` if the member's run has stopped, else `working`. The run is
@@ -38,8 +43,23 @@ judged from the newest transcript steps: it has stopped when the turn ended on
 a reply with no tool calls, or on the results of a tool batch that included
 `swarm_wait` with `swarm_wait`'s own result `DONE` (a tool sent to the
 background in the same batch is logged `RUNNING` and does not hold the turn).
-A member's activity line comes from the current turn only, so a member just
-woken shows none until its first new planner step lands. `wake_mode` is not the state (a member parked in
+One exception to `manage_swarm status`: a member whose turn ended while a
+non-daemon `run_command` it sent to the background is still running stays
+`working`, with that command as its activity. It goes back to `waiting` when
+the system message that reports the task's end lands (in the transcript or as
+an undelivered message under `.system_generated/messages/undelivered/`, which
+covers low-priority cancellation notices that do not wake the member), when the
+member kills the task with `manage_task`, or on the server's notice that all
+background tasks were stopped (in the transcript or undelivered). A turn that
+ended on a reply asking the user a question stays `waiting`, so "Needs you"
+still shows. This matches the conversation's own activity indicator, which a
+running background command keeps busy. Known gaps: only the transcript tail
+held in memory is scanned, so a command started before it is missed; and if
+restart auto-resume is off, the restart notice is deferred until the member
+next runs.
+Otherwise, a member's activity line comes from the current turn only, so a
+member just woken shows none until its first new planner step lands.
+`wake_mode` is not the state (a member parked in
 `swarm_wait` and woken by a background task stays `mentions` while it works);
 it is used only for the "for @mentions / any post" label, and as the fallback
 when a member has no transcript. Unread = board head − `last_read_seq`.
@@ -104,7 +124,7 @@ their role badge in the Members tab.
 
 -   `view.json` / `view.html` are read from the swarm dir; if there is no
     `view.json` there, from the narrator's own `<appData>/brain/<narratorConv>/swarm_view/`
-    (the conversation id must match `ID_RE` before it is joined into a path).
+    (validated as a flat or `v1/<realm>/<actor>/<id>` ID within `brain/`).
 -   Each file is capped at 64 KB. A larger or unparseable `view.json` is
     ignored and the **last good parse** is kept (the Overview says so); a
     deleted one is forgotten. A larger or empty `view.html` means the plain
@@ -192,10 +212,12 @@ backstops are the parent's validation and the plain view.
 
 ## HTTP API
 
-One `GET` JSON route, polled by the UI with the last `etag`:
+`GET` JSON routes, polled by the UI with the last `etag` (throttled to a 60 s
+keepalive while the pane is hidden, or paused when there is no swarm):
 
--   `/api/swarm[?conversationId=X][&etag=E]` — `conversationId` defaults to the
-    sidecar's conversation (`ANTIGRAVITY_CONVERSATION_ID`). Returns
+-   `/api/swarm[?conversationId=X][&etag=E][&omitRaw=1][&tail=N][&viewKey=V][&since=H&known=K&rosterKey=R]`
+    — `conversationId` defaults to the sidecar's conversation
+    (`ANTIGRAVITY_CONVERSATION_ID`). Returns
     -   `{conversationId, swarm:null, member:null}` if the conversation is in no
         swarm;
     -   `{conversationId, swarm, member, unchanged:true, etag}` if nothing
@@ -212,7 +234,29 @@ One `GET` JSON route, polled by the UI with the last `etag`:
         htmlMtime, htmlError}, allowedFiles, systemAttention:[{id, kind,
         member, conversation_id, text, detail, since}],
         raw:{members, board, view}}`.
-        `@all` edges go to every other member.
+        `@all` edges go to every other member. When `omitRaw=1` is passed, `raw`
+        is omitted so polls do not re-serialize `board.jsonl`, and an opaque
+        `rosterKey` (binding the board rewrite epoch and roster shape) is
+        included. When `tail=N` is passed on a non-delta response with more
+        than `N` posts, `messages` holds only the newest `N` posts,
+        `messagesOffset` gives the omitted prefix length, and `pinnedMessages`
+        carries the compact key posts used by Overview and Members (refreshed on
+        delta polls whenever `view.json`'s cited attention-seq `viewKey`
+        changes). When `since`
+        and `known` (total message count including `messagesOffset`) match the
+        board's append-only prefix, `rosterKey` matches, and no channel-control
+        message was appended, `delta: true` is returned and `messages` holds
+        only posts after `known`; otherwise a full (or `tail=N`) snapshot is
+        returned.
+-   `/api/swarm/messages?before=B&beforeSeq=S&rosterKey=R[&conversationId=X][&limit=L][&fromSeq=Q]`
+    — lazily returns `{conversationId, swarm, rosterKey, offset, before,
+    totalMessages, messages}` for older posts `[offset, before)` omitted by
+    `tail=N` (preceding `limit` posts, a page-aligned slice covering `fromSeq`,
+    or the full remaining prefix), or `{stale:true}` / `{notFound:true}` when
+    the board anchor or requested sequence does not match.
+-   `/api/swarm/raw[?conversationId=X]` — lazily returns
+    `{conversationId, swarm, raw:{members, board, view}}` on demand for the Raw
+    tab.
 
 ## Views
 
@@ -257,6 +301,10 @@ Arrow / Home / End keys. On wide panes the content is a centred column.
   with poster / recipient filters, the "Follow" switch and per-member toggle
   chips (a dot on the button marks an active filter). When nothing matches, a
   "Clear filters" action resets them. Long posts collapse behind "Show more".
+  To keep large boards responsive, the feed mounts the newest 200 matching posts
+  at a time, updates incrementally as new posts arrive, offers a "Show earlier
+  posts" control (`swarm-load-earlier`) at the top, and automatically expands
+  the mounted window when jumping to an older `#<seq>` citation.
   The board opens scrolled to the newest post, including when the pane loaded
   while hidden. "Follow" keeps the feed pinned to the newest post (re-pinning
   when the layout settles); scrolling up unpins it, and a "Latest" button
@@ -291,7 +339,11 @@ Arrow / Home / End keys. On wide panes the content is a centred column.
   a new post's edge pulses in the first render after it arrives, and the
   replay's current post sends its dot along the edge once when it becomes
   current (the dot then rests at the arrowhead), even though the graph is
-  re-rendered on every poll while members work.
+  re-rendered on every poll while members work. **Export GIF** renders the
+  graph replay (honouring the active theme, "Hide inactive", "Expand @all",
+  pacing and speed) into an animated GIF89a in the browser via `gif.js`,
+  downloading directly when standalone or via an unsandboxed popup / preview
+  dialog when embedded in a sandboxed host iframe.
 - **Raw** (shown where `SWARM_RAW_TAB=true`, from the `enable-swarm-raw-tab`
   flag; off by default) — `members.json`, `board.jsonl` and
   `view.json` as on disk, with a copy button. Where a tab's flag is off, its
@@ -325,15 +377,16 @@ Key elements carry `data-testid`s: `swarm-loading`, `swarm-board`,
 `swarm-overview-ack`, `swarm-feed-notice`, `swarm-toast`,
 `swarm-search`, `swarm-filter-toggle`, `swarm-filters` (the collapsed filter
 panel), `swarm-agents`, `swarm-member-chip` (both inside `swarm-filters`),
-`swarm-feed`, `swarm-message`, `swarm-message-more`, `swarm-unread-divider`,
-`swarm-feed-empty`, `swarm-clear-filters`, `swarm-jump-latest`,
+`swarm-feed`, `swarm-load-earlier`, `swarm-message`, `swarm-message-more`,
+`swarm-unread-divider`, `swarm-feed-empty`, `swarm-clear-filters`,
+`swarm-jump-latest`,
 `swarm-members`, `swarm-members-toolbar`, `swarm-members-show-killed`,
 `swarm-member-row`, `swarm-member-model`, `swarm-member-owner`,
 `swarm-member-seen`, `swarm-source`,
 `swarm-member-activity`, `swarm-member-steps`, `swarm-member-unread`,
-`swarm-graph`, `swarm-graph-hide-inactive`, `swarm-replay-play`,
-`swarm-raw`, `swarm-raw-copy`, and for the empty state `swarm-empty-state`,
-`swarm-empty-title`, `swarm-empty-body`.
+`swarm-graph`, `swarm-graph-hide-inactive`, `swarm-graph-export-gif`,
+`swarm-gif-modal`, `swarm-replay-play`, `swarm-raw`, `swarm-raw-copy`, and for
+the empty state `swarm-empty-state`, `swarm-empty-title`, `swarm-empty-body`.
 
 ## Develop
 

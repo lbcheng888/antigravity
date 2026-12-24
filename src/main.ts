@@ -1,29 +1,67 @@
 import {
   app,
+  autoUpdater,
   BrowserWindow,
   dialog,
   ipcMain,
   Menu,
   session,
-  type MessageBoxOptions,
+  type WebContents,
 } from 'electron';
 import log from 'electron-log/main';
-import { registerIpcHandlers } from './ipcHandlers';
-import { registerCableWebAuthnIpcHandlers } from './cablev2';
-import { wcvBrowserRegistry } from './wcvBrowserRegistry';
-import * as fs from 'fs';
 import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
 import * as readline from 'readline';
+import { mainActuatorClientPortChanged, startMainActuatorClient, stopMainActuatorClient } from './actuator/mainClient';
+import { isInsidersBuild } from './appChannel';
+import { buildLsRestartWindowUrl, redactUrlTokens } from './authBootstrap';
+import { preconfigureWebviewPartitionProxies, configureWebviewSessionProxy } from './beyondcorpPac';
 import {
-  createWindow,
-  getFocusedHubWindow,
-  getHubWebContents,
-  getHubWindows,
-  getLocalHubWindows,
-  setShowQuitConfirmation,
-  showOrCreateWindow,
-  showQuitConfirmation,
-} from './utils';
+  resetBrowserViewerSessions,
+  registerBrowserViewer,
+  syncBrowserViewerHostPresence,
+  unregisterBrowserViewer,
+} from './browserStream/browserViewerHandler';
+import {
+  disposeCaptureWindow,
+  isBrowserStreamSession,
+} from './browserStream/captureWindow';
+import { registerCableWebAuthnIpcHandlers } from './cablev2';
+import {
+  computerPermissionsIpcDeps,
+  computerUseSupportedHere,
+  configurePreviewWebRtc,
+  evaluateComputerUseEnabled,
+  exitComputerFgStage,
+  isComputerTrayActive,
+  onComputerTrayActiveChanged,
+  registerComputerUse,
+  resetComputerBrowserDeniedState,
+  unregisterComputerUse,
+} from './computer';
+import { cuaFlagFor } from './computer/gate';
+import {
+  registerComputerPermissionsIpc,
+  unregisterComputerPermissionsIpc,
+} from './computer/permissionsIpc';
+import {
+  registerComputerPreviewIpc,
+  registerComputerStopIpc,
+  unregisterComputerPreviewIpc,
+} from './computer/previewIpc';
+import {
+  CUSTOM_FLAG_OVERRIDES_STORAGE_KEY,
+  DYNAMIC_PORT,
+  RC_BROWSER_STREAM_FLAG,
+  WINDOW_ORIGIN,
+} from './constants';
+import { registerCustomSchemeHandlers, registerCustomSchemes } from './customScheme';
+import { configureSessionDeviceChooser } from './deviceChooser';
+import { configureSessionPromptPreload } from './guestPromptController';
+import { startHostBridgeServer, type HostBridgeServer } from './hostBridgeServer';
+import { maybeShowIdeInstallWizard } from './ideInstall';
+import { registerIpcHandlers } from './ipcHandlers';
 import {
   getLsCL,
   getLsPort,
@@ -31,73 +69,70 @@ import {
   killLanguageServer,
   LS_BINARY,
   prefetchShellEnv,
-  setupLocalCertTrust,
   startAndMonitorLanguageServer,
   type LanguageServerHandle,
-  type WslLanguageServerOptions,
 } from './languageServer';
 import {
-  applyHostUpdate,
-  getHostUpdateStatus,
-  initAutoUpdater,
-} from './updater';
-import { startHostBridgeServer, type HostBridgeServer } from './hostBridgeServer';
-import { DYNAMIC_PORT, WINDOW_ORIGIN } from './constants';
-import { createTray, insertTrayMenuItem } from './tray';
-import { StorageManager } from './storage';
-import { configureSessionDeviceChooser } from './deviceChooser';
+  configureMcpAppViewGuest,
+  installMcpAppViewAttachPolicy,
+  isMcpAppViewSession,
+  registerMcpAppViewIpc,
+} from './mcpAppViews';
 import {
-  getActivePortFilePath,
-  getAppStoragePath,
-  getLsLogPath,
-  tightenActivePortPermissions,
-} from './paths';
+  evaluateRemoteControlBrowserStreamEnabled,
+  startMendelFlagSync,
+  type MendelFlagSyncHandle,
+} from './mendelFlagSync';
 import {
   setupApplicationMenu,
   wslConnectMenuTemplate,
   wslReopenLocallyTemplate,
 } from './menu';
 import {
-  registerCustomSchemeHandlers,
-  registerCustomSchemes,
-} from './customScheme';
-import {
-  DEFAULTS,
-  SettingKey,
-  SettingsService,
-} from './services/settingsService';
-import { maybeShowIdeInstallWizard } from './ideInstall';
+  getActivePortFilePath,
+  getAppStoragePath,
+  getLsLogPath,
+  removeStaleActivePortFile,
+  tightenActivePortPermissions,
+} from './paths';
 import { createProvisionSplash, type ProvisionSplash } from './provisionSplash';
-import * as path from 'path';
+import { HostStores, mainStoreScope } from './remote/hostStores';
+import { RemoteManager } from './remote/remoteManager';
+import { isRemoteContents, isRemoteSession } from './remote/remoteWindowSecurity';
+import { isOAuthSuccessLink, protocolSchemeFor } from './remote/signInReturn';
+import { registerSshBridgeIpc } from './remote/sshBridge';
+import { SSH_WINDOWS_FILE, SshWindowRestore } from './remote/sshWindowRestore';
+import { isScriptJailSession, shutdownScriptJail } from './scriptJail';
+import { DEFAULTS, SettingKey, SettingsService } from './services/settingsService';
+import { StorageManager } from './storage';
+import { createTray, destroyTray, insertTrayMenuItem, shouldShowTray } from './tray';
+import { applyHostUpdate, getHostUpdateStatus, initAutoUpdater } from './updater';
 import {
-  ensureServerInstalled,
+  createWindow,
+  getFocusedHubWindow,
+  getHubWebContents,
+  getHubWindows,
+  getLocalHubWindows,
+  isHubWindowBootstrapping,
+  loadHubWindowUrl,
+  onHubWindowFocusChange,
+  setShowQuitConfirmation,
+  showOrCreateWindow,
+  showQuitConfirmation,
+} from './utils';
+import { wcvBrowserRegistry } from './wcvBrowserRegistry';
+import { configurePlatformWebAuthn, configureSessionWebAuthn } from './webauthn';
+import { setWebviewDeepLinkHandler } from './webviewBrowser';
+import { flushTrackedWindowState } from './windowState';
+import {
   listWslDistros,
   persistWslDistro,
   readPersistedWslDistro,
+  resolveWslServerVersion,
   setActiveWslDistro,
   WSL_STATE_FILE,
+  ensureServerInstalled,
 } from './wsl';
-import {
-  configureWebviewSessionProxy,
-  preconfigureWebviewPartitionProxies,
-} from './beyondcorpPac';
-import { isScriptJailSession } from './scriptJail';
-import {
-  attachWebviewWebAuthnUserActivationTracking,
-  configurePlatformWebAuthn,
-  configureSessionWebAuthn,
-} from './webauthn';
-import { configureSessionPromptPreload } from './guestPromptController';
-import { configureWebviewBrowserContents } from './webviewBrowser';
-import { flushTrackedWindowState } from './windowState';
-import { closeAllBrowserSessions } from './browserEngine/browserEngine';
-import {
-  isRemoteContents,
-  isRemoteSession,
-} from './remote/remoteWindowSecurity';
-import { HostStores, mainStoreScope } from './remote/hostStores';
-import { RemoteManager } from './remote/remoteManager';
-import { registerSshBridgeIpc } from './remote/sshBridge';
 
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
@@ -108,14 +143,27 @@ if (!gotTheLock) {
 // ---------------------------------------------------------------------------
 // State
 // ---------------------------------------------------------------------------
-let storageManager!: StorageManager;
-let settingsService!: SettingsService;
+let storageManager: StorageManager;
+let settingsService: SettingsService;
 let hasStartedMainApplication = false;
 let isQuitting = false;
 // Loopback HTTP server the language server uses to read update status and
 // request an update. Kept at module scope so it is not garbage collected.
 let hostBridgeServer: HostBridgeServer | undefined;
+let mendelFlagSync: MendelFlagSyncHandle | undefined;
+let mendelFocusSub: (() => void) | undefined;
+let browserViewerStorageSub: { dispose(): void } | undefined;
+let browserViewerRegistered = false;
+let computerUseRegistered = false;
+let computerUseUnregistering: Promise<void> | undefined;
+let computerUseResyncQueued = false;
+let traySettingSub: { dispose?(): void } | undefined;
+let computerTrayActiveSub: (() => void) | undefined;
+let trayCreated = false;
+let traySyncSeq = 0;
 let remoteManager: RemoteManager | undefined;
+/** The SSH windows to reopen at the next start; unset when headless. */
+let sshWindows: SshWindowRestore | undefined;
 
 // ---------------------------------------------------------------------------
 // Config
@@ -126,7 +174,7 @@ let remoteManager: RemoteManager | undefined;
 const HEADLESS = process.env.ELECTRON_OZONE_PLATFORM_HINT === 'headless';
 // When set, skip LS startup and load this URL directly (for dev iteration).
 const DEV_URL = process.env.DEV_URL;
-const IS_INSIDERS = app.getName().toLowerCase().includes('insiders');
+const IS_INSIDERS = isInsidersBuild();
 
 // WSL distro to provision and launch the LS in (Windows only, '' = local).
 // Precedence: --wsl-distro switch (empty value forces local) >
@@ -144,7 +192,7 @@ function resolveStartupWslDistro(): string {
   );
 }
 
-let WSL_DISTRO: string = resolveStartupWslDistro();
+let WSL_DISTRO = resolveStartupWslDistro();
 
 if (!DEV_URL) {
   prefetchShellEnv();
@@ -154,20 +202,10 @@ if (!DEV_URL) {
 async function wslDistroExists(distro: string): Promise<boolean> {
   try {
     return (await listWslDistros()).some((d) => d.name === distro);
-  } catch (err: unknown) {
+  } catch (err) {
     console.error('[WSL] Failed to list distros:', err);
     return false;
   }
-}
-
-function getErrorMessage(err: unknown): string {
-  if (err instanceof Error) {
-    return err.message;
-  }
-  if (typeof err === 'object' && err !== null && 'message' in err) {
-    return String((err as { message: unknown }).message);
-  }
-  return String(err);
 }
 
 if (HEADLESS) {
@@ -176,11 +214,9 @@ if (HEADLESS) {
   app.commandLine.appendSwitch('disable-gpu');
   app.commandLine.appendSwitch('no-sandbox');
 }
-if (!app.commandLine.hasSwitch('remote-debugging-port')) {
-  app.commandLine.appendSwitch('remote-debugging-port', '0');
-}
 app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
 app.commandLine.appendSwitch('disable-features', 'FedCm');
+
 // Hidden built-in browser tabs stay attached under an opaque curtain view
 // (see WcvBrowserRegistry). Without these switches Chromium treats them as
 // occluded, stops producing frames, and capturePage() returns nothing. They are
@@ -194,26 +230,105 @@ app.commandLine.appendSwitch(
 );
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 
+// Computer use (macOS 14+; Windows 10+ once a helper .exe ships): the running
+// OS's flag (`enable-agy-hub-cua-macos` / `enable-agy-hub-cua-windows`) as an
+// override, else that Mendel flag as synced by mendelFlagSync, or
+// AGY_ENABLE_CUA=1 in an unpackaged build (src/computer/gate.ts). On Insiders
+// (or when already enabled at startup), configure the loopback-only WebRTC
+// viewer allowlist before ready so Insiders can activate live after the first
+// Mendel poll with no relaunch while Stable avoids the process-wide loopback
+// WebRTC switch and IP policy until computer use is enabled; while the flag is
+// off, no actuator or preview/permission IPC is registered and no helper
+// starts.
+const computerUseLiveReady =
+  computerUseSupportedHere() && (IS_INSIDERS || evaluateComputerUseEnabled());
+if (computerUseLiveReady) {
+  configurePreviewWebRtc(getLsPort);
+}
+
 // ---------------------------------------------------------------------------
 // Application Lifecycle
 // ---------------------------------------------------------------------------
 let pendingDeepLink: string | null = null;
 
-function handleDeepLink(url: string): void {
+function resolveLocalHubEntryUrl(): string | undefined {
+  if (DEV_URL) {
+    return DEV_URL;
+  }
+  const port = getLsPort();
+  return port > 0 ? `${WINDOW_ORIGIN}:${port}/` : undefined;
+}
+
+/**
+ * Gives `url` to the first local window as handleDeepLink does, but without
+ * bringing it up or opening one. For a link that carries nothing (an SSH
+ * window's sign-in success link back) but that a local window may be waiting
+ * for too: its plugin list refetches on it.
+ */
+function sendDeepLinkQuietly(url: string): void {
+  const [win] = getLocalHubWindows();
+  if (!win) {
+    return; // A window opened later loads its plugin list anyway.
+  }
+  const hubContents = getHubWebContents(win);
+  const isUncommittedNavigation =
+    typeof hubContents?.getURL === 'function' && !hubContents.getURL();
+  if (
+    !hubContents ||
+    hubContents.isDestroyed?.() ||
+    isHubWindowBootstrapping?.(win) ||
+    isUncommittedNavigation ||
+    hubContents.isLoadingMainFrame?.()
+  ) {
+    // As in handleDeepLink, but never in place of an unread local link.
+    pendingDeepLink ??= url;
+  } else {
+    hubContents.send('deep-link', url);
+  }
+}
+
+function handleDeepLink(
+  url: string,
+  preferredHostContents?: WebContents,
+): void {
+  // The sign-in success page's link back after an SSH window's sign-in:
+  // that window comes up, not a local one.
+  if (remoteManager?.takeSignInReturn(url)) {
+    sendDeepLinkQuietly(url);
+    return;
+  }
+  if (isOAuthSuccessLink(url, PROTOCOL)) {
+    void mendelFlagSync?.refresh();
+  }
   // Deep links can carry auth codes: never to an SSH window.
   const wins = getLocalHubWindows();
   // This block handles deep links when windows are already open.
   if (wins.length > 0) {
-    if (wins[0].isMinimized()) {
-      wins[0].restore();
+    const targetWin =
+      (preferredHostContents
+        ? wins.find((win) => {
+            const wc = getHubWebContents(win);
+            return (
+              wc === preferredHostContents ||
+              (typeof preferredHostContents.id === 'number' &&
+                wc?.id === preferredHostContents.id)
+            );
+          })
+        : undefined) ?? wins[0];
+    if (targetWin.isMinimized()) {
+      targetWin.restore();
     }
-    wins[0].show();
-    wins[0].focus();
+    targetWin.show();
+    targetWin.focus();
     app.focus({ steal: true });
-    const hubContents = getHubWebContents(wins[0]);
+    const hubContents = getHubWebContents(targetWin);
+    const isUncommittedNavigation =
+      typeof hubContents?.getURL === 'function' && !hubContents.getURL();
     if (
       !hubContents ||
       hubContents.isDestroyed?.() ||
+      isHubWindowBootstrapping?.(targetWin) ||
+      isUncommittedNavigation ||
       hubContents.isLoadingMainFrame?.()
     ) {
       // The window is still loading (e.g. it was just created by
@@ -222,44 +337,62 @@ function handleDeepLink(url: string): void {
       // renderer reads it via 'deep-link:get-stored' once it mounts.
       pendingDeepLink = url;
     } else {
+      if (preferredHostContents) {
+        for (const entry of wcvBrowserRegistry.getEntriesForWindow?.(
+          targetWin,
+        ) ?? []) {
+          if (entry.visible && entry.htmlFullscreen) {
+            wcvBrowserRegistry.exitHtmlFullscreen?.(entry.tabKey);
+          }
+        }
+        // Shift keyboard focus from the built-in browser guest to the Hub
+        // renderer so the guest observes blur (cancelling any "not installed"
+        // fallback timer) and the target composer can focus immediately.
+        hubContents.focus?.();
+      }
       hubContents.send('deep-link', url);
     }
   } else {
     pendingDeepLink = url;
     // No local window (maybe only SSH windows): open one to take the link.
     if (!HEADLESS && hasStartedMainApplication) {
-      createWindow(
-        DEV_URL ?? `${WINDOW_ORIGIN}:${getLsPort()}/`,
-        storageManager,
-      );
-      app.focus({ steal: true });
+      const entryUrl = resolveLocalHubEntryUrl();
+      if (entryUrl) {
+        createWindow(entryUrl, storageManager);
+        app.focus({ steal: true });
+      }
     }
   }
 }
 
-const PROTOCOL = app
-  .getName()
-  .toLowerCase()
-  .replace(/[^a-z0-9]+/g, '-')
-  .replace(/^-|-$/g, '');
+const PROTOCOL = protocolSchemeFor(app.getName());
+setWebviewDeepLinkHandler((url: string, hostWebContents?: WebContents) => {
+  handleDeepLink(url, hostWebContents);
+}, PROTOCOL);
 
 // When running unpackaged (`npm start` / `electron .`), process.execPath is
 // the stock Electron binary, so the app path must be registered too or the OS
 // would launch bare Electron for deep links. Only Windows uses these args.
-const protocolClientArgs: [string?, string[]?] =
-  process.defaultApp && process.argv.length >= 2
-    ? [process.execPath, [path.resolve(process.argv[1])]]
-    : [];
-if (!app.isDefaultProtocolClient(PROTOCOL, ...protocolClientArgs)) {
-  app.setAsDefaultProtocolClient(PROTOCOL, ...protocolClientArgs);
+if (process.defaultApp && process.argv.length >= 2) {
+  const appPathArgs = [path.resolve(process.argv[1])];
+  if (!app.isDefaultProtocolClient(PROTOCOL, process.execPath, appPathArgs)) {
+    app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, appPathArgs);
+  }
+} else if (!app.isDefaultProtocolClient(PROTOCOL)) {
+  app.setAsDefaultProtocolClient(PROTOCOL);
 }
 
 app.on('second-instance', (_event, commandLine) => {
+  const url = commandLine.find((arg) => arg.startsWith(`${PROTOCOL}://`));
+  // Before any local window comes up: see handleDeepLink.
+  if (url && remoteManager?.takeSignInReturn(url)) {
+    sendDeepLinkQuietly(url);
+    return;
+  }
   if (!HEADLESS && hasStartedMainApplication) {
     showOrCreateWindow(getLsPort());
     app.focus({ steal: true });
   }
-  const url = commandLine.find((arg) => arg.startsWith(`${PROTOCOL}://`));
   if (url) {
     handleDeepLink(url);
   } else if (hasStartedMainApplication) {
@@ -274,6 +407,29 @@ function sshHostFromArgs(argv: readonly string[]): string | undefined {
   const arg = argv.find((a) => a.startsWith(SSH_HOST_SWITCH));
   // '||': an empty value means unset.
   return arg?.slice(SSH_HOST_SWITCH.length).trim() || undefined;
+}
+
+/** At startup: reopens the last session's SSH windows, then --ssh-host's. */
+function openStartupSshWindows(): void {
+  const manager = remoteManager;
+  if (sshWindows && manager && !isQuitting) {
+    // A deep link's local window keeps the front. Pending until that window
+    // reads it: from argv, or on macOS from open-url.
+    const focus = pendingDeepLink === null;
+    void sshWindows
+      .restore(
+        (saved) => manager.restoreWindow(saved.host, { ...saved, inactive: !focus }),
+        { focus },
+      )
+      .then(() => {
+        // Inactive, they still stack above it (as created): raise it again.
+        if (!focus) {
+          getLocalHubWindows()[0]?.show();
+        }
+      });
+  }
+  // For a host just reopened, this joins its window's connect.
+  openSshHostFromArgs(process.argv);
 }
 
 /** Opens `--ssh-host`'s window; a failure shows on the local window. */
@@ -305,8 +461,18 @@ app.on('open-url', (event, url) => {
   handleDeepLink(url);
 });
 
+app.on('child-process-gone', (_event, details) => {
+  console.warn(
+    `[ChildProcess] ${details.type} process gone (service=${details.serviceName || 'unknown'}, reason=${details.reason}, exitCode=${details.exitCode})`,
+  );
+});
+
 app.on('session-created', (targetSession) => {
-  if (isScriptJailSession(targetSession)) {
+  if (
+    isScriptJailSession(targetSession) ||
+    isBrowserStreamSession(targetSession) ||
+    isMcpAppViewSession(targetSession)
+  ) {
     return;
   }
   configureSessionWebAuthn(targetSession);
@@ -314,23 +480,35 @@ app.on('session-created', (targetSession) => {
 });
 
 app.on('web-contents-created', (_event, contents) => {
-  // Not SSH sessions: the setup below would undo their hardening (e.g. re-add
-  // the session preloads it removed).
+  // MCP App views (mcpAppViews.ts) are not browser tabs: none of the browser
+  // guest setup below (prompt preload, WebAuthn, device chooser, tab
+  // tracking) applies, only their own lockdown and the proxy.
+  if (isMcpAppViewSession(contents.session)) {
+    if (contents.getType() === 'webview') {
+      configureMcpAppViewGuest(contents);
+      void configureWebviewSessionProxy(contents.session);
+    }
+    return;
+  }
+  // Not SSH or capture sessions: the setup below would undo their hardening
+  // (e.g. re-add the session preloads it removed).
   if (
     isScriptJailSession(contents.session) ||
-    isRemoteSession(contents.session)
+    isRemoteSession(contents.session) ||
+    isBrowserStreamSession(contents.session)
   ) {
+    return;
+  }
+  if (contents.getType() === 'webview') {
     return;
   }
   configureSessionDeviceChooser(contents.session);
   configureSessionWebAuthn(contents.session);
   configureSessionPromptPreload(contents.session);
-  if (contents.getType() !== 'webview') {
-    return;
-  }
-  attachWebviewWebAuthnUserActivationTracking(contents);
-  configureWebviewBrowserContents(contents);
-  void configureWebviewSessionProxy(contents.session);
+  // Any page that can attach a <webview> may only attach MCP App views it
+  // created, and only with their lockdown. (The sessions skipped above
+  // block <webview> attaches altogether.)
+  installMcpAppViewAttachPolicy(contents);
 });
 
 /**
@@ -341,22 +519,24 @@ app.on('web-contents-created', (_event, contents) => {
 app
   .whenReady()
   .then(async () => {
-    // `electron-log` v5.4.3 runtime reads `includeFutureSession` while its
-    // `.d.ts` declares `includeFutureSessions`; pass both safely.
-    type LogInitOptions = NonNullable<Parameters<typeof log.initialize>[0]> & {
-      includeFutureSession?: boolean;
-    };
     // Initialize electron-log on the default window session only so browser
-    // <webview> partitions do not inherit the electron-log-preload script.
-    log.initialize({
+    // guest partitions do not inherit the electron-log-preload script.
+    (
+      log as unknown as {
+        initialize(opts: Record<string, unknown>): void;
+        functions: Record<string, unknown>;
+        transports: { file: { getFile(): { path: string } } };
+      }
+    ).initialize({
       includeFutureSession: false,
       includeFutureSessions: false,
-    } as LogInitOptions);
+    });
     Object.assign(console, log.functions);
-    tightenActivePortPermissions(
-      app.getPath('userData'),
-      getActivePortFilePath(),
-    );
+    const activePortFile = getActivePortFilePath();
+    if (!app.commandLine.hasSwitch('remote-debugging-port')) {
+      removeStaleActivePortFile(activePortFile);
+    }
+    tightenActivePortPermissions(app.getPath('userData'), activePortFile);
     const storagePath = getAppStoragePath();
     // SSH windows hear only this store's app settings (hosts have their own).
     storageManager = new StorageManager(storagePath, DEFAULTS, mainStoreScope);
@@ -366,28 +546,50 @@ app
       arg.startsWith(`${PROTOCOL}://`),
     );
     if (deepLinkFromArg) {
-      console.log('Launched with deep link:', deepLinkFromArg);
+      console.log('Launched with deep link:', redactUrlTokens(deepLinkFromArg));
       pendingDeepLink = deepLinkFromArg;
+    }
+    if (!HEADLESS) {
+      sshWindows = new SshWindowRestore(
+        path.join(app.getPath('userData'), SSH_WINDOWS_FILE),
+      );
+      // On macOS an update closes every window before 'before-quit'.
+      autoUpdater.on('before-quit-for-update', () =>
+        sshWindows?.freezeForUpdate(),
+      );
     }
     remoteManager = new RemoteManager({
       mainStorage: storageManager,
       appVersion: app.getVersion(),
       isInsiders: IS_INSIDERS,
       openLocalWindow: () => {
-        createWindow(
-          DEV_URL ?? `${WINDOW_ORIGIN}:${getLsPort()}/`,
-          storageManager,
-          { cascade: true },
-        );
+        const entryUrl = resolveLocalHubEntryUrl();
+        if (entryUrl) {
+          createWindow(entryUrl, storageManager, { cascade: true });
+        }
       },
+      onWindowOpened: (win, host) => sshWindows?.track(win, host),
     });
     registerSshBridgeIpc(remoteManager);
     // Register IPC handlers. SSH windows get their host's store.
     const hostStores = new HostStores(app.getPath('userData'), storageManager);
-    registerIpcHandlers(storageManager, {
+    const ipc = registerIpcHandlers(storageManager, {
+      hostQuestionBusy: (win) => remoteManager?.hostQuestions.isBusy(win) ?? false,
       resolveStorage: (sender) => hostStores.forSender(sender),
       sidecarRoutesFor: (sender) => remoteManager?.sidecarRoutesFor(sender),
+      openFromRemote: (sender, url) => remoteManager?.openUrlFrom(sender, url),
+      restartRemoteServer: (sender) =>
+        remoteManager?.restartServerForWindow(sender) ?? Promise.resolve(),
+      isChromeCookieImportEnabled: () =>
+        (mendelFlagSync?.isChromeCookieImportEnabled() ?? false) ||
+        (app.isPackaged === false &&
+          process.env.AGY_ENABLE_CHROME_COOKIE_IMPORT === '1'),
     });
+    // No menu the page popped up stays over a host question as it shows.
+    remoteManager.hostQuestions.onBeforeAsk((win) => ipc.closeContextMenu(win));
+    // The Agents pane's Stop all / Stop agent; starts as a no-op until
+    // syncComputerUseRegistration turns computer use on.
+    registerComputerStopIpc(false);
     ipcMain.handle('deep-link:get-stored', (event) => {
       if (isRemoteContents(event?.sender)) {
         return null; // Deep links are for local windows only.
@@ -398,6 +600,7 @@ app
     });
     // Handle requests coming from custom schemes
     registerCustomSchemeHandlers();
+    registerMcpAppViewIpc();
     // Set About panel options with LS CL. Not awaited: `--stamp` runs the LS
     // binary, which would otherwise delay the real LS spawn.
     app.setAboutPanelOptions({ applicationVersion: app.getVersion() });
@@ -414,13 +617,13 @@ app
     if (!HEADLESS) {
       await maybeShowIdeInstallWizard(storageManager);
     }
-    // Pre-configure the BeyondCorp PAC proxy on known <webview> partitions
-    // before any BrowserWindow or <webview> is created so the first shortlink
+    // Pre-configure the BeyondCorp PAC proxy on known browser guest partitions
+    // before any Hub window or browser tab is created so the first shortlink
     // navigation never races an in-flight setProxy call.
     await preconfigureWebviewPartitionProxies();
     // Configure macOS caBLEv2 WebAuthn IPC handlers and attach the WebAuthn
-    // account chooser to the default session before any BrowserWindow or
-    // <webview> is created.
+    // account chooser to the default session before any Hub window or
+    // browser tab is created.
     configurePlatformWebAuthn({
       registerCableIpc: () =>
         registerCableWebAuthnIpcHandlers({
@@ -430,10 +633,10 @@ app
     });
     configureSessionWebAuthn(session.defaultSession);
     if (DEV_URL) {
-      console.log('Starting in dev mode with URL:', DEV_URL);
+      console.log('Starting in dev mode with URL:', redactUrlTokens(DEV_URL));
       createWindow(DEV_URL, storageManager);
       hasStartedMainApplication = true;
-      openSshHostFromArgs(process.argv);
+      openStartupSshWindows();
       return;
     }
     if (!WSL_DISTRO && !fs.existsSync(LS_BINARY)) {
@@ -448,14 +651,17 @@ app
     }
     // In WSL mode, make sure the matching server version is installed in the
     // distro before launching.
-    let wslOptions: WslLanguageServerOptions | undefined;
+    let wslOptions: { distro: string; binaryPath: string } | undefined;
     if (WSL_DISTRO && !(await wslDistroExists(WSL_DISTRO))) {
       // The distro was removed since the last session (e.g. `wsl
       // --unregister`). Open locally instead of failing provisioning.
       console.warn(
         `[WSL] Distro "${WSL_DISTRO}" is not installed; opening locally instead.`,
       );
-      persistWslDistro(path.join(app.getPath('userData'), WSL_STATE_FILE), '');
+      persistWslDistro(
+        path.join(app.getPath('userData'), WSL_STATE_FILE),
+        '',
+      );
       if (!HEADLESS) {
         void dialog.showMessageBox({
           type: 'warning',
@@ -474,7 +680,7 @@ app
       try {
         const binaryPath = await ensureServerInstalled(
           WSL_DISTRO,
-          app.getVersion(),
+          resolveWslServerVersion(app.getVersion()),
           IS_INSIDERS,
           (status) => {
             if (!HEADLESS) {
@@ -484,8 +690,11 @@ app
           },
         );
         wslOptions = { distro: WSL_DISTRO, binaryPath };
-      } catch (err: unknown) {
-        const msg = `Failed to install the server into WSL distro "${WSL_DISTRO}":\n${getErrorMessage(err)}`;
+      } catch (err) {
+        if (isQuitting) {
+          return;
+        }
+        const msg = `Failed to install the server into WSL distro "${WSL_DISTRO}":\n${(err as Error).message}`;
         persistWslDistro(
           path.join(app.getPath('userData'), WSL_STATE_FILE),
           '',
@@ -513,35 +722,66 @@ app
         applyUpdate: applyHostUpdate,
       });
       console.log(`Host bridge server listening on ${hostBridgeServer.url}`);
-    } catch (err: unknown) {
+    } catch (err) {
       // Non-fatal: the app is still usable, the LS just can't drive updates.
-      console.error('Failed to start host bridge server:', getErrorMessage(err));
+      console.error('Failed to start host bridge server:', (err as Error).message);
     }
     let handle: LanguageServerHandle;
+    let lsExited = false;
     const targetPort = Number(process.env.JETSKI_LS_PORT) || DYNAMIC_PORT;
+    if (isQuitting) {
+      return;
+    }
     try {
       handle = await startAndMonitorLanguageServer(targetPort, csrf, {
         headless: HEADLESS,
         wsl: wslOptions,
         hostBridgeUrl: hostBridgeServer?.url,
         hostBridgeToken: hostBridgeServer?.token,
+        onExited: () => {
+          lsExited = true;
+          void resetBrowserViewerSessions();
+          disposeCaptureWindow();
+          mendelFlagSync?.onPortChanged(0);
+          resetComputerBrowserDeniedState();
+        },
         onPortChanged: (newPort) => {
-          const newUrl = `${WINDOW_ORIGIN}:${newPort}/`;
+          lsExited = false;
+          void resetBrowserViewerSessions();
+          disposeCaptureWindow();
+          mendelFlagSync?.onPortChanged(newPort);
+          resetComputerBrowserDeniedState();
+          const newBaseUrl = `${WINDOW_ORIGIN}:${newPort}`;
           console.log(
-            `[Auto-Restart] Port changed! Reloading all windows with URL: ${newUrl}`,
+            `[Auto-Restart] Port changed! Reloading all windows with URL: ${newBaseUrl}/`,
           );
-          // Apply cert trust
-          setupLocalCertTrust();
+          mainActuatorClientPortChanged(newPort);
           if (!HEADLESS) {
+            // Hub windows only: aux windows and SSH windows keep their own pages.
             const windows = getLocalHubWindows();
-            for (const win of windows) {
-              void win.loadURL(newUrl);
+            if (windows.length === 0 && pendingDeepLink !== null) {
+              createWindow(`${newBaseUrl}/`, storageManager);
+              app.focus({ steal: true });
+            } else {
+              for (const win of windows) {
+                const currentUrl = getHubWebContents(win)?.getURL?.();
+                const targetUrl = buildLsRestartWindowUrl(
+                  currentUrl,
+                  newBaseUrl,
+                );
+                if (targetUrl) {
+                  void loadHubWindowUrl(win, targetUrl);
+                }
+              }
             }
           }
         },
       });
-    } catch (err: unknown) {
-      const msg = getErrorMessage(err);
+    } catch (err) {
+      if (isQuitting) {
+        return;
+      }
+      const msg = (err as Error).message;
       if (HEADLESS) {
         console.error('Startup failed:', msg);
       } else {
@@ -550,12 +790,124 @@ app
       app.quit();
       return;
     }
+
+    const syncBrowserViewerRegistration = (syncPresence = false): void => {
+      if (isQuitting) {
+        return;
+      }
+      const items =
+        typeof storageManager?.getItemsSync === 'function'
+          ? storageManager.getItemsSync()
+          : undefined;
+      const enabled = evaluateRemoteControlBrowserStreamEnabled(
+        items,
+        process.env,
+        Boolean(app.isPackaged),
+      );
+      if (enabled && !browserViewerRegistered) {
+        browserViewerRegistered = true;
+        registerBrowserViewer();
+        if (syncPresence) {
+          syncBrowserViewerHostPresence();
+        }
+      } else if (!enabled && browserViewerRegistered) {
+        browserViewerRegistered = false;
+        void unregisterBrowserViewer().catch(() => undefined);
+        disposeCaptureWindow();
+      }
+    };
+
+    const syncComputerUseRegistration = (): void => {
+      if (isQuitting) {
+        return;
+      }
+      const items =
+        typeof storageManager?.getItemsSync === 'function'
+          ? storageManager.getItemsSync()
+          : undefined;
+      const enabled = computerUseLiveReady && evaluateComputerUseEnabled(items);
+      if (enabled && !computerUseRegistered) {
+        if (computerUseUnregistering) {
+          if (!computerUseResyncQueued) {
+            computerUseResyncQueued = true;
+            void computerUseUnregistering.finally(() => {
+              computerUseResyncQueued = false;
+              syncComputerUseRegistration();
+            });
+          }
+          return;
+        }
+        computerUseRegistered = true;
+        // The Agents pane's live preview signaling (P3-1) and permissions IPC
+        // (platform-scoped via computerPermissionsIpcDeps), local Hub UI only.
+        registerComputerPreviewIpc();
+        registerComputerPermissionsIpc(computerPermissionsIpcDeps());
+        registerComputerStopIpc(true);
+        registerComputerUse(); // `computer` actuator
+      } else if (!enabled && computerUseRegistered) {
+        computerUseRegistered = false;
+        unregisterComputerPermissionsIpc();
+        unregisterComputerPreviewIpc();
+        registerComputerStopIpc(false);
+        const unregisterPromise = unregisterComputerUse()
+          .catch((err) => {
+            console.error('[ComputerUse] failed to unregister:', err);
+          })
+          .finally(() => {
+            if (computerUseUnregistering === unregisterPromise) {
+              computerUseUnregistering = undefined;
+            }
+          });
+        computerUseUnregistering = unregisterPromise;
+      }
+    };
+
+    mendelFlagSync = startMendelFlagSync({
+      port: lsExited ? 0 : handle.port,
+      csrfToken: csrf,
+      storageManager,
+    });
+    mendelFocusSub?.();
+    mendelFocusSub = onHubWindowFocusChange(() => {
+      if (isQuitting || !mendelFlagSync || mendelFlagSync.hasSyncedSnapshot()) {
+        return;
+      }
+      const hasFocusedLocalWindow = getLocalHubWindows().some(
+        (win) => !win.isDestroyed?.() && Boolean(win.isFocused?.()),
+      );
+      if (hasFocusedLocalWindow) {
+        void mendelFlagSync.refresh();
+      }
+    });
+    browserViewerStorageSub?.dispose();
+    browserViewerStorageSub = storageManager.onDidChange?.((changes) => {
+      const cuaFlag = cuaFlagFor(process.platform);
+      if (
+        (cuaFlag !== undefined && cuaFlag in changes) ||
+        CUSTOM_FLAG_OVERRIDES_STORAGE_KEY in changes
+      ) {
+        syncComputerUseRegistration();
+      }
+      if (
+        RC_BROWSER_STREAM_FLAG in changes ||
+        CUSTOM_FLAG_OVERRIDES_STORAGE_KEY in changes
+      ) {
+        syncBrowserViewerRegistration(true);
+      }
+    });
+
     const url = `${WINDOW_ORIGIN}:${handle.port}/`;
+    // Main-process ActuatorClient (actuator types hosted by the main process
+    // register on it); it dials the LS's ActuatorService from here on.
+    syncComputerUseRegistration();
+    syncBrowserViewerRegistration(false);
+    startMainActuatorClient(handle.port, csrf);
     console.log('\n' + '='.repeat(60));
     console.log(`  Local:       ${url}`);
     console.log(`  LS Logs:     ${getLsLogPath()}`);
     console.log(`  Electron Logs: ${log.transports.file.getFile().path}`);
     console.log('='.repeat(60) + '\n');
+
     if (HEADLESS) {
       // In headless mode, forward stdin to the Language Server to allow interaction via terminal.
       const rl = readline.createInterface({
@@ -572,57 +924,118 @@ app
         }
       });
     }
+
     // Initial window — opened once after the LS has successfully started.
     if (!HEADLESS) {
       setupApplicationMenu(url);
       createWindow(url, storageManager);
+      if (browserViewerRegistered) {
+        syncBrowserViewerHostPresence();
+      }
       if (app.dock) {
         const dockMenu = Menu.buildFromTemplate([
           {
             label: 'New Window',
-            click: () => createWindow(url, storageManager, { cascade: true }),
+            click: () => {
+              const entryUrl = resolveLocalHubEntryUrl();
+              if (entryUrl) {
+                createWindow(entryUrl, storageManager, {
+                  cascade: true,
+                });
+              }
+            },
           },
         ]);
         app.dock.setMenu(dockMenu);
       }
-      createTray(
-        [
-          {
-            id: 'running-agents',
-            label: 'No agents running',
-            enabled: false,
-          },
-          { type: 'separator' },
-          {
-            label: `Open ${app.getName()}`,
-            click: () => showOrCreateWindow(getLsPort()),
-          },
-          {
-            label: 'Quit',
-            click: () => {
-              // Triggers 'before-quit' to run graceful cleanup without confirmation.
-              app.quit();
+
+      const syncTray = (enabled: boolean): void => {
+        if (isQuitting) {
+          return;
+        }
+        if (enabled) {
+          if (trayCreated) {
+            return;
+          }
+          trayCreated = true;
+          const seq = ++traySyncSeq;
+          createTray(
+            [
+              {
+                id: 'running-agents',
+                label: 'No agents running',
+                enabled: false,
+              },
+              { type: 'separator' },
+              {
+                label: `Open ${app.getName()}`,
+                click: () => showOrCreateWindow(getLsPort()),
+              },
+              {
+                label: 'Quit',
+                click: () => {
+                  // Triggers 'before-quit' to run graceful cleanup without confirmation.
+                  app.quit();
+                },
+              },
+            ],
+            () => {
+              showOrCreateWindow(getLsPort());
+              app.focus({ steal: true });
             },
-          },
-        ],
-        () => {
-          showOrCreateWindow(getLsPort());
-          app.focus({ steal: true });
+          );
+          // The app menu bar isn't reachable on Windows (hidden title bar), so
+          // the tray menu also gets the "Connect to WSL" entry.
+          void wslConnectMenuTemplate().then((wslItem) => {
+            if (seq !== traySyncSeq || !trayCreated) {
+              return;
+            }
+            if (wslItem) {
+              insertTrayMenuItem(2, wslItem);
+              const reopen = wslReopenLocallyTemplate();
+              if (reopen) {
+                insertTrayMenuItem(3, reopen);
+              }
+            }
+          });
+        } else if (trayCreated) {
+          trayCreated = false;
+          ++traySyncSeq;
+          destroyTray();
+        }
+      };
+
+      traySettingSub?.dispose?.();
+      computerTrayActiveSub?.();
+      let runInBackgroundEnabled = false;
+      let computerTrayActive = isComputerTrayActive();
+      const refreshTray = (): void => {
+        syncTray(shouldShowTray(runInBackgroundEnabled, computerTrayActive));
+      };
+      let traySettingChangedDuringInit = false;
+      traySettingSub = settingsService.onSettingChanged(
+        SettingKey.RUN_IN_BACKGROUND,
+        (enabled) => {
+          traySettingChangedDuringInit = true;
+          runInBackgroundEnabled = enabled;
+          refreshTray();
         },
       );
-      // The app menu bar isn't reachable on Windows (hidden title bar), so
-      // the tray menu also gets the "Connect to WSL" entry.
-      void wslConnectMenuTemplate().then((wslItem) => {
-        if (wslItem) {
-          insertTrayMenuItem(2, wslItem);
-          const reopen = wslReopenLocallyTemplate();
-          if (reopen) {
-            insertTrayMenuItem(3, reopen);
-          }
-        }
+      computerTrayActiveSub = onComputerTrayActiveChanged((active) => {
+        computerTrayActive = active;
+        refreshTray();
       });
+      const initialRunInBackground = await settingsService.getSetting(
+        SettingKey.RUN_IN_BACKGROUND,
+      );
+      if (!traySettingChangedDuringInit) {
+        runInBackgroundEnabled = initialRunInBackground;
+      }
+      computerTrayActive = isComputerTrayActive();
+      refreshTray();
     }
-    openSshHostFromArgs(process.argv);
+
+    openStartupSshWindows();
     // Start checking for app updates.
     initAutoUpdater(HEADLESS, settingsService);
     hasStartedMainApplication = true;
@@ -659,7 +1072,7 @@ async function closeHostBridgeServer(): Promise<void> {
   }
   try {
     await hostBridgeServer.close();
-  } catch (err: unknown) {
+  } catch (err) {
     console.error('Failed to close host bridge server:', err);
   }
   hostBridgeServer = undefined;
@@ -677,12 +1090,37 @@ app.on('before-quit', async (event) => {
   if (!showQuitConfirmation) {
     event.preventDefault();
     isQuitting = true;
+    traySettingSub?.dispose?.();
+    traySettingSub = undefined;
+    computerTrayActiveSub?.();
+    computerTrayActiveSub = undefined;
+    if (trayCreated) {
+      trayCreated = false;
+      ++traySyncSeq;
+      destroyTray();
+    }
+    mendelFocusSub?.();
+    mendelFocusSub = undefined;
+    browserViewerStorageSub?.dispose();
+    browserViewerStorageSub = undefined;
+    browserViewerRegistered = false;
+    computerUseRegistered = false;
+    computerUseResyncQueued = false;
+    mendelFlagSync?.dispose();
+    void resetBrowserViewerSessions();
+    disposeCaptureWindow();
+    shutdownScriptJail();
+    // Exit any active Stage Mode tiling before flushing tracked window bounds
+    // so quit never persists the transient 38% width stage geometry.
+    exitComputerFgStage();
     // Persist the focused/open Hub window bounds and full-screen/maximized state
     // before `win.destroy()`, which bypasses the normal `'close'` event.
     flushTrackedWindowState(getFocusedHubWindow());
+    // Before the windows close: the SSH windows open now reopen next time.
+    sshWindows?.freeze();
     // Before destroying the windows (see disposeAll).
     const sshClosed =
-      remoteManager?.disposeAll().catch((err: unknown) => {
+      remoteManager?.disposeAll().catch((err) => {
         console.error('Failed to close SSH connections:', err);
       }) ?? Promise.resolve();
     // Destroy all windows to terminate renderers and release keep-alive sockets
@@ -692,15 +1130,33 @@ app.on('before-quit', async (event) => {
     for (const win of windows) {
       win.destroy();
     }
+    // Tell the LS this process's actuators are going away (GOING_AWAY per
+    // actuator type) while it is still up; bounded so quitting never hangs.
+    // Computer use first aborts any batch in flight and stops its helper
+    // (rt P3-21); only on a confirmed quit, never before the Cmd+Q dialog.
+    await Promise.race([
+      (async () => {
+        const pendingComputerUnregister = computerUseUnregistering;
+        computerUseUnregistering = undefined;
+        await Promise.all([
+          pendingComputerUnregister ??
+            unregisterComputerUse().catch((err) => {
+              console.error('[ComputerUse] failed to unregister:', err);
+            }),
+          unregisterBrowserViewer().catch((err) => {
+            console.error('[BrowserViewer] failed to unregister:', err);
+          }),
+        ]);
+        await stopMainActuatorClient();
+      })(),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
     // Close all active connections and kill the language server in parallel
     await Promise.all([
-      session.defaultSession.closeAllConnections().catch((err: unknown) => {
+      session.defaultSession.closeAllConnections().catch((err) => {
         console.error('Failed to close session connections:', err);
       }),
       killLanguageServer(),
-      closeAllBrowserSessions().catch((err: unknown) => {
-        console.error('Failed to close browser sessions:', err);
-      }),
       sshClosed,
     ]);
     // The host bridge server comes down last, in reverse order of startup: the
@@ -719,7 +1175,7 @@ app.on('before-quit', async (event) => {
     (focusedWindow && hubWindows.includes(focusedWindow)
       ? focusedWindow
       : undefined) || hubWindows[0];
-  const options: MessageBoxOptions = {
+  const options: Electron.MessageBoxOptions = {
     type: 'question',
     buttons: ['Cancel', 'Quit'],
     defaultId: 1,
@@ -739,6 +1195,19 @@ app.on('before-quit', async (event) => {
   }
 });
 
+app.on('will-quit', () => {
+  traySettingSub?.dispose?.();
+  traySettingSub = undefined;
+  computerTrayActiveSub?.();
+  computerTrayActiveSub = undefined;
+  mendelFocusSub?.();
+  mendelFocusSub = undefined;
+  browserViewerStorageSub?.dispose();
+  browserViewerStorageSub = undefined;
+  mendelFlagSync?.dispose();
+  shutdownScriptJail();
+});
+
 /**
  * Fired when the app is re-activated (e.g. clicking the dock icon on macOS).
  * Re-opens a window if none are currently open.
@@ -747,7 +1216,9 @@ app.on('activate', () => {
   // On Mac, re-open a window when the user clicks the dock
   // icon and no windows are open.
   if (!HEADLESS && getHubWindows().length === 0) {
-    const url = DEV_URL ?? `${WINDOW_ORIGIN}:${getLsPort()}/`;
-    createWindow(url, storageManager);
+    const entryUrl = resolveLocalHubEntryUrl();
+    if (entryUrl) {
+      createWindow(entryUrl, storageManager);
+    }
   }
 });

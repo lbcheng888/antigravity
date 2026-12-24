@@ -5,6 +5,7 @@ description: >-
   one task, each in its own conversation, collaborating through a shared
   message board. Use when the work splits into pieces that can be done at the
   same time, or when a second pair of eyes should check the first pair's work.
+disable-model-invocation: true
 metadata:
   icon: hub
   logo: logo.svg
@@ -223,6 +224,8 @@ asks.
   models on your own initiative, whether for diversity, cost or quota. The
   exception is the user: if they ask for a different model, for one worker or
   for all of them, use exactly the model they asked for.
+  If the `swarm` tool's description names an execution and planning model,
+  follow it instead.
   `swarm{action:"models"}` lists what you can run, `add{model}` pins it, and
   `swarm{action:"status"}` shows what each worker is running. Do not switch a
   member's model, or your own, unless the user asks or the current model is out

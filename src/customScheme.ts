@@ -1,6 +1,9 @@
 import { protocol } from 'electron';
 import { FAVICON_SCHEME, lookupFaviconToken } from './faviconStore';
+import { MCP_APP_VIEW_SCHEME } from './mcpAppViews';
 import { fetchWithoutFollowing, pluginResponse } from './redirects';
+
+export const BROWSER_STREAM_SCHEME = 'agy-browser-stream';
 
 // A map of extension authority -> original URL (http://localhost:<port>)
 // The authority is usually a hash of unique extension identifiers
@@ -25,6 +28,20 @@ export function registerCustomSchemes(): void {
       // Serves cached favicon bytes to the Hub renderer's <img> tags only, so
       // no fetch, CORS, or service-worker privileges.
       scheme: FAVICON_SCHEME,
+      privileges: { standard: true, secure: true },
+    },
+    {
+      // Serves the isolated capture page and script in its own partition only;
+      // never bound on defaultSession and granted no fetch, CORS, or SW.
+      scheme: BROWSER_STREAM_SCHEME,
+      privileges: { standard: true, secure: true },
+    },
+    {
+      // Serves MCP App views (bridge page and app document) on their own
+      // partitions only (mcpAppViews.ts); never bound on defaultSession. A
+      // standard scheme so each view gets a real origin that pages it embeds
+      // can allowlist in `frame-ancestors`; no fetch, CORS, or SW.
+      scheme: MCP_APP_VIEW_SCHEME,
       privileges: { standard: true, secure: true },
     },
   ]);

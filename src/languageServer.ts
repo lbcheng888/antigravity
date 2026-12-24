@@ -4,11 +4,28 @@ import * as fs from 'fs';
 import path from 'path';
 import * as readline from 'readline';
 import { PassThrough } from 'stream';
+import { promisify } from 'util';
+import {
+  appendWslAuthEnvForwarding,
+  appendWslEnvForwarding,
+  getActiveLsBaseUrl,
+  getActiveLsCsrfToken,
+  getActiveLsPort,
+  mintActiveLsBootstrapToken,
+  redactSensitiveArgsForLog,
+  setActiveLanguageServerAuth,
+} from './authBootstrap';
 import { LoginShellEnvReads } from './loginShellEnvReads';
 import { baseLsArgs } from './lsDefaults';
 import { getActivePortFilePath, getAppDataDirName, getLsLogPath } from './paths';
 import { setupNodeWrapper } from './utils';
-import { WSL_EXE, wslShellArgs } from './wsl';
+import {
+  loadWslLoginShellEnv,
+  resolveWslServerEnvironment,
+  WSL_ENV_EXPORTS_VAR,
+  WSL_EXE,
+  wslShellArgs,
+} from './wsl';
 
 export interface WslLanguageServerOptions {
   distro: string;
@@ -24,6 +41,7 @@ export interface StartLanguageServerOptions {
 
 export interface MonitorLanguageServerOptions extends StartLanguageServerOptions {
   onPortChanged?: (port: number) => void;
+  onExited?: () => void;
 }
 
 export interface LanguageServerExitInfo {
@@ -56,6 +74,8 @@ const RESTART_WINDOW_MS = 60000;
 const MAX_RESTARTS = 3;
 const RESTART_COOLDOWN_MS = 2000;
 const MAX_STDERR_BUFFER = 100000;
+/** Exit code used by `language_server` when requesting an immediate self-restart. */
+const LS_RESTART_EXIT_CODE = 42;
 const CRASH_TRIGGER_PHRASES = [
   'panic:',
   'fatal error:',
@@ -67,10 +87,11 @@ const CRASH_TRIGGER_PHRASES = [
 
 const isWindows = process.platform === 'win32';
 const binName = isWindows ? 'language_server.exe' : 'language_server';
-export const LS_BINARY: string = app.isPackaged
-  ? path.join(process.resourcesPath, 'bin', binName)
-  : process.env.CODEIUM_LANGUAGE_SERVER_BIN ||
-    path.join(__dirname, '..', 'bin', binName);
+export const LS_BINARY: string =
+  app?.isPackaged && process.resourcesPath
+    ? path.join(process.resourcesPath, 'bin', binName)
+    : process.env.CODEIUM_LANGUAGE_SERVER_BIN ||
+      path.join(__dirname, '..', 'bin', binName);
 
 /**
  * Gets the build CL of the language server by running it with --stamp.
@@ -93,8 +114,8 @@ export function getLsCL(): Promise<string> {
   });
 }
 
-// Pattern: "listening on <proto> port at <N> for HTTP or HTTPS"
-const PORT_PATTERN = /listening on \w+ port at (\d+) for HTTP(S)?\b/i;
+// Pattern: "listening on <proto> port at <N> for HTTP" (not HTTPS)
+const HTTP_PORT_PATTERN = /listening on \w+ port at (\d+) for HTTP\b(?!S)/i;
 // Pattern: OAuth authorization URL
 const AUTH_URL_PATTERN = /https:\/\/accounts\.google\.com\/o\/oauth2\/auth\S+/;
 // Pattern: URL the LS asks the host to open (printed instead of opening a
@@ -114,11 +135,11 @@ export function extractOpenUrl(line: string): string | null {
 // State
 // ---------------------------------------------------------------------------
 let _lsProcess: ChildProcess | null = null;
-let _lsPort = 0;
 let _intentionalTermination = false;
 let _restartCount = 0;
 let _lastRestartTime = 0;
 let _lsStdinIsLiveness = false;
+let _killLsPromise: Promise<void> | null = null;
 
 /** Returns the active language server process, or null if not running. */
 export function getLsProcess(): ChildProcess | null {
@@ -127,7 +148,24 @@ export function getLsProcess(): ChildProcess | null {
 
 /** Returns the active language server port, or 0 if not running. */
 export function getLsPort(): number {
-  return _lsPort;
+  return getActiveLsPort();
+}
+
+/** Returns the active language server admin CSRF token held in main-process memory. */
+export function getLsCsrfToken(): string {
+  return getActiveLsCsrfToken();
+}
+
+/** Returns the base URL (e.g. `http://127.0.0.1:54321`) of the active language server, if running. */
+export function getLsBaseUrl(): string | undefined {
+  return getActiveLsBaseUrl();
+}
+
+/** Mints a single-use UI bootstrap token from `POST /auth/mint` on the active language server. */
+export async function mintLanguageServerBootstrapToken(): Promise<
+  string | undefined
+> {
+  return mintActiveLsBootstrapToken();
 }
 
 /** Clears the language server process reference (call after killing it). */
@@ -232,25 +270,45 @@ export async function startLanguageServer(
   options: StartLanguageServerOptions = {},
 ): Promise<LanguageServerHandle> {
   const { headless, hostBridgeUrl, hostBridgeToken, wsl } = options;
-  const loginShellEnv = await shellEnvReads.take();
+  const [loginShellEnv, wslEnvExports] = await Promise.all([
+    shellEnvReads.take(),
+    wsl
+      ? resolveWslServerEnvironment({
+          distro: wsl.distro,
+          hostEnv: process.env,
+          loadDistroLoginEnv: loadWslLoginShellEnv,
+          resolveSystemProxy:
+            typeof session?.defaultSession?.resolveProxy === 'function'
+              ? (url: string) => session.defaultSession.resolveProxy(url)
+              : undefined,
+        })
+      : Promise.resolve(''),
+  ]);
+  if (_intentionalTermination) {
+    throw new Error('Language server startup aborted during shutdown');
+  }
   return new Promise<LanguageServerHandle>((resolve, reject) => {
     const logStream = fs.createWriteStream(getLsLogPath(), { flags: 'w' });
-    // We need to pass the override flags because the LS is running in standalone mode
+    setActiveLanguageServerAuth({ csrfToken: csrf });
+    // We need to pass the override flags because the LS is running in standalone mode.
+    // Secrets (CSRF token and host bridge token) are passed via child env / stdin
+    // rather than CLI argv so they are never exposed in `ps` or `/proc/<pid>/cmdline`.
     const args: string[] = [
       ...baseLsArgs({
         ideVersion: app.getVersion(),
-        httpsServerPort: port,
-        csrfToken: csrf,
+        httpsServerPort: 0,
+        httpServerPort: port,
         appDataDir: getAppDataDirName(),
       }),
       '--enable_sidecars',
     ];
     // Point the LS at the main process' host bridge server. The LS tolerates
     // these being absent, but we always pass them when the server is up.
-    if (hostBridgeUrl && hostBridgeToken) {
+    const hasHostBridgeToken = Boolean(hostBridgeUrl && hostBridgeToken);
+    if (hasHostBridgeToken) {
       args.push(
         `--host_bridge_url=${hostBridgeUrl}`,
-        `--host_bridge_token=${hostBridgeToken}`,
+        '--read_host_bridge_token_from_stdin',
       );
     }
     if (headless) {
@@ -263,18 +321,31 @@ export async function startLanguageServer(
       // --exit_on_stdin_close ties the LS lifetime to our stdin pipe
       args.push('--exit_on_stdin_close');
       spawnCmd = WSL_EXE;
-      spawnArgs = wslShellArgs(
-        wsl.distro,
-        `ANTIGRAVITY_VSCODE_HOST=1 exec "${wsl.binaryPath}" "$@"`,
-        args,
-      );
+      const wslBootstrap = wslEnvExports
+        ? `eval "$${WSL_ENV_EXPORTS_VAR}"; unset ${WSL_ENV_EXPORTS_VAR}; ANTIGRAVITY_VSCODE_HOST=1 exec "${wsl.binaryPath}" "$@"`
+        : `ANTIGRAVITY_VSCODE_HOST=1 exec "${wsl.binaryPath}" "$@"`;
+      spawnArgs = wslShellArgs(wsl.distro, wslBootstrap, args);
     }
     // Electron apps don't inherit shell environment variables when they are not launched through the terminal.
     // We need to load the shell env explicitly so the language server can discover tools in the user's environment.
     const env: NodeJS.ProcessEnv = { ...process.env, ...loginShellEnv };
-    // We don't read the file to avoid adding start up latency.
-    // LS will read when browser recording encoder is invoked.
-    env['AGY_BROWSER_ACTIVE_PORT_FILE'] = getActivePortFilePath();
+    delete env[WSL_ENV_EXPORTS_VAR];
+    env['ANTIGRAVITY_SERVER_CSRF_TOKEN'] = csrf;
+    env['AGY_REQUIRE_AUTHENTICATED_UI_BOOTSTRAP'] = '1';
+    if (wsl) {
+      appendWslAuthEnvForwarding(env);
+      if (wslEnvExports) {
+        env[WSL_ENV_EXPORTS_VAR] = wslEnvExports;
+        appendWslEnvForwarding(env, `${WSL_ENV_EXPORTS_VAR}/u`);
+      }
+    }
+    if (app.commandLine?.hasSwitch?.('remote-debugging-port')) {
+      // Pass the path without reading it so LS discovers the opt-in debug port lazily.
+      env['AGY_BROWSER_ACTIVE_PORT_FILE'] = getActivePortFilePath();
+    } else {
+      delete env['AGY_BROWSER_ACTIVE_PORT_FILE'];
+      delete env['AGY_BROWSER_WS_URL'];
+    }
     setupNodeWrapper(env);
     setupNodeModules(env, [
       {
@@ -283,15 +354,39 @@ export async function startLanguageServer(
         relativePath: ['build', 'src', 'bin', 'chrome-devtools-mcp.js'],
       },
     ]);
+    // Disable implicit cd4a.config.json discovery/watch, usage telemetry, and
+    // detached npm update checks in Hub-spawned chrome-devtools-mcp processes.
+    env['CHROME_DEVTOOLS_MCP_NO_CONFIG_DISCOVERY'] = '1';
+    env['CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS'] = '1';
+    env['CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS'] = '1';
+    console.log(
+      `Spawning: ${spawnCmd} ${redactSensitiveArgsForLog(spawnArgs).join(' ')}`,
+    );
     _lsProcess = spawn(spawnCmd, spawnArgs, {
       stdio: ['pipe', 'pipe', 'pipe'],
       env,
     });
     _lsStdinIsLiveness = !!wsl;
-    if (!headless && !wsl) {
+    _lsProcess.stdin?.on?.('error', () => {
+      // Ignore EPIPE if the child exits before consuming stdin.
+    });
+    if (hasHostBridgeToken && hostBridgeToken) {
+      if (wsl) {
+        // `--exit_on_stdin_close` is true: `readHostTokensFromStdin` returns
+        // immediately after line 1, and stdin must stay open for liveness.
+        _lsProcess.stdin?.write?.(`${hostBridgeToken}\n`);
+      } else if (headless) {
+        // `--exit_on_stdin_close` is false, and stdin stays open for headless
+        // OAuth input: send line 1 + empty line 2 so LS startup does not block.
+        _lsProcess.stdin?.write?.(`${hostBridgeToken}\n\n`);
+      } else {
+        // Desktop local mode: write hostBridgeToken + empty line 2 and close stdin.
+        _lsProcess.stdin?.end?.(`${hostBridgeToken}\n\n`);
+      }
+    } else if (!headless && !wsl) {
       // Close stdin immediately — the LS may block waiting for metadata on stdin.
       // In WSL mode stdin must stay open: it is the LS's liveness signal.
-      _lsProcess.stdin!.end();
+      _lsProcess.stdin?.end?.();
     }
     const combined = new PassThrough();
     _lsProcess.stdout!.pipe(combined, { end: false });
@@ -331,12 +426,12 @@ export async function startLanguageServer(
         logStream.write(line + '\n');
       }
       if (!resolved) {
-        const m = PORT_PATTERN.exec(line);
-        if (m) {
+        const httpMatch = HTTP_PORT_PATTERN.exec(line);
+        if (httpMatch) {
           resolved = true;
           clearTimeout(timer);
-          const actualPort = parseInt(m[1], 10);
-          _lsPort = actualPort;
+          const actualPort = parseInt(httpMatch[1], 10);
+          setActiveLanguageServerAuth({ port: actualPort, csrfToken: csrf });
           resolve({
             port: actualPort,
             process: _lsProcess!,
@@ -360,9 +455,13 @@ export async function startLanguageServer(
     });
     // Exit promise — resolves whenever the process exits (whether during
     // startup or after). Includes crash stack trace extraction.
+    const proc = _lsProcess;
     const exitPromise: Promise<LanguageServerExitInfo> = new Promise(
       (exitResolve) => {
-        _lsProcess!.on('exit', (code, signal) => {
+        proc.on('exit', (code, signal) => {
+          if (_lsProcess === proc) {
+            clearLsProcess();
+          }
           if (!logStreamEnded) {
             logStreamEnded = true;
             logStream.end();
@@ -402,9 +501,9 @@ export async function startAndMonitorLanguageServer(
 ): Promise<LanguageServerHandle> {
   setIntentionalTermination(false); // Reset
   const handle = await startLanguageServer(port, csrf, options);
-  _lsPort = handle.port;
+  setActiveLanguageServerAuth({ port: handle.port, csrfToken: csrf });
   if (options.onPortChanged) {
-    options.onPortChanged(_lsPort);
+    options.onPortChanged(handle.port);
   }
   monitorLsCrashInternal(handle, port, csrf, options);
   return handle;
@@ -418,50 +517,64 @@ function monitorLsCrashInternal(
 ): void {
   void handle.exitPromise.then(async (exitInfo) => {
     clearLsProcess();
+    setActiveLanguageServerAuth({ port: 0 });
+    options.onExited?.();
     if (_intentionalTermination) {
       return;
     }
     const { code, signal, crashStackTrace } = exitInfo;
-    const summary = signal
-      ? `killed by signal ${signal}`
-      : `exited with code ${code}`;
-    console.error(`\nLanguage server crashed: ${summary}`);
-    if (crashStackTrace) {
-      console.error('--- Crash Stack Trace ---');
-      console.error(crashStackTrace);
-      console.error('--- End Crash Stack trace ---');
+    const isSelfRestart = code === LS_RESTART_EXIT_CODE && !signal;
+    if (isSelfRestart) {
+      console.log(
+        `Language server exited for restart (code ${LS_RESTART_EXIT_CODE}). Restarting…`,
+      );
+    } else {
+      const summary = signal
+        ? `killed by signal ${signal}`
+        : `exited with code ${code}`;
+      console.error(`\nLanguage server crashed: ${summary}`);
+      if (crashStackTrace) {
+        console.error('--- Crash Stack Trace ---');
+        console.error(crashStackTrace);
+        console.error('--- End Crash Stack trace ---');
+      }
+      const now = Date.now();
+      if (now - _lastRestartTime > RESTART_WINDOW_MS) {
+        _restartCount = 0;
+      }
+      _lastRestartTime = now;
+      if (_restartCount >= MAX_RESTARTS) {
+        const msg = `Language server crashed ${MAX_RESTARTS} times in a row. Giving up.`;
+        console.error(msg);
+        setActiveLanguageServerAuth({ port: 0, csrfToken: '' });
+        return;
+      }
+      _restartCount++;
+      console.log(
+        `Attempting restart ${_restartCount}/${MAX_RESTARTS} in ${RESTART_COOLDOWN_MS / 1000}s...`,
+      );
+      await sleep(RESTART_COOLDOWN_MS);
     }
-    const now = Date.now();
-    if (now - _lastRestartTime > RESTART_WINDOW_MS) {
-      _restartCount = 0;
-    }
-    _lastRestartTime = now;
-    if (_restartCount >= MAX_RESTARTS) {
-      const msg = `Language server crashed ${MAX_RESTARTS} times in a row. Giving up.`;
-      console.error(msg);
-      return;
-    }
-    _restartCount++;
-    console.log(
-      `Attempting restart ${_restartCount}/${MAX_RESTARTS} in ${RESTART_COOLDOWN_MS / 1000}s...`,
-    );
-    await sleep(RESTART_COOLDOWN_MS);
     if (_intentionalTermination) {
       return;
     }
     try {
-      // Pass the same options through, otherwise a restarted LS silently
-      // loses --headless and the host bridge flags.
+      // Pass the same options and main-process CSRF token through so main-process
+      // RPC clients (ActuatorService, MendelFlagSync) stay authenticated across
+      // restarts while each window re-mints a fresh #t= token on the new port.
       const newHandle = await startLanguageServer(port, csrf, options);
-      _lsPort = newHandle.port;
+      setActiveLanguageServerAuth({ port: newHandle.port, csrfToken: csrf });
       if (options.onPortChanged) {
-        options.onPortChanged(_lsPort);
+        options.onPortChanged(newHandle.port);
       }
       // Recurse
       monitorLsCrashInternal(newHandle, port, csrf, options);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error(`Failed to restart language server: ${msg}`);
+      if (!_intentionalTermination) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error(`Failed to restart language server: ${msg}`);
+      }
+      setActiveLanguageServerAuth({ port: 0, csrfToken: '' });
     }
   });
 }
@@ -472,8 +585,21 @@ function sleep(ms: number): Promise<void> {
 
 export async function killLanguageServer(): Promise<void> {
   setIntentionalTermination(true);
-  const proc = getLsProcess();
-  if (proc) {
+  if (_killLsPromise) {
+    return _killLsPromise;
+  }
+  _killLsPromise = (async () => {
+    const proc = getLsProcess();
+    if (!proc) {
+      return;
+    }
+    if (
+      (proc.exitCode ?? null) !== null ||
+      (proc.signalCode ?? null) !== null
+    ) {
+      clearLsProcess();
+      return;
+    }
     const pid = proc.pid;
     console.log('Shutting down language server…');
     const exitPromise = new Promise<void>((resolve) => {
@@ -486,14 +612,21 @@ export async function killLanguageServer(): Promise<void> {
       // the distro. Closing stdin triggers the LS's --exit_on_stdin_close
       // graceful shutdown instead.
       proc.stdin.end();
+    } else if (process.platform === 'win32' && pid !== undefined) {
+      // Kill the full Windows process tree (agy-node.cmd -> Antigravity.exe,
+      // MCP servers, sidecars, tsserver) while parent-child links are intact.
+      await promisify(execFile)('taskkill', ['/pid', String(pid), '/T', '/F'], {
+        timeout: 5000,
+        windowsHide: true,
+      }).catch(() => {
+        proc.kill('SIGTERM');
+      });
     } else {
       proc.kill('SIGTERM');
     }
     const result = await Promise.race([
       exitPromise.then(() => 'exited' as const),
-      new Promise<'timeout'>((resolve) =>
-        setTimeout(() => resolve('timeout'), 5000),
-      ),
+      sleep(5000).then(() => 'timeout' as const),
     ]);
     if (result === 'timeout' && pid !== undefined) {
       console.warn(
@@ -506,19 +639,10 @@ export async function killLanguageServer(): Promise<void> {
       }
     }
     clearLsProcess();
-  }
-}
-
-/**
- * Sets up certificate verification in Electron to trust local connections
- * (127.0.0.1 or localhost) used by the language server.
- */
-export function setupLocalCertTrust(): void {
-  session.defaultSession.setCertificateVerifyProc((request, callback) => {
-    if (request.hostname === '127.0.0.1' || request.hostname === 'localhost') {
-      callback(0); // Accept
-    } else {
-      callback(-3); // Default validation
-    }
+  })().finally(() => {
+    clearLsProcess();
+    setActiveLanguageServerAuth({ port: 0, csrfToken: '' });
+    _killLsPromise = null;
   });
+  return _killLsPromise;
 }

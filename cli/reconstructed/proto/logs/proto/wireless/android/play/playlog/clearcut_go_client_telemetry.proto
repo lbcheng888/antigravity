@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e0355e (va 0x103e0355e, __TEXT.__rodata), descriptor length 3228 B, sha256 2bd506576671717e
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x563f0b5 (va 0x10563f0b5, __TEXT.__rodata), descriptor length 3284 B, sha256 fdf1d348210d1415
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package logs.proto.wireless.android.play.playlog;
 
@@ -30,6 +30,7 @@ message ClearcutGolangTelemetryWindow {
   int32 num_records_logged = 15 [(unresolved_option_40075780) = 2801];
   repeated GolangTelemetryUpload uploads = 16;
   bool is_final = 17 [(unresolved_option_40075780) = 2800];
+  int32 dropped_by_buffer_full = 18 [(unresolved_option_40075780) = 2801];
 }
 
 message GolangTelemetryUpload {

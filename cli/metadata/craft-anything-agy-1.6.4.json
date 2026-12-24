@@ -1,0 +1,3918 @@
+{
+  "allow_listed_tools": {
+    "js_app_map_web_bundle": {
+      "app_kind": "javascript",
+      "bundlers": [],
+      "coverage_status": "partial",
+      "endpoints": [
+        {
+          "api": "literal",
+          "line": 37,
+          "url": "http://www.w3.org/2000/svg"
+        },
+        {
+          "api": "literal",
+          "line": 26,
+          "url": "http://${t}"
+        },
+        {
+          "api": "literal",
+          "line": 26,
+          "url": "http://example.com"
+        },
+        {
+          "api": "literal",
+          "line": 26,
+          "url": "http://www.w3.org/2000/svg"
+        },
+        {
+          "api": "literal",
+          "line": 26,
+          "url": "https://foo.bar"
+        },
+        {
+          "api": "literal",
+          "line": 26,
+          "url": "http://${e}"
+        }
+      ],
+      "entry_points": {
+        "main": ""
+      },
+      "format": "directory",
+      "graph_id": "14d1be6c0ee5ed3a",
+      "include_dependencies": false,
+      "include_node_modules": false,
+      "ipc": [],
+      "label": "web-bundle",
+      "limitations": [
+        {
+          "code": "list_cap",
+          "message": "App map list truncated (89 omitted)."
+        }
+      ],
+      "listed_files": 570,
+      "modules": [
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3732,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "audio_processor.js",
+          "routes": [],
+          "sha256": "508b0f1c6fd365d0b3139544338f4215c46beccd279098d680997f00d636c655",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 883,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 8388608,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": true,
+          "functions": [
+            {
+              "line": 1,
+              "name": "aaa"
+            },
+            {
+              "line": 1,
+              "name": "e"
+            },
+            {
+              "line": 6,
+              "name": "baa"
+            },
+            {
+              "line": 6,
+              "name": "caa"
+            },
+            {
+              "line": 6,
+              "name": "Ga"
+            },
+            {
+              "line": 6,
+              "name": "daa"
+            },
+            {
+              "line": 7,
+              "name": "Pa"
+            },
+            {
+              "line": 7,
+              "name": "Ra"
+            },
+            {
+              "line": 7,
+              "name": "Sa"
+            },
+            {
+              "line": 7,
+              "name": "c"
+            },
+            {
+              "line": 7,
+              "name": "Ua"
+            },
+            {
+              "line": 7,
+              "name": "Wa"
+            },
+            {
+              "line": 12,
+              "name": "Xa"
+            },
+            {
+              "line": 12,
+              "name": "Za"
+            },
+            {
+              "line": 17,
+              "name": "faa"
+            },
+            {
+              "line": 18,
+              "name": "gaa"
+            },
+            {
+              "line": 19,
+              "name": "haa"
+            },
+            {
+              "line": 19,
+              "name": "b"
+            },
+            {
+              "line": 20,
+              "name": "jaa"
+            },
+            {
+              "line": 20,
+              "name": "iaa"
+            },
+            {
+              "line": 21,
+              "name": "laa"
+            },
+            {
+              "line": 22,
+              "name": "maa"
+            },
+            {
+              "line": 23,
+              "name": "naa"
+            },
+            {
+              "line": 25,
+              "name": "oaa"
+            },
+            {
+              "line": 26,
+              "name": "paa"
+            },
+            {
+              "line": 26,
+              "name": "Pb"
+            },
+            {
+              "line": 26,
+              "name": "Xb"
+            },
+            {
+              "line": 27,
+              "name": "qaa"
+            },
+            {
+              "line": 27,
+              "name": "raa"
+            },
+            {
+              "line": 28,
+              "name": "saa"
+            },
+            {
+              "line": 28,
+              "name": "$b"
+            },
+            {
+              "line": 29,
+              "name": "taa"
+            },
+            {
+              "line": 29,
+              "name": "uaa"
+            },
+            {
+              "line": 29,
+              "name": "vaa"
+            },
+            {
+              "line": 29,
+              "name": "waa"
+            },
+            {
+              "line": 29,
+              "name": "xaa"
+            },
+            {
+              "line": 30,
+              "name": "yaa"
+            },
+            {
+              "line": 31,
+              "name": "zaa"
+            },
+            {
+              "line": 33,
+              "name": "Aaa"
+            },
+            {
+              "line": 34,
+              "name": "Caa"
+            },
+            {
+              "line": 34,
+              "name": "g"
+            },
+            {
+              "line": 35,
+              "name": "Gaa"
+            },
+            {
+              "line": 36,
+              "name": "Baa"
+            },
+            {
+              "line": 40,
+              "name": "Daa"
+            },
+            {
+              "line": 42,
+              "name": "Maa"
+            },
+            {
+              "line": 43,
+              "name": "Naa"
+            },
+            {
+              "line": 44,
+              "name": "Jaa"
+            },
+            {
+              "line": 46,
+              "name": "Kaa"
+            },
+            {
+              "line": 47,
+              "name": "Laa"
+            },
+            {
+              "line": 48,
+              "name": "Taa"
+            },
+            {
+              "line": 49,
+              "name": "Paa"
+            },
+            {
+              "line": 50,
+              "name": "Oaa"
+            },
+            {
+              "line": 54,
+              "name": "Iaa"
+            },
+            {
+              "line": 54,
+              "name": "Raa"
+            },
+            {
+              "line": 54,
+              "name": "Yaa"
+            },
+            {
+              "line": 55,
+              "name": "Saa"
+            },
+            {
+              "line": 55,
+              "name": "tc"
+            },
+            {
+              "line": 55,
+              "name": "Qaa"
+            },
+            {
+              "line": 56,
+              "name": "Uaa"
+            },
+            {
+              "line": 56,
+              "name": "Xaa"
+            },
+            {
+              "line": 57,
+              "name": "Vaa"
+            },
+            {
+              "line": 57,
+              "name": "Waa"
+            },
+            {
+              "line": 58,
+              "name": "qc"
+            },
+            {
+              "line": 58,
+              "name": "hc"
+            },
+            {
+              "line": 58,
+              "name": "Zaa"
+            },
+            {
+              "line": 59,
+              "name": "$aa"
+            },
+            {
+              "line": 60,
+              "name": "bba"
+            },
+            {
+              "line": 61,
+              "name": "cba"
+            },
+            {
+              "line": 62,
+              "name": "aba"
+            },
+            {
+              "line": 62,
+              "name": "zc"
+            },
+            {
+              "line": 62,
+              "name": "dba"
+            },
+            {
+              "line": 63,
+              "name": "eba"
+            },
+            {
+              "line": 63,
+              "name": "fba"
+            },
+            {
+              "line": 63,
+              "name": "Cc"
+            },
+            {
+              "line": 63,
+              "name": "Ec"
+            },
+            {
+              "line": 63,
+              "name": "gba"
+            },
+            {
+              "line": 63,
+              "name": "Fc"
+            },
+            {
+              "line": 65,
+              "name": "nba"
+            },
+            {
+              "line": 65,
+              "name": "mba"
+            },
+            {
+              "line": 66,
+              "name": "kba"
+            },
+            {
+              "line": 66,
+              "name": "lba"
+            },
+            {
+              "line": 66,
+              "name": "oba"
+            },
+            {
+              "line": 67,
+              "name": "hba"
+            },
+            {
+              "line": 67,
+              "name": "jba"
+            },
+            {
+              "line": 67,
+              "name": "sba"
+            },
+            {
+              "line": 67,
+              "name": "Lc"
+            },
+            {
+              "line": 70,
+              "name": "ob"
+            },
+            {
+              "line": 70,
+              "name": "Mc"
+            },
+            {
+              "line": 73,
+              "name": "vba"
+            },
+            {
+              "line": 73,
+              "name": "tba"
+            },
+            {
+              "line": 73,
+              "name": "ad"
+            },
+            {
+              "line": 73,
+              "name": "Aba"
+            },
+            {
+              "line": 74,
+              "name": "wba"
+            },
+            {
+              "line": 75,
+              "name": "Bba"
+            },
+            {
+              "line": 77,
+              "name": "zba"
+            },
+            {
+              "line": 78,
+              "name": "dd"
+            },
+            {
+              "line": 79,
+              "name": "xba"
+            },
+            {
+              "line": 79,
+              "name": "yba"
+            },
+            {
+              "line": 80,
+              "name": "Cba"
+            },
+            {
+              "line": 80,
+              "name": "gd"
+            },
+            {
+              "line": 80,
+              "name": "Fba"
+            },
+            {
+              "line": 83,
+              "name": "Gba"
+            },
+            {
+              "line": 89,
+              "name": "Lba"
+            },
+            {
+              "line": 90,
+              "name": "Jba"
+            },
+            {
+              "line": 90,
+              "name": "Oba"
+            },
+            {
+              "line": 90,
+              "name": "Nba"
+            },
+            {
+              "line": 90,
+              "name": "Qba"
+            },
+            {
+              "line": 91,
+              "name": "Pba"
+            },
+            {
+              "line": 91,
+              "name": "Rba"
+            },
+            {
+              "line": 92,
+              "name": "Kba"
+            },
+            {
+              "line": 93,
+              "name": "Mba"
+            },
+            {
+              "line": 93,
+              "name": "Tba"
+            },
+            {
+              "line": 94,
+              "name": "Sba"
+            },
+            {
+              "line": 94,
+              "name": "Vba"
+            },
+            {
+              "line": 95,
+              "name": "Uba"
+            },
+            {
+              "line": 96,
+              "name": "jd"
+            },
+            {
+              "line": 96,
+              "name": "Wba"
+            },
+            {
+              "line": 97,
+              "name": "Xba"
+            },
+            {
+              "line": 97,
+              "name": "ld"
+            },
+            {
+              "line": 97,
+              "name": "Zba"
+            },
+            {
+              "line": 98,
+              "name": "$ba"
+            },
+            {
+              "line": 99,
+              "name": "bca"
+            },
+            {
+              "line": 100,
+              "name": "md"
+            },
+            {
+              "line": 103,
+              "name": "aca"
+            },
+            {
+              "line": 103,
+              "name": "nd"
+            },
+            {
+              "line": 104,
+              "name": "dca"
+            },
+            {
+              "line": 105,
+              "name": "cca"
+            },
+            {
+              "line": 105,
+              "name": "rd"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "main.js",
+          "routes": [],
+          "sha256": "a58bac2f85d5f3bad16aedf246e8b8bcabf32fea1c4d9a418fcb14cabd35f6e0",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 32768,
+          "vendors": [
+            {
+              "line": 201,
+              "name": "react",
+              "source": "marker",
+              "version": null
+            }
+          ],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 91663,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": true,
+          "functions": [
+            {
+              "line": 2,
+              "name": "Fb"
+            },
+            {
+              "line": 2,
+              "name": "ib"
+            },
+            {
+              "line": 3,
+              "name": "Ha"
+            },
+            {
+              "line": 3,
+              "name": "X"
+            },
+            {
+              "line": 5,
+              "name": "Ca"
+            },
+            {
+              "line": 11,
+              "name": "ma"
+            },
+            {
+              "line": 12,
+              "name": "Ma"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "page_facade_bundle.js",
+          "routes": [],
+          "sha256": "0d4fac8b79c750b7ff0c03bed6e71c6de379866d099ed80df4dc9d08403d1539",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 32768,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 163288,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [
+            {
+              "api": "literal",
+              "line": 37,
+              "url": "http://www.w3.org/2000/svg"
+            }
+          ],
+          "exports": [],
+          "facts_truncated": true,
+          "functions": [
+            {
+              "line": 2,
+              "name": "Ne"
+            },
+            {
+              "line": 16,
+              "name": "Oe"
+            },
+            {
+              "line": 140,
+              "name": "Pe"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "page_agent_bundle.js",
+          "routes": [],
+          "sha256": "d7d3587595ea837f7e4df9dc42d6530d069075aba6ae54ccdf94d4e57d0855f3",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 32768,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 13255,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [
+            {
+              "line": 28,
+              "name": "splitLines"
+            },
+            {
+              "line": 51,
+              "name": "computeDiffStats"
+            },
+            {
+              "line": 123,
+              "name": "editDistance"
+            },
+            {
+              "line": 174,
+              "name": "sharedLineIndices"
+            },
+            {
+              "line": 199,
+              "name": "prunedMyersDiff"
+            },
+            {
+              "line": 237,
+              "name": "computeDiffArrays"
+            },
+            {
+              "line": 320,
+              "name": "myersDiff"
+            },
+            {
+              "line": 357,
+              "name": "backtrack"
+            },
+            {
+              "line": 416,
+              "name": "groupReversedChanges"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "diff_worker.js",
+          "routes": [],
+          "sha256": "dc71c4c50b4148b5f9aaaf1af0e738681f693e12373840860374205cb37d9cf3",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 2619,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 147225,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [
+            {
+              "line": 118,
+              "name": "encode"
+            },
+            {
+              "line": 171,
+              "name": "deepClone"
+            },
+            {
+              "line": 492,
+              "name": "DFS"
+            },
+            {
+              "line": 618,
+              "name": "insertHighlightedCode"
+            },
+            {
+              "line": 816,
+              "name": "Token"
+            },
+            {
+              "line": 876,
+              "name": "stringify"
+            },
+            {
+              "line": 923,
+              "name": "matchPattern"
+            },
+            {
+              "line": 949,
+              "name": "matchGrammar"
+            },
+            {
+              "line": 1109,
+              "name": "LinkedList"
+            },
+            {
+              "line": 1132,
+              "name": "addAfter"
+            },
+            {
+              "line": 1151,
+              "name": "removeRange"
+            },
+            {
+              "line": 1165,
+              "name": "toArray"
+            },
+            {
+              "line": 1211,
+              "name": "highlightAutomaticallyCallback"
+            },
+            {
+              "line": 1406,
+              "name": "addInlined"
+            },
+            {
+              "line": 1824,
+              "name": "loadFile"
+            },
+            {
+              "line": 1851,
+              "name": "parseRange"
+            },
+            {
+              "line": 1955,
+              "name": "highlight"
+            },
+            {
+              "line": 2262,
+              "name": "a"
+            },
+            {
+              "line": 2286,
+              "name": "e"
+            },
+            {
+              "line": 2286,
+              "name": "n"
+            },
+            {
+              "line": 2502,
+              "name": "o"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism_bundle.js",
+          "routes": [],
+          "sha256": "87de4f69de6f972eb370dd077bf91721733bed26fdf53016f07e2e3828e23379",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 15344,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 745,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [
+            "./pdf.min.mjs"
+          ],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "workers/pdfjs_loader.mjs",
+          "routes": [],
+          "sha256": "aa08ea45b21e55a5061905435f782e1091121f319bc9b866f1a43d57cd1aa195",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 39,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2766829,
+          "context_bridge": [],
+          "effects": [
+            "eval"
+          ],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": true,
+          "functions": [
+            {
+              "line": 12,
+              "name": "a"
+            },
+            {
+              "line": 12,
+              "name": "c"
+            },
+            {
+              "line": 13,
+              "name": "b"
+            },
+            {
+              "line": 88,
+              "name": "d"
+            },
+            {
+              "line": 101,
+              "name": "e"
+            },
+            {
+              "line": 101,
+              "name": "h"
+            },
+            {
+              "line": 101,
+              "name": "n"
+            },
+            {
+              "line": 101,
+              "name": "k"
+            },
+            {
+              "line": 109,
+              "name": "f"
+            },
+            {
+              "line": 109,
+              "name": "g"
+            },
+            {
+              "line": 172,
+              "name": "v"
+            },
+            {
+              "line": 172,
+              "name": "E"
+            },
+            {
+              "line": 173,
+              "name": "N"
+            },
+            {
+              "line": 173,
+              "name": "Y"
+            },
+            {
+              "line": 173,
+              "name": "U"
+            },
+            {
+              "line": 173,
+              "name": "O"
+            },
+            {
+              "line": 174,
+              "name": "fa"
+            },
+            {
+              "line": 175,
+              "name": "ca"
+            },
+            {
+              "line": 176,
+              "name": "l"
+            },
+            {
+              "line": 177,
+              "name": "Z"
+            },
+            {
+              "line": 177,
+              "name": "ba"
+            },
+            {
+              "line": 177,
+              "name": "oa"
+            },
+            {
+              "line": 177,
+              "name": "ya"
+            },
+            {
+              "line": 178,
+              "name": "wa"
+            },
+            {
+              "line": 179,
+              "name": "Na"
+            },
+            {
+              "line": 180,
+              "name": "La"
+            },
+            {
+              "line": 180,
+              "name": "P"
+            },
+            {
+              "line": 184,
+              "name": "da"
+            },
+            {
+              "line": 186,
+              "name": "qa"
+            },
+            {
+              "line": 186,
+              "name": "ta"
+            },
+            {
+              "line": 186,
+              "name": "sa"
+            },
+            {
+              "line": 188,
+              "name": "ka"
+            },
+            {
+              "line": 189,
+              "name": "ua"
+            },
+            {
+              "line": 189,
+              "name": "Ca"
+            },
+            {
+              "line": 257,
+              "name": "I"
+            },
+            {
+              "line": 262,
+              "name": "C"
+            },
+            {
+              "line": 262,
+              "name": "X"
+            },
+            {
+              "line": 262,
+              "name": "S"
+            },
+            {
+              "line": 262,
+              "name": "t"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "workers/shiki_worker.js",
+          "routes": [],
+          "sha256": "7dad82b8b97216be9e8446872df5fe061f9512973544b477475229e5cb7f8c55",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 32768,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 367733,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [
+            {
+              "api": "literal",
+              "line": 26,
+              "url": "http://${t}"
+            },
+            {
+              "api": "literal",
+              "line": 26,
+              "url": "http://example.com"
+            },
+            {
+              "api": "literal",
+              "line": 26,
+              "url": "http://www.w3.org/2000/svg"
+            },
+            {
+              "api": "literal",
+              "line": 26,
+              "url": "https://foo.bar"
+            }
+          ],
+          "exports": [],
+          "facts_truncated": true,
+          "functions": [
+            {
+              "line": 26,
+              "name": "setVerbosityLevel"
+            },
+            {
+              "line": 26,
+              "name": "getVerbosityLevel"
+            },
+            {
+              "line": 26,
+              "name": "info"
+            },
+            {
+              "line": 26,
+              "name": "warn"
+            },
+            {
+              "line": 26,
+              "name": "unreachable"
+            },
+            {
+              "line": 26,
+              "name": "assert"
+            },
+            {
+              "line": 26,
+              "name": "createValidAbsoluteUrl"
+            },
+            {
+              "line": 26,
+              "name": "stringToUTF8String"
+            },
+            {
+              "line": 26,
+              "name": "_isValidProtocol"
+            },
+            {
+              "line": 26,
+              "name": "updateUrlHash"
+            },
+            {
+              "line": 26,
+              "name": "shadow"
+            },
+            {
+              "line": 26,
+              "name": "BaseExceptionClosure"
+            },
+            {
+              "line": 26,
+              "name": "BaseException"
+            },
+            {
+              "line": 26,
+              "name": "bytesToString"
+            },
+            {
+              "line": 26,
+              "name": "stringToBytes"
+            },
+            {
+              "line": 26,
+              "name": "isLittleEndian"
+            },
+            {
+              "line": 26,
+              "name": "isEvalSupported"
+            },
+            {
+              "line": 26,
+              "name": "normalizeUnicode"
+            },
+            {
+              "line": 26,
+              "name": "getUuid"
+            },
+            {
+              "line": 26,
+              "name": "MathClamp"
+            },
+            {
+              "line": 26,
+              "name": "toBase64Util"
+            },
+            {
+              "line": 26,
+              "name": "fetchData"
+            },
+            {
+              "line": 26,
+              "name": "isDataScheme"
+            },
+            {
+              "line": 26,
+              "name": "isPdfFile"
+            },
+            {
+              "line": 26,
+              "name": "getFilenameFromUrl"
+            },
+            {
+              "line": 26,
+              "name": "getPdfFilenameFromUrl"
+            },
+            {
+              "line": 26,
+              "name": "isValidFetchUrl"
+            },
+            {
+              "line": 26,
+              "name": "noContextMenu"
+            },
+            {
+              "line": 26,
+              "name": "stopEvent"
+            },
+            {
+              "line": 26,
+              "name": "getXfaPageViewport"
+            },
+            {
+              "line": 26,
+              "name": "getRGB"
+            },
+            {
+              "line": 26,
+              "name": "getCurrentTransform"
+            },
+            {
+              "line": 26,
+              "name": "getCurrentTransformInverse"
+            },
+            {
+              "line": 26,
+              "name": "setLayerDimensions"
+            },
+            {
+              "line": 26,
+              "name": "bindEvents"
+            },
+            {
+              "line": 26,
+              "name": "getColorValues"
+            },
+            {
+              "line": 26,
+              "name": "completeRequest"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "workers/pdf.min.mjs",
+          "routes": [],
+          "sha256": "fe96c1c6e85369499948d99200e05f070c85a847adadc4c345a5588bb880527d",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 32768,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1035022,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [
+            {
+              "api": "literal",
+              "line": 26,
+              "url": "http://${e}"
+            }
+          ],
+          "exports": [],
+          "facts_truncated": true,
+          "functions": [
+            {
+              "line": 26,
+              "name": "getVerbosityLevel"
+            },
+            {
+              "line": 26,
+              "name": "info"
+            },
+            {
+              "line": 26,
+              "name": "warn"
+            },
+            {
+              "line": 26,
+              "name": "unreachable"
+            },
+            {
+              "line": 26,
+              "name": "assert"
+            },
+            {
+              "line": 26,
+              "name": "createValidAbsoluteUrl"
+            },
+            {
+              "line": 26,
+              "name": "_isValidProtocol"
+            },
+            {
+              "line": 26,
+              "name": "shadow"
+            },
+            {
+              "line": 26,
+              "name": "BaseExceptionClosure"
+            },
+            {
+              "line": 26,
+              "name": "BaseException"
+            },
+            {
+              "line": 26,
+              "name": "bytesToString"
+            },
+            {
+              "line": 26,
+              "name": "stringToBytes"
+            },
+            {
+              "line": 26,
+              "name": "string32"
+            },
+            {
+              "line": 26,
+              "name": "objectSize"
+            },
+            {
+              "line": 26,
+              "name": "isLittleEndian"
+            },
+            {
+              "line": 26,
+              "name": "isEvalSupported"
+            },
+            {
+              "line": 26,
+              "name": "stringToPDFString"
+            },
+            {
+              "line": 26,
+              "name": "stringToUTF8String"
+            },
+            {
+              "line": 26,
+              "name": "utf8StringToString"
+            },
+            {
+              "line": 26,
+              "name": "isArrayEqual"
+            },
+            {
+              "line": 26,
+              "name": "getModificationDate"
+            },
+            {
+              "line": 26,
+              "name": "MathClamp"
+            },
+            {
+              "line": 26,
+              "name": "toHexUtil"
+            },
+            {
+              "line": 26,
+              "name": "nonSerializableClosure"
+            },
+            {
+              "line": 26,
+              "name": "isName"
+            },
+            {
+              "line": 26,
+              "name": "isCmd"
+            },
+            {
+              "line": 26,
+              "name": "isDict"
+            },
+            {
+              "line": 26,
+              "name": "isRefsEqual"
+            },
+            {
+              "line": 26,
+              "name": "getLookupTableFactory"
+            },
+            {
+              "line": 26,
+              "name": "arrayBuffersToBytes"
+            },
+            {
+              "line": 26,
+              "name": "fetchBinaryData"
+            },
+            {
+              "line": 26,
+              "name": "getInheritableProperty"
+            },
+            {
+              "line": 26,
+              "name": "toRomanNumerals"
+            },
+            {
+              "line": 26,
+              "name": "log2"
+            },
+            {
+              "line": 26,
+              "name": "readInt8"
+            },
+            {
+              "line": 26,
+              "name": "readInt16"
+            },
+            {
+              "line": 26,
+              "name": "readUint16"
+            },
+            {
+              "line": 26,
+              "name": "readUint32"
+            },
+            {
+              "line": 26,
+              "name": "isWhiteSpace"
+            },
+            {
+              "line": 26,
+              "name": "isNumberArray"
+            },
+            {
+              "line": 26,
+              "name": "lookupMatrix"
+            },
+            {
+              "line": 26,
+              "name": "lookupRect"
+            },
+            {
+              "line": 26,
+              "name": "lookupNormalRect"
+            },
+            {
+              "line": 26,
+              "name": "parseXFAPath"
+            },
+            {
+              "line": 26,
+              "name": "escapePDFName"
+            },
+            {
+              "line": 26,
+              "name": "escapeString"
+            },
+            {
+              "line": 26,
+              "name": "_collectJS"
+            },
+            {
+              "line": 26,
+              "name": "collectActions"
+            },
+            {
+              "line": 26,
+              "name": "encodeToXmlString"
+            },
+            {
+              "line": 26,
+              "name": "validateFontName"
+            },
+            {
+              "line": 26,
+              "name": "validateCSSFont"
+            },
+            {
+              "line": 26,
+              "name": "recoverJsURL"
+            },
+            {
+              "line": 26,
+              "name": "numberToString"
+            },
+            {
+              "line": 26,
+              "name": "getNewAnnotationsMap"
+            },
+            {
+              "line": 26,
+              "name": "stringToAsciiOrUTF16BE"
+            },
+            {
+              "line": 26,
+              "name": "isAscii"
+            },
+            {
+              "line": 26,
+              "name": "stringToUTF16HexString"
+            },
+            {
+              "line": 26,
+              "name": "stringToUTF16String"
+            },
+            {
+              "line": 26,
+              "name": "getRotationMatrix"
+            },
+            {
+              "line": 26,
+              "name": "getSizeInBytes"
+            },
+            {
+              "line": 26,
+              "name": "getUint8ArrayMemory0"
+            },
+            {
+              "line": 26,
+              "name": "passArray8ToWasm0"
+            },
+            {
+              "line": 26,
+              "name": "__wbg_get_imports"
+            },
+            {
+              "line": 26,
+              "name": "copy_result"
+            },
+            {
+              "line": 26,
+              "name": "copy_rgb"
+            },
+            {
+              "line": 26,
+              "name": "make_cssRGB"
+            },
+            {
+              "line": 26,
+              "name": "getStringFromWasm0"
+            },
+            {
+              "line": 26,
+              "name": "__wbg_finalize_init"
+            },
+            {
+              "line": 26,
+              "name": "__wbg_init"
+            },
+            {
+              "line": 26,
+              "name": "__wbg_load"
+            },
+            {
+              "line": 26,
+              "name": "resizeRgbImage"
+            },
+            {
+              "line": 26,
+              "name": "resizeRgbaImage"
+            },
+            {
+              "line": 26,
+              "name": "copyRgbaImage"
+            },
+            {
+              "line": 26,
+              "name": "fetchSync"
+            },
+            {
+              "line": 26,
+              "name": "qcms_drop_transformer"
+            },
+            {
+              "line": 26,
+              "name": "qcms_convert_one"
+            },
+            {
+              "line": 26,
+              "name": "qcms_convert_three"
+            },
+            {
+              "line": 26,
+              "name": "qcms_convert_four"
+            },
+            {
+              "line": 26,
+              "name": "qcms_transformer_from_memory"
+            },
+            {
+              "line": 26,
+              "name": "qcms_convert_array"
+            },
+            {
+              "line": 26,
+              "name": "initSync"
+            },
+            {
+              "line": 26,
+              "name": "ChunkedStreamSubstream"
+            },
+            {
+              "line": 26,
+              "name": "convertToRGBA"
+            },
+            {
+              "line": 26,
+              "name": "convertRGBToRGBA"
+            },
+            {
+              "line": 26,
+              "name": "convertBlackAndWhiteToRGBA"
+            },
+            {
+              "line": 26,
+              "name": "buildHuffmanTable"
+            },
+            {
+              "line": 26,
+              "name": "getBlockBufferOffset"
+            },
+            {
+              "line": 26,
+              "name": "decodeScan"
+            },
+            {
+              "line": 26,
+              "name": "readBit"
+            },
+            {
+              "line": 26,
+              "name": "decodeHuffman"
+            },
+            {
+              "line": 26,
+              "name": "receive"
+            },
+            {
+              "line": 26,
+              "name": "receiveAndExtend"
+            },
+            {
+              "line": 26,
+              "name": "decodeMcu"
+            },
+            {
+              "line": 26,
+              "name": "decodeBlock"
+            },
+            {
+              "line": 26,
+              "name": "decodeDCFirst"
+            },
+            {
+              "line": 26,
+              "name": "decodeDCSuccessive"
+            },
+            {
+              "line": 26,
+              "name": "decodeACFirst"
+            },
+            {
+              "line": 26,
+              "name": "decodeACSuccessive"
+            },
+            {
+              "line": 26,
+              "name": "decodeBaseline"
+            },
+            {
+              "line": 26,
+              "name": "quantizeAndInverse"
+            },
+            {
+              "line": 26,
+              "name": "buildComponentData"
+            },
+            {
+              "line": 26,
+              "name": "findNextFileMarker"
+            },
+            {
+              "line": 26,
+              "name": "prepareComponents"
+            },
+            {
+              "line": 26,
+              "name": "readDataBlock"
+            },
+            {
+              "line": 26,
+              "name": "skipData"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "workers/pdf.worker.mjs",
+          "routes": [],
+          "sha256": "ff6f6b3f94ada9d398c1c48f2b50ce7b8adeaf014f395ae32d6c463ae2acd7a2",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 32768,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2524,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-javadoc.min.js",
+          "routes": [],
+          "sha256": "b6574752345700818aff4a5098e1112c973f37d24b6ead13d17488b589043204",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 324,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 9047,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-abap.min.js",
+          "routes": [],
+          "sha256": "1722d419d5c80bbb086e63129094a205070071f1abb66c06fd57f4416b5d4857",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 131,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3301,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-perl.min.js",
+          "routes": [],
+          "sha256": "cc0af36d0a0456c2be9bc41adf16ed3d202dbdc34505ea01dc643b744d06e102",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 266,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 4473,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-inform7.min.js",
+          "routes": [],
+          "sha256": "f4bdf25c27e560bc49241f1a3666c18cf0217b906158db6d471df6c506f7d419",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 218,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1944,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-j.min.js",
+          "routes": [],
+          "sha256": "3852cab58308a435918a29a3e0ca9d9cdc5e94a0825a7801b9d9c0c387450f46",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 87,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2295,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-wiki.min.js",
+          "routes": [],
+          "sha256": "8031f8d404bd005dd5ddd103cb7a154582906bd2810f369702844ed06bdd7670",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 246,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2335,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-r.min.js",
+          "routes": [],
+          "sha256": "1f1ba4f113bc9d0e31b081b114868e66fc0e3fa308c89280dafe8db7904a30d4",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 176,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3239,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-python.min.js",
+          "routes": [],
+          "sha256": "336c0160ad5bde1052f97a428416d57a417a30477f156372564b89aec3a520fb",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 238,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2210,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-vhdl.min.js",
+          "routes": [],
+          "sha256": "96f715e5df1bd9e43c27bee8271628b0eb9570e985d54b94b8e325c83831ef39",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 77,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 4556,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-pure.min.js",
+          "routes": [],
+          "sha256": "55c60a30b7c49324725cc2e1457bec26a14541e682d11b6ca5d3298c3259d0a9",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 339,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2404,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-nix.min.js",
+          "routes": [],
+          "sha256": "f55b81d3a07e3aa3d3ae08cc1340861bdbb218bce7f33c0a91098b40dc86fc53",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 129,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3221,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-liquid.min.js",
+          "routes": [],
+          "sha256": "c7bebb36fd95eb9c0df793e83b4b5fe1e08e875ed14f18969998fe96f9fedcc7",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 263,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3127,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-vala.min.js",
+          "routes": [],
+          "sha256": "c49bafc4bfc46ef9ef90c279dd9c17c7c215fc3ff5b404a098e58473bb20d919",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 263,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1991,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-asm6502.min.js",
+          "routes": [],
+          "sha256": "74ba6c8866c61d8bbd2d25e52af41258c1eb2dcee3d258114201e66d0360e42d",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 93,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1733,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-ini.min.js",
+          "routes": [],
+          "sha256": "e209dfb7527c1e9700567b200421a6d898576c50f85ee10b99b102d7ac9ba481",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 115,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1768,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-smalltalk.min.js",
+          "routes": [],
+          "sha256": "bc08df1f6f9d58397c09c99232db0012a342c7329804d34afa24eede99ffb019",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 121,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2223,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-glsl.min.js",
+          "routes": [],
+          "sha256": "44000e1354275c03e49caed7f87cec7403c3b2c5ae2ae3076a99633d27eda590",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 22,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3896,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-java.min.js",
+          "routes": [],
+          "sha256": "6791b1defc63473873658d824ead82ec25920fa35c55b07a4bf78454d02069fb",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 439,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1768,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-phpdoc.min.js",
+          "routes": [],
+          "sha256": "9c369f2efebe9eac99cf75e041f1dc9a4f9b900c3832f74e2625355ae8bc27b4",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 115,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 5737,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-javascript.min.js",
+          "routes": [],
+          "sha256": "fe96805febc7dcd05b1dbfad6da78621d7b5820b16d9984765a2b99378eb69c4",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 477,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3244,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-fsharp.min.js",
+          "routes": [],
+          "sha256": "5d9729cc029bc9983817dd306e056d96b65c3332ecc9ab1d92d2e4d9a3c7958a",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 264,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2334,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-wasm.min.js",
+          "routes": [],
+          "sha256": "976704db55d9e23c3dc58679544bc21ea2035ad4ccf22ef1df387609ffb93307",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 85,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 4637,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-ruby.min.js",
+          "routes": [],
+          "sha256": "a8bcabad07bec16fddf2877e4b08fa6411aefa7f0ea9467c7d92928f6ec4cffd",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 618,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1575,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-json.min.js",
+          "routes": [],
+          "sha256": "6b7030debf4b725a4ca2474e69c8ca8c8ae48a275b158da0555c15a24ca35ebd",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 98,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2801,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-batch.min.js",
+          "routes": [],
+          "sha256": "b4e62ac41e3641cc606b5fd7116551e27540c83b6d92d26c39ef8dbac36a3c3f",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 293,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2358,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-css.min.js",
+          "routes": [],
+          "sha256": "3b84043d6101a5b333900115a930179513d6bdf6b37c24980a76d03707fc9b4d",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 262,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3038,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-pascal.min.js",
+          "routes": [],
+          "sha256": "9279a857e19f7f1c125c99668dfb2ad544d5fa84d32610fa8a45e1be2b32ec2e",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 203,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1386,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-nand2tetris-hdl.min.js",
+          "routes": [],
+          "sha256": "00729bf93ea9341f1a014c9be9c01ba0b868fbd8d4b0845a0816ae98965b3559",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 38,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2267,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-django.min.js",
+          "routes": [],
+          "sha256": "d7650a73bfbbca8938b7c4f3d9f75503299acb7b4f0800f3fb103ee009c39e75",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 261,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 7305,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [
+            {
+              "line": 24,
+              "name": "n"
+            },
+            {
+              "line": 24,
+              "name": "s"
+            },
+            {
+              "line": 24,
+              "name": "a"
+            },
+            {
+              "line": 24,
+              "name": "l"
+            },
+            {
+              "line": 24,
+              "name": "q"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-csharp.min.js",
+          "routes": [],
+          "sha256": "5e5774d731f04f787a32bf2599d4788362e949ab64bdc6f04845331d5a958860",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 1420,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3863,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-plsql.min.js",
+          "routes": [],
+          "sha256": "c41a03028c5df23d70f754c649bc23b07d4f5c824404e00ed89791ce8ba22076",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 64,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 4386,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-css-extras.min.js",
+          "routes": [],
+          "sha256": "611e991a59a755d7b442a86136ac4263f7bd732a44eb7b7a5c0d9f43d9250d0e",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 376,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3096,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [
+            {
+              "line": 24,
+              "name": "o"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-yaml.min.js",
+          "routes": [],
+          "sha256": "5b5083905294e4f1ca5717fe7c94bc1c56d188315a5749322587e2cb88649a9c",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 393,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1724,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-lua.min.js",
+          "routes": [],
+          "sha256": "a0e7e8e6240d27530fa52bec445292419b3148fe51a3de574b1cddab8dc4dc8e",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 59,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1502,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-ebnf.min.js",
+          "routes": [],
+          "sha256": "b97c109ea78684283a6db103bed4158b3b6b8e988280acad085ad54de9550ac1",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 76,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2171,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-mizar.min.js",
+          "routes": [],
+          "sha256": "a58da670a9052b679cc8380d41af2ef3d74e181bff7d4c674da0b49cb69aec45",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 45,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2174,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-latex.min.js",
+          "routes": [],
+          "sha256": "d321a721279417f9cb6178322409eba732397ff737cc380a362d2236aeff2b8e",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 177,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2003,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-monkey.min.js",
+          "routes": [],
+          "sha256": "b2ad46426ef5624aa56fdfe8ee6ab1bd35bb1fbf8c6d8fa5082c57577170818c",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 98,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2056,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-icon.min.js",
+          "routes": [],
+          "sha256": "030bf35f684a8d00003b8526d2e741ca6d18a4283fe26519e3d39a8011efcbb5",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 70,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2988,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [
+            {
+              "line": 24,
+              "name": "a"
+            },
+            {
+              "line": 24,
+              "name": "r"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-http.min.js",
+          "routes": [],
+          "sha256": "06cb468a176caf8b31ee623164f567d6e2e12969ffa3bac2ddfd0c247abccf89",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 490,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2420,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-typescript.min.js",
+          "routes": [],
+          "sha256": "8055721b866b6577fd9d8e303ee3a583c844992d0dfbaa62c78fa0f4c75cfb5c",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 214,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 9876,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-autohotkey.min.js",
+          "routes": [],
+          "sha256": "491c1104b78fb8c6b923492dee90c4969e4ce2328e336152885f81879edb7c4f",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 121,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 5040,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-xquery.min.js",
+          "routes": [],
+          "sha256": "5e468a3a14895065da144e48835ff1a3b08cc5842ad21272dc61e481f6b03d11",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 877,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2896,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-applescript.min.js",
+          "routes": [],
+          "sha256": "6809a07793e047eef89aa8c9fc446600000aae6a1987fb72c15a97dfc3524201",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 47,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2222,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-aspnet.min.js",
+          "routes": [],
+          "sha256": "24b18f36c80b1d532b4270cf19f9e2f801ea154286717075ff364ae5c43a3fcf",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 224,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1473,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-prolog.min.js",
+          "routes": [],
+          "sha256": "530155fbc7c9043bf98bcd94a6e95ca485e8eda82ce8edcd79e9301f964547b6",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 55,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3298,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-d.min.js",
+          "routes": [],
+          "sha256": "60714c146dc9901ea879eaace002358831abfac607f036a95bc3ce4ba5a07891",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 201,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1900,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-apl.min.js",
+          "routes": [],
+          "sha256": "7529bc4babd4f0e011c44e585f528e12af42f745cf9f0b539ae5928b99e52693",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 106,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1720,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-bison.min.js",
+          "routes": [],
+          "sha256": "2b1f05de4c07dc0068319647ae7aa733709ab811482ef2e1e9e41f48ce73e5e2",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 141,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 4531,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [
+            {
+              "line": 24,
+              "name": "e"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-textile.min.js",
+          "routes": [],
+          "sha256": "22fc16539c4bce23da36d2e5dfe1992bae8be3cd80627ed2184866ab22ec222d",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 860,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2518,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-hcl.min.js",
+          "routes": [],
+          "sha256": "f81e3fb06ce54e7bb29283b7373234bdd0a91b32413a002a1b6012bab9d9f4df",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 190,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2559,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-parser.min.js",
+          "routes": [],
+          "sha256": "24203bf638fc96e9e0b0a4f34b8c7532a68d7c2209e5dfcb52c958da3fd9fdb1",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 290,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3663,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-puppet.min.js",
+          "routes": [],
+          "sha256": "be852af0e301d502c842ef0af41619080a525718b8f1c227ce6ea454cd34aec8",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 402,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1810,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-less.min.js",
+          "routes": [],
+          "sha256": "ca19e8b03882c64d66c690225a6c697ba1ad3548500657b4640559ba6a573de0",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 125,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1431,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-tsx.min.js",
+          "routes": [],
+          "sha256": "012e51d6fcc31a0b36d2b8da306e5cfc0da63127c2f1269da56ebdbe80674970",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 104,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1993,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-mel.min.js",
+          "routes": [],
+          "sha256": "0139015d97dc7a310b6f65fe5fd121912c13ce8ebbc481cd536ab9cd5ab08cc2",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 162,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3590,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [
+            {
+              "line": 24,
+              "name": "e"
+            }
+          ],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-js-extras.min.js",
+          "routes": [],
+          "sha256": "02b5fb1182954ad00e3635607eae43248d4bf172c04ed85906e775f7201c3a5c",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 503,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2071,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-eiffel.min.js",
+          "routes": [],
+          "sha256": "c8cbbe1f7e37619baa2cd07d58fe7848ecc35c1198318e7e03b4cd304e292522",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 82,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3598,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-rust.min.js",
+          "routes": [],
+          "sha256": "85dc248fae9ca16571b1e6fbaa11ddcd20afb2708557a9ef9d4e52b63660193b",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 417,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 4387,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-sql.min.js",
+          "routes": [],
+          "sha256": "7aedaf7639245999c75a20536e879fe8e81c06dd0c64ffa7d4d7e0b554fcaee6",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 107,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1825,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-nasm.min.js",
+          "routes": [],
+          "sha256": "2f8a40493dbeb0095a148f4e93f9641e693ee82a00b6cecee2bab21c90ca9351",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 75,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1576,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-roboconf.min.js",
+          "routes": [],
+          "sha256": "7d76d846ef5b0ac8348c4383a0722eb0e90c7617f9755cca88ed92b157e49f18",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 92,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1558,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-matlab.min.js",
+          "routes": [],
+          "sha256": "4012359267fc63bb5bf8a6d0956d42e053289d3f82c1c664e644adf39c982fab",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 50,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1348,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-gcode.min.js",
+          "routes": [],
+          "sha256": "618a293c3816d046ce7c56f7d587253ec5880d5cbac0bd10bc4ac7678bfba11b",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 55,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2239,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-bro.min.js",
+          "routes": [],
+          "sha256": "00f4a1e795c9d0a77aee7cc1b248f759e8fee9b5fda45abf558553388971a58d",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 93,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2297,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-ocaml.min.js",
+          "routes": [],
+          "sha256": "86abebe025ed73edc1db28bf48312aee93d49dc6726908101d7c434164698e47",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 147,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 4101,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-haskell.min.js",
+          "routes": [],
+          "sha256": "ab08cdae3a6322a81eed827a58b6bfdebb3a15ec648fb7385dbdeeff96710c8d",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 160,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1974,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-actionscript.min.js",
+          "routes": [],
+          "sha256": "f0c058a521d2ea0fd9a398373eaa3fbfbd3a6bf188e9c5e6463125dc5aaafac2",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 98,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2462,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-scss.min.js",
+          "routes": [],
+          "sha256": "41250fd9aa8f492cd88b43bcf55832b4768300eb6e3659a7e8ee199d389717ae",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 242,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1432,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-properties.min.js",
+          "routes": [],
+          "sha256": "86b5464f6c5958e632e2e8407bf3ad73a488a68c5ca22f820123042250e9ac2d",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 46,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1731,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-diff.min.js",
+          "routes": [],
+          "sha256": "0d6f01ce9e2f0c6f4017124c636e90811a7a40d0abc464c682249d14143c93b6",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 206,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1222,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-t4-cs.min.js",
+          "routes": [],
+          "sha256": "124c1076e685dc964eb9f9482d74fa2af6ccd12d2b73f2b97b79c3ffba3a1278",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 26,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2947,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-stackjava.min.js",
+          "routes": [],
+          "sha256": "bf1d242d183f6adaca6b5f70efc45463ff257dd7f3d60cee948d10ebeabc7cc0",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 519,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2298,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-jq.min.js",
+          "routes": [],
+          "sha256": "a476db56145c6a7db66756b7858d0d4fa9cf07602177bb8fb9a9dff5b6364a65",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 247,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2840,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-io.min.js",
+          "routes": [],
+          "sha256": "89df375af89589d450531d90a029c04f75b33ded9027fd7c5f17c95ede08f5ca",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 81,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2025,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-handlebars.min.js",
+          "routes": [],
+          "sha256": "7a2dc0a9445ef7b815f569f5cbcdc04c6ade2e4cb1280ace2ee5afae6f3c5ad8",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 180,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1318,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-arff.min.js",
+          "routes": [],
+          "sha256": "7fcae908f2b9b9d05f08bcc52ec841232f79d006fd6de9f8b37fa2e7437f9e6b",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 38,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2594,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-jolie.min.js",
+          "routes": [],
+          "sha256": "08a153d3ef3d4f1683bdcf4886dd8411c79bc363b31bec43327cbfe01015d77c",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 152,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3976,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-markup.min.js",
+          "routes": [],
+          "sha256": "f77b2fcb1016be9338d2f4853afc231e199e6f09ebe39c16c5a2ffb97fd74bae",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 705,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1337,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-jsonp.min.js",
+          "routes": [],
+          "sha256": "2e2adbe8d202cb83a262d37f8f70c1138b637a25b7d8169dd6a5bea263e5882e",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 39,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2972,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-elixir.min.js",
+          "routes": [],
+          "sha256": "4b1c20b9e00c94ecc5bd405c45d4525d49f0296db459aa3ef1abc6463060b2c4",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 274,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1950,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-oz.min.js",
+          "routes": [],
+          "sha256": "c7849ab74e15746a7a880e9328ee2d9587a1687ac493582951aefbe5f4f4d19e",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 93,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2924,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-n1ql.min.js",
+          "routes": [],
+          "sha256": "5c52e57e7d5d494e04bbf56b7756dd56ca6945c809c6de66c4094bf8ae25c38d",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 76,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2107,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-protobuf.min.js",
+          "routes": [],
+          "sha256": "ad77e1b302619cd9f3d867a52ee3a1ebdf6b577c1b5320df4c44fa37dd475eae",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 141,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1352,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-brainfuck.min.js",
+          "routes": [],
+          "sha256": "830cafa228429861677c1a1370057cfbe361c289385d6b72b83b77e5aed8f243",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 65,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 3238,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-cil.min.js",
+          "routes": [],
+          "sha256": "9dd5812a4c805cf0350f4636101c9252ffabf199951cebf9043318cf329e0966",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 67,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 1945,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-reason.min.js",
+          "routes": [],
+          "sha256": "78d4c059910509d100442ee199e051cfbb61acf08e1fe932d3e668c5fe00b28a",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 94,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 2140,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-elm.min.js",
+          "routes": [],
+          "sha256": "2fa1ccfb808c1b2b91a77624157e8a34846d6e46a8e32b20d297d9765db0a702",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 101,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 7453,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-php.min.js",
+          "routes": [],
+          "sha256": "f6db1099b9a3671a3536f0f49a3d5d7bb9ab052dd1a0b077c4caf6bd34c5d772",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 1053,
+          "vendors": [],
+          "windows": []
+        },
+        {
+          "bundle_modules": [],
+          "bundlers": [],
+          "bytes": 9294,
+          "context_bridge": [],
+          "effects": [],
+          "endpoints": [],
+          "exports": [],
+          "facts_truncated": false,
+          "functions": [],
+          "imports": [],
+          "ipc_main": [],
+          "ipc_renderer": [],
+          "native_modules": [],
+          "path": "prism/components/prism-gml.min.js",
+          "routes": [],
+          "sha256": "e634dab3a4e7bcda7c83ef6d7ae43f9fc3a96fc77b8fbd10b7f798596490f5ec",
+          "source_map_url": null,
+          "storage": [],
+          "tokens": 44,
+          "vendors": [],
+          "windows": []
+        }
+      ],
+      "modules_total": 100,
+      "omitted": 89,
+      "options": {
+        "include_dependencies": false,
+        "include_node_modules": false,
+        "input_path": "/Users/mac/antigravity/cli/extracted/web-bundle",
+        "max_file_bytes": 8388608,
+        "max_files": 100,
+        "max_nodes": 25000,
+        "max_total_bytes": 33554432,
+        "source_paths": []
+      },
+      "package": {
+        "main": "",
+        "name": "",
+        "version": ""
+      },
+      "routes": [],
+      "truncated": true,
+      "unlisted_count": 0,
+      "unread_count": 0,
+      "vendors": [
+        {
+          "line": 201,
+          "name": "react",
+          "source": "marker",
+          "version": null
+        }
+      ],
+      "windows": []
+    },
+    "native_objdump_run_nm_n": {
+      "evidence_id": "ev_b3c7162e1652cf9053657a69",
+      "flag": "-n",
+      "ok": true,
+      "output": "                 U _AVMediaTypeAudio\n                 U _AXIsProcessTrusted\n                 U _CFArrayAppendValue\n                 U _CFArrayCreateMutable\n                 U _CFArrayGetCount\n                 U _CFArrayGetValueAtIndex\n                 U _CFDataCreate\n                 U _CFDataGetBytePtr\n                 U _CFDataGetLength\n                 U _CFDateCreate\n                 U _CFErrorCopyDescription\n                 U _CFErrorGetCode\n                 U _CFRelease\n                 U _CFStringCreateCopy\n                 U _CFStringCreateExternalRepresentation\n                 U _CFStringCreateWithBytes\n                 U _CFStringCreateWithCString\n                 U _CFStringGetBytes\n                 U _CFStringGetCString\n                 U _CFStringGetLength\n                 U _CFStringGetMaximumSizeForEncoding\n                 U _CFTimeZoneCopyDefault\n                 U _CFTimeZoneGetName\n                 U _CFUUIDCreateString\n                 U _CGPreflightScreenCaptureAccess\n                 U _CGRequestScreenCaptureAccess\n                 U _FSEventStreamCreate\n                 U _FSEventStreamCreateRelativeToDevice\n                 U _FSEventStreamFlushAsync\n                 U _FSEventStreamFlushSync\n                 U _FSEventStreamInvalidate\n                 U _FSEventStreamRelease\n                 U _FSEventStreamSetDispatchQueue\n                 U _FSEventStreamStart\n                 U _FSEventStreamStop\n                 U _FSEventsCopyUUIDForDevice\n                 U _OBJC_CLASS_$_AVCaptureDevice\n                 U _OBJC_CLASS_$_NSDictionary\n                 U _OBJC_CLASS_$_NSMutableData\n                 U _OBJC_CLASS_$_NSProcessInfo\n                 U _OBJC_CLASS_$_NSPropertyListSerialization\n                 U _OBJC_CLASS_$_NSString\n                 U _SecCertificateCopyData\n                 U _SecCertificateCreateWithData\n                 U _SecPolicyCreateSSL\n                 U _SecTrustCopyCertificateChain\n                 U _SecTrustCreateWithCertificates\n                 U _SecTrustEvaluateWithError\n                 U _SecTrustSetVerifyDate\n                 U _SecTrustSettingsRemoveTrustSettings\n                 U _SecTrustSettingsSetTrustSettings\n                 U __DefaultRuneLocale\n                 U __NSConcreteGlobalBlock\n                 U __Unwind_Resume\n                 U __ZNKSt13runtime_error4whatEv\n                 U __ZNKSt3__119__shared_weak_count13__get_deleterERKSt9type_info\n                 U __ZNKSt3__16locale9has_facetERNS0_2idE\n                 U __ZNKSt3__16locale9use_facetERNS0_2idE\n                 U __ZNKSt3__18ios_base6getlocEv\n                 U __ZNKSt9exception4whatEv\n                 U __ZNSt11logic_errorC2EPKc\n                 U __ZNSt12length_errorD1Ev\n                 U __ZNSt12out_of_rangeD1Ev\n                 U __ZNSt13runtime_errorC1EPKc\n                 U __ZNSt13runtime_errorC1ERKS_\n                 U __ZNSt13runtime_errorD1Ev\n                 U __ZNSt19bad_optional_accessD1Ev\n                 U __ZNSt20bad_array_new_lengthC1Ev\n                 U __ZNSt20bad_array_new_lengthD1Ev\n                 U __ZNSt3__111__call_onceERVmPvPFvS2_E\n                 U __ZNSt3__112__next_primeEm\n                 U __ZNSt3__112bad_weak_ptrD1Ev\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5eraseEmm\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEmc\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertENS_11__wrap_iterIPKcEEc\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKcm\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6resizeEmc\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7replaceEmmPKcm\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7reserveEm\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9push_backEc\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED1Ev\n                 U __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_\n                 U __ZNSt3__113basic_istreamIcNS_11char_traitsIcEEE6sentryC1ERS3_b\n                 U __ZNSt3__113basic_istreamIcNS_11char_traitsIcEEED0Ev\n                 U __ZNSt3__113basic_istreamIcNS_11char_traitsIcEEED1Ev\n                 U __ZNSt3__113basic_istreamIcNS_11char_traitsIcEEED2Ev\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE6sentryC1ERS3_\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE6sentryD1Ev\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEED0Ev\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEED1Ev\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEED2Ev\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEPKv\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEb\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEd\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEi\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEj\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEl\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEm\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEx\n                 U __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEy\n                 U __ZNSt3__113random_deviceC1ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE\n                 U __ZNSt3__113random_deviceD1Ev\n                 U __ZNSt3__113random_deviceclEv\n                 U __ZNSt3__114basic_iostreamIcNS_11char_traitsIcEEED0Ev\n                 U __ZNSt3__114basic_iostreamIcNS_11char_traitsIcEEED1Ev\n                 U __ZNSt3__114basic_iostreamIcNS_11char_traitsIcEEED2Ev\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE4syncEv\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE5imbueERKNS_6localeE\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE5uflowEv\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE6setbufEPcl\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE6xsgetnEPcl\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE6xsputnEPKcl\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE7seekoffExNS_8ios_base7seekdirEj\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE7seekposENS_4fposI11__mbstate_tEEj\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE8overflowEi\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE9pbackfailEi\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE9showmanycEv\n                 U __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEE9underflowEv\n                 U __ZNSt3__118condition_variable10notify_allEv\n                 U __ZNSt3__118condition_variable4waitERNS_11unique_lockINS_5mutexEEE\n                 U __ZNSt3__118condition_variableD1Ev\n                 U __ZNSt3__119__shared_weak_count14__release_weakEv\n                 U __ZNSt3__119__shared_weak_count4lockEv\n                 U __ZNSt3__119__shared_weak_countD2Ev\n                 U __ZNSt3__14cerrE\n                 U __ZNSt3__14coutE\n                 U __ZNSt3__15ctypeIcE2idE\n                 U __ZNSt3__15mutex4lockEv\n                 U __ZNSt3__15mutex6unlockEv\n                 U __ZNSt3__15mutexD1Ev\n                 U __ZNSt3__16__sortIRNS_6__lessIiiEEPiEEvT0_S5_T_\n                 U __ZNSt3__16__sortIRNS_6__lessIjjEEPjEEvT0_S5_T_\n                 U __ZNSt3__16__sortIRNS_6__lessIyyEEPyEEvT0_S5_T_\n                 U __ZNSt3__16c\n...[truncated 6293 bytes]...\n               U _fork\n                 U _fprintf\n                 U _fputc\n                 U _fread\n                 U _free\n                 U _freeaddrinfo\n                 U _frexp\n                 U _fsctl\n                 U _fseek\n                 U _fseeko\n                 U _fstat\n                 U _fstatat\n                 U _fstatfs\n                 U _fsync\n                 U _ftell\n                 U _ftello\n                 U _ftruncate\n                 U _futimes\n                 U _fwrite\n                 U _gai_strerror\n                 U _getaddrinfo\n                 U _getcwd\n                 U _getegid\n                 U _getenv\n                 U _geteuid\n                 U _getfsstat\n                 U _getgid\n                 U _getgrgid_r\n                 U _getgrnam_r\n                 U _gethostuuid\n                 U _getitimer\n                 U _getnameinfo\n                 U _getpagesize\n                 U _getpeername\n                 U _getpid\n                 U _getppid\n                 U _getpwnam_r\n                 U _getpwuid_r\n                 U _getrlimit\n                 U _getrusage\n                 U _getsockname\n                 U _getsockopt\n                 U _gettimeofday\n                 U _getuid\n                 U _gmtime_r\n                 U _initgroups\n                 U _ioctl\n                 U _isatty\n                 U _issetugid\n                 U _kCFAllocatorDefault\n                 U _kCFTypeArrayCallBacks\n                 U _kevent\n                 U _kill\n                 U _kqueue\n                 U _ldexp\n                 U _link\n                 U _linkat\n                 U _listen\n                 U _localeconv\n                 U _localtime_r\n                 U _log\n                 U _log10\n                 U _log2\n                 U _lseek\n                 U _lstat\n                 U _mach_absolute_time\n                 U _mach_task_self_\n                 U _mach_timebase_info\n                 U _mach_vm_region\n                 U _madvise\n                 U _malloc\n                 U _malloc_create_zone\n                 U _malloc_default_zone\n                 U _malloc_set_zone_name\n                 U _malloc_size\n                 U _malloc_zone_free\n                 U _malloc_zone_malloc\n                 U _malloc_zone_realloc\n                 U _memchr\n                 U _memcmp\n                 U _memcpy\n                 U _memmove\n                 U _memset\n                 U _memset_pattern16\n                 U _mkdir\n                 U _mkdirat\n                 U _mktime\n                 U _mlock\n                 U _mlockall\n                 U _mmap\n                 U _modf\n                 U _munmap\n                 U _nan\n                 U _nanosleep\n                 U _nextafterf\n                 U _nice\n                 U _notify_is_valid_token\n                 U _objc_autoreleasePoolPop\n                 U _objc_autoreleasePoolPush\n                 U _objc_msgSend\n                 U _objc_release\n                 U _objc_retain\n                 U _objc_retainAutorelease\n                 U _objc_retainAutoreleasedReturnValue\n                 U _open\n                 U _openat\n                 U _perror\n                 U _pipe\n                 U _poll\n                 U _pow\n                 U _pread\n                 U _proc_pidinfo\n                 U _proc_pidpath\n                 U _proc_regionfilename\n                 U _pthread_attr_destroy\n                 U _pthread_attr_getschedparam\n                 U _pthread_attr_getstacksize\n                 U _pthread_attr_init\n                 U _pthread_attr_setdetachstate\n                 U _pthread_attr_setguardsize\n                 U _pthread_attr_setinheritsched\n                 U _pthread_attr_setschedparam\n                 U _pthread_attr_setschedpolicy\n                 U _pthread_attr_setscope\n                 U _pthread_attr_setstacksize\n                 U _pthread_cond_broadcast\n                 U _pthread_cond_destroy\n                 U _pthread_cond_init\n                 U _pthread_cond_signal\n                 U _pthread_cond_timedwait\n                 U _pthread_cond_timedwait_relative_np\n                 U _pthread_cond_wait\n                 U _pthread_create\n                 U _pthread_equal\n                 U _pthread_get_stackaddr_np\n                 U _pthread_get_stacksize_np\n                 U _pthread_getschedparam\n                 U _pthread_getspecific\n                 U _pthread_join\n                 U _pthread_key_create\n                 U _pthread_kill\n                 U _pthread_mutex_destroy\n                 U _pthread_mutex_init\n                 U _pthread_mutex_lock\n                 U _pthread_mutex_trylock\n                 U _pthread_mutex_unlock\n                 U _pthread_mutexattr_destroy\n                 U _pthread_mutexattr_init\n                 U _pthread_mutexattr_settype\n                 U _pthread_once\n                 U _pthread_self\n                 U _pthread_setname_np\n                 U _pthread_setspecific\n                 U _pthread_sigmask\n                 U _pthread_threadid_np\n                 U _ptrace\n                 U _pwrite\n                 U _qsort\n                 U _raise\n                 U _random\n                 U _read\n                 U _readdir_r\n                 U _readlink\n                 U _readlinkat\n                 U _realloc\n                 U _recvfrom\n                 U _recvmsg\n                 U _rename\n                 U _renameat\n                 U _res_9_nclose\n                 U _res_9_ninit\n                 U _res_9_nsearch\n                 U _rmdir\n                 U _sched_get_priority_max\n                 U _sched_get_priority_min\n                 U _sched_yield\n                 U _select\n                 U _semaphore_create\n                 U _semaphore_destroy\n                 U _semaphore_signal\n                 U _semaphore_timedwait\n                 U _semaphore_wait\n                 U _sendfile\n                 U _sendmsg\n                 U _sendto\n                 U _setbuf\n                 U _setenv\n                 U _setgid\n                 U _setgroups\n                 U _setitimer\n                 U _setpgid\n                 U _setrlimit\n                 U _setsid\n                 U _setsockopt\n                 U _setuid\n                 U _shutdown\n                 U _sigaction\n                 U _sigaltstack\n                 U _sigprocmask\n                 U _sin\n                 U _sinh\n                 U _snprintf\n                 U _socket\n                 U _sqrt\n                 U _srandomdev\n                 U _sscanf\n                 U _stat\n                 U _statfs\n                 U _strchr\n                 U _strcmp\n                 U _strcpy\n                 U _strcspn\n                 U _strdup\n                 U _strerror\n                 U _strerror_r\n                 U _strftime\n                 U _strlen\n                 U _strncmp\n                 U _strncpy\n                 U _strrchr\n                 U _strsignal\n                 U _strspn\n                 U _strstr\n                 U _strtod\n                 U _strtol\n                 U _strtoll\n                 U _strtoul\n                 U _strtoull\n                 U _symlink\n                 U _symlinkat\n                 U _sysconf\n                 U _sysctl\n                 U _sysctlbyname\n                 U _tan\n                 U _tanh\n                 U _task_info\n                 U _time\n                 U _trunc\n                 U _truncate\n                 U _uname\n                 U _unlink\n                 U _unlinkat\n                 U _unsetenv\n                 U _unw_get_reg\n                 U _unw_getcontext\n                 U _unw_init_local\n                 U _unw_step\n                 U _usleep\n                 U _utimensat\n                 U _utimes\n                 U _vfprintf\n                 U _vsnprintf\n                 U _wait4\n                 U _waitpid\n                 U _wcsrtombs\n                 U _write\n                 U _writev\n                 U _xpc_date_create_from_current\n                 U dyld_stub_binder\n",
+      "tool": "nm",
+      "truncated": true
+    },
+    "native_objdump_run_otool_L": {
+      "evidence_id": "ev_8f3589c17a53e8ab8383bda8",
+      "flag": "-l",
+      "ok": true,
+      "output": "/Users/mac/.local/bin/agy:\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __PAGEZERO\n   vmaddr 0x0000000000000000\n   vmsize 0x0000000100000000\n  fileoff 0\n filesize 0\n  maxprot 0x00000000\n initprot 0x00000000\n   nsects 0\n    flags 0x0\nLoad command 1\n      cmd LC_SEGMENT_64\n  cmdsize 1112\n  segname __TEXT\n   vmaddr 0x0000000100000000\n   vmsize 0x000000000d808000\n  fileoff 0\n filesize 226525184\n  maxprot 0x00000005\n initprot 0x00000005\n   nsects 13\n    flags 0x0\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00000001000012c0\n      size 0x000000000515d394\n    offset 4800\n     align 2^6 (64)\n    reloff 0\n    nreloc 0\n     flags 0x80000400\n reserved1 0\n reserved2 0\nSection\n  sectname __stubs\n   segname __TEXT\n      addr 0x000000010515e654\n      size 0x0000000000001530\n    offset 85321300\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x80000408\n reserved1 41 (index into indirect symbol table)\n reserved2 12 (size of stubs)\nSection\n  sectname __stub_helper\n   segname __TEXT\n      addr 0x000000010515fb84\n      size 0x00000000000014d0\n    offset 85326724\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x80000400\n reserved1 0\n reserved2 0\nSection\n  sectname __rodata\n   segname __TEXT\n      addr 0x0000000105161060\n      size 0x0000000001717bf9\n    offset 85332064\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __lrodata_gopcln\n   segname __TEXT\n      addr 0x0000000106878c60\n      size 0x0000000006edddd3\n    offset 109546592\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x000000010d756a34\n      size 0x000000000001e200\n    offset 225798708\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000002\n reserved1 0\n reserved2 0\nSection\n  sectname __const\n   segname __TEXT\n      addr 0x000000010d774c40\n      size 0x00000000000716d8\n    offset 225922112\n     align 2^6 (64)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __objc_methname\n   segname __TEXT\n      addr 0x000000010d7e6318\n      size 0x0000000000000102\n    offset 226386712\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n     flags 0x00000002\n reserved1 0\n reserved2 0\nSection\n  sectname __literals\n   segname __TEXT\n      addr 0x000000010d7e6420\n      size 0x0000000000000de4\n    offset 226386976\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __gcc_except_tab\n   segname __TEXT\n      addr 0x000000010d7e7204\n      size 0x0000000000012e94\n    offset 226390532\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __ustring\n   segname __TEXT\n      addr 0x000000010d7fa098\n      size 0x0000000000000482\n    offset 226467992\n     align 2^1 (2)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __unwind_info\n   segname __TEXT\n      addr 0x000000010d7fa51c\n      size 0x000000000000bf00\n    offset 226469148\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __eh_frame\n   segname __TEXT\n      addr 0x000000010d806420\n      size 0x0000000000000478\n    offset 226518048\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x6000000b\n reserved1 0\n reserved2 0\nLoad command 2\n      cmd LC_SEGMENT_64\n  cmdsize 712\n  segname __DATA_CONST\n   vmaddr 0x000000010d808000\n   vmsize 0x0000000002364000\n  fileoff 226525184\n filesize 37109760\n  maxprot 0x00000003\n initprot 0x00000003\n   nsects 8\n    flags 0x10\nSection\n  sectname __got\n   segname __DATA_CONST\n      addr 0x000000010d808000\n      size 0x0000000000000148\n    offset 226525184\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000006\n reserved1 0 (index into indirect symbol table)\n reserved2 0\nSection\n  sectname __const\n   segname __DATA_CONST\n      addr 0x000000010d808150\n      size 0x000000000000ad98\n    offset 226525520\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __rodata\n   segname __DATA_CONST\n      addr 0x000000010d812f00\n      size 0x00000000005addd0\n    offset 226569984\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __go_type\n   segname __DATA_CONST\n      addr 0x000000010ddc0cd0\n      size 0x0000000001d9af68\n    offset 232525008\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __go_func\n   segname __DATA_CONST\n      addr 0x000000010fb5bc38\n      size 0x000000000000e180\n    offset 263568440\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __cfstring\n   segname __DATA_CONST\n      addr 0x000000010fb69db8\n      size 0x0000000000000040\n    offset 263626168\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __mod_init_func\n   segname __DATA_CONST\n      addr 0x000000010fb69df8\n      size 0x00000000000002d0\n    offset 263626232\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000009\n reserved1 0\n reserved2 0\nSection\n  sectname __objc_imageinfo\n   segname __DATA_CONST\n      addr 0x000000010fb6a0c8\n      size 0x0000000000000008\n    offset 263626952\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nLoad command 3\n      cmd LC_SEGMENT_64\n  cmdsize 1192\n  segname __DATA\n   vmaddr 0x000000010fb6c000\n   vmsize 0x000000000322c000\n  fileoff 263634944\n filesize 49709056\n  maxprot 0x00000003\n initprot 0x00000003\n   nsects 14\n    flags 0x0\nSection\n  sectname __la_symbol_ptr\n   segname __DATA\n      addr 0x000000010fb6c000\n      size 0x0000000000000e20\n    offset 263634944\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000007\n reserved1 493 (index into indirect symbol table)\n reserved2 0\nSection\n  sectname __go_buildinfo\n   segname __DATA\n      addr 0x000000010fb6ce20\n      size 0x0000000000000290\n    offset 263638560\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __go_fipsinfo\n   segname __DATA\n      addr 0x000000010fb6d0c0\n      size 0x0000000000000078\n    offset 263639232\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __go_module\n   segname __DATA\n      addr 0x000000010fb6d140\n      size 0x0000000000000238\n    offset 263639360\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __noptrdata\n   segname __DATA\n      addr 0x000000010fb6d380\n      size 0x0000000002e08c61\n    offset 263639936\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __data\n   segname __DATA\n      addr 0x0000000112976000\n      size 0x000000000015b6e0\n    offset 311910400\n     align 2^7 (128)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __objc_classrefs\n   segname __DATA\n      addr 0x0000000112ad16e0\n      size 0x0000000000000030\n    offset 313333472\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x10000000\n reserved1 0\n reserved2 0\nSection\n  sectname __objc_selrefs\n   segname __DATA\n      addr 0x0000000112ad1710\n      size 0x0000000000000060\n    offset 313333520\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x10000005\n reserved1 0\n reserved2 0\nSection\n  sectname __thread_vars\n   segname __DATA\n      addr 0x0000000112ad1770\n      size 0x0000000000000198\n    offset 313333616\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000013\n reserved1 0\n reserved2 0\nSection\n  sectname __thread_data\n   segname __DATA\n      addr 0x0000000112ad1920\n      size 0x0000000000000048\n    offset 313334048\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000011\n reserved1 0\n reserved2 0\nSection\n  sectname __thread_bss\n   segname __DATA\n      addr 0x0000000112ad1980\n      size 0x0000000000000089\n    offset 0\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000012\n reserved1 0\n reserved2 0\nSection\n  sectname __bss\n   segname __DATA\n      addr 0x0000000112ad1a40\n      size 0x000000000007b078\n    offset 0\n     align 2^6 (64)\n    reloff 0\n    nreloc 0\n     flags 0x00000001\n reserved1 0\n reserved2 0\nSection\n  sectname __noptrbss\n   segname __DATA\n      addr 0x0000000112b4cac0\n      size 0x0000000000238cb8\n    offset 0\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000001\n reserved1 0\n reserved2 0\nSection\n  sectname __common\n   segname __DATA\n      addr 0x0000000112d85780\n      size 0x000000000001079c\n    offset 0\n     align 2^6 (64)\n    reloff 0\n    nreloc 0\n     flags 0x00000001\n reserved1 0\n reserved2 0\nLoad command 4\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __LINKEDIT\n   vmaddr 0x0000000112d98000\n   vmsize 0x0000000000208000\n  fileoff 313344000\n filesize 2126000\n  maxprot 0x00000001\n initprot 0x00000001\n   nsects 0\n    flags 0x0\nLoad command 5\n            cmd LC_DYLD_INFO_ONLY\n        cmdsize 48\n     rebase_off 313344000\n    rebase_size 1040104\n       bind_off 314384104\n      bind_size 5392\n  weak_bind_off 314389496\n weak_bind_size 240\n  lazy_bind_off 314389736\n lazy_bind_size 11704\n     export_off 0\n    export_size 0\nLoad command 6\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 314811872\n   nsyms 555\n  stroff 314824536\n strsize 12136\nLoad command 7\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 0\n     iextdefsym 0\n     nextdefsym 0\n      iundefsym 0\n      nundefsym 555\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 314820752\n  nindirectsyms 945\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 8\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 9\n     cmd LC_UUID\n cmdsize 24\n    uuid 00000000-0000-0000-0000-000000000000\nLoad command 10\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform 1\n    minos 12.0\n      sdk 27.0\n   ntools 1\n     tool 4\n  version 9999.0\nLoad command 11\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 601552\n stacksize 0\nLoad command 12\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libresolv.9.dylib (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 13\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 5027.0.69\ncompatibility version 150.0.0\nLoad command 14\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libobjc.A.dylib (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 228.0.0\ncompatibility version 1.0.0\nLoad command 15\n          cmd LC_LOAD_DYLIB\n      cmdsize 96\n         name /System/Library/Frameworks/Security.framework/Versions/A/Security (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 62460.1.2\ncompatibility version 1.0.0\nLoad command 16\n          cmd LC_LOAD_DYLIB\n      cmdsize 48\n         name /usr/lib/libc++.1.dylib (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 2200.27.0\ncompatibility version 1.0.0\nLoad command 17\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 2.0.0\ncompatibility version 1.0.0\nLoad command 18\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1000.0.0\ncompatibility version 1.0.0\nLoad command 19\n          cmd LC_LOAD_DYLIB\n      cmdsize 96\n         name /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 20\n          cmd LC_LOAD_DYLIB\n      cmdsize 112\n         name /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 66.0.0\ncompatibility version 1.0.0\nLoad command 21\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 2050.0.0\ncompatibility version 64.0.0\nLoad command 22\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1226.0.0\ncompatibility version 1.0.0\nLoad command 23\n          cmd LC_LOAD_DYLIB\n      cmdsize 96\n         name /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 5027.0.69\ncompatibility version 300.0.0\nLoad command 24\n          cmd LC_LOAD_DYLIB\n      cmdsize 88\n         name /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 275.0.0\ncompatibility version 1.0.0\nLoad command 25\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1359.0.0\ncompatibility version 1.0.0\nLoad command 26\n      cmd LC_FUNCTION_STARTS\n  cmdsize 16\n  dataoff 314401440\n datasize 410432\nLoad command 27\n      cmd LC_DATA_IN_CODE\n  cmdsize 16\n  dataoff 314811872\n datasize 0\nLoad command 28\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 314836672\n datasize 633328\n",
+      "tool": "otool",
+      "truncated": false
+    },
+    "native_objdump_run_otool_l": {
+      "evidence_id": "ev_8f3589c17a53e8ab8383bda8",
+      "flag": "-l",
+      "ok": true,
+      "output": "/Users/mac/.local/bin/agy:\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __PAGEZERO\n   vmaddr 0x0000000000000000\n   vmsize 0x0000000100000000\n  fileoff 0\n filesize 0\n  maxprot 0x00000000\n initprot 0x00000000\n   nsects 0\n    flags 0x0\nLoad command 1\n      cmd LC_SEGMENT_64\n  cmdsize 1112\n  segname __TEXT\n   vmaddr 0x0000000100000000\n   vmsize 0x000000000d808000\n  fileoff 0\n filesize 226525184\n  maxprot 0x00000005\n initprot 0x00000005\n   nsects 13\n    flags 0x0\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x00000001000012c0\n      size 0x000000000515d394\n    offset 4800\n     align 2^6 (64)\n    reloff 0\n    nreloc 0\n     flags 0x80000400\n reserved1 0\n reserved2 0\nSection\n  sectname __stubs\n   segname __TEXT\n      addr 0x000000010515e654\n      size 0x0000000000001530\n    offset 85321300\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x80000408\n reserved1 41 (index into indirect symbol table)\n reserved2 12 (size of stubs)\nSection\n  sectname __stub_helper\n   segname __TEXT\n      addr 0x000000010515fb84\n      size 0x00000000000014d0\n    offset 85326724\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x80000400\n reserved1 0\n reserved2 0\nSection\n  sectname __rodata\n   segname __TEXT\n      addr 0x0000000105161060\n      size 0x0000000001717bf9\n    offset 85332064\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __lrodata_gopcln\n   segname __TEXT\n      addr 0x0000000106878c60\n      size 0x0000000006edddd3\n    offset 109546592\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x000000010d756a34\n      size 0x000000000001e200\n    offset 225798708\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000002\n reserved1 0\n reserved2 0\nSection\n  sectname __const\n   segname __TEXT\n      addr 0x000000010d774c40\n      size 0x00000000000716d8\n    offset 225922112\n     align 2^6 (64)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __objc_methname\n   segname __TEXT\n      addr 0x000000010d7e6318\n      size 0x0000000000000102\n    offset 226386712\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n     flags 0x00000002\n reserved1 0\n reserved2 0\nSection\n  sectname __literals\n   segname __TEXT\n      addr 0x000000010d7e6420\n      size 0x0000000000000de4\n    offset 226386976\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __gcc_except_tab\n   segname __TEXT\n      addr 0x000000010d7e7204\n      size 0x0000000000012e94\n    offset 226390532\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __ustring\n   segname __TEXT\n      addr 0x000000010d7fa098\n      size 0x0000000000000482\n    offset 226467992\n     align 2^1 (2)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __unwind_info\n   segname __TEXT\n      addr 0x000000010d7fa51c\n      size 0x000000000000bf00\n    offset 226469148\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __eh_frame\n   segname __TEXT\n      addr 0x000000010d806420\n      size 0x0000000000000478\n    offset 226518048\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x6000000b\n reserved1 0\n reserved2 0\nLoad command 2\n      cmd LC_SEGMENT_64\n  cmdsize 712\n  segname __DATA_CONST\n   vmaddr 0x000000010d808000\n   vmsize 0x0000000002364000\n  fileoff 226525184\n filesize 37109760\n  maxprot 0x00000003\n initprot 0x00000003\n   nsects 8\n    flags 0x10\nSection\n  sectname __got\n   segname __DATA_CONST\n      addr 0x000000010d808000\n      size 0x0000000000000148\n    offset 226525184\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000006\n reserved1 0 (index into indirect symbol table)\n reserved2 0\nSection\n  sectname __const\n   segname __DATA_CONST\n      addr 0x000000010d808150\n      size 0x000000000000ad98\n    offset 226525520\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __rodata\n   segname __DATA_CONST\n      addr 0x000000010d812f00\n      size 0x00000000005addd0\n    offset 226569984\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __go_type\n   segname __DATA_CONST\n      addr 0x000000010ddc0cd0\n      size 0x0000000001d9af68\n    offset 232525008\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __go_func\n   segname __DATA_CONST\n      addr 0x000000010fb5bc38\n      size 0x000000000000e180\n    offset 263568440\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __cfstring\n   segname __DATA_CONST\n      addr 0x000000010fb69db8\n      size 0x0000000000000040\n    offset 263626168\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __mod_init_func\n   segname __DATA_CONST\n      addr 0x000000010fb69df8\n      size 0x00000000000002d0\n    offset 263626232\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000009\n reserved1 0\n reserved2 0\nSection\n  sectname __objc_imageinfo\n   segname __DATA_CONST\n      addr 0x000000010fb6a0c8\n      size 0x0000000000000008\n    offset 263626952\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nLoad command 3\n      cmd LC_SEGMENT_64\n  cmdsize 1192\n  segname __DATA\n   vmaddr 0x000000010fb6c000\n   vmsize 0x000000000322c000\n  fileoff 263634944\n filesize 49709056\n  maxprot 0x00000003\n initprot 0x00000003\n   nsects 14\n    flags 0x0\nSection\n  sectname __la_symbol_ptr\n   segname __DATA\n      addr 0x000000010fb6c000\n      size 0x0000000000000e20\n    offset 263634944\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000007\n reserved1 493 (index into indirect symbol table)\n reserved2 0\nSection\n  sectname __go_buildinfo\n   segname __DATA\n      addr 0x000000010fb6ce20\n      size 0x0000000000000290\n    offset 263638560\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __go_fipsinfo\n   segname __DATA\n      addr 0x000000010fb6d0c0\n      size 0x0000000000000078\n    offset 263639232\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __go_module\n   segname __DATA\n      addr 0x000000010fb6d140\n      size 0x0000000000000238\n    offset 263639360\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __noptrdata\n   segname __DATA\n      addr 0x000000010fb6d380\n      size 0x0000000002e08c61\n    offset 263639936\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __data\n   segname __DATA\n      addr 0x0000000112976000\n      size 0x000000000015b6e0\n    offset 311910400\n     align 2^7 (128)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __objc_classrefs\n   segname __DATA\n      addr 0x0000000112ad16e0\n      size 0x0000000000000030\n    offset 313333472\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x10000000\n reserved1 0\n reserved2 0\nSection\n  sectname __objc_selrefs\n   segname __DATA\n      addr 0x0000000112ad1710\n      size 0x0000000000000060\n    offset 313333520\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x10000005\n reserved1 0\n reserved2 0\nSection\n  sectname __thread_vars\n   segname __DATA\n      addr 0x0000000112ad1770\n      size 0x0000000000000198\n    offset 313333616\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000013\n reserved1 0\n reserved2 0\nSection\n  sectname __thread_data\n   segname __DATA\n      addr 0x0000000112ad1920\n      size 0x0000000000000048\n    offset 313334048\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000011\n reserved1 0\n reserved2 0\nSection\n  sectname __thread_bss\n   segname __DATA\n      addr 0x0000000112ad1980\n      size 0x0000000000000089\n    offset 0\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000012\n reserved1 0\n reserved2 0\nSection\n  sectname __bss\n   segname __DATA\n      addr 0x0000000112ad1a40\n      size 0x000000000007b078\n    offset 0\n     align 2^6 (64)\n    reloff 0\n    nreloc 0\n     flags 0x00000001\n reserved1 0\n reserved2 0\nSection\n  sectname __noptrbss\n   segname __DATA\n      addr 0x0000000112b4cac0\n      size 0x0000000000238cb8\n    offset 0\n     align 2^5 (32)\n    reloff 0\n    nreloc 0\n     flags 0x00000001\n reserved1 0\n reserved2 0\nSection\n  sectname __common\n   segname __DATA\n      addr 0x0000000112d85780\n      size 0x000000000001079c\n    offset 0\n     align 2^6 (64)\n    reloff 0\n    nreloc 0\n     flags 0x00000001\n reserved1 0\n reserved2 0\nLoad command 4\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __LINKEDIT\n   vmaddr 0x0000000112d98000\n   vmsize 0x0000000000208000\n  fileoff 313344000\n filesize 2126000\n  maxprot 0x00000001\n initprot 0x00000001\n   nsects 0\n    flags 0x0\nLoad command 5\n            cmd LC_DYLD_INFO_ONLY\n        cmdsize 48\n     rebase_off 313344000\n    rebase_size 1040104\n       bind_off 314384104\n      bind_size 5392\n  weak_bind_off 314389496\n weak_bind_size 240\n  lazy_bind_off 314389736\n lazy_bind_size 11704\n     export_off 0\n    export_size 0\nLoad command 6\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 314811872\n   nsyms 555\n  stroff 314824536\n strsize 12136\nLoad command 7\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 0\n     iextdefsym 0\n     nextdefsym 0\n      iundefsym 0\n      nundefsym 555\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 314820752\n  nindirectsyms 945\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 8\n          cmd LC_LOAD_DYLINKER\n      cmdsize 32\n         name /usr/lib/dyld (offset 12)\nLoad command 9\n     cmd LC_UUID\n cmdsize 24\n    uuid 00000000-0000-0000-0000-000000000000\nLoad command 10\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform 1\n    minos 12.0\n      sdk 27.0\n   ntools 1\n     tool 4\n  version 9999.0\nLoad command 11\n       cmd LC_MAIN\n   cmdsize 24\n  entryoff 601552\n stacksize 0\nLoad command 12\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libresolv.9.dylib (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 13\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 5027.0.69\ncompatibility version 150.0.0\nLoad command 14\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libobjc.A.dylib (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 228.0.0\ncompatibility version 1.0.0\nLoad command 15\n          cmd LC_LOAD_DYLIB\n      cmdsize 96\n         name /System/Library/Frameworks/Security.framework/Versions/A/Security (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 62460.1.2\ncompatibility version 1.0.0\nLoad command 16\n          cmd LC_LOAD_DYLIB\n      cmdsize 48\n         name /usr/lib/libc++.1.dylib (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 2200.27.0\ncompatibility version 1.0.0\nLoad command 17\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 2.0.0\ncompatibility version 1.0.0\nLoad command 18\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1000.0.0\ncompatibility version 1.0.0\nLoad command 19\n          cmd LC_LOAD_DYLIB\n      cmdsize 96\n         name /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1.0.0\ncompatibility version 1.0.0\nLoad command 20\n          cmd LC_LOAD_DYLIB\n      cmdsize 112\n         name /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 66.0.0\ncompatibility version 1.0.0\nLoad command 21\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 2050.0.0\ncompatibility version 64.0.0\nLoad command 22\n          cmd LC_LOAD_DYLIB\n      cmdsize 104\n         name /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1226.0.0\ncompatibility version 1.0.0\nLoad command 23\n          cmd LC_LOAD_DYLIB\n      cmdsize 96\n         name /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 5027.0.69\ncompatibility version 300.0.0\nLoad command 24\n          cmd LC_LOAD_DYLIB\n      cmdsize 88\n         name /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 275.0.0\ncompatibility version 1.0.0\nLoad command 25\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 0 Thu Jan  1 08:00:00 1970\n      current version 1359.0.0\ncompatibility version 1.0.0\nLoad command 26\n      cmd LC_FUNCTION_STARTS\n  cmdsize 16\n  dataoff 314401440\n datasize 410432\nLoad command 27\n      cmd LC_DATA_IN_CODE\n  cmdsize 16\n  dataoff 314811872\n datasize 0\nLoad command 28\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 314836672\n datasize 633328\n",
+      "tool": "otool",
+      "truncated": false
+    }
+  },
+  "bugs_and_gaps_observed": [
+    "Tool IDs native_otool_run, native_strings_run, and native_nm_run are not registered in craft_anything 0.8.0; native_objdump_run is the actual wrapper tool.",
+    "native_objdump_run with tool='strings' fails with 'tool_not_allowed: strings' even though its tool description advertises objdump/nm/otool/strings.",
+    "Built-in file-reading tools (apple_macho_show, native_go_binary_show, native_layout_show, native_library_calls_list, native_strings_find, core_target_triage) all return file_error 'Failed reading file: /Users/mac/.local/bin/agy' on the 315,470,000-byte (301 MiB) binary."
+  ],
+  "implementation": "pure-cheng",
+  "target_binary": "/Users/mac/.local/bin/agy",
+  "target_sha256": "13582618a5470511c1fdecfb77f725757076785defb807e6803a06413e43f926",
+  "target_size_bytes": 315470000,
+  "target_version": "1.6.4",
+  "tool": "craft_anything",
+  "version": "0.8.0"
+}

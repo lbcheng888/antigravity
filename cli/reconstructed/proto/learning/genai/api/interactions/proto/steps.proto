@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3fc84d5 (va 0x103fc84d5, __TEXT.__rodata), descriptor length 12248 B, sha256 94bd87e3a87d1411
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x585d05a (va 0x10585d05a, __TEXT.__rodata), descriptor length 13723 B, sha256 ef91a5d790a53122
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -9,8 +9,16 @@ package genai;
 import "learning/genai/api/interactions/proto/agent_tools.proto";
 import "learning/genai/api/interactions/proto/content.proto";
 import "learning/genai/api/interactions/proto/elicitation.proto";
+import "learning/genai/api/interactions/proto/tools.proto";
 import "learning/genai/api/interactions/proto/user_steps.proto";
 import "learning/genai/api/parsing/genai_json_annotations.proto";
+
+enum StepStatus {
+  STEP_STATUS_UNSPECIFIED = 0;
+  STEP_STATUS_COMPLETED = 1;
+  STEP_STATUS_FAILED = 2;
+  STEP_STATUS_CANCELLED = 3;
+}
 
 message StepList {
   option (unresolved_option_535801963) = 2;
@@ -38,8 +46,10 @@ message Step {
     ElicitationCallStep elicitation_call = 13;
     ElicitationResultStep elicitation_result = 14;
     CompactionStep compaction = 11;
+    HarnessMessageStep harness_message = 29;
     UserInputStep user_input = 1;
     ModelOutputStep model_output = 2;
+    SystemInputStep system_input = 28;
     LegacyTextContent text = 6;
     LegacyImageContent image = 7;
     LegacyAudioContent audio = 8;
@@ -74,6 +84,7 @@ message ToolCallStep {
     GoogleSearchCallStep google_search_call = 7;
     FileSearchCallStep file_search_call = 8;
     GoogleMapsCallStep google_maps_call = 9;
+    ToolSearchCallStep tool_search_call = 11;
     FindFileCallStep find_file_call = 12;
     ListDirectoryCallStep list_directory_call = 13;
     SearchDirectoryCallStep search_directory_call = 14;
@@ -85,7 +96,7 @@ message ToolCallStep {
     ExperimentalToolCallStep experimental_tool_call = 25;
     ManageTaskCallStep manage_task_call = 26;
     FinishCallStep finish_call = 27;
-    AgentToolCallStep agent_tool_call = 28;
+    AgentToolCallStep agent_tool_call = 28 [(unresolved_option_525000216) = "agent_call"];
   }
 }
 
@@ -93,6 +104,7 @@ message ToolResultStep {
   string call_id = 1;
   bytes signature = 2;
   string error = 20;
+  BackgroundTask background = 22;
   oneof type {
     option (unresolved_option_525000030) = 1;
     FunctionResultStep function_result = 3;
@@ -102,6 +114,7 @@ message ToolResultStep {
     McpServerToolResultStep mcp_server_tool_result = 7;
     FileSearchResultStep file_search_result = 8;
     GoogleMapsResultStep google_maps_result = 9;
+    ToolSearchResultStep tool_search_result = 11;
     FindFileResultStep find_file_result = 12;
     ListDirectoryResultStep list_directory_result = 13;
     SearchDirectoryResultStep search_directory_result = 14;
@@ -113,7 +126,11 @@ message ToolResultStep {
     ExperimentalToolResultStep experimental_tool_result = 25;
     ManageTaskResultStep manage_task_result = 26;
     FinishResultStep finish_result = 27;
-    AgentToolResultStep agent_tool_result = 28;
+    AgentToolResultStep agent_tool_result = 28 [(unresolved_option_525000216) = "agent_result"];
+  }
+
+  message BackgroundTask {
+    string task_id = 1;
   }
 }
 
@@ -170,6 +187,18 @@ message GoogleMapsCallStep {
   message GoogleMapsCallStepArguments {
     repeated string queries = 1;
   }
+}
+
+message ToolSearchCallStep {
+  ToolSearchCallStepArguments arguments = 1;
+
+  message ToolSearchCallStepArguments {
+    repeated string function_names = 1;
+  }
+}
+
+message ToolSearchResultStep {
+  repeated Function result = 1 [(unresolved_option_525000215) = "type", (unresolved_option_525000216) = "function"];
 }
 
 message ProcessingCallStep {
@@ -261,6 +290,8 @@ message LegacyImageContent {
     string uri = 3;
   }
   MediaResolution resolution = 4;
+  string name = 16;
+  repeated ImageContent.ImageAnnotation annotations = 17;
 }
 
 message LegacyAudioContent {
@@ -278,6 +309,7 @@ message LegacyAudioContent {
     AudioContent.Processing processing_type = 17;
     AudioContent.MediaProcessing processing_config = 18;
   }
+  string name = 16;
 }
 
 message LegacyDocumentContent {
@@ -293,6 +325,7 @@ message LegacyDocumentContent {
     DocumentContent.Processing processing_type = 18;
     DocumentContent.MediaProcessing processing_config = 19;
   }
+  string name = 16;
 }
 
 message LegacyVideoContent {
@@ -322,6 +355,12 @@ message UserInputStep {
 
 message ModelOutputStep {
   repeated Content content = 1;
+}
+
+message SystemInputStep {
+  repeated Content content = 1;
+  repeated Tool added_tools = 3;
+  repeated Tool removed_tools = 4;
 }
 
 message TranscriptionStep {
@@ -439,7 +478,7 @@ message ExperimentalToolResultStep {
 
 message ManageTaskCallStep {
   Action action = 1;
-  string call_id = 2;
+  string task_id = 2;
   string input = 3;
 
   enum Action {
@@ -463,8 +502,24 @@ message ManageTaskResultStep {
   }
 
   message Task {
-    string call_id = 1;
+    string task_id = 1;
     Status status = 2;
+  }
+}
+
+message HarnessMessageStep {
+  oneof origin {
+    ToolOrigin tool = 1;
+    InteractionOrigin interaction = 2;
+  }
+  repeated Content content = 3;
+
+  message ToolOrigin {
+    string call_id = 1;
+  }
+
+  message InteractionOrigin {
+    string interaction_id = 1;
   }
 }
 

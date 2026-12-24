@@ -71,6 +71,25 @@ export function tightenActivePortPermissions(
   }
 }
 
+/**
+ * Best-effort removal of a leftover `DevToolsActivePort` file when remote
+ * debugging is disabled. On POSIX, skips files not owned by the current user.
+ * Never throws.
+ */
+export function removeStaleActivePortFile(activePortFile: string): void {
+  try {
+    if (process.platform !== 'win32' && typeof process.getuid === 'function') {
+      const st = fs.lstatSync(activePortFile);
+      if (st.uid !== process.getuid()) {
+        return;
+      }
+    }
+    fs.rmSync(activePortFile, { force: true });
+  } catch {
+    // Missing file, foreign filesystem, or partial fs mock: leave as is.
+  }
+}
+
 export function getLsLogPath(): string {
   return path.join(app.getPath('logs'), LS_LOG_FILE_NAME);
 }

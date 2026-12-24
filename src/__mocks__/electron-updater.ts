@@ -14,8 +14,12 @@ export const autoUpdaterEvents: Record<string, (...args: unknown[]) => void> = {
 export const autoUpdater = {
   autoDownload: false,
   autoInstallOnAppQuit: false,
+  disableWebInstaller: false,
+  disableDifferentialDownload: false,
   forceDevUpdateConfig: false,
   updateConfigPath: '',
+  installerPath: null as string | null,
+  quitAndInstallCalled: false,
   on: vi.fn().mockImplementation((event: string, cb: (...args: unknown[]) => void): void => {
     autoUpdaterEvents[event] = cb;
   }),

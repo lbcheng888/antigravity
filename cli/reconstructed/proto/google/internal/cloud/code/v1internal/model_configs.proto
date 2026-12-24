@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3f111a2 (va 0x103f111a2, __TEXT.__rodata), descriptor length 6878 B, sha256 4a1a88d647cd85a9
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x577d7b9 (va 0x10577d7b9, __TEXT.__rodata), descriptor length 7426 B, sha256 b85baab92fa0085e
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -40,7 +40,7 @@ message ModelDetails {
   bool supports_images = 2;
   bool supports_thinking = 3;
   int32 thinking_budget = 4;
-  int32 min_thinking_budget = 5;
+  int32 min_thinking_budget = 5 [deprecated = true];
   bool recommended = 6 [deprecated = true];
   int32 max_tokens = 7;
   int32 max_output_tokens = 8;
@@ -82,6 +82,9 @@ message ModelDetails {
   BeyondModelInfo beyond_model_info = 44;
   bool supports_model_info_override = 45;
   repeated string model_experiment_ids = 46;
+  exa.codeium_common_pb.IconDetails icon_details = 47;
+  bool supports_mid_conversation_developer_instructions = 48;
+  bool supports_kv_blocks = 49;
 }
 
 message ModelSort {
@@ -127,6 +130,7 @@ message SupportedThinkingLevel {
 message ModelVariantList {
   string display_name = 1 [(unresolved_option_40075780) = 999];
   repeated SupportedThinkingLevel supported_thinking_levels = 2;
+  string default_thinking_suffix = 3 [(unresolved_option_40075780) = 999];
 }
 
 message FetchAvailableModelsResponse {
@@ -146,4 +150,8 @@ message FetchAvailableModelsResponse {
   repeated int32 experiment_ids = 13 [(unresolved_option_40075780) = 2301];
   map<string, ModelExperiments> shared_model_experiments = 15;
   map<string, ModelVariantList> grouped_models = 16;
+  repeated string music_generation_model_ids = 17 [(unresolved_option_40075780) = 2800];
+  repeated string tts_model_ids = 18 [(unresolved_option_40075780) = 2800];
+  repeated exa.codeium_common_pb.ModelMode model_modes = 19;
+  repeated exa.codeium_common_pb.ModelUpgrade model_upgrades = 20;
 }

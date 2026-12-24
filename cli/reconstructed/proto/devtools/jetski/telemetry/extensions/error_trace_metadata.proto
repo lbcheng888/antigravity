@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d29c6d (va 0x103d29c6d, __TEXT.__rodata), descriptor length 376 B, sha256 6b9d2d4bdd62d3e1
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55369c1 (va 0x1055369c1, __TEXT.__rodata), descriptor length 370 B, sha256 08c44460a5a043f0
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools.jetski.telemetry.extensions;
 

@@ -156,7 +156,7 @@ function scrubHeadersAny(raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== 'object') {
     return {};
   }
-  return scrubNetworkHeaders(raw);
+  return scrubNetworkHeaders(raw as Record<string, unknown>);
 }
 
 function applyResponseHeaders(

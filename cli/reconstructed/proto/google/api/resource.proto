@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3dc1c9a (va 0x103dc1c9a, __TEXT.__rodata), descriptor length 2267 B, sha256 2655dfbcb9736828
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55ede91 (va 0x1055ede91, __TEXT.__rodata), descriptor length 2264 B, sha256 e79d6afb177cfef1
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -14,7 +14,6 @@ option java_package = "com.google.api";
 option java_outer_classname = "ResourceProto";
 option java_multiple_files = true;
 option go_package = "google.golang.org/genproto/googleapis/api/annotations;annotations";
-option cc_enable_arenas = true;
 option objc_class_prefix = "GAPI";
 option (unresolved_option_525000017) = "\n\003all";
 

@@ -1,0 +1,101 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x560a2a5 (va 0x10560a2a5, __TEXT.__rodata), descriptor length 2644 B, sha256 5db84e4937f3a59d
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package oneharness.internal.tasks;
+
+import "google/protobuf/any.proto";
+import "google/rpc/status.proto";
+
+export message TaskResult {
+  string output = 1;
+  google.protobuf.Any payload = 2;
+  google.protobuf.Any render_info = 3;
+  google.protobuf.Any tool_result_step = 4;
+  google.protobuf.Any result_value = 5;
+  repeated google.protobuf.Any media = 6;
+  map<string, string> metadata = 7;
+}
+
+export message TaskBackgroundInfo {
+  string title = 1;
+  string description = 2;
+  bool is_daemon = 3;
+  TaskResult initial_result = 5;
+  string initial_progress = 6;
+}
+
+export message TaskStepUpdate {
+  TaskResult result = 1;
+}
+
+export message TaskProgressLog {
+  string content = 1;
+  bool overwrite = 2;
+}
+
+export message TaskNotification {
+  string content = 1;
+  string summary = 2;
+  Priority priority = 3;
+
+  enum Priority {
+    PRIORITY_UNSPECIFIED = 0;
+    PRIORITY_HIGH = 1;
+    PRIORITY_NORMAL = 2;
+    PRIORITY_LOW = 3;
+  }
+}
+
+export message TaskCompleted {
+  TaskResult result = 1;
+  google.rpc.Status error = 2;
+  oneof completion_notification {
+    Silent silent = 3;
+    Notifications custom = 4;
+  }
+
+  message Silent {
+  }
+
+  message Notifications {
+    repeated TaskNotification notifications = 1;
+  }
+}
+
+export message TaskEvent {
+  oneof event {
+    TaskBackgroundInfo started = 1;
+    TaskStepUpdate step_update = 2;
+    TaskNotification notification = 3;
+    TaskCompleted completed = 4;
+    TaskProgressLog progress_log = 5;
+  }
+}
+
+export message TaskCommand {
+  oneof command {
+    Cancel cancel = 1;
+    ConversationMessage conversation_message = 2;
+    Input input = 3;
+    BackgroundAck background_ack = 4;
+  }
+
+  message Cancel {
+  }
+
+  message ConversationMessage {
+    string sender_id = 1;
+  }
+
+  message Input {
+    string content = 1;
+  }
+
+  message BackgroundAck {
+    bool backgrounded = 1;
+    string task_id = 2;
+  }
+}

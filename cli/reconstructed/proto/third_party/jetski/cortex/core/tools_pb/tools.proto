@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e3e038 (va 0x103e3e038, __TEXT.__rodata), descriptor length 3926 B, sha256 89b86fa676cf90bf
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56cbc3a (va 0x1056cbc3a, __TEXT.__rodata), descriptor length 4763 B, sha256 644899365654896d
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -46,6 +46,39 @@ message GenerateImage {
   string model_name = 6;
   repeated cortex_pb.RetryInfo retry_infos = 7;
   string image_name = 8;
+}
+
+message GenerateVideo {
+  string prompt = 1;
+  string video_name = 2;
+  int32 duration_seconds = 3;
+  string resolution = 4;
+  string aspect_ratio = 5;
+  string start_frame_path = 6;
+  string end_frame_path = 7;
+  repeated string reference_image_paths = 8;
+  string video_uri = 9;
+  uint64 video_num_bytes = 10;
+  string model_name = 11;
+}
+
+message GenerateAudio {
+  Mode mode = 1;
+  string prompt = 2;
+  string audio_name = 3;
+  double duration_seconds = 4;
+  string style = 5;
+  string voice_name = 6;
+  string output_format = 7;
+  string audio_uri = 8;
+  uint64 audio_num_bytes = 9;
+  string model_name = 10;
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MUSIC = 1;
+    SPEECH = 2;
+  }
 }
 
 message SendMessage {

@@ -1,0 +1,14 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x550a223 (va 0x10550a223, __TEXT.__rodata), descriptor length 186 B, sha256 eeb1898033584658
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package jetski.product.v1;
+
+import "google/api/field_behavior.proto";
+
+message ConversationGroup {
+  string id = 1 [(unresolved_option_1052) = "\003"];
+  string name = 2;
+}

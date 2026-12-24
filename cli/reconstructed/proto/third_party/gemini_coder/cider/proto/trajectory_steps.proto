@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3fa9215 (va 0x103fa9215, __TEXT.__rodata), descriptor length 11039 B, sha256 dd720464e55fd437
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x58021f3 (va 0x1058021f3, __TEXT.__rodata), descriptor length 10598 B, sha256 6eb1daef78d654ec
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -34,16 +34,12 @@ message DummyStep {
   }
 }
 
-message ToolStatus {
-  string widget_update = 1 [(unresolved_option_40075780) = 1900, (unresolved_option_40270992) = "\020\001"];
-  string warning = 2 [(unresolved_option_40075780) = 9901, (unresolved_option_40270992) = "\020\001"];
-}
-
 message BuildCleanerStep {
+  reserved 4;
+  reserved tool_status;
   string tool_name = 1 [(unresolved_option_40075780) = 2800, (unresolved_option_40270992) = "\020\001"];
   Args args = 2;
   Reply reply = 3;
-  ToolStatus tool_status = 4;
 
   message Args {
     option (unresolved_option_41149386) = 1901;
@@ -113,13 +109,6 @@ message TestReply {
   string raw_lcov = 5 [(unresolved_option_40075780) = 1900, (unresolved_option_40270992) = "\020\001"];
 }
 
-message TestLog {
-  option (unresolved_option_41149386) = 1900;
-  option (unresolved_option_41551199) = "\020\001";
-  string target = 1;
-  string log = 2;
-}
-
 message TestFailure {
   option (unresolved_option_41149386) = 1900;
   option (unresolved_option_41551199) = "\020\001";
@@ -145,10 +134,11 @@ message TestTargetsStep {
 }
 
 message MomaStep {
+  reserved 4;
+  reserved tool_status;
   string tool_name = 1 [(unresolved_option_40075780) = 2800, (unresolved_option_40270992) = "\020\001"];
   Args args = 2;
   Reply reply = 3;
-  ToolStatus tool_status = 4;
 
   message Args {
     option (unresolved_option_41149386) = 1901;
@@ -199,10 +189,11 @@ message RetrieveContentStep {
 }
 
 message CritiqueStep {
+  reserved 4;
+  reserved tool_status;
   string tool_name = 1 [(unresolved_option_40075780) = 2800, (unresolved_option_40270992) = "\020\001"];
   Args args = 2;
   Reply reply = 3;
-  ToolStatus tool_status = 4;
 
   message Args {
     option (unresolved_option_41149386) = 1100;
@@ -245,10 +236,11 @@ message CritiqueStep {
 }
 
 message FindingsStep {
+  reserved 4;
+  reserved tool_status;
   string tool_name = 1 [(unresolved_option_40075780) = 2800, (unresolved_option_40270992) = "\020\001"];
   Args args = 2;
   Reply reply = 3;
-  ToolStatus tool_status = 4;
 
   message Args {
     option (unresolved_option_41149386) = 1901;

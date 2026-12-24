@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d3a786 (va 0x103d3a786, __TEXT.__rodata), descriptor length 537 B, sha256 1b85d1bc4add90b0
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x554bf86 (va 0x10554bf86, __TEXT.__rodata), descriptor length 531 B, sha256 94357c6ccfab3769
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package datapol.mapping;
 

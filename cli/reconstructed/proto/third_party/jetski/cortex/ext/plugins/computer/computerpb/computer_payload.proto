@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ec08fa (va 0x103ec08fa, __TEXT.__rodata), descriptor length 5536 B, sha256 56858ba5430756e4
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5849919 (va 0x105849919, __TEXT.__rodata), descriptor length 12960 B, sha256 d70b8f1195e2e95f
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -28,6 +28,22 @@ enum ComputerActionType {
   COMPUTER_ACTION_TYPE_AX_SELECT = 16;
   COMPUTER_ACTION_TYPE_AX_SCROLL = 17;
   COMPUTER_ACTION_TYPE_WINDOW_SCREENSHOT = 18;
+  COMPUTER_ACTION_TYPE_AX_KEY = 19;
+  COMPUTER_ACTION_TYPE_CLICK_REF = 20;
+  COMPUTER_ACTION_TYPE_AX_TYPE = 21;
+  COMPUTER_ACTION_TYPE_TRIPLE_CLICK = 22;
+  COMPUTER_ACTION_TYPE_MIDDLE_CLICK = 23;
+  COMPUTER_ACTION_TYPE_OPEN_FILE = 24;
+  COMPUTER_ACTION_TYPE_MENU = 25;
+  COMPUTER_ACTION_TYPE_KEY_DOWN = 26;
+  COMPUTER_ACTION_TYPE_KEY_UP = 27;
+}
+
+enum ComputerDragButton {
+  COMPUTER_DRAG_BUTTON_UNSPECIFIED = 0;
+  COMPUTER_DRAG_BUTTON_LEFT = 1;
+  COMPUTER_DRAG_BUTTON_RIGHT = 2;
+  COMPUTER_DRAG_BUTTON_MIDDLE = 3;
 }
 
 enum ComputerPageVerdict {
@@ -63,6 +79,54 @@ message ComputerHello {
   uint32 app_confinement_version = 5;
   bool concurrent_agents = 6;
   bool supports_script = 7;
+  bool split_script_budget = 8;
+  bool sensitive_action_confirmation = 9;
+  repeated ComputerAppPolicy persisted_app_policies = 10;
+  bool ax_diff = 11;
+  bool background_keys = 12;
+  bool unsupported_reasons = 13;
+  bool foreground_step = 14;
+  bool window_coordinates = 15;
+  bool background_window_pointer = 16;
+  bool drag_waypoints = 17;
+  bool background_type = 18;
+  bool foreground_always = 19;
+  bool extended_window_pointer = 20;
+  bool background_open_file = 21;
+  bool app_precheck = 22;
+  bool ax_menu = 23;
+  bool xcode_control = 24;
+  bool system_settings_control = 25;
+  uint32 script_contract_version = 29;
+  ComputerFgStageSession fg_stage_session = 30;
+  bool fg_stage_control = 31;
+  bool fg_extended_hid = 32;
+}
+
+message ComputerFgStageSession {
+  string root_conversation_id = 1;
+  uint64 generation = 2;
+  bool tiled = 3;
+  string bundle_id = 4;
+}
+
+message ComputerFgStageEnter {
+  string bundle_id = 1;
+  uint32 window_id = 2;
+}
+
+message ComputerAppPolicy {
+  string bundle_id = 1;
+  string team_id = 2;
+  bool platform = 3;
+  Policy policy = 4;
+  repeated string names = 5;
+
+  enum Policy {
+    POLICY_UNSPECIFIED = 0;
+    ALWAYS = 1;
+    NEVER = 2;
+  }
 }
 
 message ComputerAction {
@@ -84,6 +148,18 @@ message ComputerAction {
   bool include_menubar = 16;
   uint32 window_id = 17;
   ComputerVisualHint visual_hint = 18;
+  double expected_window_width_points = 19;
+  double expected_window_height_points = 20;
+  repeated ComputerPoint via_points = 21;
+  uint32 hold_ms = 22;
+  string file_path = 23;
+  repeated string menu_path = 24;
+  ComputerDragButton drag_button = 25;
+}
+
+message ComputerPoint {
+  double x_points = 1;
+  double y_points = 2;
 }
 
 message ComputerVisualHint {
@@ -108,6 +184,40 @@ message ComputerRequest {
   string actor_label = 14;
   repeated string locked_bundle_ids = 15;
   string script = 16;
+  ComputerParkedOp parked_op = 17;
+  ComputerApprovalRequest require_approval = 18;
+  bool confirmation_supported = 19;
+  repeated string always_admitted_bundle_ids = 20;
+  string ax_base_snapshot_id = 21;
+  repeated string foreground_always_bundle_ids = 22;
+  repeated string resolve_apps = 23;
+  bool hard_confirmation_only = 24;
+  repeated ComputerAxBaseline ax_base_snapshots = 25;
+  uint64 expected_fg_stage_generation = 26;
+  ComputerFgStageEnter enter_fg_stage = 27;
+}
+
+message ComputerAxBaseline {
+  string bundle_id = 1;
+  uint32 window_id = 2;
+  string snapshot_id = 3;
+}
+
+message ComputerParkedOp {
+  bytes nonce = 1;
+  Disposition disposition = 2;
+
+  enum Disposition {
+    DISPOSITION_UNSPECIFIED = 0;
+    EXECUTE = 1;
+    DISCARD = 2;
+    DECLINED = 3;
+  }
+}
+
+message ComputerApprovalRequest {
+  string category = 1;
+  string summary = 2;
 }
 
 message ComputerRect {
@@ -141,6 +251,44 @@ message ComputerActionResult {
   string resolved_bundle_id = 5;
   string blocked_host = 6;
   ComputerRect target_bounds = 7;
+  ComputerUnsupported unsupported = 8;
+  bool bg_ambiguous = 9;
+  bool repeat_suppressed = 10;
+}
+
+message ComputerUnsupported {
+  Reason reason = 1;
+  Fallback fallback = 2;
+  string code = 3;
+  string ref = 4;
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    NO_AX_ACTION = 1;
+    SHOW_MENU_ONLY = 2;
+    SELECTION_IGNORED = 3;
+    CONFIRM_UNSUPPORTED = 4;
+    BRIDGE_UNAVAILABLE = 5;
+    OS_UNTESTED = 6;
+    BRIDGE_DEGRADED = 7;
+    NON_STANDARD_WINDOW = 8;
+    WINDOW_UNIDENTIFIED = 9;
+    TARGET_COVERED = 10;
+    APP_FRONTMOST = 11;
+    USER_IDLE = 12;
+    NOT_FOCUSED = 13;
+    SECURE_FIELD = 14;
+  }
+
+  enum Fallback {
+    FALLBACK_UNSPECIFIED = 0;
+    FALLBACK_NONE = 1;
+    FALLBACK_RESNAPSHOT = 2;
+    FALLBACK_ALTERNATIVE = 3;
+    FALLBACK_FOREGROUND_STEP = 4;
+    FALLBACK_ASK_USER = 5;
+    FALLBACK_WAIT_FOR_USER = 6;
+  }
 }
 
 message ComputerResult {
@@ -163,6 +311,96 @@ message ComputerResult {
   uint32 total_completed_ops = 17;
   string script_value_json = 18;
   repeated ComputerNamedScreenshot extra_screenshots = 19;
+  int32 mutating_ops_count = 20;
+  int32 read_ops_count = 21;
+  ComputerConfirmation confirmation = 22;
+  string ax_snapshot_id = 23;
+  ComputerAxDiff ax_diff = 24;
+  ComputerUnsupported unsupported = 25;
+  repeated ComputerResolvedApp resolved_apps = 26;
+  repeated ComputerRunningAppCandidate running_app_candidates = 27;
+  ComputerFailedOp failed_op = 29;
+  string ax_snapshot_bundle_id = 30;
+  uint32 ax_snapshot_window_id = 31;
+  ComputerFgStageSession fg_stage_session = 32;
+  bool fg_stage_exited = 33;
+}
+
+message ComputerFailedOp {
+  uint32 seq = 1;
+  string method = 2;
+  string app = 3;
+  string target = 4;
+  string error_code = 5;
+  string message = 6;
+  uint32 line = 7;
+  repeated string attempted_routes = 8;
+}
+
+message ComputerResolvedApp {
+  string query = 1;
+  Status status = 2;
+  string bundle_id = 3;
+  string app_name = 4;
+
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    FOUND = 1;
+    NOT_FOUND = 2;
+    DENIED = 3;
+    BLOCKED_BY_USER = 4;
+    HOSTED_BY_DENIED = 5;
+  }
+}
+
+message ComputerRunningAppCandidate {
+  string bundle_id = 1;
+  string app_name = 2;
+}
+
+message ComputerAxDiff {
+  string base_snapshot_id = 1;
+  repeated ComputerAxDiffOp ops = 2;
+  bool truncated = 3;
+}
+
+message ComputerAxDiffOp {
+  Kind kind = 1;
+  string ref = 2;
+  string line = 3;
+  string parent_ref = 4;
+
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    ADD = 1;
+    CHANGE = 2;
+    REMOVE = 3;
+  }
+}
+
+message ComputerConfirmation {
+  reserved 19 to 22;
+  bytes nonce = 1;
+  string source = 2;
+  string rule_id = 3;
+  string category = 4;
+  string bundle_id = 5;
+  string app_name = 6;
+  uint32 window_id = 7;
+  string window_title = 8;
+  string role = 9;
+  string subrole = 10;
+  string identifier = 11;
+  string label = 12;
+  string method = 13;
+  string payload_summary = 14;
+  string recipient_summary = 15;
+  string host_summary = 16;
+  bool secure_field = 17;
+  uint32 batch_count = 18;
+  int64 expires_unix_ms = 23;
+  string display_id = 24;
+  bool can_approve = 25;
 }
 
 message ComputerCompletedOp {
@@ -171,6 +409,10 @@ message ComputerCompletedOp {
   string app = 3;
   string target = 4;
   string status = 5;
+  bool bg_ambiguous = 6;
+  bool repeat_suppressed = 7;
+  string via = 11;
+  string outcome = 12;
 }
 
 message ComputerNamedScreenshot {
@@ -187,4 +429,21 @@ message ComputerWindowGeometry {
   double width_points = 3;
   double height_points = 4;
   double scale_factor = 5;
+}
+
+message ComputerNotice {
+  oneof notice {
+    ComputerStop stop = 1;
+  }
+}
+
+message ComputerStop {
+  string request_id = 1;
+  Reason reason = 2;
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    REASON_CANCELLED = 1;
+    REASON_DEADLINE = 2;
+  }
 }

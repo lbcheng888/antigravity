@@ -121,4 +121,32 @@ func TestStoreErrors(t *testing.T) {
 	if _, err := store.Load("../escape"); err == nil {
 		t.Fatalf("expected error for path traversal id")
 	}
+	if err := store.Delete("missing"); !errors.Is(err, ErrSessionNotFound) {
+		t.Fatalf("expected ErrSessionNotFound on Delete(missing), got %v", err)
+	}
+	if err := store.Delete("../escape"); err == nil {
+		t.Fatalf("expected error for path traversal delete id")
+	}
+}
+
+func TestStoreDiskUsageAndDelete(t *testing.T) {
+	store := NewStore(t.TempDir())
+	rec := store.NewSession("/tmp/ws", "gemini-4-hydrogen-medium", cortex.ModeAgent)
+	rec.History = []*aicode.Content{{Role: "user", Parts: []*aicode.Part{{Text: "measure size"}}}}
+	if err := store.Save(rec); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	list, err := store.List("/tmp/ws")
+	if err != nil {
+		t.Fatalf("List: %v", err)
+	}
+	if len(list) != 1 || list[0].DiskUsageBytes <= 0 {
+		t.Fatalf("expected positive DiskUsageBytes, got %+v", list)
+	}
+	if err := store.Delete(rec.ID); err != nil {
+		t.Fatalf("Delete: %v", err)
+	}
+	if _, err := store.Load(rec.ID); !errors.Is(err, ErrSessionNotFound) {
+		t.Fatalf("expected ErrSessionNotFound after Delete, got %v", err)
+	}
 }

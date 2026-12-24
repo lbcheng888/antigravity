@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x441d69d (va 0x10441d69d, __TEXT.__rodata), descriptor length 187518 B, sha256 becd63f0474b9fcf
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5c2113a (va 0x105c2113a, __TEXT.__rodata), descriptor length 191914 B, sha256 d716a77f4bd29840
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -2185,6 +2185,7 @@ enum ChatMessageSource {
   CHAT_MESSAGE_SOURCE_TOOL = 4;
   CHAT_MESSAGE_SOURCE_SYSTEM_PROMPT = 5;
   CHAT_MESSAGE_SOURCE_CONTEXT = 6;
+  CHAT_MESSAGE_SOURCE_DEVELOPER = 7;
   CHAT_MESSAGE_SOURCE_UNKNOWN = 3 [deprecated = true];
 }
 
@@ -2565,6 +2566,7 @@ enum CascadeNUXTrigger {
   CASCADE_NUX_TRIGGER_PERMISSIONS_V2_ENABLED = 16;
   CASCADE_NUX_TRIGGER_REMOTE_AGENTS_ELIGIBLE = 17;
   CASCADE_NUX_TRIGGER_REMOTE_CONTROL_PAGE_AVAILABLE = 18;
+  CASCADE_NUX_TRIGGER_SIDEBAR_INBOX_MODE_DEFAULT = 19;
 }
 
 enum AnnotationsConfig {
@@ -2984,6 +2986,12 @@ enum IndexChoice {
   INDEX_CHOICE_SCM = 6;
 }
 
+enum MediaRefOrigin {
+  MEDIA_REF_ORIGIN_UNSPECIFIED = 0;
+  MEDIA_REF_ORIGIN_SESSION_STORE = 1;
+  MEDIA_REF_ORIGIN_EXTERNAL = 2;
+}
+
 enum MediaResolution {
   MEDIA_RESOLUTION_UNSPECIFIED = 0;
   MEDIA_RESOLUTION_LOW = 1;
@@ -3071,10 +3079,10 @@ enum PromptTemplaterType {
 
 enum ToolFormatterType {
   TOOL_FORMATTER_TYPE_UNSPECIFIED = 0;
-  TOOL_FORMATTER_TYPE_LLAMA_3 = 1;
-  TOOL_FORMATTER_TYPE_HERMES = 2;
+  TOOL_FORMATTER_TYPE_LLAMA_3 = 1 [deprecated = true];
+  TOOL_FORMATTER_TYPE_HERMES = 2 [deprecated = true];
   TOOL_FORMATTER_TYPE_XML = 3;
-  TOOL_FORMATTER_TYPE_CHAT_TRANSCRIPT = 4;
+  TOOL_FORMATTER_TYPE_CHAT_TRANSCRIPT = 4 [deprecated = true];
   TOOL_FORMATTER_TYPE_NONE = 5;
 }
 
@@ -3161,6 +3169,7 @@ enum CliAgentMode {
   CLI_AGENT_MODE_UNSPECIFIED = 0;
   CLI_AGENT_MODE_DEFAULT = 1;
   CLI_AGENT_MODE_ACCEPT_EDITS = 2;
+  CLI_AGENT_MODE_PLAN = 3;
 }
 
 message CompletionsRequest {
@@ -3582,11 +3591,22 @@ message WebSource {
   string title = 2 [(unresolved_option_40075780) = 1900];
   string snippet = 3 [(unresolved_option_40075780) = 1900];
   string site_name = 4 [(unresolved_option_40075780) = 1900];
+  optional int32 search_query_index = 5 [(unresolved_option_40075780) = 2800];
+  optional int32 search_result_index = 6 [(unresolved_option_40075780) = 2800];
+}
+
+message FileSource {
+  string uri = 1 [(unresolved_option_40075780) = 1900];
+  string anchor_id = 2 [(unresolved_option_40075780) = 1900];
+  string display_name = 3 [(unresolved_option_40075780) = 1900];
+  string mime_type = 4 [(unresolved_option_40075780) = 1900];
+  string url = 5 [(unresolved_option_40075780) = 1900];
 }
 
 message Source {
   string reference_id = 1 [(unresolved_option_40075780) = 1100];
   WebSource web = 2;
+  FileSource file = 3;
 }
 
 message GroundingSupport {
@@ -3594,6 +3614,13 @@ message GroundingSupport {
   optional int32 end_index = 2 [(unresolved_option_40075780) = 2800];
   repeated int32 source_indices = 3 [(unresolved_option_40075780) = 2800];
   string segment_text = 4 [(unresolved_option_40075780) = 1900];
+  Origin origin = 5 [(unresolved_option_40075780) = 2800];
+
+  enum Origin {
+    ORIGIN_UNSPECIFIED = 0;
+    MODEL_ANNOTATED = 1;
+    POST_HOC_ANNOTATED = 2;
+  }
 }
 
 message GroundingMetadata {
@@ -3712,6 +3739,31 @@ message SupportedThinkingLevel {
 message ModelVariantList {
   string display_name = 1;
   repeated SupportedThinkingLevel supported_thinking_levels = 2;
+  string default_thinking_suffix = 3;
+}
+
+message IconDetails {
+  string uri = 1;
+  string dark_uri = 2;
+}
+
+message ModelMode {
+  string id = 1;
+  string display_name = 2;
+  string description = 3;
+  string default_model_id = 4;
+}
+
+message DeprecatedModelReplacement {
+  string new_model_id = 1;
+  Model old_model_enum = 2;
+  Model new_model_enum = 3;
+}
+
+message ModelUpgrade {
+  string source_model_id = 1;
+  string target_model_id = 2;
+  string version_id = 3;
 }
 
 message ContextWindowOption {
@@ -3747,6 +3799,7 @@ message ClientModelConfig {
   string model_url = 20;
   string model_id = 21;
   repeated ContextWindowOption context_window_options = 22;
+  IconDetails icon_details = 23;
 }
 
 message DefaultOverrideModelConfig {
@@ -3764,6 +3817,11 @@ message ClientModelGroup {
   repeated string model_labels = 2;
 }
 
+message OrchestratorModelRoles {
+  repeated string orchestrators = 1;
+  repeated string executors = 2;
+}
+
 message CascadeModelConfigData {
   repeated ClientModelConfig client_model_configs = 1;
   repeated ClientModelSort client_model_sorts = 2;
@@ -3772,6 +3830,10 @@ message CascadeModelConfigData {
   repeated ClientModelSort battle_mode_model_sorts = 5;
   optional string error_message = 6;
   map<string, ModelVariantList> grouped_models = 7;
+  repeated ModelMode model_modes = 8;
+  map<string, DeprecatedModelReplacement> deprecated_model_replacements = 9;
+  repeated ModelUpgrade model_upgrades = 10;
+  OrchestratorModelRoles orchestrator_model_roles = 11;
 }
 
 message AllowedModelConfig {
@@ -3862,6 +3924,9 @@ message UserStatus {
   bool user_data_collection_force_disabled = 37;
   string profile_picture_url = 38;
   bool is_adc = 39;
+  CascadeModelConfigData remote_cascade_model_config_override = 40;
+  bool is_using_local_gemini_api_key = 41;
+  string user_data_collection_force_disabled_reason = 42;
 }
 
 message ScmWorkspaceInfo {
@@ -4137,34 +4202,37 @@ message UserAccountSettings {
 message ModelFeatures {
   reserved 1, 16, 20;
   reserved "supports_middle_mode", "supports_estimate_tokenizer", "supports_image_captions";
-  bool supports_context_tokens = 2 [(unresolved_option_40075780) = 2800];
-  bool requires_instruct_tags = 3 [(unresolved_option_40075780) = 2800];
-  bool requires_fim_context = 4 [(unresolved_option_40075780) = 2800];
-  bool requires_context_snippet_prefix = 5 [(unresolved_option_40075780) = 2800];
-  bool requires_context_relevance_tags = 6 [(unresolved_option_40075780) = 2800];
-  bool requires_llama3_tokens = 7 [deprecated = true, (unresolved_option_40075780) = 2800];
-  bool zero_shot_capable = 8 [(unresolved_option_40075780) = 2800];
-  bool requires_autocomplete_as_command = 9 [(unresolved_option_40075780) = 2800];
-  bool supports_cursor_aware_supercomplete = 10 [(unresolved_option_40075780) = 2800];
-  bool supports_images = 11 [deprecated = true, (unresolved_option_40075780) = 2800];
-  bool supports_pdf = 22 [deprecated = true, (unresolved_option_40075780) = 2800];
-  bool supports_video = 23 [deprecated = true, (unresolved_option_40075780) = 2800];
+  optional bool supports_context_tokens = 2 [(unresolved_option_40075780) = 2800];
+  optional bool requires_instruct_tags = 3 [(unresolved_option_40075780) = 2800];
+  optional bool requires_fim_context = 4 [(unresolved_option_40075780) = 2800];
+  optional bool requires_context_snippet_prefix = 5 [(unresolved_option_40075780) = 2800];
+  optional bool requires_context_relevance_tags = 6 [(unresolved_option_40075780) = 2800];
+  optional bool requires_llama3_tokens = 7 [deprecated = true, (unresolved_option_40075780) = 2800];
+  optional bool zero_shot_capable = 8 [(unresolved_option_40075780) = 2800];
+  optional bool requires_autocomplete_as_command = 9 [(unresolved_option_40075780) = 2800];
+  optional bool supports_cursor_aware_supercomplete = 10 [(unresolved_option_40075780) = 2800];
+  optional bool supports_images = 11 [deprecated = true, (unresolved_option_40075780) = 2800];
+  optional bool supports_pdf = 22 [deprecated = true, (unresolved_option_40075780) = 2800];
+  optional bool supports_video = 23 [deprecated = true, (unresolved_option_40075780) = 2800];
   map<string, bool> supported_mime_types = 28 [(unresolved_option_40093572) = "\022\004\n\002\360\025\032\004\n\002\360\025"];
-  bool supports_tool_calls = 12 [(unresolved_option_40075780) = 2800];
-  bool does_not_support_tool_choice = 27 [(unresolved_option_40075780) = 2800];
-  bool supports_cumulative_context = 13 [(unresolved_option_40075780) = 2800];
-  bool tab_jump_print_line_range = 14 [(unresolved_option_40075780) = 2800];
-  bool supports_thinking = 15 [(unresolved_option_40075780) = 2800];
-  bool supports_adaptive_thinking = 29 [(unresolved_option_40075780) = 2800];
-  bool supports_raw_thinking = 21 [deprecated = true, (unresolved_option_40075780) = 2800];
-  bool supports_estimate_token_counter = 17 [(unresolved_option_40075780) = 2800];
-  bool add_cursor_to_find_replace_target = 18 [(unresolved_option_40075780) = 2800];
-  bool supports_tab_jump_use_whole_document = 19 [(unresolved_option_40075780) = 2800];
-  bool supports_model_info_override = 24 [(unresolved_option_40075780) = 2800];
-  bool requires_lead_in_generation = 25 [(unresolved_option_40075780) = 2800];
-  bool requires_no_xml_tool_examples = 26 [(unresolved_option_40075780) = 2800];
-  bool supports_thought_circulation = 30 [(unresolved_option_40075780) = 2800];
-  bool supports_deferred_tool_loading = 31 [(unresolved_option_40075780) = 2800];
+  optional bool supports_tool_calls = 12 [(unresolved_option_40075780) = 2800];
+  optional bool does_not_support_tool_choice = 27 [(unresolved_option_40075780) = 2800];
+  optional bool supports_cumulative_context = 13 [(unresolved_option_40075780) = 2800];
+  optional bool tab_jump_print_line_range = 14 [(unresolved_option_40075780) = 2800];
+  optional bool supports_thinking = 15 [(unresolved_option_40075780) = 2800];
+  optional bool supports_adaptive_thinking = 29 [(unresolved_option_40075780) = 2800];
+  optional bool supports_raw_thinking = 21 [deprecated = true, (unresolved_option_40075780) = 2800];
+  optional bool supports_estimate_token_counter = 17 [(unresolved_option_40075780) = 2800];
+  optional bool add_cursor_to_find_replace_target = 18 [(unresolved_option_40075780) = 2800];
+  optional bool supports_tab_jump_use_whole_document = 19 [(unresolved_option_40075780) = 2800];
+  optional bool supports_model_info_override = 24 [(unresolved_option_40075780) = 2800];
+  optional bool requires_lead_in_generation = 25 [(unresolved_option_40075780) = 2800];
+  optional bool requires_no_xml_tool_examples = 26 [(unresolved_option_40075780) = 2800];
+  optional bool supports_thought_circulation = 30 [(unresolved_option_40075780) = 2800];
+  optional bool supports_deferred_tool_loading = 31 [(unresolved_option_40075780) = 2800];
+  optional bool supports_mid_conversation_developer_instructions = 32 [(unresolved_option_40075780) = 2800];
+  optional bool supports_kv_blocks = 33 [(unresolved_option_40075780) = 2800];
+  optional bool supports_media_generation = 34 [(unresolved_option_40075780) = 2800];
 }
 
 message ExternalModel {
@@ -4282,6 +4350,9 @@ message TextBlock {
     FileLineRange file_line_range = 2;
     string label = 3 [(unresolved_option_40075780) = 1900];
   }
+  optional string display_label = 4 [(unresolved_option_40075780) = 1900];
+  optional string display_description = 5 [(unresolved_option_40075780) = 1900];
+  optional string display_group = 6 [(unresolved_option_40075780) = 1900];
 }
 
 message DynamicContextScopeItem {
@@ -4390,6 +4461,7 @@ message McpResourceItem {
   optional string description = 3 [(unresolved_option_40075780) = 1900];
   optional string mime_type = 4 [(unresolved_option_40075780) = 2800];
   string server_name = 5 [(unresolved_option_40075780) = 1900];
+  optional string title = 6 [(unresolved_option_40075780) = 1900];
 }
 
 message McpResourceContent {
@@ -4452,6 +4524,7 @@ message ConversationScopeItem {
   string title = 2 [(unresolved_option_40075780) = 1900];
   google.protobuf.Timestamp last_modified_time = 3 [(unresolved_option_40075780) = 2100];
   string source = 4 [(unresolved_option_40075780) = 2800];
+  string logs_path = 5 [(unresolved_option_40075780) = 1900];
 }
 
 message UserActivityScopeItem {
@@ -4877,6 +4950,7 @@ message KnowledgeBaseGroup {
 }
 
 message ImageData {
+  option deprecated = true;
   string base64_data = 1 [(unresolved_option_40075780) = 1900];
   string mime_type = 2 [(unresolved_option_40075780) = 2800];
   string caption = 3 [(unresolved_option_40075780) = 1900];
@@ -4912,6 +4986,18 @@ message Media {
   optional int32 sheet_index = 20 [(unresolved_option_40075780) = 2800];
   string visible_cells = 21 [(unresolved_option_40075780) = 1900];
   repeated SpreadsheetContentLayer spreadsheet_content_layers = 22 [(unresolved_option_40075780) = 2800];
+  MediaIntrinsicMetadata intrinsic_metadata = 23;
+  MediaRefOrigin ref_origin = 24 [(unresolved_option_40075780) = 2800];
+  string source_uri = 25 [(unresolved_option_40075780) = 1900];
+}
+
+message MediaIntrinsicMetadata {
+  string sha256 = 1 [(unresolved_option_40075780) = 1900];
+  int64 size_bytes = 2 [(unresolved_option_40075780) = 2801];
+  int32 width_px = 3 [(unresolved_option_40075780) = 2801];
+  int32 height_px = 4 [(unresolved_option_40075780) = 2801];
+  int32 page_count = 5 [(unresolved_option_40075780) = 2801];
+  google.protobuf.Duration duration = 6 [(unresolved_option_40075780) = 2801];
 }
 
 message TextData {
@@ -5022,16 +5108,6 @@ message DeployTarget {
   string provider_team_id = 3 [(unresolved_option_40075780) = 2300];
   string provider_team_slug = 4 [(unresolved_option_40075780) = 1900];
   string domain = 5 [(unresolved_option_40075780) = 1900];
-}
-
-message WebDocsOption {
-  string label = 1;
-  oneof value {
-    string docs_url = 2;
-    string docs_search_domain = 3;
-  }
-  repeated string synonyms = 4;
-  bool is_featured = 5;
 }
 
 message TeamConfig {
@@ -5423,4 +5499,8 @@ message PermissionGrantsConfig {
   repeated string allow = 1 [(unresolved_option_40075780) = 1900];
   repeated string deny = 2 [(unresolved_option_40075780) = 1900];
   repeated string ask = 3 [(unresolved_option_40075780) = 1900];
+}
+
+message CliSettings {
+  CliAgentMode agent_mode = 1 [(unresolved_option_40075780) = 999];
 }

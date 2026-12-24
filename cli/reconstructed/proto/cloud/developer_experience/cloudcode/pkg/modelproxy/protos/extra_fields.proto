@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d61d42 (va 0x103d61d42, __TEXT.__rodata), descriptor length 1059 B, sha256 6774fd83d6506b72
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5581391 (va 0x105581391, __TEXT.__rodata), descriptor length 1056 B, sha256 4a249fee2b465e24
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package cloud.developer_experience.cloudcode.pkg.modelproxy;
 

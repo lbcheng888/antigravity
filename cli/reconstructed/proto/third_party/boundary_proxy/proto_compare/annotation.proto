@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3de6513 (va 0x103de6513, __TEXT.__rodata), descriptor length 2763 B, sha256 df5f9c0193184707
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5600ac0 (va 0x105600ac0, __TEXT.__rodata), descriptor length 2533 B, sha256 5f8edf6709558045
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -29,12 +29,6 @@ enum ExcludeReason {
   ER_SIGNATURE = 6;
   ER_STREAMED_DATA = 7;
   ER_CONTROL_PARAMETERS = 8;
-}
-
-enum FileUseCase {
-  FILE_USE_CASE_UNSPECIFIED = 0;
-  FILE_USE_CASE_INTERNAL_TPC = 1;
-  FILE_USE_CASE_EXTERNAL_TPC = 2;
 }
 
 enum TpcType {
@@ -78,6 +72,7 @@ message RedactionOptions {
   optional double min_double_value = 9;
   optional double max_double_value = 10;
   optional string field_reference = 11;
+  optional int32 max_bytes_length = 12;
 
   enum TimestampPrecision {
     TP_UNSPECIFIED = 0;
@@ -97,11 +92,6 @@ extend proto2.FieldOptions {
   optional RedactionOptions redaction = 485077330;
   repeated RedactionOptions redactions_by_reference = 425736634;
   optional string comment = 486375988;
-}
-
-extend proto2.FileOptions {
-  optional string file_vetting_status = 501006184;
-  repeated FileUseCase file_use_case = 525000016;
 }
 
 extend proto2.MethodOptions {

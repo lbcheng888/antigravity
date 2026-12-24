@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: gzip @ file offset 0xab29840 (va 0x10ab29840, __DATA.__noptrdata), descriptor length 134 B, sha256 c396b99d7851b653
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: gzip @ file offset 0xfb80b70 (va 0x10fb80b70, __DATA.__noptrdata), descriptor length 134 B, sha256 c396b99d7851b653
 // boundary: syntax_end
 
 syntax = "proto3";
@@ -7,14 +7,14 @@ syntax = "proto3";
 package cockroach.errorspb;
 
 option go_package = "errorspb";
-option (unresolved_option_63001) = 0;
-option (unresolved_option_63017) = 1;
-option (unresolved_option_63018) = 1;
-option (unresolved_option_63019) = 1;
-option (unresolved_option_63020) = 1;
-option (unresolved_option_63026) = 0;
-option (unresolved_option_63034) = 0;
-option (unresolved_option_63035) = 0;
+option (gogoproto.goproto_getters_all) = false;
+option (gogoproto.marshaler_all) = true;
+option (gogoproto.unmarshaler_all) = true;
+option (gogoproto.stable_marshaler_all) = true;
+option (gogoproto.sizer_all) = true;
+option (gogoproto.goproto_unrecognized_all) = false;
+option (gogoproto.goproto_sizecache_all) = false;
+option (gogoproto.goproto_unkeyed_all) = false;
 
 message StringPayload {
   string msg = 1;

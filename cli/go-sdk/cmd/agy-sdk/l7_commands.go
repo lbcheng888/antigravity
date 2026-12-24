@@ -11,6 +11,8 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -648,6 +650,338 @@ func runSessionsShow(args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stdout, "  [%d] %s: %s\n", i+1, c.Role, text)
 	}
 	return 0
+}
+
+// --- agents subcommand (agy 1.6.4) ---
+
+func defaultAgentDirs(cwd string) []string {
+	gDir := defaultGeminiDir()
+	dirs := []string{
+		filepath.Join(gDir, "builtin", "agents"),
+		filepath.Join(gDir, "agents"),
+	}
+	if strings.TrimSpace(cwd) != "" {
+		dirs = append(dirs, filepath.Join(cwd, ".gemini", "agents"))
+	}
+	return dirs
+}
+
+func runAgents(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("agents", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	var cwd string
+	var agentsDir string
+	var jsonOut bool
+	fs.StringVar(&cwd, "cwd", "", "workspace directory to scan for .gemini/agents")
+	fs.StringVar(&agentsDir, "agents-dir", "", "override agent definition scan directory")
+	fs.BoolVar(&jsonOut, "json", false, "output JSON")
+	if err := parseFlags(fs, args); err != nil {
+		return 2
+	}
+
+	agents := []customizations.AgentInfo{
+		{Name: string(cortex.ModeAgent), Description: "Full read/write/shell Cortex agent loop", Source: "builtin"},
+		{Name: string(cortex.ModePlan), Description: "Read-only planning mode (blocks mutating tools)", Source: "builtin"},
+		{Name: string(cortex.ModeAsk), Description: "Read-only Q&A mode (blocks mutating tools)", Source: "builtin"},
+	}
+
+	var dirs []string
+	if strings.TrimSpace(agentsDir) != "" {
+		dirs = []string{agentsDir}
+	} else {
+		if cwd == "" {
+			if wd, err := os.Getwd(); err == nil {
+				cwd = wd
+			}
+		}
+		dirs = defaultAgentDirs(cwd)
+	}
+
+	custom, err := customizations.DiscoverAgents(dirs...)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "discover agents failed: %v\n", err)
+		return 1
+	}
+	agents = append(agents, custom...)
+
+	if jsonOut {
+		return writeJSON(stdout, stderr, agents)
+	}
+	for _, a := range agents {
+		if a.Path != "" {
+			_, _ = fmt.Fprintf(stdout, "%-20s %-8s %s (%s)\n", a.Name, a.Source, a.Description, a.Path)
+		} else {
+			_, _ = fmt.Fprintf(stdout, "%-20s %-8s %s\n", a.Name, a.Source, a.Description)
+		}
+	}
+	return 0
+}
+
+// --- conversations subcommand (agy 1.6.4 local JSON sessionstore) ---
+
+func runConversations(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		printConversationsUsage(stderr)
+		return 2
+	}
+	switch args[0] {
+	case "list":
+		return runConversationsList(args[1:], stdout, stderr)
+	case "show":
+		return runSessionsShow(args[1:], stdout, stderr)
+	case "clean":
+		return runConversationsClean(args[1:], stdout, stderr)
+	case "-h", "--help", "help":
+		printConversationsUsage(stdout)
+		return 0
+	default:
+		_, _ = fmt.Fprintf(stderr, "unknown conversations subcommand %q (supported: list, show, clean; SQLite compact is not implemented for JSON sessionstore)\n", args[0])
+		printConversationsUsage(stderr)
+		return 2
+	}
+}
+
+func printConversationsUsage(w io.Writer) {
+	_, _ = fmt.Fprintln(w, `Usage:
+  agy-sdk conversations list  [--cwd <dir>] [--data-dir <dir>] [--limit 20] [--sort size|age] [--json]
+  agy-sdk conversations show  <id> [--data-dir <dir>] [--json]
+  agy-sdk conversations clean [--cwd <dir>] [--data-dir <dir>] [--keep-recent N] [--older-than <dur>] [--min-size <size>] [--dry-run] [--yes] [--json] [id...]`)
+}
+
+func runConversationsList(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("conversations list", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	var cwd string
+	var dataDir string
+	var limit int
+	var sortBy string
+	var jsonOut bool
+	fs.StringVar(&cwd, "cwd", "", "filter conversations by workspace directory")
+	fs.StringVar(&dataDir, "data-dir", "", "override data directory")
+	fs.IntVar(&limit, "limit", 20, "maximum conversations to show (0 for all)")
+	fs.StringVar(&sortBy, "sort", "size", "sort order: size or age")
+	fs.BoolVar(&jsonOut, "json", false, "output JSON")
+	if err := parseFlags(fs, args); err != nil {
+		return 2
+	}
+	if sortBy != "size" && sortBy != "age" {
+		_, _ = fmt.Fprintf(stderr, "invalid --sort %q: must be size or age\n", sortBy)
+		return 2
+	}
+
+	store := sessionstore.NewStore(sessionsDirPath(dataDir))
+	list, err := store.List(cwd)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "conversations list failed: %v\n", err)
+		return 1
+	}
+
+	if sortBy == "size" {
+		sort.Slice(list, func(i, j int) bool {
+			if list[i].DiskUsageBytes != list[j].DiskUsageBytes {
+				return list[i].DiskUsageBytes > list[j].DiskUsageBytes
+			}
+			return list[i].UpdatedAt.After(list[j].UpdatedAt)
+		})
+	}
+	if limit > 0 && len(list) > limit {
+		list = list[:limit]
+	}
+
+	if jsonOut {
+		return writeJSON(stdout, stderr, list)
+	}
+	if len(list) == 0 {
+		_, _ = fmt.Fprintln(stdout, "No saved conversations found.")
+		return 0
+	}
+	for _, s := range list {
+		_, _ = fmt.Fprintf(stdout, "%-28s %8s msgs=%-3d mode=%-6s updated=%s cwd=%s\n",
+			s.ID, formatByteSize(s.DiskUsageBytes), s.MessageCount, s.Mode, s.UpdatedAt.Format(time.RFC3339), s.Cwd)
+	}
+	return 0
+}
+
+func runConversationsClean(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("conversations clean", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	var cwd string
+	var dataDir string
+	var keepRecent int
+	var olderThanRaw string
+	var minSizeRaw string
+	var dryRun bool
+	var yes bool
+	var jsonOut bool
+	fs.StringVar(&cwd, "cwd", "", "filter conversations by workspace directory")
+	fs.StringVar(&dataDir, "data-dir", "", "override data directory")
+	fs.IntVar(&keepRecent, "keep-recent", 0, "always keep the N most recently modified conversations")
+	fs.StringVar(&olderThanRaw, "older-than", "", "match conversations older than duration (e.g. 30d, 2w, 24h)")
+	fs.StringVar(&minSizeRaw, "min-size", "", "match conversations at least this size (e.g. 1KB, 50MB, 1GB)")
+	fs.BoolVar(&dryRun, "dry-run", false, "preview matched conversations without modifying disk")
+	fs.BoolVar(&yes, "y", false, "short alias for --yes")
+	fs.BoolVar(&yes, "yes", false, "confirm deletion without prompting")
+	fs.BoolVar(&jsonOut, "json", false, "output JSON")
+	if err := parseFlags(fs, args); err != nil {
+		return 2
+	}
+
+	var olderThan time.Duration
+	if strings.TrimSpace(olderThanRaw) != "" {
+		d, err := parseCleanDuration(olderThanRaw)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "invalid --older-than %q: %v\n", olderThanRaw, err)
+			return 2
+		}
+		olderThan = d
+	}
+
+	var minSize int64
+	if strings.TrimSpace(minSizeRaw) != "" {
+		n, err := parseByteSize(minSizeRaw)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "invalid --min-size %q: %v\n", minSizeRaw, err)
+			return 2
+		}
+		minSize = n
+	}
+
+	ids := fs.Args()
+	if len(ids) == 0 && olderThan == 0 && minSize == 0 {
+		_, _ = fmt.Fprintln(stderr, "conversations clean requires explicit IDs, --older-than, or --min-size")
+		return 2
+	}
+
+	store := sessionstore.NewStore(sessionsDirPath(dataDir))
+	all, err := store.List(cwd)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "conversations clean failed: %v\n", err)
+		return 1
+	}
+
+	// store.List returns newest-first, so the first keepRecent entries are protected.
+	protected := make(map[string]bool)
+	for i := 0; i < keepRecent && i < len(all); i++ {
+		protected[all[i].ID] = true
+	}
+
+	wantID := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		wantID[id] = true
+	}
+
+	now := time.Now().UTC()
+	var matched []sessionstore.SessionSummary
+	for _, s := range all {
+		if protected[s.ID] {
+			continue
+		}
+		if len(wantID) > 0 && !wantID[s.ID] {
+			continue
+		}
+		if olderThan > 0 && now.Sub(s.UpdatedAt) < olderThan {
+			continue
+		}
+		if minSize > 0 && s.DiskUsageBytes < minSize {
+			continue
+		}
+		matched = append(matched, s)
+	}
+
+	if !dryRun && !yes && len(matched) > 0 {
+		_, _ = fmt.Fprintf(stderr, "refusing to delete %d conversation(s) without --yes (use --dry-run to preview)\n", len(matched))
+		return 2
+	}
+
+	var totalBytes int64
+	deleted := make([]sessionstore.SessionSummary, 0, len(matched))
+	for _, s := range matched {
+		if !dryRun {
+			if err := store.Delete(s.ID); err != nil {
+				_, _ = fmt.Fprintf(stderr, "failed to delete conversation %q: %v\n", s.ID, err)
+				return 1
+			}
+		}
+		totalBytes += s.DiskUsageBytes
+		deleted = append(deleted, s)
+	}
+
+	if jsonOut {
+		return writeJSON(stdout, stderr, map[string]any{
+			"dry_run":     dryRun,
+			"count":       len(deleted),
+			"total_bytes": totalBytes,
+			"items":       deleted,
+		})
+	}
+	verb := "Deleted"
+	if dryRun {
+		verb = "Would delete"
+	}
+	_, _ = fmt.Fprintf(stdout, "%s %d conversation(s) (%s).\n", verb, len(deleted), formatByteSize(totalBytes))
+	for _, s := range deleted {
+		_, _ = fmt.Fprintf(stdout, "  %-28s %8s updated=%s\n", s.ID, formatByteSize(s.DiskUsageBytes), s.UpdatedAt.Format(time.RFC3339))
+	}
+	return 0
+}
+
+func parseCleanDuration(raw string) (time.Duration, error) {
+	s := strings.TrimSpace(strings.ToLower(raw))
+	if strings.HasSuffix(s, "d") {
+		n, err := strconv.ParseFloat(strings.TrimSuffix(s, "d"), 64)
+		if err != nil || n <= 0 {
+			return 0, fmt.Errorf("expected positive day count")
+		}
+		return time.Duration(n * 24 * float64(time.Hour)), nil
+	}
+	if strings.HasSuffix(s, "w") {
+		n, err := strconv.ParseFloat(strings.TrimSuffix(s, "w"), 64)
+		if err != nil || n <= 0 {
+			return 0, fmt.Errorf("expected positive week count")
+		}
+		return time.Duration(n * 7 * 24 * float64(time.Hour)), nil
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil || d <= 0 {
+		return 0, fmt.Errorf("expected positive duration")
+	}
+	return d, nil
+}
+
+func parseByteSize(raw string) (int64, error) {
+	s := strings.TrimSpace(strings.ToUpper(raw))
+	unit := int64(1)
+	switch {
+	case strings.HasSuffix(s, "GB"):
+		unit = 1 << 30
+		s = strings.TrimSuffix(s, "GB")
+	case strings.HasSuffix(s, "MB"):
+		unit = 1 << 20
+		s = strings.TrimSuffix(s, "MB")
+	case strings.HasSuffix(s, "KB"):
+		unit = 1 << 10
+		s = strings.TrimSuffix(s, "KB")
+	case strings.HasSuffix(s, "B"):
+		s = strings.TrimSuffix(s, "B")
+	}
+	n, err := strconv.ParseInt(strings.TrimSpace(s), 10, 64)
+	if err != nil || n < 0 {
+		return 0, fmt.Errorf("expected non-negative byte size")
+	}
+	return n * unit, nil
+}
+
+func formatByteSize(n int64) string {
+	switch {
+	case n >= 1<<30:
+		return fmt.Sprintf("%.1fGB", float64(n)/float64(1<<30))
+	case n >= 1<<20:
+		return fmt.Sprintf("%.1fMB", float64(n)/float64(1<<20))
+	case n >= 1<<10:
+		return fmt.Sprintf("%.1fKB", float64(n)/float64(1<<10))
+	default:
+		return fmt.Sprintf("%dB", n)
+	}
 }
 
 // --- swarm run subcommand ---

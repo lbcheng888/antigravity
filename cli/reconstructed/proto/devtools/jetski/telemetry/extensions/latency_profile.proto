@@ -1,0 +1,60 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55cdf66 (va 0x1055cdf66, __TEXT.__rodata), descriptor length 1941 B, sha256 78767d7cca56f200
+// boundary: syntax_end
+
+edition = "2023";
+
+package devtools.jetski.telemetry.extensions;
+
+import "devtools/jetski/telemetry/extensions/common.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option (unresolved_option_71304954) = "latest";
+
+export message LatencyProfile {
+  string cuj_name = 1 [(unresolved_option_40075780) = 2800];
+  string trace_id = 2 [(unresolved_option_40075780) = 2300];
+  string sink_name = 3 [(unresolved_option_40075780) = 2800];
+  string outcome = 4 [(unresolved_option_40075780) = 2800];
+  string view = 5 [(unresolved_option_40075780) = 2800];
+  int64 total_duration_ms = 6 [(unresolved_option_40075780) = 2801];
+  int64 critical_path_duration_ms = 7 [(unresolved_option_40075780) = 2801];
+  int64 scheduling_delay_ms = 8 [(unresolved_option_40075780) = 2801];
+  bool page_hidden = 9 [(unresolved_option_40075780) = 2800];
+  bool truncated = 10 [(unresolved_option_40075780) = 2800];
+  repeated ExtraMetadata attributes = 11;
+  repeated Span spans = 12;
+  repeated DependencyDrag critical_edges = 13;
+  string browser_session_id = 14 [(unresolved_option_40075780) = 2300];
+  string conversation_id = 15 [(unresolved_option_40075780) = 2300];
+
+  enum SpanStatus {
+    SPAN_STATUS_UNSPECIFIED = 0;
+    SPAN_STATUS_OK = 1;
+    SPAN_STATUS_ERROR = 2;
+    SPAN_STATUS_CANCELED = 3;
+    SPAN_STATUS_INCOMPLETE = 4;
+  }
+
+  message Span {
+    uint32 id = 1 [(unresolved_option_40075780) = 2800];
+    string name = 2 [(unresolved_option_40075780) = 2800];
+    int64 start_offset_ms = 3 [(unresolved_option_40075780) = 2801];
+    int64 end_offset_ms = 4 [(unresolved_option_40075780) = 2801];
+    int64 duration_ms = 5 [(unresolved_option_40075780) = 2801];
+    repeated uint32 dep_ids = 6 [(unresolved_option_40075780) = 2800];
+    uint32 parent_id = 7 [(unresolved_option_40075780) = 2800];
+    SpanStatus status = 8 [(unresolved_option_40075780) = 2800];
+    bool on_critical_path = 9 [(unresolved_option_40075780) = 2800];
+    int64 drag_ms = 10 [(unresolved_option_40075780) = 2801];
+    int64 slack_ms = 11 [(unresolved_option_40075780) = 2801];
+    int64 scheduling_delay_ms = 12 [(unresolved_option_40075780) = 2801];
+    string error_code = 13 [(unresolved_option_40075780) = 2800];
+  }
+
+  message DependencyDrag {
+    uint32 predecessor_id = 1 [(unresolved_option_40075780) = 2800];
+    uint32 successor_id = 2 [(unresolved_option_40075780) = 2800];
+    int64 drag_ms = 3 [(unresolved_option_40075780) = 2801];
+  }
+}

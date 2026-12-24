@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d49ec2 (va 0x103d49ec2, __TEXT.__rodata), descriptor length 743 B, sha256 84d566287f75ac63
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55af100 (va 0x1055af100, __TEXT.__rodata), descriptor length 1610 B, sha256 423d086b3a424d54
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools.ai.autocomplete;
 
@@ -19,14 +19,41 @@ enum ContextKind {
   CONTEXT_KIND_MODEL_THOUGHT = 4;
 }
 
+enum Grounds {
+  GROUNDS_UNSPECIFIED = 0;
+  GROUNDS_COPY = 1;
+  GROUNDS_STANDARD = 2;
+  GROUNDS_LIKELY = 3;
+  GROUNDS_GUESS = 4;
+}
+
 export message LogEntry {
   reserved 2, 3;
   string id = 1 [(unresolved_option_40075780) = 2800];
   repeated ContextKind used_contexts = 10 [(unresolved_option_40075780) = 2800];
-  uint64 left_context_hash = 7 [(unresolved_option_40075780) = 1900];
-  uint64 right_context_hash = 8 [(unresolved_option_40075780) = 1900];
+  uint64 left_context_hash = 7 [deprecated = true, (unresolved_option_40075780) = 1900];
+  uint64 right_context_hash = 8 [deprecated = true, (unresolved_option_40075780) = 1900];
   int64 cursor = 9 [(unresolved_option_40075780) = 2800];
   string model_id = 4 [(unresolved_option_40075780) = 2800];
   int64 model_latency_micros = 5 [(unresolved_option_40075780) = 2801];
   double probability = 6 [(unresolved_option_40075780) = 2800];
+  bool cached = 11 [(unresolved_option_40075780) = 2800];
+  int32 suggestion_length = 12 [(unresolved_option_40075780) = 3100];
+  SelectionInfo selection = 13;
+}
+
+message SelectionInfo {
+  string score_model_id = 1 [(unresolved_option_40075780) = 2800];
+  double penalty = 2 [(unresolved_option_40075780) = 2800];
+  double threshold = 3 [(unresolved_option_40075780) = 2800];
+  double utility = 4 [(unresolved_option_40075780) = 3100];
+  Grounds grounds = 5 [(unresolved_option_40075780) = 3100];
+  int32 prefix_length = 6 [(unresolved_option_40075780) = 3100];
+  int32 content_words = 7 [(unresolved_option_40075780) = 3100];
+  int32 contained_words = 8 [(unresolved_option_40075780) = 3100];
+  bool copied_prefix = 9 [(unresolved_option_40075780) = 3100];
+  int32 typed_length = 10 [(unresolved_option_40075780) = 3100];
+  bool multiline = 11 [(unresolved_option_40075780) = 3100];
+  bool mid_word = 12 [(unresolved_option_40075780) = 3100];
+  int32 copy_length = 13 [(unresolved_option_40075780) = 3100];
 }

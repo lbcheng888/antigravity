@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x407c2e3 (va 0x10407c2e3, __TEXT.__rodata), descriptor length 18317 B, sha256 0156a8ed6e8c679f
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x58fb27b (va 0x1058fb27b, __TEXT.__rodata), descriptor length 18821 B, sha256 77ce39e81d2382f5
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -310,7 +310,9 @@ message GenerationConfig {
       MEDIUM = 2;
       HIGH = 3;
       MINIMAL = 4;
-      EXTRA_HIGH = 5;
+      EXTRA_HIGH = 5 [deprecated = true];
+      XHIGH = 6;
+      MAX = 7;
     }
   }
 }
@@ -538,6 +540,9 @@ message Model {
   repeated GenerationConfig.ThinkingConfig.ThinkingLevel supported_thinking_levels = 8 [(unresolved_option_1052) = "\003"];
   repeated Feature supported_features = 9 [(unresolved_option_1052) = "\003"];
   GenerationConfig generation_config = 10 [(unresolved_option_1052) = "\003"];
+  ModelProvider model_provider = 11 [(unresolved_option_1052) = "\003"];
+  repeated string supported_mime_types = 12 [(unresolved_option_1052) = "\003"];
+  IconDetails icon_details = 13 [(unresolved_option_1052) = "\003"];
 
   enum Feature {
     FEATURE_UNSPECIFIED = 0;
@@ -555,5 +560,20 @@ message Model {
     THINKING_LEVEL = 12;
     VIDEO_INPUT = 13;
     DOCUMENT_INPUT = 14;
+    MID_CONVERSATION_DEVELOPER_INSTRUCTIONS = 15;
+  }
+
+  enum ModelProvider {
+    MODEL_PROVIDER_UNSPECIFIED = 0;
+    GOOGLE = 1;
+    ANTHROPIC = 2;
+    OTHER = 3;
+    OPENAI = 4;
+  }
+
+  message IconDetails {
+    option (unresolved_option_41149386) = 12028;
+    string uri = 1 [(unresolved_option_1052) = "\003"];
+    string dark_uri = 2 [(unresolved_option_1052) = "\003"];
   }
 }

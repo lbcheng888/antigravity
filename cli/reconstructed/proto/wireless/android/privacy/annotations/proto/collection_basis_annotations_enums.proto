@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x403d550 (va 0x10403d550, __TEXT.__rodata), descriptor length 16158 B, sha256 e18e382d97697764
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x58b2725 (va 0x1058b2725, __TEXT.__rodata), descriptor length 16229 B, sha256 b32005e21a1b4023
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -419,6 +419,8 @@ enum CollectionBasis {
   CB_AGENTIC_PASSWORD_SIGN_IN = 88;
   CB_PRESENCE_SENSING = 89;
   CB_DIGITAL_WELLBEING_FLIP_TO_SHHH = 90;
+  CB_FAST_SWITCH_SYNC = 91;
+  CB_PIXEL_BUDS_HEARING_ASSISTANCE_CONSENT = 92;
 }
 
 enum EligibleUseCase {

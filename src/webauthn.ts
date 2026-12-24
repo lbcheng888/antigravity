@@ -17,7 +17,6 @@ import {
   getFocusedHubWindow,
   getHubWindows,
   resolveHubWindowFromWebContents,
-  type ResolvableWebContents,
   type ResolvableWebContentsInput,
 } from './utils';
 
@@ -187,8 +186,9 @@ export function configurePlatformWebAuthn(
 
 /**
  * Attaches user-activation listeners (`before-input-event` and `input-event`)
- * to a `<webview>` guest `WebContents` so main-process `caBLEv2` IPC handlers
- * can enforce recent user interaction before presenting the passkey QR modal.
+ * to a built-in browser guest `WebContents` so main-process `caBLEv2` IPC
+ * handlers can enforce recent user interaction before presenting the passkey QR
+ * modal.
  */
 export function attachWebviewWebAuthnUserActivationTracking(
   contents: WebAuthnUserActivationContents | null | undefined,
@@ -240,8 +240,7 @@ export function formatWebAuthnAccountLabel(
 
 /**
  * Resolves the owning `BrowserWindow` for a `select-webauthn-account` event's
- * originating `WebFrameMain`, traversing `<webview>` `hostWebContents` when
- * the request originates inside an embedded `<webview>`.
+ * originating `WebFrameMain`.
  */
 function resolveWindowFromWebAuthnFrame(
   frame: WebAuthnFrameInput,
@@ -257,21 +256,15 @@ function resolveWindowFromWebAuthnFrame(
   if (resolved) {
     return resolved;
   }
-  const hostContents =
-    (frameContents as ResolvableWebContents).hostWebContents ?? frameContents;
   if (typeof BrowserWindow?.fromWebContents === 'function') {
-    return (
-      BrowserWindow.fromWebContents(hostContents as WebContents) ??
-      BrowserWindow.fromWebContents(frameContents as WebContents) ??
-      null
-    );
+    return BrowserWindow.fromWebContents(frameContents as WebContents) ?? null;
   }
   return null;
 }
 
 /**
  * Creates an idempotent `Session` configurator that registers a
- * `'select-webauthn-account'` listener and (for non-default `<webview>`
+ * `'select-webauthn-account'` listener and (for non-default browser guest
  * sessions) registers the frame WebAuthn preload script at most once per
  * `Session` instance.
  */
@@ -318,7 +311,7 @@ export function createWebAuthnSessionConfigurator(
         });
       } catch (err) {
         console.warn(
-          '[WebAuthn] Failed to register <webview> WebAuthn preload script:',
+          '[WebAuthn] Failed to register browser guest WebAuthn preload script:',
           err,
         );
       }

@@ -66070,6 +66070,9 @@ function createTypeChecker(host) {
                 continue;
               }
             }
+            if ((source === emptyObjectType || source === unknownEmptyObjectType) && target.symbol && isEmptyAnonymousObjectType(target)) {
+              continue;
+            }
             if (isTypeRelatedTo(source, target, strictSubtypeRelation) && (!(getObjectFlags(getTargetType(source)) & 1 /* Class */) || !(getObjectFlags(getTargetType(target)) & 1 /* Class */) || isTypeDerivedFrom(source, target))) {
               orderedRemoveItemAt(types, i);
               break;

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3f7c68d (va 0x103f7c68d, __TEXT.__rodata), descriptor length 9661 B, sha256 6bcfc87ab069e30b
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5797a14 (va 0x105797a14, __TEXT.__rodata), descriptor length 7934 B, sha256 aa79891617ffa466
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -55,26 +55,6 @@ message AppendedDeveloperInstructions {
   }
 }
 
-message SubagentSkillsConfig {
-  oneof mode {
-    InheritConfig inherit_config = 1;
-    NoneConfig none_config = 2;
-    OverrideConfig override_config = 3;
-  }
-
-  message InheritConfig {
-    repeated string extra_skills_paths = 1;
-    repeated string skill_names = 2;
-  }
-
-  message NoneConfig {
-  }
-
-  message OverrideConfig {
-    repeated string skills_paths = 1;
-  }
-}
-
 message AntigravityAgentConfig {
   oneof model_config {
     string model = 1;
@@ -83,7 +63,6 @@ message AntigravityAgentConfig {
   AntigravityCompactionConfig compaction_config = 6;
   int64 max_total_tokens = 7;
   int64 max_tool_calls = 8;
-  AntigravitySubagentsConfig subagents_config = 10;
   Value finish_tool_output_schema = 11;
   AgentPolicy policy = 13;
   repeated Workspace workspaces = 14;
@@ -170,44 +149,6 @@ message AntigravityAgentConfig {
 
   message AntigravityCompactionConfig {
     int32 token_threshold = 1;
-  }
-
-  message AntigravitySubagentsConfig {
-    repeated CustomAgent custom_subagents = 1;
-    int32 max_nesting_depth = 2;
-    AllowedSubagents allowed_subagents = 3;
-
-    message AllowedSubagents {
-      oneof allowed_subagents {
-        Disabled disabled = 1;
-        All all = 2;
-        Enumerated enumerated = 3;
-      }
-
-      message Disabled {
-      }
-
-      message All {
-      }
-
-      message Enumerated {
-        repeated string names = 1;
-      }
-    }
-
-    message CustomAgent {
-      string name = 1;
-      string description = 2;
-      string system_instruction = 3;
-      repeated Content developer_instructions = 4;
-      AppendedDeveloperInstructions appended_developer_instructions = 5;
-      repeated Tool tools = 6;
-      SubagentSkillsConfig skills_config = 7;
-      AgentBehavior agent_behavior = 8;
-      AgentPolicy policy = 9;
-      AllowedSubagents allowed_subagents = 10;
-      ModelConfig model = 11;
-    }
   }
 
   message Workspace {
@@ -311,7 +252,14 @@ message Agent {
     EnvironmentConfig remote = 4 [(unresolved_option_525000216) = "remote", (unresolved_option_525000218) = "type"];
     string env_id = 5;
   }
+  oneof environment {
+    option (unresolved_option_525000029) = 1;
+    EnvironmentConfig environment_remote = 11 [(unresolved_option_525000216) = "remote", (unresolved_option_525000218) = "type"];
+    string source_environment_id = 13;
+  }
+  string environment_id = 14;
   repeated AgentTool tools = 6;
+  string template = 9;
 
   message AgentTool {
     oneof type {

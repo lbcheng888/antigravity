@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d789ef (va 0x103d789ef, __TEXT.__rodata), descriptor length 1364 B, sha256 9ebc4f6c726cb92e
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x559a38f (va 0x10559a38f, __TEXT.__rodata), descriptor length 1361 B, sha256 cc0b69e70083aee4
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -9,7 +9,6 @@ package logs_proto;
 import "net/proto2/proto/descriptor.proto";
 
 option go_package = "/logsannotations";
-option cc_enable_arenas = true;
 option objc_class_prefix = "LOGS";
 option (unresolved_option_5) = 2;
 

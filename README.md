@@ -1,8 +1,8 @@
 # Antigravity
 
-本工作区由 `/Applications/Antigravity.app`（`com.google.antigravity` `2.32.1`）中的 `Contents/Resources/app.asar` 与 `Contents/Resources/app.asar.unpacked` 完整解包，并将 `dist/` 下全部 `107` 个已编译 CommonJS JavaScript 模块还原为严格类型检查通过、可读可维护的 TypeScript 源码（`src/`）。原 `/Applications/Antigravity.app` 保持未修改状态。
+本工作区由 `/Applications/Antigravity.app`（`com.google.antigravity` **`2.43.1`**）中的 `Contents/Resources/app.asar` 与 `Contents/Resources/app.asar.unpacked` 完整解包，并将 `dist/` 下全部 **`212`** 个已编译 CommonJS JavaScript 模块还原为严格类型检查通过、可读可维护的 TypeScript 源码（`src/`）。原 `/Applications/Antigravity.app` 保持未修改状态。
 
-> 解包校验：共提取 `1,068` 个文件（`721` 个来自 `app.asar`，`347` 个来自 `app.asar.unpacked`），全部通过 ASAR 头记录的 SHA-256 完整性校验；在此基础上完成全部 `107` 个模块的 TypeScript 源码还原、`tsc --noEmit` 类型检查（0 错误）与 `tsc` 编译输出及导出符号一致性校验。
+> 解包校验：共校验 `1,204` 个 ASAR 条目（`826` 打包 + `378` unpacked），全部通过 ASAR 头记录的 SHA-256 完整性校验；在此基础上完成全部 `212` 个模块的 TypeScript 源码还原、`tsc --noEmit` 类型检查（0 错误）与 `tsc` 编译输出及导出符号一致性校验。同步升级 `cli/` 至 `agy 1.6.4`（纯 Go `1.27.4` 零依赖 `cli/tools/agy-analyzer` 与 `cli/go-sdk/bin/agy-sdk`）。
 
 ---
 
@@ -13,24 +13,31 @@
 ├── README.md                 # 本工程说明、架构概览与构建校验指南
 ├── tsconfig.json             # TypeScript 编译配置（strict: true, rootDir: src, outDir: build）
 ├── jsconfig.json             # JavaScript/dist 浏览辅助配置
-├── package.json              # 应用清单及 typecheck / build / check 脚本
-├── .gitignore                # Git 忽略规则（忽略 node_modules、build 等）
+├── package.json              # 应用清单（2.43.1）及 typecheck / build / check 脚本
+├── .gitignore                # Git 忽略规则（忽略 node_modules、build、dist、/docs 等）
+├── metadata/
+│   └── craft-anything/       # CraftAnything 0.8.0 离线证据、ASAR 差分、原生二进制与 source-vs-dist 回执
 ├── docs/
-│   └── modules.md            # 全量 107 个模块按功能域分类的详细索引
+│   ├── modules.md                        # 全量 212 个模块按功能域分类索引
+│   ├── desktop-native-binaries-2.43.1.md # 6 个桌面原生二进制与 Assets.car 分析报告
+│   └── v2.43.1-and-v1.6.4-diff-report.md # 桌面 2.43.1 与 agy 1.6.4 总差分报告（含 CraftAnything 0.8.0 缺口）
 ├── scripts/
-│   └── check-project.js      # 离线完整性、语法、模块覆盖与导出一致性校验脚本
-├── icon.png                  # 应用图标
-├── trayTemplate.png          # macOS 状态栏模板图标
-├── trayTemplate@2x.png       # macOS Retina 状态栏模板图标
-├── src/                      # 还原后的 TypeScript 源码（107 个模块 + types/vitest.d.ts）
+│   ├── unpack-asar.js        # 纯 Node ASAR 解包与 SHA-256 差分脚本
+│   ├── check-project.js      # 离线完整性、语法、模块覆盖与导出一致性校验脚本
+│   └── native-go-inspect/    # 纯 Go stdlib gopclntab 辅助检查工具
+├── cli/                      # agy 1.6.4 离线逆向工程（纯 Go agy-analyzer、423 Protos、456 Go 类型包、go-sdk）
+├── src/                      # 还原后的 TypeScript 源码（212 个模块 + types/vitest.d.ts）
 │   ├── main.ts               # Electron 主进程入口
 │   ├── preload.ts            # Hub 窗口 contextBridge 预加载脚本
-│   ├── types/
-│   │   └── vitest.d.ts       # 测试/Mock 模块使用的 Vitest 环境类型声明
-│   ├── browserEngine/        # 独立 Chromium CDP Pipe 浏览器引擎
+│   ├── actuator/             # ActuatorService 客户端与渲染进程代理（4 模块）
+│   ├── vendor/actuator/      # 共享 Actuator 协议栈（5 模块）
+│   ├── computer/             # Computer Use 桌面宿主、fgStage、权限与托盘（27 模块）
+│   ├── computerActuator/     # ComputerActuatorHandler、Intent/Script Mediator（19 模块）
+│   ├── desktopHost/          # 无头宿主、WebRTC sender、配对与预览管理（20 模块）
+│   ├── browserStream/        # agy-browser-stream:// 标签页捕获与串流（7 模块）
 │   ├── ideInstall/           # IDE 下载与安装向导
-│   ├── proto/                # HostBridgeService protobuf 描述
-│   ├── remote/               # SSH 远程连接、SOCKS 传输与远端自举
+│   ├── proto/                # 5 个 Protobuf 描述（HostBridge/Actuator/BrowserViewer/Computer*）
+│   ├── remote/               # SSH 远程连接、SOCKS 传输与远端自举（23 模块）
 │   ├── services/             # 设置持久化服务
 │   ├── test/                 # Vitest 测试辅助
 │   └── __mocks__/            # Vitest Mock（electron / electron-updater / electron-log）
@@ -38,6 +45,8 @@
 ├── dist/                     # 从 app.asar 解包的原始 CommonJS 参考基线（保留未改）
 └── node_modules/             # 解包合并的运行时依赖与 TypeScript / @types/node / Electron 44 类型声明
 ```
+
+> 注：原 `dist/browserEngine/`（3 模块）已在 `2.43.1` 移除；桌面端新增 4 个原生二进制：`agy-desktop-helper`（Swift Computer Use）、`agy-desktop-rtc`（Go + Pion WebRTC v4）、`agy-desktop-script`（Swift + JSC 沙箱）与 `hub_window_space.node`（C/N-API + SkyLight）。
 
 ---
 

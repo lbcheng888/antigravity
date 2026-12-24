@@ -1,5 +1,8 @@
 import { randomBytes } from 'crypto';
-import { registerGuestAgentControlPredicate } from './guestAgentControl';
+import {
+  notifyGuestAgentControlArmed,
+  registerGuestAgentControlPredicate,
+} from './guestAgentControl';
 import {
   ensureGuestDebuggerAttached,
   type GuestDebugger,
@@ -131,14 +134,17 @@ export interface DialogGuestWebContents extends CanExecuteJsWebContents {
   id: number;
   debugger?: DialogGuestDebugger | null;
   executeJavaScript?(code: string, userGesture?: boolean): Promise<unknown>;
-  on?(event: WebContentsLifecycleEvent, listener: () => void): unknown;
+  on?(
+    event: WebContentsLifecycleEvent | 'devtools-closed',
+    listener: () => void,
+  ): unknown;
   on?(
     event: 'did-start-navigation',
     listener: DialogDidStartNavigationListener,
   ): unknown;
   on?(event: 'did-navigate', listener: DialogDidNavigateListener): unknown;
   removeListener?(
-    event: WebContentsLifecycleEvent,
+    event: WebContentsLifecycleEvent | 'devtools-closed',
     listener: () => void,
   ): unknown;
   removeListener?(
@@ -677,6 +683,9 @@ export class GuestDialogController {
       rec.fallbackContext = fallbackContext;
     }
     this.attachListenersIfNeeded(rec);
+    if (this.isInterceptionArmed(rec)) {
+      notifyGuestAgentControlArmed(wc.id);
+    }
   }
 
   /** Re-evaluates interception state after a change in the guest's fallback context. */
@@ -697,6 +706,7 @@ export class GuestDialogController {
       }
       return true;
     }
+    notifyGuestAgentControlArmed(wc.id);
     guestPromptController.cancelForGuest(wc.id);
     if (!this.supportsMainWorldInterception(rec)) {
       return true;
@@ -721,6 +731,7 @@ export class GuestDialogController {
       }
       return true;
     }
+    notifyGuestAgentControlArmed(wc.id);
     guestPromptController.cancelForGuest(wc.id);
     return this.ensureArmedDomainAndSync(rec);
   }
@@ -732,11 +743,13 @@ export class GuestDialogController {
     if (!dbg || rec.wc.isDestroyed?.()) {
       return false;
     }
+    // Register navigation and `devtools-closed` hooks before attaching so an
+    // asynchronously closing DevTools frontend still re-arms dialog interception.
+    this.attachListenersIfNeeded(rec);
+    this.attachNavigationListenersIfNeeded(rec);
     if (!ensureGuestDebuggerAttached(dbg)) {
       return false;
     }
-    this.attachListenersIfNeeded(rec);
-    this.attachNavigationListenersIfNeeded(rec);
     if (!rec.pageDomainEnabled) {
       if (isGuestOnBlankOrEmptyUrl(rec.wc)) {
         return true;
@@ -1040,11 +1053,23 @@ export class GuestDialogController {
         void this.syncMainWorldInterceptor(rec);
       }
     };
+    const onDevToolsClosed = (): void => {
+      if (
+        !rec.wc.isDestroyed?.() &&
+        this.isInterceptionArmed(rec) &&
+        (!rec.wc.debugger?.isAttached?.() ||
+          (!rec.pageDomainEnabled && !isGuestOnBlankOrEmptyUrl(rec.wc)))
+      ) {
+        void this.ensureArmedDomainAndSync(rec);
+      }
+    };
     rec.wc.on('did-start-navigation', onDidStartNavigation);
     rec.wc.on('did-navigate', onDidNavigate);
+    rec.wc.on('devtools-closed', onDevToolsClosed);
     rec.detachNavListeners = () => {
       rec.wc.removeListener?.('did-start-navigation', onDidStartNavigation);
       rec.wc.removeListener?.('did-navigate', onDidNavigate);
+      rec.wc.removeListener?.('devtools-closed', onDevToolsClosed);
       rec.detachNavListeners = undefined;
     };
   }

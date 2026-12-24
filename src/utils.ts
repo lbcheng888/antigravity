@@ -1,7 +1,6 @@
 import {
   app,
   BaseWindow,
-  type BaseWindowConstructorOptions,
   BrowserWindow,
   type BrowserWindowConstructorOptions,
   type Event as ElectronEvent,
@@ -19,7 +18,20 @@ import {
 } from 'electron';
 import * as fs from 'fs';
 import path from 'path';
-import { WINDOW_ORIGIN } from './constants';
+import {
+  CUSTOM_FLAG_OVERRIDES_STORAGE_KEY,
+  WCV_THREE_LAYER_STACK_FLAG,
+  WINDOW_ORIGIN,
+} from './constants';
+import { evaluateRemoteControlBrowserStreamEnabled } from './mendelFlagSync';
+import {
+  getActiveLsBaseUrl,
+  getActiveLsPort,
+  isLoopbackHostname,
+  mintActiveLsBootstrapToken,
+  redactUrlTokens,
+  withBootstrapTokenFragment,
+} from './authBootstrap';
 import { isDebugConsoleEnabled } from './debugConsole';
 import { isSameOrigin, openExternalSafely } from './externalUrl';
 import { registerKeybindings } from './keybindings';
@@ -32,8 +44,19 @@ import {
   MIN_WINDOW_WIDTH,
   resolveInitialWindowState,
   trackWindowState,
+  type WindowState,
 } from './windowState';
 import { getActiveWslDistro } from './wsl';
+import { registerPreviewViewer } from './computer/previewViewers';
+import { isAuxWindow } from './hubWindows';
+import {
+  CUSTOM_WINDOW_CONTROLS_ARG,
+  forwardMaximizedState,
+} from './customWindowControls';
+import { MCP_APP_VIEWS_ARG } from './mcpAppViews';
+import { disposeCaptureWindow } from './browserStream/captureWindow';
+
+export { WCV_THREE_LAYER_STACK_FLAG };
 
 export type HubWindow = BrowserWindow;
 
@@ -92,12 +115,23 @@ export interface NavigationPolicy {
 
 export interface CreateWindowOptions {
   cascade?: boolean;
+  initialState?: Partial<WindowState>;
+  inactive?: boolean;
+  persistBounds?: boolean;
   titleSuffix?: string;
   builtInBrowser?: boolean;
   additionalArguments?: string[];
   partition?: string;
   navigationPolicy?: NavigationPolicy;
   onNewWindow?: () => void;
+}
+
+export interface LoadHubWindowUrlOptions {
+  skipBootstrapMint?: boolean;
+}
+
+export interface LoadableHubWindow extends HubWindowLike {
+  loadURL(url: string): Promise<void> | void;
 }
 
 export interface NodeWrapperPaths {
@@ -129,6 +163,33 @@ export function setShowQuitConfirmation(value: boolean): void {
 
 export function isMacOS(): boolean {
   return process.platform === 'darwin';
+}
+
+export function isWindows(): boolean {
+  return process.platform === 'win32';
+}
+
+/**
+ * Resolves the platform-appropriate app icon path (`icon.ico` on Windows for
+ * crisp multi-DPI taskbar and tray rendering, `icon.png` elsewhere). On
+ * packaged Windows builds, prefers the unpacked `.ico` outside `app.asar`.
+ */
+export function getAppIconPath(
+  baseDir: string = path.join(__dirname, '..'),
+  exists: (filePath: string) => boolean = fs.existsSync,
+): string {
+  const iconFile = isWindows() ? 'icon.ico' : 'icon.png';
+  const candidate = path.join(baseDir, iconFile);
+  if (isWindows()) {
+    const unpacked = candidate.replace(
+      /([\\/])app\.asar([\\/])/,
+      '$1app.asar.unpacked$2',
+    );
+    if (unpacked !== candidate && exists(unpacked)) {
+      return unpacked;
+    }
+  }
+  return candidate;
 }
 
 /**
@@ -168,22 +229,112 @@ export function isLightTheme(): boolean {
  */
 function ensureAppIsInDock(): void {
   void app.dock?.show();
-  if (isMacOS() && app.dock) {
-    const iconPath = path.join(__dirname, '..', 'icon.png');
-    app.dock.setIcon(nativeImage.createFromPath(iconPath));
+  if (isMacOS()) {
+    setStaticDockIcon();
+  }
+}
+
+/**
+ * Whether this is a packaged build whose bundle ships a compiled asset catalog
+ * icon (`Contents/Resources/Assets.car` + `CFBundleIconName`, added by
+ * `scripts/sign_mac.sh`). macOS then draws the adaptive
+ * Dark/Clear/Tinted Dock icon itself, and `app.dock.setIcon()` must not
+ * replace it with the static `icon.png`.
+ */
+export function hasAdaptiveBundleIcon(
+  packaged: boolean = app.isPackaged,
+  resourcesPath: string | undefined = process.resourcesPath,
+  exists: (filePath: string) => boolean = fs.existsSync,
+): boolean {
+  return (
+    packaged &&
+    Boolean(resourcesPath) &&
+    exists(path.join(resourcesPath as string, 'Assets.car'))
+  );
+}
+
+/**
+ * Sets the static `icon.png` Dock icon (dev runs, and packaged builds that
+ * only have the legacy `icon.icns`). Skipped when the bundle has an adaptive
+ * icon, since a custom Dock image stays white in dark mode.
+ */
+function setStaticDockIcon(): void {
+  if (!app.dock || hasAdaptiveBundleIcon()) {
+    return;
+  }
+  const iconPath = path.join(__dirname, '..', 'icon.png');
+  app.dock.setIcon(nativeImage.createFromPath(iconPath));
+}
+
+/**
+ * The inactive start's Dock entry: the regular activation policy gives the
+ * Hub its Dock icon and Cmd-Tab entry without activating it (dock.show()
+ * also activates the app), so a window shown inactive on another Space can
+ * still be reached.
+ */
+function ensureAppIsInDockInactive(): void {
+  if (!isMacOS()) {
+    return;
+  }
+  app.setActivationPolicy('regular');
+  setStaticDockIcon();
+}
+
+// ---------------------------------------------------------------------------
+// Window Management
+// ---------------------------------------------------------------------------
+
+/**
+ * Dev / E2E harness only (never in a packaged app): with
+ * AGY_HUB_START_INACTIVE=1, windows open without activating the Hub (created
+ * hidden, then shown with showInactive(); no dock.show(), which activates the
+ * app on macOS), so relaunching the Dev Hub during a background-mode run
+ * doesn't take focus from the user's app.
+ */
+export function startInactive(
+  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+  packaged: boolean = app.isPackaged,
+): boolean {
+  return !packaged && env.AGY_HUB_START_INACTIVE === '1';
+}
+
+/** Longest wait for the first paint before an inactive window is shown. */
+const INACTIVE_SHOW_FALLBACK_MS = 5000;
+
+const hubFocusListeners = new Set<() => void>();
+
+/**
+ * Calls `cb` whenever a Hub window gains or loses focus, or closes (Hub
+ * windows are BaseWindows, which `app`'s browser-window-focus/-blur events
+ * don't cover). Returns an unsubscribe function.
+ */
+export function onHubWindowFocusChange(cb: () => void): () => void {
+  hubFocusListeners.add(cb);
+  return () => {
+    hubFocusListeners.delete(cb);
+  };
+}
+
+function notifyHubFocusChange(): void {
+  for (const cb of [...hubFocusListeners]) {
+    try {
+      cb();
+    } catch (err) {
+      console.error('Hub focus listener failed:', err);
+    }
   }
 }
 
 export const HUB_SURFACE_COLOR_STORAGE_KEY = 'hubSurfaceBackgroundColor';
-export const WCV_THREE_LAYER_STACK_FLAG = 'enable-wcv-three-layer-stack';
+export const WCV_THREE_LAYER_STACK_ARG = '--agy-wcv-three-layer-stack=1';
 
 /** Minimal transparent full-viewport HTML document loaded into `catcherWcv`. */
 export const CATCHER_DATA_URL =
+  // eslint-disable-next-line no-restricted-syntax -- transparent click-catcher backdrop, not a standalone screen
   'data:text/html,<!doctype html><html style="margin:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none"><body style="margin:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none"></body></html>';
 export const CATCHER_CRASH_BACKOFF_MS: number[] = [100, 500, 2000];
 export const CATCHER_STABLE_LOAD_RESET_MS = 5000;
 
-const CUSTOM_FLAG_OVERRIDES_STORAGE_KEY = 'jetski.developer.customFlagOverrides';
 const HEX_COLOR_6_RE = /^#[0-9a-fA-F]{6}$/;
 
 const hubWindows = new WeakSet<object>();
@@ -198,6 +349,149 @@ const windowByWebContents = new WeakMap<object, BrowserWindow>();
 const windowByWebContentsId = new Map<number, BrowserWindow>();
 const windowByCatcherWebContents = new WeakMap<object, BrowserWindow>();
 const windowByCatcherWebContentsId = new Map<number, BrowserWindow>();
+const bootstrappingWindows = new WeakSet<object>();
+const expectedOriginByWindow = new WeakMap<object, string>();
+const navigationSeqByWindow = new WeakMap<object, number>();
+
+/** Returns `true` while `loadHubWindowUrl` is awaiting a fresh bootstrap token before `win.loadURL(...)`. */
+export function isHubWindowBootstrapping(win: HubWindowInput): boolean {
+  return Boolean(win && typeof win === 'object' && bootstrappingWindows.has(win));
+}
+
+function resolveActiveLsBaseUrl(): string | undefined {
+  if (typeof getActiveLsBaseUrl === 'function') {
+    const base = getActiveLsBaseUrl();
+    if (base) {
+      return base;
+    }
+  }
+  if (typeof getActiveLsPort === 'function') {
+    const port = getActiveLsPort();
+    if (typeof port === 'number' && port > 0) {
+      return `${WINDOW_ORIGIN}:${port}`;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Rebases `targetUrl` onto the active Language Server port when `DEV_URL` is
+ * unset and `targetUrl` targets the Hub loopback origin (`WINDOW_ORIGIN`), so
+ * New Window actions after an LS restart never point at a stale port.
+ */
+export function resolveCurrentHubUrl(targetUrl: string): string {
+  if (process.env.DEV_URL) {
+    return targetUrl;
+  }
+  const lsBaseUrl = resolveActiveLsBaseUrl();
+  if (!lsBaseUrl) {
+    return targetUrl;
+  }
+  try {
+    const parsedTarget = new URL(targetUrl);
+    const parsedLs = new URL(lsBaseUrl);
+    if (
+      parsedTarget.protocol === parsedLs.protocol &&
+      isLoopbackHostname(parsedTarget.hostname) &&
+      isLoopbackHostname(parsedLs.hostname)
+    ) {
+      const rebased = new URL(parsedLs.toString());
+      rebased.pathname = parsedTarget.pathname;
+      rebased.search = parsedTarget.search;
+      rebased.hash = parsedTarget.hash;
+      return rebased.toString();
+    }
+  } catch {
+    // Keep targetUrl unchanged when unparsable.
+  }
+  return targetUrl;
+}
+
+async function invokeWindowLoadUrl(
+  win: LoadableHubWindow,
+  url: string,
+): Promise<void> {
+  try {
+    await win.loadURL(url);
+  } catch (err: unknown) {
+    const errObj = err as { code?: unknown; errno?: unknown; message?: unknown } | null;
+    if (
+      errObj?.code === 'ERR_ABORTED' ||
+      errObj?.errno === -3 ||
+      win.isDestroyed?.() ||
+      getHubWebContents(win)?.isDestroyed?.()
+    ) {
+      return;
+    }
+    console.warn(
+      `[HubWindow] loadURL failed for ${redactUrlTokens(url)}: ${errObj?.message ?? String(err)}`,
+    );
+  }
+}
+
+/**
+ * Navigates `win` to `targetUrl`. When `DEV_URL` is unset, `skipBootstrapMint`
+ * is false, and `targetUrl` matches the active local Language Server's origin,
+ * mints a fresh single-use `#t=<bootstrapToken>` via `POST /auth/mint` right
+ * before `win.loadURL(...)` and logs only the token-redacted URL.
+ */
+export async function loadHubWindowUrl(
+  win: LoadableHubWindow,
+  targetUrl: string,
+  options?: LoadHubWindowUrlOptions,
+): Promise<void> {
+  const navSeq = (navigationSeqByWindow.get(win) ?? 0) + 1;
+  navigationSeqByWindow.set(win, navSeq);
+  const lsBaseUrl =
+    !options?.skipBootstrapMint && !process.env.DEV_URL
+      ? resolveActiveLsBaseUrl()
+      : undefined;
+  const shouldMint = Boolean(lsBaseUrl && isSameOrigin(targetUrl, lsBaseUrl));
+  if (!shouldMint) {
+    bootstrappingWindows.delete(win);
+    try {
+      const origin = new URL(targetUrl).origin;
+      if (origin !== 'null') {
+        expectedOriginByWindow.set(win, origin);
+      }
+    } catch {
+      // Ignore non-standard URLs.
+    }
+    await invokeWindowLoadUrl(win, targetUrl);
+    return;
+  }
+  bootstrappingWindows.add(win);
+  try {
+    const token =
+      typeof mintActiveLsBootstrapToken === 'function'
+        ? await mintActiveLsBootstrapToken()
+        : undefined;
+    if (navigationSeqByWindow.get(win) !== navSeq) {
+      return;
+    }
+    const hubContents = getHubWebContents(win);
+    if (win.isDestroyed?.() || hubContents?.isDestroyed?.()) {
+      return;
+    }
+    const finalUrl = withBootstrapTokenFragment(targetUrl, token);
+    try {
+      const origin = new URL(finalUrl).origin;
+      if (origin !== 'null') {
+        expectedOriginByWindow.set(win, origin);
+      }
+    } catch {
+      // Ignore
+    }
+    console.log(
+      `[AuthBootstrap] Loading Hub window URL: ${redactUrlTokens(finalUrl)}`,
+    );
+    await invokeWindowLoadUrl(win, finalUrl);
+  } finally {
+    if (navigationSeqByWindow.get(win) === navSeq) {
+      bootstrappingWindows.delete(win);
+    }
+  }
+}
 
 function isCatcherWebContents(candidate: unknown): boolean {
   return Boolean(
@@ -232,8 +526,14 @@ function readAppStorageSync(): Record<string, unknown> {
   return {};
 }
 
-/** Evaluates whether a new Hub window latches the `clipView` stack, with boolean `customFlagOverrides` precedence. */
-export function isWcvThreeLayerStackEnabled(
+/**
+ * A synced Mendel boolean flag from app storage: a boolean
+ * `customFlagOverrides[flagKey]` wins, else the value mendelFlagSync cached
+ * ('true' / true), else false. Reads the app storage file when no
+ * `storageManager` is given.
+ */
+function readSyncedBooleanFlag(
+  flagKey: string,
   storageManager?: ThreeLayerStorageReader,
 ): boolean {
   let items: Record<string, unknown> = {};
@@ -249,9 +549,7 @@ export function isWcvThreeLayerStackEnabled(
   const rawOverrides = items[CUSTOM_FLAG_OVERRIDES_STORAGE_KEY];
   if (typeof rawOverrides === 'string') {
     try {
-      const val = asRecord(JSON.parse(rawOverrides))?.[
-        WCV_THREE_LAYER_STACK_FLAG
-      ];
+      const val = asRecord(JSON.parse(rawOverrides))?.[flagKey];
       if (typeof val === 'boolean') {
         return val;
       }
@@ -259,8 +557,34 @@ export function isWcvThreeLayerStackEnabled(
       // Ignore malformed customFlagOverrides JSON and fall through.
     }
   }
-  const saved = items[WCV_THREE_LAYER_STACK_FLAG];
+  const saved = items[flagKey];
   return saved === true || saved === 'true';
+}
+
+/** Evaluates whether a new Hub window latches the `clipView` stack, with boolean `customFlagOverrides` precedence. */
+export function isWcvThreeLayerStackEnabled(
+  storageManager?: ThreeLayerStorageReader,
+): boolean {
+  return readSyncedBooleanFlag(WCV_THREE_LAYER_STACK_FLAG, storageManager);
+}
+
+/** Evaluates whether the Remote Control browser stream actuator is enabled, with boolean `customFlagOverrides` precedence. */
+export function isRemoteControlBrowserStreamEnabled(
+  storageManager?: ThreeLayerStorageReader,
+  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+  packaged: boolean = Boolean(app.isPackaged),
+): boolean {
+  let items: Record<string, unknown> = {};
+  if (typeof storageManager?.getItemsSync === 'function') {
+    try {
+      items = asRecord(storageManager.getItemsSync()) ?? {};
+    } catch {
+      // Fall back to empty items on storage read error.
+    }
+  } else {
+    items = readAppStorageSync();
+  }
+  return evaluateRemoteControlBrowserStreamEnabled(items, env, packaged);
 }
 
 /** Validates a 6-digit `#RRGGBB` hex color string and returns it normalized to uppercase. */
@@ -272,6 +596,7 @@ export function normalizeHexSurfaceColor(color: unknown): string | undefined {
 /** Builds the minimal opaque HTML document URL loaded into `curtainView` so its compositor surface paints. */
 export function buildHubCurtainDataUrl(color: string): string {
   const c = encodeURIComponent(color);
+  // eslint-disable-next-line no-restricted-syntax -- opaque background curtain behind Hub WCV, not a standalone screen
   return `data:text/html,<!doctype html><html style="margin:0;height:100%;background:${c}"><body style="margin:0;height:100%;background:${c}"></body></html>`;
 }
 
@@ -357,7 +682,7 @@ export function getHubCurtainColor(win?: HubWindowInput): string {
   return getThemeMode().toUpperCase().includes('LIGHT') ? '#FAFAFA' : '#131313';
 }
 
-/** Updates a Hub window's `baseWin` (and opaque `curtainView` document when present) to `color` (`#RRGGBB`); no-ops for non-Hub or closed windows. */
+/** Updates a Hub window's `baseWin`, `clipView`, and opaque `curtainView` document (when present) to `color` (`#RRGGBB`); no-ops for non-Hub or closed windows. */
 export function setHubCurtainColor(
   win: HubWindowInput,
   color: unknown,
@@ -367,8 +692,8 @@ export function setHubCurtainColor(
     return undefined;
   }
   const curtain = hubCurtainViewByWindow.get(win);
-  const hasClipView = hubClipViewByWindow.has(win);
-  if (!curtain && !hasClipView) {
+  const clipView = hubClipViewByWindow.get(win);
+  if (!curtain && !clipView) {
     return undefined;
   }
   const w = win as HubWindowLike;
@@ -378,6 +703,7 @@ export function setHubCurtainColor(
   hubCurtainColorByWindow.set(win, normalized);
   if (!w.isDestroyed?.()) {
     w.setBackgroundColor?.(normalized);
+    clipView?.setBackgroundColor?.(normalized);
   }
   if (hubSurfaceTransparentByWindow.get(win) === false) {
     const hubView = hubViewByWindow.get(win);
@@ -473,7 +799,7 @@ export function getHubWebContents(win: HubWindowInput): WebContents | undefined 
   );
 }
 
-/** Resolves the owning `HubWindow` for `hubWcv`, `browserWcv`, or `<webview>` `contents`. */
+/** Resolves the owning `HubWindow` for `hubWcv` or `browserWcv` `contents`. */
 export function resolveHubWindowFromWebContents(
   contents: ResolvableWebContentsInput,
 ): BrowserWindow | undefined {
@@ -494,12 +820,6 @@ export function resolveHubWindowFromWebContents(
   if (direct && !direct.isDestroyed?.() && !isPopupWindow(direct)) {
     return direct;
   }
-  if (contentsRec.hostWebContents && contentsRec.hostWebContents !== contentsRec) {
-    const fromHost = resolveHubWindowFromWebContents(contentsRec.hostWebContents);
-    if (fromHost) {
-      return fromHost;
-    }
-  }
   for (const win of getHubWindows()) {
     const hubContents = getHubWebContents(win) as ResolvableWebContents | undefined;
     if (
@@ -510,10 +830,7 @@ export function resolveHubWindowFromWebContents(
     }
   }
   if (typeof BrowserWindow?.fromWebContents === 'function') {
-    const candidate =
-      (contentsRec.hostWebContents
-        ? BrowserWindow.fromWebContents(contentsRec.hostWebContents as WebContents)
-        : null) ?? BrowserWindow.fromWebContents(contentsRec as WebContents);
+    const candidate = BrowserWindow.fromWebContents(contentsRec as WebContents);
     if (candidate && !candidate.isDestroyed?.() && !isPopupWindow(candidate)) {
       return candidate;
     }
@@ -578,6 +895,10 @@ export function getHubWindows(): BrowserWindow[] {
       continue;
     }
     seen.add(win);
+    // Aux windows (e.g. the browser capture window) are never Hub windows.
+    if (isAuxWindow(win as BrowserWindow)) {
+      continue;
+    }
     if (hubWindows.has(win) || !isPopupWindow(win)) {
       candidates.push(win as BrowserWindow);
     }
@@ -634,6 +955,7 @@ export function getFocusedHubWindow(): BrowserWindow | undefined {
       : null);
   return focused &&
     !focused.isDestroyed?.() &&
+    !isAuxWindow(focused as BrowserWindow) &&
     (hubWindows.has(focused) || !isPopupWindow(focused))
     ? (focused as BrowserWindow)
     : undefined;
@@ -650,19 +972,25 @@ const defaultNavigationPolicy: NavigationPolicy = {
 /**
  * Creates and returns a new Hub window pointed at `url`.
  * Constructs a `BaseWindow` hosting a transparent `hubWcv`
- * (`WebContentsView`), so native browser views can stack at `z=0`/`z=1` and
- * the `<webview>` engine renders inside `hubWcv`. The browser engine is chosen
- * by the renderer at runtime, so it may change without recreating the window.
- * With `builtInBrowser: false`, a plain `BrowserWindow` instead.
+ * (`WebContentsView`), so native built-in browser views can stack at
+ * `z=0`/`z=1`. With `builtInBrowser: false`, creates a plain `BrowserWindow`
+ * instead.
  */
 export function createWindow(
   url: string,
   storageManager?: WindowStorageManager,
   options?: CreateWindowOptions,
 ): BrowserWindow {
-  ensureAppIsInDock();
-  const existingWindows = options?.cascade ? getHubWindows() : [];
+  const inactive = startInactive();
+  if (inactive) {
+    ensureAppIsInDockInactive();
+  } else {
+    ensureAppIsInDock();
+  }
+  const existingWindows =
+    options?.cascade && !options.initialState ? getHubWindows() : [];
   const initialWindowState = resolveInitialWindowState({
+    state: options?.initialState,
     cascadeFromWindow:
       existingWindows.length > 0
         ? (getFocusedHubWindow() ?? existingWindows[existingWindows.length - 1])
@@ -673,54 +1001,66 @@ export function createWindow(
   const isLight = theme.includes('LIGHT');
   const backgroundColor = isLight ? '#FAFAFA' : '#131313';
   const foregroundColor = isLight ? '#383A42' : '#FAFAFA';
-  const wslBadge = getActiveWslDistro() ? ` (WSL: ${getActiveWslDistro()})` : '';
+  const wslBadge = getActiveWslDistro()
+    ? ` (WSL: ${getActiveWslDistro()})`
+    : '';
   const badge = options?.titleSuffix ?? wslBadge;
   const builtInBrowser = options?.builtInBrowser ?? true;
-  const additionalArguments = options?.additionalArguments ?? [];
 
-  const sharedWebPreferences: WebPreferences = {
-    nodeIntegration: false,
-    contextIsolation: true,
-    preload: path.join(__dirname, 'preload.js'),
-    devTools: isDebugConsoleEnabled(),
-    // Required for the in-app <webview> browser surface so the guest
-    // runs in an out-of-process Chromium WebContents that ignores
-    // X-Frame-Options and frame-ancestors CSP and supports isolated worlds.
-    webviewTag: builtInBrowser,
-    ...(options?.partition ? { partition: options.partition } : {}),
-    ...(additionalArguments.length > 0 ? { additionalArguments } : {}),
-  };
+  // On Windows and Linux, Hub windows draw their own window buttons in the
+  // page, so no native overlay. The frame stays (titleBarStyle 'hidden',
+  // resizable) so Windows snapping, double-click-to-maximize and edge resizing
+  // still work. macOS keeps its native traffic lights.
+  // The same signal the preload reads to tell an SSH window (isRemoteWindow).
+  const isSshWindow = (options?.additionalArguments ?? []).includes(
+    '--agy-backend=ssh',
+  );
+  const drawWindowControls = !isMacOS();
+  // MCP App views (apps that opt in to the agy-mcp-app origin) run in a
+  // <webview>. Not in SSH windows: their page and its MCP servers live on the
+  // remote host.
+  const mcpAppViews = !isSshWindow;
+  const webviewTag = mcpAppViews;
+  const additionalArguments = [
+    ...(options?.additionalArguments ?? []),
+    ...(drawWindowControls ? [CUSTOM_WINDOW_CONTROLS_ARG] : []),
+    ...(mcpAppViews ? [MCP_APP_VIEWS_ARG] : []),
+  ];
 
-  const baseWindowOptions: BaseWindowConstructorOptions = {
+  const windowOptions: BrowserWindowConstructorOptions = {
     ...(initialWindowState.x !== undefined && initialWindowState.y !== undefined
       ? { x: initialWindowState.x, y: initialWindowState.y }
       : {}),
     width: initialWindowState.width,
     height: initialWindowState.height,
     ...(initialWindowState.isFullScreen ? { fullscreen: true } : {}),
+    ...(options?.inactive ? { show: false } : {}),
     minWidth: MIN_WINDOW_WIDTH,
     minHeight: MIN_WINDOW_HEIGHT,
     title: app.getName() + badge,
-    icon: path.join(__dirname, '..', 'icon.png'),
+    icon: getAppIconPath(),
+    // eslint-disable-next-line no-restricted-syntax -- Hub windows draw custom caption controls on Windows/Linux and use native traffic lights on macOS
     titleBarStyle: 'hidden',
-    titleBarOverlay: isMacOS()
-      ? false
-      : {
-          color: backgroundColor,
-          symbolColor: foregroundColor,
-          height: 30,
-        },
+    titleBarOverlay: false,
     backgroundColor,
+    ...(inactive ? { show: false } : {}),
     trafficLightPosition: { x: 12, y: 12 },
-  };
-
-  const windowOptions: BrowserWindowConstructorOptions = {
-    ...baseWindowOptions,
-    webPreferences: sharedWebPreferences,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      preload: path.join(__dirname, 'preload.js'),
+      devTools: isDebugConsoleEnabled(),
+      // Required for MCP App views, whose guest runs in an isolated `<webview>`
+      // frame tree; non-MCP attachments are blocked unconditionally.
+      webviewTag,
+      ...(options?.partition ? { partition: options.partition } : {}),
+      ...(additionalArguments.length > 0 ? { additionalArguments } : {}),
+    },
   };
 
   let win: BrowserWindow;
   let syncHubViewBounds: (() => void) | undefined;
+  let windowContentView: BaseWindow['contentView'] | undefined;
   let onCurtainProcessGone: (() => void) | undefined;
   let clipView: View | undefined;
   let cleanupCatcher: (() => void) | undefined;
@@ -728,11 +1068,13 @@ export function createWindow(
   if (builtInBrowser) {
     const curtainColor = getHubCurtainColor();
     const threeLayer = isWcvThreeLayerStackEnabled(storageManager);
+    const { webPreferences, ...baseWindowOptions } = windowOptions;
     const baseWin = new BaseWindow({
       ...baseWindowOptions,
       backgroundColor: curtainColor,
     });
     clipView = threeLayer ? new View() : undefined;
+    clipView?.setBackgroundColor?.(curtainColor);
     clipView?.setBounds?.({ x: 0, y: 0, width: 1280, height: 800 });
     clipView?.setVisible?.(false);
 
@@ -750,8 +1092,15 @@ export function createWindow(
       curtainView?.webContents?.loadURL?.(buildHubCurtainDataUrl(curtainColor)),
     ).catch(() => undefined);
 
+    const hubArgs = [
+      ...(webPreferences?.additionalArguments ?? []),
+      WCV_THREE_LAYER_STACK_ARG,
+    ];
+    const extraHubPrefs: Partial<WebPreferences> | undefined = threeLayer
+      ? { additionalArguments: hubArgs }
+      : undefined;
     const hubWcv = new WebContentsView({
-      webPreferences: { ...sharedWebPreferences, transparent: true },
+      webPreferences: { ...webPreferences, ...extraHubPrefs, transparent: true },
     });
     // Opaque until a native browser tab must show through. Don't change this
     // back to '#00000000': a see-through full-window hubWcv slows every Hub
@@ -811,12 +1160,20 @@ export function createWindow(
     syncHubViewBounds = (): void => {
       if (!baseWin.isDestroyed?.() && !hubWcv.webContents?.isDestroyed?.()) {
         const [width, height] = baseWin.getContentSize();
+        // Windows reads 0x0 while minimized; restoring fires bounds-changed.
+        if (width === 0 || height === 0) {
+          return;
+        }
         curtainView?.setBounds({ x: 0, y: 0, width, height });
         hubWcv.setBounds({ x: 0, y: 0, width, height });
       }
     };
     syncHubViewBounds();
     baseWin.on('resize', syncHubViewBounds);
+    // On Linux, when a resize also moves the window, 'resize' fires before the
+    // content view has its final size.
+    windowContentView = baseWin.contentView;
+    windowContentView.on('bounds-changed', syncHubViewBounds);
 
     win = baseWin as unknown as BrowserWindow;
     Object.defineProperty(win, 'webContents', {
@@ -871,6 +1228,10 @@ export function createWindow(
     const onCatcherZoomChanged = (event?: ElectronEvent): void => {
       event?.preventDefault?.();
       lockCatcherZoom();
+    };
+
+    const suppressCatcherContextMenu = (e?: ElectronEvent): void => {
+      e?.preventDefault?.();
     };
 
     const runCatcherRecovery = (seq: number): void => {
@@ -1012,6 +1373,7 @@ export function createWindow(
       catcherContents.on?.('dom-ready', lockCatcherZoom);
       catcherContents.on?.('did-finish-load', lockCatcherZoom);
       catcherContents.on?.('zoom-changed', onCatcherZoomChanged);
+      catcherContents.on?.('context-menu', suppressCatcherContextMenu);
       catcherContents.on?.('render-process-gone', onCatcherProcessGone);
       lockCatcherZoom();
       void Promise.resolve(catcherContents.loadURL(CATCHER_DATA_URL)).catch(
@@ -1032,6 +1394,7 @@ export function createWindow(
         }
         hubCatcherViewByWindow.delete(win);
         detachCatcherListeners();
+        catcherContents?.off?.('context-menu', suppressCatcherContextMenu);
         if (!baseWin.isDestroyed?.()) {
           baseWin.contentView?.removeChildView?.(catcherView);
         }
@@ -1065,7 +1428,8 @@ export function createWindow(
     };
     curtainView?.webContents?.on?.('render-process-gone', onCurtainProcessGone);
   } else {
-    // No hubWcv, curtain, clipView or <webview>: no browser engine can attach.
+    // No hubWcv, curtain or clipView. Its <webview> tag, if any, is restricted
+    // to MCP App views by `main.ts`'s `web-contents-created` policy.
     // The title comes from handleTitleUpdate, not the raw page title.
     win = new BrowserWindow(windowOptions);
     win.on('page-title-updated', (event) => event.preventDefault());
@@ -1080,8 +1444,13 @@ export function createWindow(
     win.maximize?.();
     syncHubViewBounds?.();
   }
+  if (options?.inactive) {
+    win.showInactive?.();
+  }
 
-  trackWindowState(win, initialWindowState);
+  if (options?.persistBounds !== false) {
+    trackWindowState(win, initialWindowState);
+  }
 
   const hubContents = getHubWebContents(win);
   if (!hubContents) {
@@ -1091,6 +1460,9 @@ export function createWindow(
   hubWindows.add(win);
   win.on('focus', () => lastFocusOf.set(win, ++focusCount));
   registerWindowWebContents(win, hubContents);
+  win.on('focus', notifyHubFocusChange);
+  win.on('blur', notifyHubFocusChange);
+  forwardMaximizedState(win, () => getHubWebContents(win));
 
   // `BaseWindow` does not mirror the Hub page title, so set it explicitly.
   // Truncation keeps the menu dropdown from being very wide.
@@ -1134,11 +1506,54 @@ export function createWindow(
     if (allowsNavigation(event.url)) {
       return;
     }
+    if (!options?.navigationPolicy) {
+      if (!process.env.DEV_URL) {
+        const activeLsBaseUrl = resolveActiveLsBaseUrl();
+        if (
+          activeLsBaseUrl !== undefined &&
+          isSameOrigin(event.url, activeLsBaseUrl)
+        ) {
+          return;
+        }
+      }
+      const expectedOrigin = expectedOriginByWindow.get(win);
+      if (
+        expectedOrigin !== undefined &&
+        !hubContents.getURL() &&
+        isSameOrigin(event.url, expectedOrigin)
+      ) {
+        return;
+      }
+    }
     event.preventDefault();
     openOutside(event.url);
   };
+  const handleDidFailLoad = (
+    _event: ElectronEvent,
+    errorCode: number,
+    errorDescription: string,
+    validatedURL: string,
+    isMainFrame: boolean,
+  ): void => {
+    // Ignore subframes and benign aborted navigations (ERR_ABORTED = -3).
+    if (!isMainFrame || errorCode === -3) {
+      return;
+    }
+    console.warn(
+      `[HubWindow] Main-frame load failed (${errorCode} ${errorDescription}): ${redactUrlTokens(validatedURL)}`,
+    );
+  };
+  const handleRenderProcessGone = (
+    _event: ElectronEvent,
+    details: RenderProcessGoneDetails,
+  ): void => {
+    console.warn(
+      `[HubWindow] Render process gone (reason=${details.reason}, exitCode=${details.exitCode})`,
+    );
+  };
 
   win.on('closed', () => {
+    notifyHubFocusChange();
     for (const [id, mappedWin] of windowByWebContentsId.entries()) {
       if (mappedWin === win) {
         windowByWebContentsId.delete(id);
@@ -1146,10 +1561,16 @@ export function createWindow(
     }
     if (syncHubViewBounds) {
       win.off?.('resize', syncHubViewBounds);
+      windowContentView?.off('bounds-changed', syncHubViewBounds);
     }
     hubContents.off?.('page-title-updated', handleTitleUpdate);
     hubContents.off?.('will-navigate', guardExternalNavigation);
     hubContents.off?.('will-redirect', guardExternalNavigation);
+    hubContents.off?.('did-fail-load', handleDidFailLoad);
+    hubContents.off?.('render-process-gone', handleRenderProcessGone);
+    bootstrappingWindows.delete(win);
+    expectedOriginByWindow.delete(win);
+    navigationSeqByWindow.delete(win);
     hubViewByWindow.delete(win);
     if (clipView) {
       if (!win.isDestroyed?.()) {
@@ -1171,6 +1592,9 @@ export function createWindow(
     if (!hubContents.isDestroyed?.()) {
       hubContents.close?.();
     }
+    if (getLocalHubWindows().every((w) => w === win)) {
+      disposeCaptureWindow();
+    }
   });
 
   hubContents.setWindowOpenHandler((details) => {
@@ -1179,15 +1603,29 @@ export function createWindow(
   });
   hubContents.on('will-navigate', guardExternalNavigation);
   hubContents.on('will-redirect', guardExternalNavigation);
+  hubContents.on('did-fail-load', handleDidFailLoad);
+  hubContents.on('render-process-gone', handleRenderProcessGone);
 
-  attachLoadingOverlay(win, foregroundColor, backgroundColor);
+  attachLoadingOverlay(win, foregroundColor, backgroundColor, {
+    drawWindowControls,
+  });
   registerKeybindings(win, {
     createNewWindow: () => {
       if (options?.onNewWindow) {
         options.onNewWindow();
         return;
       }
-      void createWindow(url, storageManager, { cascade: true });
+      if (
+        !process.env.DEV_URL &&
+        url.startsWith(`${WINDOW_ORIGIN}:`) &&
+        typeof getActiveLsPort === 'function' &&
+        getActiveLsPort() <= 0
+      ) {
+        return;
+      }
+      void createWindow(resolveCurrentHubUrl(url), storageManager, {
+        cascade: true,
+      });
     },
     onQuitRequested: () => {
       showQuitConfirmation = true;
@@ -1249,7 +1687,30 @@ export function createWindow(
     });
   }
 
-  void win.loadURL(url);
+  if (inactive) {
+    // Once: whichever comes first, the first paint or the fallback (a window
+    // the user hid after its load must not come back on the timer).
+    let fallback: ReturnType<typeof setTimeout> | undefined;
+    const showInactive = (): void => {
+      if (fallback === undefined) {
+        return;
+      }
+      clearTimeout(fallback);
+      fallback = undefined;
+      if (!win.isDestroyed() && !win.isVisible()) {
+        win.showInactive();
+      }
+    };
+    hubContents.once?.('did-finish-load', showInactive);
+    fallback = setTimeout(showInactive, INACTIVE_SHOW_FALLBACK_MS);
+  }
+
+  // The computer pane's loopback preview: this window's Hub UI only.
+  registerPreviewViewer(hubContents);
+  const skipBootstrapMint = Boolean(
+    options?.partition || options?.navigationPolicy,
+  );
+  void loadHubWindowUrl(win, url, { skipBootstrapMint });
   return win;
 }
 
@@ -1264,7 +1725,9 @@ export const showOrCreateWindow = (port: number): void => {
     }
     wins[0].show();
     wins[0].focus();
-  } else {
+  } else if (process.env.DEV_URL) {
+    createWindow(process.env.DEV_URL);
+  } else if (port > 0) {
     createWindow(`${WINDOW_ORIGIN}:${port}/`);
   }
 };

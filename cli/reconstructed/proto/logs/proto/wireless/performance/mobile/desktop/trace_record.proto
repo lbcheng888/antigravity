@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d5fcb8 (va 0x103d5fcb8, __TEXT.__rodata), descriptor length 1025 B, sha256 ea7c32a4e08dd611
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x557e6bd (va 0x10557e6bd, __TEXT.__rodata), descriptor length 1022 B, sha256 40cd9da23ba847b0
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package logs.proto.wireless.performance.mobile.desktop;
 

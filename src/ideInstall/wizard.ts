@@ -16,6 +16,7 @@ import {
 } from '../paths';
 import { copyUserData, downloadAndInstallIde } from './service';
 import { getWizardHtml } from './wizardHtml';
+import { getAppIconPath } from '../utils';
 
 /**
  * Shows the IDE install wizard as a modal window.
@@ -26,10 +27,12 @@ export function showIdeInstallWizard(): Promise<void> {
     const wizardWindow = new BrowserWindow({
       width: 720,
       height: 580,
+      icon: getAppIconPath(path.join(__dirname, '..', '..')),
       resizable: false,
       minimizable: false,
       maximizable: false,
       fullscreenable: false,
+      // eslint-disable-next-line no-restricted-syntax -- frameless install wizard with its own close button
       titleBarStyle: 'hidden',
       trafficLightPosition: { x: 12, y: 12 },
       backgroundColor: '#0D0D0D',
@@ -121,6 +124,7 @@ export function showIdeInstallWizard(): Promise<void> {
     });
 
     void wizardWindow.loadURL(
+      // eslint-disable-next-line no-restricted-syntax -- frameless install wizard modal with its own close button
       `data:text/html;charset=utf-8,${encodeURIComponent(html)}`,
     );
   });

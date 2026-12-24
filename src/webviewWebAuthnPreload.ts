@@ -163,6 +163,7 @@ export interface WebAuthnBridgeApiLike {
 export interface BuildWebviewWebAuthnMainWorldScriptOptions {
   handshakeToken?: string;
   isCableSupported?: boolean;
+  allowNativeHybrid?: boolean;
 }
 
 /**
@@ -268,6 +269,7 @@ export function shouldUseCableWebAuthnAssertion(
 export function isUnfulfillableWebAuthnAssertion(
   options: WebAuthnAssertionOptionsLike | null | undefined,
   hasPlatformAuthenticator: boolean,
+  allowNativeHybrid = false,
 ): boolean {
   if (!options || typeof options !== 'object' || !options.publicKey) {
     return false;
@@ -286,8 +288,7 @@ export function isUnfulfillableWebAuthnAssertion(
     }
     return transports.every(
       (t) =>
-        t === 'hybrid' ||
-        t === 'cable' ||
+        (!allowNativeHybrid && (t === 'hybrid' || t === 'cable')) ||
         (t === 'internal' && !hasPlatformAuthenticator),
     );
   });
@@ -386,6 +387,7 @@ export function buildWebviewWebAuthnMainWorldScript(
   const isCableSupported = Boolean(
     options?.isCableSupported ?? Boolean(handshakeToken),
   );
+  const allowNativeHybrid = Boolean(options?.allowNativeHybrid);
   return `(() => {
   if (
     typeof window === 'undefined' ||
@@ -397,6 +399,7 @@ export function buildWebviewWebAuthnMainWorldScript(
   const PublicKeyCredentialCtor = window.PublicKeyCredential;
   const handshakeToken = ${JSON.stringify(handshakeToken)};
   const isCableSupported = ${JSON.stringify(isCableSupported)};
+  const allowNativeHybrid = ${JSON.stringify(allowNativeHybrid)};
 
   let portPromise = null;
   let nextRpcId = 1;
@@ -618,7 +621,7 @@ export function buildWebviewWebAuthnMainWorldScript(
         ...caps,
         conditionalCreate: hasPlatform,
         conditionalGet: hasPlatform,
-        hybridTransport: hasCable,
+        hybridTransport: allowNativeHybrid ? Boolean(caps && caps.hybridTransport) : hasCable,
         passkeyPlatformAuthenticator: hasPlatform,
         userVerifyingPlatformAuthenticator: hasPlatform,
       };
@@ -706,7 +709,7 @@ export function buildWebviewWebAuthnMainWorldScript(
             }
           }
         }
-        if (isUnfulfillable(options, hasPlatform)) {
+        if (isUnfulfillable(options, hasPlatform, allowNativeHybrid)) {
           throw new DOMException(
             'The operation either timed out or was not allowed.',
             'NotAllowedError'
@@ -775,6 +778,7 @@ export function installWebviewWebAuthnBridge(
   const platform = options?.platform ?? process.platform;
   const bridgeApi = options?.bridgeApi ?? webAuthnBridgeApi;
   const isCableSupported = platform === 'darwin';
+  const allowNativeHybrid = platform === 'win32';
   let handshakeToken = '';
   if (
     isCableSupported &&
@@ -805,6 +809,7 @@ export function installWebviewWebAuthnBridge(
         buildWebviewWebAuthnMainWorldScript({
           handshakeToken,
           isCableSupported,
+          allowNativeHybrid,
         }),
       );
       return true;

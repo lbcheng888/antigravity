@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x4031a3e (va 0x104031a3e, __TEXT.__rodata), descriptor length 15816 B, sha256 cdd5f7f3a8699387
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x58a6c11 (va 0x1058a6c11, __TEXT.__rodata), descriptor length 15818 B, sha256 5768f8bad07761d4
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -50,7 +50,7 @@ message SystemHealthMetric {
   optional PackageMetric package_metric = 9 [(unresolved_option_535801427) = "\212\n\014\300\303\002\007\300\303\002\t\270\303\002\001"];
   optional BatteryUsageMetric battery_usage_metric = 10 [(unresolved_option_535801427) = "\212\n\014\300\303\002\007\300\303\002\t\270\303\002\001"];
   optional JankMetric jank_metric = 12 [(unresolved_option_535801427) = "\212\n\014\300\303\002\007\300\303\002\t\270\303\002\001"];
-  optional PrimesTrace primes_trace = 16 [(unresolved_option_535801427) = "\212\n\014\300\303\002\007\300\303\002\t\270\303\002\001"];
+  optional StartupMetric primes_trace = 16 [(unresolved_option_535801427) = "\212\n\014\300\303\002\007\300\303\002\t\270\303\002\001"];
   optional android.TraceRecord trace_record = 40 [(unresolved_option_535801427) = "\212\n\014\300\303\002\007\300\303\002\t\270\303\002\001"];
   optional Trace trace = 35 [(unresolved_option_535801427) = "\212\n\014\300\303\002\007\300\303\002\t\270\303\002\001"];
   optional TraceMetadata trace_metadata = 36 [(unresolved_option_535801427) = "\212\n\014\300\303\002\007\300\303\002\t\270\303\002\001"];

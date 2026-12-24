@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ef70e0 (va 0x103ef70e0, __TEXT.__rodata), descriptor length 6541 B, sha256 7ef1b2bfd5ca367a
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x57b39a9 (va 0x1057b39a9, __TEXT.__rodata), descriptor length 8551 B, sha256 50ce512c47dda2a8
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -7,10 +7,13 @@ syntax = "proto3";
 package google.internal.cloud.code.v1internal;
 
 import public "google/internal/cloud/code/v1internal/model_configs.proto";
+import "apiserving/proto/media.proto";
 import "apps/framework/data/service_annotations.proto";
+import "gdata/rosy/proto/data.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
 import "google/api/policy.proto";
+import "google/api/visibility.proto";
 import "google/cloud/aiplatform/master/prediction_service.proto";
 import "google/internal/cloud/code/v1internal/credits.proto";
 import "google/internal/cloud/code/v1internal/quota_summary.proto";
@@ -118,6 +121,39 @@ message CountTokensResponse {
   int32 total_tokens = 1;
 }
 
+message UploadMediaRequest {
+  string sha256 = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_40270992) = "8\001"];
+  int64 size_bytes = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 13100];
+  string mime_type = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 3000];
+  gdata.Media blob = 4 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  apiserving.MediaRequestInfo media_request_info = 5 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  string project = 6 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_158361448) = "\032\010RESOURCE"];
+}
+
+message UploadMediaResponse {
+  string file_uri = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1117];
+  string mime_type = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 3000];
+  int64 size_bytes = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 13100];
+  string sha256 = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900, (unresolved_option_40270992) = "8\001"];
+  protobuf.Timestamp expire_time = 5 [(unresolved_option_1052) = "\003"];
+  apiserving.MediaResponseInfo media_response_info = 6 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+}
+
+message LookupMediaRequest {
+  string sha256 = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_40270992) = "8\001"];
+  int64 size_bytes = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 13100];
+  string mime_type = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 3000];
+  string project = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_158361448) = "\032\010RESOURCE"];
+}
+
+message LookupMediaResponse {
+  string file_uri = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1117];
+  string mime_type = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 3000];
+  int64 size_bytes = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 13100];
+  string sha256 = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900, (unresolved_option_40270992) = "8\001"];
+  protobuf.Timestamp expire_time = 5 [(unresolved_option_1052) = "\003"];
+}
+
 message RetrieveUserQuotaRequest {
   reserved 2;
   string project = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100, (unresolved_option_158361448) = "\032\010RESOURCE"];
@@ -178,6 +214,24 @@ service PredictionService {
     option (unresolved_option_72295728) = ":\001*\"$/v1internal:retrieveUserQuotaSummary";
     option (unresolved_option_140442103) = 1;
     option (unresolved_option_161893301) = ":\013SKIP_VPC_SC";
+    option (unresolved_option_8) = 0x404e000000000000;
+  }
+  rpc ClaimBankedQuotaReset(ClaimBankedQuotaResetRequest) returns (ClaimBankedQuotaResetResponse) {
+    option (unresolved_option_72295728) = ":\001*\"!/v1internal:claimBankedQuotaReset";
+    option (unresolved_option_140442103) = 2;
+    option (unresolved_option_161893301) = ":\013SKIP_VPC_SC";
+    option (unresolved_option_8) = 0x404e000000000000;
+  }
+  rpc UploadMedia(UploadMediaRequest) returns (UploadMediaResponse) {
+    option (unresolved_option_72295728) = ":\001*J#\030\001\"\025scotty.googleapis.com8\200\200\200\200\010@\001X\001\"\027/v1internal:uploadMedia";
+    option (unresolved_option_140442103) = 2;
+    option (unresolved_option_161893301) = "\022\023\n\007project\032\010RESOURCE";
+    option (unresolved_option_8) = 0x405e000000000000;
+  }
+  rpc LookupMedia(LookupMediaRequest) returns (LookupMediaResponse) {
+    option (unresolved_option_72295728) = ":\001*\"\027/v1internal:lookupMedia";
+    option (unresolved_option_140442103) = 1;
+    option (unresolved_option_161893301) = "\022\023\n\007project\032\010RESOURCE";
     option (unresolved_option_8) = 0x404e000000000000;
   }
 }

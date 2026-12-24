@@ -1,5 +1,50 @@
-import { type BrowserWindow, WebContentsView } from 'electron';
+import * as crypto from 'crypto';
+import { type BrowserWindow, type Event, WebContentsView } from 'electron';
+import {
+  WINDOW_CONTROL_ACTIONS,
+  type WindowControlAction,
+  windowControlsHtml,
+} from './customWindowControls';
 import { getHubWebContents } from './utils';
+
+/**
+ * Origin of the window buttons' links (`.invalid` names never resolve). The
+ * overlay has no script or preload: a press is a navigation to
+ * `<origin>/<action>?token=<token>`, which will-navigate cancels and acts on
+ * if the token is this overlay's (as in remote/disconnectedPage.ts).
+ */
+const ACTION_ORIGIN = 'https://agy-loading.invalid';
+
+export interface AttachLoadingOverlayOptions {
+  drawWindowControls?: boolean;
+}
+
+/**
+ * The window button a navigation to `url` presses, if it carries `token`.
+ */
+export function loadingOverlayAction(
+  url: string,
+  token: string | undefined,
+): WindowControlAction | undefined {
+  if (!token || typeof url !== 'string') {
+    return undefined;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return undefined;
+  }
+  if (
+    parsed.origin !== ACTION_ORIGIN ||
+    parsed.searchParams.get('token') !== token
+  ) {
+    return undefined;
+  }
+  return WINDOW_CONTROL_ACTIONS.find(
+    (action) => parsed.pathname === `/${action}`,
+  );
+}
 
 /**
  * Generates the HTML content for the initial loading screen overlay.
@@ -8,15 +53,24 @@ import { getHubWebContents } from './utils';
  *
  * @param foregroundColor - The text and loader animation color (hex or CSS color string).
  * @param backgroundColor - The background color of the loading view.
+ * @param controlsToken - When set, draws window buttons whose links carry it.
  */
 function getLoadingHtml(
   foregroundColor: string,
   backgroundColor: string,
+  controlsToken?: string,
 ): string {
+  const controls = controlsToken
+    ? windowControlsHtml(
+        foregroundColor,
+        (action) => `${ACTION_ORIGIN}/${action}?token=${controlsToken}`,
+      )
+    : { style: '', markup: '' };
   return `
 <!DOCTYPE html>
 <html>
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <style>
   body {
     margin: 0;
@@ -42,10 +96,11 @@ function getLoadingHtml(
   @keyframes logo-pulse {
     0%, 100% { opacity: 0.25; }
     50% { opacity: 0.5; }
-  }
+  }${controls.style}
 </style>
 </head>
 <body>
+  ${controls.markup}
   <svg
     class="logo"
     viewBox="0 0 180 180"
@@ -69,6 +124,7 @@ export function attachLoadingOverlay(
   win: BrowserWindow,
   foregroundColor: string,
   backgroundColor: string,
+  options: AttachLoadingOverlayOptions = {},
 ): void {
   const view = new WebContentsView({
     webPreferences: {
@@ -76,8 +132,37 @@ export function attachLoadingOverlay(
       contextIsolation: true,
     },
   });
-  const html = getLoadingHtml(foregroundColor, backgroundColor);
+  const token = options.drawWindowControls
+    ? crypto.randomBytes(16).toString('hex')
+    : undefined;
+  const html = getLoadingHtml(foregroundColor, backgroundColor, token);
+  // The overlay never navigates or opens anything: a link is a window button
+  // press (only with this overlay's token) or nothing.
+  view.webContents.setWindowOpenHandler?.(() => ({ action: 'deny' }));
+  const onWillNavigate = (
+    event: Event & { url?: string },
+    legacyUrl?: string,
+  ): void => {
+    event.preventDefault();
+    const action = loadingOverlayAction(event.url ?? legacyUrl ?? '', token);
+    if (!action || win.isDestroyed?.()) {
+      return;
+    }
+    if (action === 'minimize') {
+      win.minimize();
+    } else if (action === 'maximize') {
+      if (win.isMaximized()) {
+        win.unmaximize();
+      } else {
+        win.maximize();
+      }
+    } else {
+      win.close();
+    }
+  };
+  view.webContents.on?.('will-navigate', onWillNavigate);
   void view.webContents.loadURL(
+    // eslint-disable-next-line no-restricted-syntax -- draws custom window controls via windowControlsHtml when controlsToken is set
     `data:text/html;charset=utf-8,${encodeURIComponent(html)}`,
   );
   win.contentView.addChildView(view);
@@ -97,6 +182,7 @@ export function attachLoadingOverlay(
       return;
     }
     cleanedUp = true;
+    view.webContents.off?.('will-navigate', onWillNavigate);
     try {
       if (!win.isDestroyed?.()) {
         win.contentView.removeChildView(view);

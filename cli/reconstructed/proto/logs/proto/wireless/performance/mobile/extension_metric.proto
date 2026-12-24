@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e9675a (va 0x103e9675a, __TEXT.__rodata), descriptor length 4945 B, sha256 7b370f807e3e3cf4
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56f4afb (va 0x1056f4afb, __TEXT.__rodata), descriptor length 5127 B, sha256 1d8cb3c236da3b38
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -68,4 +68,6 @@ message MetricExtension {
   extensions 42 [(unresolved_option_1) = "\n\023bugle_cui_extension\0228logs.proto.wireless.performance.mobile.BugleCuiExtension"];
   extensions 43 [(unresolved_option_1) = "\n\030pixel_recorder_extension\022=logs.proto.wireless.performance.mobile.PixelRecorderExtension"];
   extensions 44 [(unresolved_option_1) = "\n\025supervision_extension\022;logs.proto.wireless.performance.mobile.SupervisionExtension"];
+  extensions 45 [(unresolved_option_1) = "\n\025antigravity_extension\022;logs.proto.wireless.performance.mobile.AntigravityExtension"];
+  extensions 46 [(unresolved_option_1) = "\n\022stargate_extension\0228logs.proto.wireless.performance.mobile.StargateExtension"];
 }

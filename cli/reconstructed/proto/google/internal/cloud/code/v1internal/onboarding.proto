@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3f7ec4a (va 0x103f7ec4a, __TEXT.__rodata), descriptor length 9778 B, sha256 783569dab0969eff
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5859aef (va 0x105859aef, __TEXT.__rodata), descriptor length 13675 B, sha256 3723a0704f6d369c
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -9,6 +9,7 @@ package google.internal.cloud.code.v1internal;
 import "google/api/auditing.proto";
 import "google/api/field_behavior.proto";
 import "google/internal/cloud/code/v1internal/credits.proto";
+import "google/protobuf/struct.proto";
 import "google/rpc/error_details.proto";
 import "google/rpc/status.proto";
 import "net/proto2/contrib/validator/annotations.proto";
@@ -161,6 +162,8 @@ message LoadCodeAssistResponse {
   optional string upgrade_subscription_uri = 9;
   optional string g1_tier = 11 [deprecated = true, (unresolved_option_40075780) = 999];
   UserTier paid_tier = 12 [(unresolved_option_1052) = "\001"];
+  optional bool is_workspace_user = 13 [(unresolved_option_40075780) = 12033];
+  bool has_consumer_entitlement_override = 14 [(unresolved_option_40075780) = 12023];
 }
 
 message UserTier {
@@ -179,6 +182,7 @@ message UserTier {
   bool uses_gcp_tos = 13;
   repeated Credits available_credits = 14;
   optional string referral_invite_uri = 15 [(unresolved_option_40075780) = 1102, (unresolved_option_40221563) = 3];
+  QuotaAccessOverride quota_access_override = 16 [(unresolved_option_1052) = "\001"];
 
   enum UpgradeType {
     UPGRADE_TYPE_UNSPECIFIED = 0;
@@ -194,6 +198,11 @@ message UserTier {
     optional string notice_text = 2 [(unresolved_option_127878962) = "\n\024$show_notice == true"];
     bool minor_notice = 4;
   }
+}
+
+message QuotaAccessOverride {
+  string label = 1 [(unresolved_option_40075780) = 3000];
+  string description = 2 [(unresolved_option_40075780) = 3000];
 }
 
 message AiDevToolsSetting {
@@ -245,7 +254,7 @@ message CliFeatureSetting {
 }
 
 message FetchAdminControlsRequest {
-  string project = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100];
+  string project = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1100];
 }
 
 message FetchAdminControlsResponse {
@@ -262,10 +271,88 @@ message FetchAdminControlsResponse {
   CliFeatureSetting cli_feature_setting = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
   bool strict_mode_disabled = 12 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
   bool admin_controls_applicable = 13 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+  AdminControls admin_controls = 14 [(unresolved_option_1052) = "\003"];
 
   enum GroundingType {
     GROUNDING_TYPE_UNSPECIFIED = 0;
     GROUNDING_WITH_GOOGLE_SEARCH = 1;
     WEB_GROUNDING_FOR_ENTERPRISE = 2;
+  }
+}
+
+message AdminControls {
+  reserved 3;
+  AgentControls agent_controls = 1 [(unresolved_option_1052) = "\003"];
+  McpControls mcp_controls = 2 [(unresolved_option_1052) = "\003"];
+  FeatureControls feature_controls = 4 [(unresolved_option_1052) = "\003"];
+  BrowserControls browser_controls = 5 [(unresolved_option_1052) = "\003"];
+  PluginControls plugin_controls = 6 [(unresolved_option_1052) = "\003"];
+
+  message AgentControls {
+    bool sandbox_mode_enabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    FileAccessPolicy outside_workspace_file_access_policy = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    TerminalCommandAutoExecutionPolicy terminal_command_auto_execution_policy = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    PermissionPreset permission_preset = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    PermissionPreset remote_permission_preset = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+
+    enum FileAccessPolicy {
+      FILE_ACCESS_POLICY_UNSPECIFIED = 0;
+      FILE_ACCESS_POLICY_DENY = 1;
+      FILE_ACCESS_POLICY_ALWAYS_ASK = 2;
+      FILE_ACCESS_POLICY_NOT_ENFORCED = 3;
+    }
+
+    enum TerminalCommandAutoExecutionPolicy {
+      TERMINAL_COMMAND_AUTO_EXECUTION_POLICY_UNSPECIFIED = 0;
+      TERMINAL_COMMAND_AUTO_EXECUTION_POLICY_REQUIRE_REVIEW = 1;
+      TERMINAL_COMMAND_AUTO_EXECUTION_POLICY_PROCEED_IN_SANDBOX = 2;
+      TERMINAL_COMMAND_AUTO_EXECUTION_POLICY_NOT_ENFORCED = 3;
+    }
+
+    enum PermissionPreset {
+      reserved 2;
+      PERMISSION_PRESET_UNSPECIFIED = 0;
+      PERMISSION_PRESET_LEGACY_V1 = 1;
+      PERMISSION_PRESET_REQUEST_REVIEW = 3;
+      PERMISSION_PRESET_AUTO = 4;
+      PERMISSION_PRESET_TURBO = 5;
+    }
+  }
+
+  message McpControls {
+    bool mcp_enabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    protobuf.Struct mcp_allowlist = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+  }
+
+  message FeatureControls {
+    reserved 4;
+    bool remote_control_enabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    MultiagentControls multiagent_controls = 2 [(unresolved_option_1052) = "\003"];
+    bool remote_agents_enabled = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    bool local_agents_disabled = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    bool live_voice_enabled = 6 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+
+    message MultiagentControls {
+      bool boost_command_disabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+      bool teamwork_preview_command_disabled = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    }
+  }
+
+  message BrowserControls {
+    bool browser_enabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    JavascriptExecutionPolicy javascript_execution_policy = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    repeated string actuation_allowed_urls = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+
+    enum JavascriptExecutionPolicy {
+      JAVASCRIPT_EXECUTION_POLICY_UNSPECIFIED = 0;
+      JAVASCRIPT_EXECUTION_POLICY_DISABLED = 1;
+      JAVASCRIPT_EXECUTION_POLICY_REQUEST_REVIEW = 2;
+      JAVASCRIPT_EXECUTION_POLICY_NOT_ENFORCED = 3;
+    }
+  }
+
+  message PluginControls {
+    bool plugins_disabled = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
+    bool marketplace_disabled = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1906];
   }
 }

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3dcde4e (va 0x103dcde4e, __TEXT.__rodata), descriptor length 2503 B, sha256 e13d180c2b5cba75
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5635a7a (va 0x105635a7a, __TEXT.__rodata), descriptor length 3136 B, sha256 e5752293229c361b
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -72,6 +72,15 @@ message AndroidMemoryStats {
   optional int64 dmabuf_rss_bytes = 25;
   optional int64 dmabuf_rss_hwm_bytes = 26;
   optional int64 dmabuf_pss_bytes = 27;
+  optional int64 memory_snapshot_rss_hwm_bytes = 28;
+  optional int64 memory_snapshot_rss_bytes = 29;
+  optional int64 memory_snapshot_anon_rss_bytes = 30;
+  optional int64 memory_snapshot_file_rss_bytes = 31;
+  optional int64 memory_snapshot_shmem_rss_bytes = 32;
+  optional int64 memory_snapshot_swap_bytes = 33;
+  optional int64 memory_snapshot_vss_bytes = 34;
+  optional int64 memory_snapshot_process_memory_usage_bytes = 35;
+  optional int64 memory_snapshot_package_memory_usage_bytes = 36;
 }
 
 message DeviceStats {

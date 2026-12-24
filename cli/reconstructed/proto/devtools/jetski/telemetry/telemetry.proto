@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3eab863 (va 0x103eab863, __TEXT.__rodata), descriptor length 5271 B, sha256 5a20dc1e579def07
-// boundary: option_dependency_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5732056 (va 0x105732056, __TEXT.__rodata), descriptor length 6072 B, sha256 28a985f97e0ecd9e
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools.jetski.telemetry;
 
@@ -19,20 +19,23 @@ import "devtools/jetski/telemetry/extensions/error_trace_metadata.proto";
 import "devtools/jetski/telemetry/extensions/feedback_metadata.proto";
 import "devtools/jetski/telemetry/extensions/hook_execution.proto";
 import "devtools/jetski/telemetry/extensions/input_completion.proto";
+import "devtools/jetski/telemetry/extensions/latency_profile.proto";
 import "devtools/jetski/telemetry/extensions/monitor_signal.proto";
 import "devtools/jetski/telemetry/extensions/observability_data.proto";
 import "devtools/jetski/telemetry/extensions/read_url_content.proto";
 import "devtools/jetski/telemetry/extensions/remote_agent_event.proto";
 import "devtools/jetski/telemetry/extensions/remote_agent_vm_event.proto";
+import "devtools/jetski/telemetry/extensions/remote_client_telemetry.proto";
 import "devtools/jetski/telemetry/extensions/remote_control_event.proto";
 import "devtools/jetski/telemetry/extensions/rpc_metadata.proto";
+import "devtools/jetski/telemetry/extensions/sandbox_proxy_summary.proto";
+import "devtools/jetski/telemetry/extensions/stained_creds_command.proto";
 import "devtools/jetski/telemetry/extensions/state_initialization_data.proto";
 import "devtools/jetski/telemetry/extensions/trajectory_segment_analytics_metadata.proto";
 import "devtools/jetski/telemetry/extensions/trajectory_segment_events_metadata.proto";
+import "devtools/jetski/telemetry/extensions/trusted_cli_decision.proto";
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
 import "third_party/jetski/codeium_common_pb/codeium_common.proto";
-import option "third_party/java/protobuf/java_features.proto";
-import option "third_party/protobuf/cpp_features.proto";
 
 option java_outer_classname = "Telemetry";
 option features.(unresolved_option_1000) = "\020\003";
@@ -79,6 +82,11 @@ export message JetskiTelemetryExtension {
     extensions.HookExecution hook_execution = 38;
     extensions.RemoteAgentEvent remote_agent_event = 39;
     extensions.RemoteAgentVmEvent remote_agent_vm_event = 40;
+    extensions.TrustedCliDecisionEvent trusted_cli_decision = 41;
+    extensions.LatencyProfile latency_profile = 42;
+    extensions.SandboxProxySummaryEvent sandbox_proxy_summary = 43;
+    extensions.StainedCredsCommandEvent stained_creds_command = 44;
+    extensions.RemoteClientTelemetry remote_client_telemetry = 45;
   }
   uint64 hashed_gaia_id = 20 [(unresolved_option_40075780) = 1105];
 }

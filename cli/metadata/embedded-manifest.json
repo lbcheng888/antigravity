@@ -1,222 +1,272 @@
 {
   "source_binary": "/Users/mac/.local/bin/agy",
-  "source_sha256": "780ee763a9938a37b45c7f9d6ae31747d7c574358fd10c64d3a1cdc36faf2798",
-  "source_size": 224809248,
+  "source_sha256": "13582618a5470511c1fdecfb77f725757076785defb807e6803a06413e43f926",
+  "source_size": 315470000,
   "embed_fs": {
-    "prompts": {
-      "header_offset": 154458784,
-      "entries": 27,
-      "files": 16,
-      "dirs": 11,
-      "total_bytes": 28793,
-      "tree_sha256": "7c3ceb4a55442b9fa172f8150cc9945b1c4aa426b82383836ca9d753aabe2ccb"
-    },
-    "metaschemas": {
-      "header_offset": 154756672,
-      "entries": 48,
-      "files": 35,
-      "dirs": 13,
-      "total_bytes": 44750,
-      "tree_sha256": "eecc62363a99d2bb90a1d2c0cdb5d3182afd824ef46033522a6a845d9309c3cf"
-    },
     "assets": {
-      "header_offset": 155059168,
-      "entries": 69,
-      "files": 42,
-      "dirs": 27,
-      "total_bytes": 558426,
-      "tree_sha256": "37e09a84e30252f6b7ed1a4cd5d64f72e3f6bb57a8340d9c210a717104cbe05f"
+      "header_offset": 229370208,
+      "entries": 88,
+      "files": 54,
+      "dirs": 34,
+      "total_bytes": 915914,
+      "tree_sha256": "22f8c481d2eff70e5ab685c86f535197cb2042c4f5797e95b93484b5669820f8"
+    },
+    "chroma-lexers": {
+      "header_offset": 230588064,
+      "entries": 280,
+      "files": 279,
+      "dirs": 1,
+      "total_bytes": 1975839,
+      "tree_sha256": "753251cd6da3d8c16b87ef44bd49ab1576241730d28b8144a11f80813956f275"
     },
     "chroma-styles": {
-      "header_offset": 155120800,
+      "header_offset": 229129248,
       "entries": 74,
       "files": 74,
       "dirs": 0,
       "total_bytes": 159537,
       "tree_sha256": "e1f89e4885b8561bb495984b9bda043e51f890ba79839a3d8c87fb7ebe67a969"
     },
-    "chroma-lexers": {
-      "header_offset": 156553536,
-      "entries": 280,
-      "files": 279,
+    "embed_composite_prompts_": {
+      "header_offset": 228062112,
+      "entries": 6,
+      "files": 3,
+      "dirs": 3,
+      "total_bytes": 2238,
+      "tree_sha256": "6ef434c5de955c9dad77786a97343e8aabb857e81512d40cc00d14e7988351cd"
+    },
+    "embed_mixed_tape_prompts_": {
+      "header_offset": 228174048,
+      "entries": 11,
+      "files": 9,
+      "dirs": 2,
+      "total_bytes": 10276,
+      "tree_sha256": "0a5d5eb7788c06e2933fa795f7d1b1e70a3c22c573b305404ee19f908f1746d9"
+    },
+    "embed_scenes_": {
+      "header_offset": 228080352,
+      "entries": 7,
+      "files": 6,
       "dirs": 1,
-      "total_bytes": 1975839,
-      "tree_sha256": "753251cd6da3d8c16b87ef44bd49ab1576241730d28b8144a11f80813956f275"
+      "total_bytes": 9378,
+      "tree_sha256": "0bc69e384a9effe8e0c06082e61115fa7420e711de5f75e3eda1799729127060"
+    },
+    "embed_shared_": {
+      "header_offset": 227455328,
+      "entries": 2,
+      "files": 1,
+      "dirs": 1,
+      "total_bytes": 0,
+      "tree_sha256": "8fedc67004eed8bf6fb6cb3a6c7d61573f43c954a8979befdba3bc3107b407e4"
+    },
+    "metaschemas": {
+      "header_offset": 228766528,
+      "entries": 48,
+      "files": 35,
+      "dirs": 13,
+      "total_bytes": 44750,
+      "tree_sha256": "eecc62363a99d2bb90a1d2c0cdb5d3182afd824ef46033522a6a845d9309c3cf"
+    },
+    "prompts": {
+      "header_offset": 228463328,
+      "entries": 27,
+      "files": 16,
+      "dirs": 11,
+      "total_bytes": 28811,
+      "tree_sha256": "a6a7ce85f3f3d3d8cf3656c2b8004b5dc310886e3261ee83e8a0a40a50f96077"
     }
   },
   "zips": {
     "tzdata": {
-      "offset_start": 72294295,
-      "offset_end": 72702762,
-      "archive_size": 408467,
-      "archive_sha256": "b2d18a7c8fa8142097a48c99609fb3c92db5ee98bc740294e57eab8ae9f94779",
+      "offset_start": 97794570,
+      "offset_end": 98202767,
+      "archive_size": 408197,
+      "archive_sha256": "e134486e2884878a957e658bce719f58fd8e169b0cfaa00c10707ae4ed52c7ac",
       "files": 598,
       "dirs": 0,
-      "extracted_bytes": 345989
+      "extracted_bytes": 345719
     },
     "web-bundle": {
-      "offset_start": 186524894,
-      "offset_end": 192565147,
-      "archive_size": 6040253,
-      "archive_sha256": "89e830cb14514a90a951db428c47584e20cbc8230ef36bc5802d7ee8eb971a43",
-      "files": 540,
-      "dirs": 8,
-      "extracted_bytes": 19862680
+      "offset_start": 275446374,
+      "offset_end": 289710952,
+      "archive_size": 14264578,
+      "archive_sha256": "b722fa2e27af223f8aa145ada551b0d2d8f3f352f90501750b2d44e170ac6f8d",
+      "files": 570,
+      "dirs": 9,
+      "extracted_bytes": 52319069
     }
   },
   "targz": {
+    "python": {
+      "offset_start": 289710952,
+      "compressed_size": 22099696,
+      "compressed_sha256": "448bfd3f749615cf1ca2b729af063c5d08418c041406f0ddc39d70cccea92a6c",
+      "tar_size": 59289600,
+      "files": 1366,
+      "dirs": 104,
+      "symlinks": 8,
+      "extracted_bytes": 58179811
+    },
     "tsserver": {
-      "offset_start": 184319164,
-      "compressed_size": 2205730,
-      "compressed_sha256": "b06602e703808a4af872f43b06d5b4492094e01e7c38469334c9984b2f3c7e79",
+      "offset_start": 268564084,
+      "compressed_size": 2206386,
+      "compressed_sha256": "63121c7089ce58d681d20d98218b7589c5b3ef7dda83d9ec11e70252b809f2d5",
       "tar_size": 13066240,
       "files": 113,
       "dirs": 0,
       "symlinks": 0,
-      "extracted_bytes": 12967948
-    },
-    "python": {
-      "offset_start": 199927883,
-      "compressed_size": 22034834,
-      "compressed_sha256": "5f464f54b0e054454596a4cc52f562a8a7d6c7002cb97d86600b246ac8fca637",
-      "tar_size": 59187200,
-      "files": 1366,
-      "dirs": 104,
-      "symlinks": 8,
-      "extracted_bytes": 58078531
+      "extracted_bytes": 12969890
     }
   },
   "fonts": [
     {
-      "file": "font_1_offset_182337896.ttf",
-      "offset": 182337896,
+      "file": "font_1_offset_266582816.ttf",
+      "offset": 266582816,
       "size": 521588,
       "sha256": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61"
     },
     {
-      "file": "font_2_offset_182614460.ttf",
-      "offset": 182614460,
+      "file": "font_2_offset_266859380.ttf",
+      "offset": 266859380,
       "size": 597880,
       "sha256": "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b"
+    },
+    {
+      "file": "font_3_offset_267160045.ttf",
+      "offset": 267160045,
+      "size": 565016,
+      "sha256": "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91"
+    },
+    {
+      "file": "font_4_offset_267463900.ttf",
+      "offset": 267463900,
+      "size": 578976,
+      "sha256": "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e"
+    },
+    {
+      "file": "font_5_offset_267771282.ttf",
+      "offset": 267771282,
+      "size": 1517976,
+      "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
     }
   ],
   "proto_descriptors": [
     {
       "proto": "errorspb/testing.proto",
       "file": "errorspb/testing.pb",
-      "offset": 179471253,
+      "offset": 263712821,
       "size": 109,
       "sha256": "1fee1aaeecc9202411cf6ed0258547314b200d2f8442cbeef8f8198d63f04d6e"
     },
     {
       "proto": "errorspb/hintdetail.proto",
       "file": "errorspb/hintdetail.pb",
-      "offset": 179476544,
+      "offset": 263719792,
       "size": 134,
       "sha256": "c396b99d7851b653614c2200e64793cbb58d5e230508ba9b84dcf8f323783e6c"
     },
     {
       "proto": "google/protobuf/empty.proto",
       "file": "google/protobuf/empty.pb",
-      "offset": 179482638,
+      "offset": 263726208,
       "size": 198,
       "sha256": "3b131cd598930cfb91b40ea173a31c9739e9fe6fec0795b5ae974ddd8210884f"
     },
     {
       "proto": "errorspb/markers.proto",
       "file": "errorspb/markers.pb",
-      "offset": 179485825,
+      "offset": 263729894,
       "size": 237,
       "sha256": "0939ebfc5426eba60a6435f454eada386acc930dffa71d4f15132a0c1e77374e"
     },
     {
       "proto": "errorspb/tags.proto",
       "file": "errorspb/tags.pb",
-      "offset": 179487688,
+      "offset": 263731292,
       "size": 242,
       "sha256": "2477c27172e51b6e1541e1a62c3d141416a7b28a35fc2dc9c04b00dd0813b233"
     },
     {
       "proto": "google/protobuf/field_mask.proto",
       "file": "google/protobuf/field_mask.pb",
-      "offset": 179487889,
+      "offset": 263731493,
       "size": 233,
       "sha256": "08a79b0e7bb48316ce2c5c6d6c02d02be312d2ea6d80bce2faade0c97dc18f15"
     },
     {
       "proto": "google/protobuf/duration.proto",
       "file": "google/protobuf/duration.pb",
-      "offset": 179488508,
+      "offset": 263732312,
       "size": 246,
       "sha256": "47478add25333e45e5d85b2f73f1959c38aedef3cb58eed4aa59d47cf936eae6"
     },
     {
       "proto": "google/protobuf/any.proto",
       "file": "google/protobuf/any.pb",
-      "offset": 179488717,
+      "offset": 263732521,
       "size": 237,
       "sha256": "9b24d9b7025d53dbdef56fa78878266308184d009d26059a7b664a10ace6fbdc"
     },
     {
       "proto": "google/protobuf/source_context.proto",
       "file": "google/protobuf/source_context.pb",
-      "offset": 179489139,
+      "offset": 263732943,
       "size": 249,
       "sha256": "ac850f365026b91a3bd11cc4d1e34cd2aed0635b0bd88c39e93a202b3de8ed5c"
     },
     {
       "proto": "google/protobuf/timestamp.proto",
       "file": "google/protobuf/timestamp.pb",
-      "offset": 179489351,
+      "offset": 263733155,
       "size": 250,
       "sha256": "68200ef7a9809b7f60ca86688f869c191e6fea38773e3d0f64f2cd332a97d390"
     },
     {
       "proto": "google/protobuf/wrappers.proto",
       "file": "google/protobuf/wrappers.pb",
-      "offset": 179518604,
+      "offset": 263763624,
       "size": 522,
       "sha256": "bc4b3508a089239835d091a5a765df874560b2b5ffbd1b049bb2ea1fd8301d09"
     },
     {
       "proto": "google/protobuf/struct.proto",
       "file": "google/protobuf/struct.pb",
-      "offset": 179533124,
+      "offset": 263778524,
       "size": 745,
       "sha256": "40df47c1e60487ef45cd844369370c4d27d41749736a3fba2c752d8565a8e6e8"
     },
     {
       "proto": "google/protobuf/api.proto",
       "file": "google/protobuf/api.pb",
-      "offset": 179535852,
+      "offset": 263781708,
       "size": 929,
       "sha256": "6448557e4f711847f0a743e709bf1c7c1a27686df76056d3b5a38a3f1c4e7f52"
     },
     {
       "proto": "errorspb/errors.proto",
       "file": "errorspb/errors.pb",
-      "offset": 179576768,
+      "offset": 263821792,
       "size": 1397,
       "sha256": "46c631781abaa04d2fefe7c400e756a051f24a09f5364fd7f82a66fc5f5285b5"
     },
     {
       "proto": "google/protobuf/type.proto",
       "file": "google/protobuf/type.pb",
-      "offset": 179596624,
+      "offset": 263843088,
       "size": 1835,
       "sha256": "255b2292b156f281803a968ea86bbf3fa7b27b043d7fa481f54f47979112ca5e"
     },
     {
       "proto": "gogo.proto",
       "file": "gogo.pb",
-      "offset": 179636974,
+      "offset": 263880958,
       "size": 5507,
       "sha256": "a1da4b8fa62fa9684780d7fda154b96dd930ee2f2df513eb88d2adbd9cbe4f8b"
     },
     {
       "proto": "descriptor.proto",
       "file": "descriptor.pb",
-      "offset": 179709879,
+      "offset": 263953879,
       "size": 7480,
       "sha256": "ff68d796715700a734f7ff3bcbb3feb87b3ecdda7b692f623293e3237e77958b"
     }

@@ -34,14 +34,15 @@ type SessionRecord struct {
 
 // SessionSummary describes a persisted session without loading its full conversation history.
 type SessionSummary struct {
-	ID           string      `json:"id"`
-	Title        string      `json:"title,omitempty"`
-	Cwd          string      `json:"cwd"`
-	Model        string      `json:"model,omitempty"`
-	Mode         cortex.Mode `json:"mode,omitempty"`
-	CreatedAt    time.Time   `json:"created_at"`
-	UpdatedAt    time.Time   `json:"updated_at"`
-	MessageCount int         `json:"message_count"`
+	ID             string      `json:"id"`
+	Title          string      `json:"title,omitempty"`
+	Cwd            string      `json:"cwd"`
+	Model          string      `json:"model,omitempty"`
+	Mode           cortex.Mode `json:"mode,omitempty"`
+	CreatedAt      time.Time   `json:"created_at"`
+	UpdatedAt      time.Time   `json:"updated_at"`
+	MessageCount   int         `json:"message_count"`
+	DiskUsageBytes int64       `json:"disk_usage_bytes"`
 }
 
 // Store persists SessionRecords as individual JSON files under a directory.
@@ -167,6 +168,24 @@ func (s *Store) Load(id string) (*SessionRecord, error) {
 	return &rec, nil
 }
 
+// Delete removes the persisted session JSON file with the given ID.
+func (s *Store) Delete(id string) error {
+	if s == nil || strings.TrimSpace(s.dir) == "" {
+		return fmt.Errorf("sessionstore: store directory is empty")
+	}
+	if err := validateSessionID(id); err != nil {
+		return err
+	}
+	path := filepath.Join(s.dir, id+".json")
+	if err := os.Remove(path); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("%w: %s", ErrSessionNotFound, id)
+		}
+		return fmt.Errorf("sessionstore: delete session %q: %w", id, err)
+	}
+	return nil
+}
+
 // Latest returns the most recently updated session matching cwd (or any session if cwd is empty).
 func (s *Store) Latest(cwd string) (*SessionRecord, error) {
 	summaries, err := s.List(cwd)
@@ -207,15 +226,20 @@ func (s *Store) List(cwd string) ([]SessionSummary, error) {
 		if wantCwd != "" && normalizeCwd(rec.Cwd) != wantCwd {
 			continue
 		}
+		var sizeBytes int64
+		if info, statErr := entry.Info(); statErr == nil {
+			sizeBytes = info.Size()
+		}
 		summaries = append(summaries, SessionSummary{
-			ID:           rec.ID,
-			Title:        rec.Title,
-			Cwd:          rec.Cwd,
-			Model:        rec.Model,
-			Mode:         rec.Mode,
-			CreatedAt:    rec.CreatedAt,
-			UpdatedAt:    rec.UpdatedAt,
-			MessageCount: len(rec.History),
+			ID:             rec.ID,
+			Title:          rec.Title,
+			Cwd:            rec.Cwd,
+			Model:          rec.Model,
+			Mode:           rec.Mode,
+			CreatedAt:      rec.CreatedAt,
+			UpdatedAt:      rec.UpdatedAt,
+			MessageCount:   len(rec.History),
+			DiskUsageBytes: sizeBytes,
 		})
 	}
 

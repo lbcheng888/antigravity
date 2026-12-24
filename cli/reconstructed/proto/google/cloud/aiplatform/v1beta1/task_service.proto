@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x409c94e (va 0x10409c94e, __TEXT.__rodata), descriptor length 19478 B, sha256 a4f774adf5c3066c
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x596d042 (va 0x10596d042, __TEXT.__rodata), descriptor length 22616 B, sha256 4786299de8802540
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -14,6 +14,7 @@ import "google/api/httpbody.proto";
 import "google/api/policy.proto";
 import "google/api/resource.proto";
 import "google/api/versioning.proto";
+import "google/api/visibility.proto";
 import "google/cloud/aiplatform/common/proto_field_options.proto";
 import "google/cloud/aiplatform/v1beta1/operation.proto";
 import "google/cloud/aiplatform/v1beta1/task.proto";
@@ -31,6 +32,7 @@ option java_multiple_files = true;
 option csharp_namespace = "Google.Cloud.AIPlatform.V1Beta1";
 option php_namespace = "Google\\Cloud\\AIPlatform\\V1beta1";
 option ruby_package = "Google::Cloud::AIPlatform::V1beta1";
+option (unresolved_option_52) = 1;
 
 message DeleteTaskOperationMetadata {
   option (unresolved_option_143069646) = "\022\020internal,v1beta1";
@@ -150,6 +152,7 @@ message ListTaskEventsRequest {
   string task = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n\036aiplatform.googleapis.com/Task", (unresolved_option_40075780) = 1100];
   int32 page_size = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   string page_token = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  bool reverse = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
 }
 
 message ListTaskEventsResponse {
@@ -157,6 +160,7 @@ message ListTaskEventsResponse {
   repeated TaskServerEvent events = 1;
   string next_page_token = 2 [(unresolved_option_40075780) = 999];
   string assigned_agent_identity = 3 [(unresolved_option_40075780) = 1100, (unresolved_option_158361448) = "\"\005AUDIT"];
+  TaskCompletedEvent task_completed = 4;
 }
 
 message TaskArtifactFile {
@@ -296,11 +300,56 @@ message EnvironmentControl {
   }
 }
 
+message ReadMcpAppResourceRequest {
+  option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+  option (unresolved_option_331491176) = 1;
+  string task = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n\036aiplatform.googleapis.com/Task", (unresolved_option_40075780) = 1100];
+  string call_id = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1100];
+  string mcp_server = 3 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&agentregistry.googleapis.com/McpServer", (unresolved_option_40075780) = 1100];
+  string uri = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 12015];
+}
+
+message CallMcpToolRequest {
+  option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+  option (unresolved_option_331491176) = 1;
+  string task = 1 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n\036aiplatform.googleapis.com/Task", (unresolved_option_40075780) = 1100];
+  string call_id = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1100];
+  string mcp_server = 3 [(unresolved_option_1052) = "\002", (unresolved_option_1055) = "\n&agentregistry.googleapis.com/McpServer", (unresolved_option_40075780) = 1100];
+  string tool_name = 4 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2800];
+  string arguments_json = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  string elicitation_id = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1100];
+}
+
+message ReadMcpAppResourceResponse {
+  option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+  string result_json = 1 [(unresolved_option_40075780) = 1900];
+  HostPolicy host_policy = 2;
+
+  message HostPolicy {
+    bool tool_calls_allowed = 1 [(unresolved_option_40075780) = 2800];
+  }
+}
+
+message CallMcpToolResponse {
+  option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+  string result_json = 1 [(unresolved_option_40075780) = 1900];
+  bool is_error = 2 [(unresolved_option_40075780) = 2800];
+  ApprovalNeeded approval_needed = 3;
+
+  message ApprovalNeeded {
+    string tool_name = 1 [(unresolved_option_40075780) = 2800];
+    string server_name = 2 [(unresolved_option_40075780) = 2800];
+    string arguments_json = 3 [(unresolved_option_40075780) = 1900];
+    string elicitation_id = 4 [(unresolved_option_40075780) = 1100];
+    string summary = 5 [(unresolved_option_40075780) = 1900];
+  }
+}
+
 service TaskService {
   option (unresolved_option_143069646) = "\022\020internal,v1beta1";
   rpc CreateTaskBidiStream(stream TaskClientEventBatch) returns (stream TaskServerEventBatch) {
-    option (unresolved_option_72295728) = ":\001*\"D/ws/google.cloud.aiplatform.v1beta1.TaskService/CreateTaskBidiStream";
-    option (unresolved_option_161893301) = "\022\340\001\n\022create_task.parent\022&aiplatform.googleapis.com/tasks.create\032(RESOURCE,aiplatform.googleapis.com/Agent\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001:\022create_task.parentR\036aiplatform.googleapis.com/Task\222\001$has(request.body.create_task.parent)\022\215\001\n\023subscribe_task.task\022#aiplatform.googleapis.com/tasks.get\032'RESOURCE,aiplatform.googleapis.com/Task0\001\222\001%has(request.body.subscribe_task.task)\"1CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT_EXEMPT2\016AUTO_CLOUD_IAM@\001";
+    option (unresolved_option_72295728) = ":\001*\"U/ws/google.cloud.aiplatform.v1beta1.TaskService/CreateTaskBidiStream/placeholder-only";
+    option (unresolved_option_161893301) = "\022\340\001\n\022create_task.parent\022&aiplatform.googleapis.com/tasks.create\032(RESOURCE,aiplatform.googleapis.com/Agent\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001:\022create_task.parentR\036aiplatform.googleapis.com/Task\222\001$has(request.body.create_task.parent)\022\254\001\n\023subscribe_task.task\022%aiplatform.googleapis.com/tasks.steer\032'RESOURCE,aiplatform.googleapis.com/Task\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001\222\001%has(request.body.subscribe_task.task)\"1CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT_EXEMPT2\016AUTO_CLOUD_IAM@\001";
     option (unresolved_option_525000163) = "\001\002";
     option (unresolved_option_13) = 2;
     option (unresolved_option_24) = 10485760;
@@ -388,10 +437,20 @@ service TaskService {
     option (unresolved_option_10) = 1;
     option (unresolved_option_13) = 2;
   }
-  rpc CancelTask(CancelTaskRequest) returns (Task) {
-    option deprecated = true;
+  rpc CancelTask(CancelTaskRequest) returns (longrunning.Operation) {
+    option (unresolved_option_1049) = "\n\004Task\022\033CancelTaskOperationMetadata";
     option (unresolved_option_1051) = "name";
     option (unresolved_option_72295728) = ":\001*\">/v1beta1/{name=projects/*/locations/*/agents/*/tasks/*}:cancel";
+    option (unresolved_option_161893301) = "\022v\n\004name\022&aiplatform.googleapis.com/tasks.cancel\032'RESOURCE,aiplatform.googleapis.com/Task\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001\"7CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT,WRITE_ACTION2\016AUTO_CLOUD_IAM@\001";
+    option (unresolved_option_525000163) = "\001\002";
+    option (unresolved_option_8) = 0x404e000000000000;
+    option (unresolved_option_10) = 1;
+    option (unresolved_option_13) = 2;
+  }
+  rpc CancelTaskLro(CancelTaskRequest) returns (longrunning.Operation) {
+    option (unresolved_option_1049) = "\n\004Task\022\033CancelTaskOperationMetadata";
+    option (unresolved_option_1051) = "name";
+    option (unresolved_option_72295728) = ":\001*\"A/v1beta1/{name=projects/*/locations/*/agents/*/tasks/*}:cancelLro";
     option (unresolved_option_161893301) = "\022v\n\004name\022&aiplatform.googleapis.com/tasks.cancel\032'RESOURCE,aiplatform.googleapis.com/Task\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001\"7CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT,WRITE_ACTION2\016AUTO_CLOUD_IAM@\001";
     option (unresolved_option_525000163) = "\001\002";
     option (unresolved_option_8) = 0x404e000000000000;
@@ -409,6 +468,7 @@ service TaskService {
     option (unresolved_option_13) = 2;
   }
   rpc ListTaskArtifacts(ListTaskArtifactsRequest) returns (ListTaskArtifactsResponse) {
+    option deprecated = true;
     option (unresolved_option_1051) = "task";
     option (unresolved_option_72295728) = "\022E/v1beta1/{task=projects/*/locations/*/agents/*/tasks/*}:listArtifacts";
     option (unresolved_option_161893301) = "\022s\n\004task\022#aiplatform.googleapis.com/tasks.get\032'RESOURCE,aiplatform.googleapis.com/Task\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001\".CLOUD_AUDIT_REQUEST_ONLY,GIN_AUDIT,READ_ACTION2\016AUTO_CLOUD_IAM";
@@ -492,6 +552,27 @@ service TaskService {
     option (unresolved_option_161893301) = "\022\202\001\n\004task\022&aiplatform.googleapis.com/tasks.update\032'RESOURCE,aiplatform.googleapis.com/Task\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001b\nDATA_WRITE\"7CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT,WRITE_ACTION2\016AUTO_CLOUD_IAM@\001";
     option (unresolved_option_525000163) = "\001\002";
     option (unresolved_option_8) = 0x403e000000000000;
+    option (unresolved_option_10) = 1;
+    option (unresolved_option_13) = 2;
+  }
+  rpc ReadMcpAppResource(ReadMcpAppResourceRequest) returns (ReadMcpAppResourceResponse) {
+    option (unresolved_option_1051) = "task,call_id,mcp_server,uri";
+    option (unresolved_option_72295728) = ":\001*\"J/v1beta1/{task=projects/*/locations/*/agents/*/tasks/*}:readMcpAppResource";
+    option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+    option (unresolved_option_161893301) = "\022~\n\004task\022#aiplatform.googleapis.com/tasks.get\032'RESOURCE,aiplatform.googleapis.com/Task\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001b\tDATA_READ\".CLOUD_AUDIT_REQUEST_ONLY,GIN_AUDIT,READ_ACTION2\016AUTO_CLOUD_IAM@\001";
+    option (unresolved_option_525000163) = "\001\002";
+    option (unresolved_option_8) = 0x4066800000000000;
+    option (unresolved_option_10) = 1;
+    option (unresolved_option_13) = 2;
+  }
+  rpc CallMcpTool(CallMcpToolRequest) returns (CallMcpToolResponse) {
+    option (unresolved_option_1051) = "task,call_id,mcp_server,tool_name";
+    option (unresolved_option_1051) = "task,mcp_server,tool_name";
+    option (unresolved_option_72295728) = ":\001*\"C/v1beta1/{task=projects/*/locations/*/agents/*/tasks/*}:callMcpTool";
+    option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+    option (unresolved_option_161893301) = "\022\202\001\n\004task\022&aiplatform.googleapis.com/tasks.update\032'RESOURCE,aiplatform.googleapis.com/Task\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001b\nDATA_WRITE\"/CLOUD_AUDIT_REQUEST_ONLY,GIN_AUDIT,WRITE_ACTION2\016AUTO_CLOUD_IAM@\001";
+    option (unresolved_option_525000163) = "\001\002";
+    option (unresolved_option_8) = 0x4066800000000000;
     option (unresolved_option_10) = 1;
     option (unresolved_option_13) = 2;
   }

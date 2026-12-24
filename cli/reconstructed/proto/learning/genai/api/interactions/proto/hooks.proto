@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e42d01 (va 0x103e42d01, __TEXT.__rodata), descriptor length 3938 B, sha256 47670ab38725f9da
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56fd8d3 (va 0x1056fd8d3, __TEXT.__rodata), descriptor length 5279 B, sha256 1b20d211f424b824
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2024";
@@ -8,6 +8,7 @@ package genai;
 
 import "learning/genai/api/interactions/proto/agents.proto";
 import "learning/genai/api/interactions/proto/content.proto";
+import "learning/genai/api/interactions/proto/elicitation.proto";
 import "learning/genai/api/interactions/proto/state_update.proto";
 import "learning/genai/api/interactions/proto/steps.proto";
 
@@ -158,18 +159,52 @@ message PreInvocationHookArgs {
 }
 
 message PreInvocationHookResult {
+  InjectMessage inject_message = 1;
+  oneof action {
+    Stop stop_run = 2;
+  }
+
+  message InjectMessage {
+    repeated Content model_message_content = 1;
+  }
+
+  message Stop {
+    StopReason reason = 2;
+  }
 }
 
 message PostInvocationHookArgs {
 }
 
 message PostInvocationHookResult {
+  InjectMessage inject_message = 1;
+  oneof action {
+    Stop stop_run = 2;
+  }
+
+  message InjectMessage {
+    repeated Content model_message_content = 1;
+  }
+
+  message Stop {
+    StopReason reason = 2;
+  }
 }
 
 message StopHookArgs {
+  StopReason reason = 1;
+  string error = 2;
+  int32 continuation_count = 3;
 }
 
 message StopHookResult {
+  oneof action {
+    Continue continue_run = 1;
+  }
+
+  message Continue {
+    repeated Content model_message_content = 1;
+  }
 }
 
 message PreToolHookArgs {
@@ -177,6 +212,20 @@ message PreToolHookArgs {
 }
 
 message PreToolHookResult {
+  oneof action {
+    Deny deny = 1;
+    Elicit elicit = 2;
+  }
+  ToolCallStep modified_tool_call = 10;
+
+  message Deny {
+    repeated Content model_message_content = 1;
+  }
+
+  message Elicit {
+    ElicitationPreamble preamble = 1;
+    ElicitationResolutionPolicy resolution_policy = 2;
+  }
 }
 
 message PostToolHookArgs {

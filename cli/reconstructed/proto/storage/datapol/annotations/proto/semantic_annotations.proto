@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x40c2e9d (va 0x1040c2e9d, __TEXT.__rodata), descriptor length 20189 B, sha256 a36014fda8dbda99
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x592a33e (va 0x10592a33e, __TEXT.__rodata), descriptor length 20255 B, sha256 04051869ad6baebd
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -123,6 +123,7 @@ enum SemanticType {
   ST_LOCATION = 1700 [(unresolved_option_268862122) = "\032\017CONTEXT_CONTENT"];
   ST_PRECISE_LOCATION = 1701 [deprecated = true, (unresolved_option_268862122) = "\n\013ST_LOCATION\032\017CONTEXT_CONTENT"];
   ST_COARSE_LOCATION = 1702 [deprecated = true, (unresolved_option_268862122) = "\n\013ST_LOCATION\032\017CONTEXT_CONTENT"];
+  ST_GEO_FEATURE_FPRINT = 1703 [(unresolved_option_268862122) = "\n\013ST_LOCATION\032\017CONTEXT_CONTENT"];
   ST_GOOGLE_RELATIONSHIP_ID = 1800 [(unresolved_option_268862122) = "\032\020CONTEXT_METADATA"];
   ST_CUSTOMER_ID = 1801 [(unresolved_option_268862122) = "\n\031ST_GOOGLE_RELATIONSHIP_ID\032\020CONTEXT_METADATA"];
   ST_PARTNER_ID = 1802 [(unresolved_option_268862122) = "\n\031ST_GOOGLE_RELATIONSHIP_ID\032\020CONTEXT_METADATA"];

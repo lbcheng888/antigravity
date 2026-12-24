@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x41ba2be (va 0x1041ba2be, __TEXT.__rodata), descriptor length 36627 B, sha256 82614a01f086ec14
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5a5e772 (va 0x105a5e772, __TEXT.__rodata), descriptor length 37613 B, sha256 e530d3870d07cafc
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -63,14 +63,19 @@ message SpeechMetadata {
   string speaker = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   string style = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   optional float speed = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022A$ >= 0.25 and $ <= 4.0 ?: speed must be in the range [0.25, 4.0]."];
+  repeated PronunciationReference pronunciation_references = 5 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_127878962) = "\022Xlen($) <= 10 ?: [FIELD_INVALID] pronunciation_references can contain at most 10 entries."];
+
+  message PronunciationReference {
+    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+    string text = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022@not empty($) ?: [REQUIRED_FIELD_MISSING] text must be non-empty.\022Unot matches($, `[ \\t\\n\\v\\f\\r]+`) ?: [FIELD_INVALID] text must not be whitespace-only.\022@len($) <= 128 ?: [FIELD_INVALID] text must be at most 128 bytes."];
+    Blob audio = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022Knot empty($.data) ?: [REQUIRED_FIELD_MISSING] audio.data must be non-empty.\022Qlen($.data) <= 102400 ?: [FIELD_INVALID] audio.data must be at most 102400 bytes.\n true ?: [REQUIRED_FIELD_MISSING]"];
+  }
 }
 
 message ImageMetadata {
-  option (unresolved_option_72295727) = "\022\027GOOGLE_INTERNAL, PV_EAP";
-  ReferenceType reference_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\027GOOGLE_INTERNAL, PV_EAP"];
+  ReferenceType reference_type = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
 
   enum ReferenceType {
-    option (unresolved_option_72295727) = "\022\027GOOGLE_INTERNAL, PV_EAP";
     REFERENCE_TYPE_UNSPECIFIED = 0;
     BASE_IMAGE = 1;
     MASK = 2;
@@ -93,11 +98,12 @@ message Part {
     FunctionRemoval function_removal = 26 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\030GOOGLE_INTERNAL,MCDI_EAP", (unresolved_option_143069646) = "\022\020v1beta1,internal"];
   }
   optional SpeechMetadata speech_metadata = 21 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
-  optional ImageMetadata image_metadata = 27 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022\027GOOGLE_INTERNAL, PV_EAP"];
+  optional ImageMetadata image_metadata = 27 [(unresolved_option_1052) = "\001"];
+  CacheControl cache_control = 28 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022*GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER"];
   bool thought = 10 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   bytes thought_signature = 11 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   MediaResolution media_resolution = 12 [(unresolved_option_40075780) = 999];
-  MediaProcessing media_processing = 20 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\023v1beta1,internal,ui"];
+  MediaProcessing media_processing = 20 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   oneof metadata {
     VideoMetadata video_metadata = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
     protobuf.Struct custom_metadata = 13 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
@@ -111,11 +117,10 @@ message Part {
   bool raw_thought = 17 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\010internal"];
 
   enum MediaProcessing {
-    option (unresolved_option_143069646) = "\022\023v1beta1,internal,ui";
     MEDIA_PROCESSING_UNSPECIFIED = 0;
     STATIC = 1;
     AGENTIC = 2;
-    AUTO = 3 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+    AUTO = 3;
   }
 
   message MediaResolution {
@@ -152,15 +157,15 @@ message Part {
 }
 
 message AudioTranscription {
-  string text = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
-  string speaker_label = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  string text = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2903];
+  string speaker_label = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2902];
   repeated WordInfo words = 3 [(unresolved_option_1052) = "\001"];
-  string language_code = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\033GOOGLE_INTERNAL,GALLEON_EAP"];
+  string language_code = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2902];
 
   message WordInfo {
-    string word = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
-    protobuf.Duration start_offset = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
-    protobuf.Duration end_offset = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+    string word = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2903];
+    protobuf.Duration start_offset = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12025];
+    protobuf.Duration end_offset = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12025];
   }
 }
 
@@ -169,7 +174,7 @@ message AudioTranscriptionConfig {
     LanguageAuto language_auto = 2 [deprecated = true, (unresolved_option_1052) = "\001"];
     LanguageHints language_hints = 3 [deprecated = true, (unresolved_option_1052) = "\001"];
   }
-  repeated string language_codes = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  repeated string language_codes = 8 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   repeated string adaptation_phrases = 4 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   repeated string custom_vocabulary = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   bool word_timestamp = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
@@ -228,9 +233,9 @@ message FileData {
 }
 
 message VideoMetadata {
-  protobuf.Duration start_offset = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  protobuf.Duration start_offset = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022\\isValidDuration($) and toMicros($) >= 0 ?: [FIELD_INVALID] start_offset must be non-negative"];
   protobuf.Duration end_offset = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\022UisValidDuration($) and toMicros($) > 0 ?: [FIELD_INVALID] end_offset must be positive\022\177not has($start_offset) or toMicros($) > toMicros($start_offset) ?: [FIELD_INVALID] end_offset must be greater than start_offset"];
-  double fps = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  double fps = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\0222$ >= 0 ?: [FIELD_INVALID] fps must be non-negative\022?$ <= 24 ?: [FIELD_INVALID] fps must be less than or equal to 24"];
   repeated ContentLayer content_layers = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\026v1,v1beta1,internal,ui"];
 
   enum ContentLayer {
@@ -323,8 +328,8 @@ message ImageConfig {
   optional PersonGeneration person_generation = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   optional string image_size = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   ProminentPeople prominent_people = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
-  optional Background background = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\027GOOGLE_INTERNAL, PV_EAP"];
-  optional Task task = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\026GOOGLE_INTERNAL,PV_EAP"];
+  optional Background background = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+  optional Task task = 7 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
 
   enum PersonGeneration {
     PERSON_GENERATION_UNSPECIFIED = 0;
@@ -340,7 +345,6 @@ message ImageConfig {
   }
 
   enum Background {
-    option (unresolved_option_72295727) = "\022\027GOOGLE_INTERNAL, PV_EAP";
     BACKGROUND_UNSPECIFIED = 0;
     AUTO = 1;
     TRANSPARENT = 2;
@@ -348,7 +352,6 @@ message ImageConfig {
   }
 
   enum Task {
-    option (unresolved_option_72295727) = "\022\026GOOGLE_INTERNAL,PV_EAP";
     TASK_UNSPECIFIED = 0;
     UPSCALE = 1;
     SVG_LAYERING = 2;
@@ -401,7 +404,7 @@ message GenerationConfig {
   optional ImageConfig image_config = 30 [deprecated = true, (unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   VideoConfig video_config = 36 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
   repeated ResponseFormat response_format = 35 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
-  optional AudioTranscriptionConfig audio_transcription_config = 37 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  optional AudioTranscriptionConfig audio_transcription_config = 37 [(unresolved_option_1052) = "\001"];
   bool skip_summary_on_response = 38 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\010internal"];
   optional TranslationConfig translation_config = 39 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
 
@@ -470,7 +473,7 @@ message GenerationConfig {
       HIGH = 3;
       MINIMAL = 4;
       EXTRA_HIGH = 5 [(unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
-      MAX = 6 [(unresolved_option_72295727) = "\022\"GOOGLE_INTERNAL,THINKING_LEVEL_MAX"];
+      MAX = 6;
       XHIGH = 7;
     }
 
@@ -547,7 +550,7 @@ message ImageResponseFormat {
   enum MimeType {
     MIME_TYPE_UNSPECIFIED = 0;
     IMAGE_JPEG = 1;
-    IMAGE_PNG = 2 [(unresolved_option_72295727) = "\022\027GOOGLE_INTERNAL, PV_EAP"];
+    IMAGE_PNG = 2;
   }
 
   enum AspectRatio {
@@ -931,6 +934,13 @@ message ModelArmorConfig {
 message ModalityTokenCount {
   Modality modality = 1;
   int32 token_count = 2;
+}
+
+message CacheWriteModalityTokenCount {
+  option (unresolved_option_72295727) = "\022*GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER";
+  string ttl = 1 [(unresolved_option_40075780) = 12017];
+  Modality modality = 2 [(unresolved_option_40075780) = 12017];
+  int32 token_count = 3 [(unresolved_option_40075780) = 3100];
 }
 
 message PreambleConfig {

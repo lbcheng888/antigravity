@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d7ca87 (va 0x103d7ca87, __TEXT.__rodata), descriptor length 1402 B, sha256 34879748c60e0e6c
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55d83d4 (va 0x1055d83d4, __TEXT.__rodata), descriptor length 2064 B, sha256 bc369487e84e7374
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -18,6 +18,14 @@ message QuotaSummary {
   option (unresolved_option_143069646) = "\022\007v1alpha";
   string description = 1 [(unresolved_option_40075780) = 999];
   repeated Group groups = 2;
+  repeated BankedQuotaReset banked_resets = 3;
+
+  enum BankedQuotaResetIneligibleReason {
+    option (unresolved_option_143069646) = "\022\007v1alpha";
+    BANKED_QUOTA_RESET_INELIGIBLE_REASON_UNSPECIFIED = 0;
+    USAGE_BELOW_THRESHOLD = 1;
+    PLAN_MANAGER_ONLY = 2;
+  }
 
   message Group {
     option (unresolved_option_143069646) = "\022\007v1alpha";
@@ -35,6 +43,17 @@ message QuotaSummary {
     float remaining_fraction = 5;
     bool disabled = 6;
     protobuf.Timestamp reset_time = 7;
+  }
+
+  message BankedQuotaReset {
+    option (unresolved_option_143069646) = "\022\007v1alpha";
+    string reset_id = 1 [(unresolved_option_40075780) = 2800];
+    string display_label = 2 [(unresolved_option_40075780) = 2800];
+    protobuf.Timestamp expire_time = 3;
+    bool claimable = 4;
+    BankedQuotaResetIneligibleReason ineligible_reason = 5;
+    int32 remaining_count = 6;
+    repeated string bucket_ids = 7 [(unresolved_option_40075780) = 999];
   }
 }
 

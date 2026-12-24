@@ -1,0 +1,38 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x555145b (va 0x10555145b, __TEXT.__rodata), descriptor length 578 B, sha256 c0e440d5f1903df4
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package genai;
+
+import "learning/genai/api/parsing/genai_json_annotations.proto";
+
+message UserActionInput {
+  Action action = 5;
+  oneof input {
+    option (unresolved_option_525000029) = 1;
+    Key key = 6;
+  }
+
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    KEY_DOWN = 1;
+    KEY_UP = 2;
+    KEY_CLICK = 3;
+  }
+
+  enum Key {
+    KEY_UNSPECIFIED = 0;
+    ARROW_DOWN = 3;
+    ARROW_LEFT = 4;
+    ARROW_RIGHT = 5;
+    ARROW_UP = 6;
+    KEY_A = 44 [(unresolved_option_535802949) = "key_a"];
+    KEY_D = 47 [(unresolved_option_535802949) = "key_d"];
+    KEY_E = 48 [(unresolved_option_535802949) = "key_e"];
+    KEY_S = 62 [(unresolved_option_535802949) = "key_s"];
+    KEY_W = 66 [(unresolved_option_535802949) = "key_w"];
+    SPACE = 95;
+  }
+}

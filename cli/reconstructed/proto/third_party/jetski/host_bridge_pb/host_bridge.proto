@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d6436a (va 0x103d6436a, __TEXT.__rodata), descriptor length 1112 B, sha256 0732ae8edb6527ae
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5584eae (va 0x105584eae, __TEXT.__rodata), descriptor length 1112 B, sha256 0732ae8edb6527ae
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";

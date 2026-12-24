@@ -1,0 +1,26 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x554d26f (va 0x10554d26f, __TEXT.__rodata), descriptor length 543 B, sha256 1618b9d7db89b5e0
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.cloud.aiplatform.v1beta1;
+
+import "google/api/versioning.proto";
+import "google/api/visibility.proto";
+
+option java_package = "com.google.cloud.aiplatform.v1beta1";
+option java_outer_classname = "MemoryWriteModeProto";
+option java_multiple_files = true;
+option csharp_namespace = "Google.Cloud.AIPlatform.V1Beta1";
+option php_namespace = "Google\\Cloud\\AIPlatform\\V1beta1";
+option ruby_package = "Google::Cloud::AIPlatform::V1beta1";
+
+enum MemoryWriteMode {
+  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
+  option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+  MEMORY_WRITE_MODE_UNSPECIFIED = 0;
+  MEMORY_WRITE_MODE_WRITE_ALL = 1;
+  MEMORY_WRITE_MODE_WRITE_NONE = 2;
+  MEMORY_WRITE_MODE_WRITE_TASK_HISTORY_ONLY = 3;
+}

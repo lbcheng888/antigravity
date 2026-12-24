@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ffba5a (va 0x103ffba5a, __TEXT.__rodata), descriptor length 13799 B, sha256 e993451c1e27ba2d
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x589f247 (va 0x10589f247, __TEXT.__rodata), descriptor length 15521 B, sha256 80c69e78e002238c
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -87,6 +87,10 @@ enum MigrationID {
   MIGRATION_ID_ADOPT_BWG_INSTALLS = 8;
   MIGRATION_ID_GDRIVE_BUILTIN_PLUGIN = 9;
   MIGRATION_ID_SPLIT_SCIENCE_PLUGIN = 10;
+  MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS = 11;
+  MIGRATION_ID_RESET_QUEUED_MESSAGE_DELIVERY_STRATEGY = 12;
+  MIGRATION_ID_PERMISSION_GRANTS_V2_GE_CLEANUP = 13;
+  MIGRATION_ID_SPLIT_ROBOTICS_PLUGIN = 14;
 }
 
 enum MigrationStatus {
@@ -167,6 +171,19 @@ message UserSettings {
   optional int32 font_size = 60;
   optional bool custom_context_menus_enabled = 61;
   optional bool screen_reader_mode = 62;
+  optional exa.codeium_common_pb.Model orchestrator_model = 63;
+  optional exa.codeium_common_pb.Model orchestrator_executor_model = 64;
+  DictationLanguagesConfig dictation_languages = 65;
+  optional bool permission_grants_v2_ge_cleanup_done = 66;
+  optional bool guided_model_selection = 67;
+  CustomThemeSeeds plugin_theme_light = 68;
+  CustomThemeSeeds plugin_theme_dark = 69;
+  optional bool native_memory_enabled = 70;
+  map<string, bool> labs_opt_ins = 71;
+  optional bool enterprise_remote_control_enabled = 72;
+  optional bool project_s2f_enabled = 73;
+  optional bool allow_cloud_local_execution = 74;
+  optional string response_language = 75;
 
   message SandboxProxy {
     optional Http http = 1;
@@ -203,6 +220,10 @@ message CustomKeybindingsConfig {
   PlatformKeybindingOverrides linux = 3;
 }
 
+message DictationLanguagesConfig {
+  repeated string language_codes = 1;
+}
+
 message SidebarWorkspaceInfo {
   optional bool is_collapsed = 1;
   optional bool is_hidden = 2;
@@ -218,6 +239,7 @@ message CustomThemeSeeds {
   optional string foreground_override = 3;
   optional string primary_foreground_override = 4;
   optional string code_foreground_override = 5;
+  optional string preset = 6;
 }
 
 message CogWorkspaceConfig {
@@ -261,6 +283,7 @@ message JetboxAppState {
   map<int32, MigrationStatus> migrations = 21;
   map<int32, int32> migration_failure_counts = 22;
   ProductSkin product_skin = 23;
+  optional string last_selected_agent_custom_model_label = 24;
 }
 
 message State {

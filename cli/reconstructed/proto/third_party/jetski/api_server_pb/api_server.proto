@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x42c9fb0 (va 0x1042c9fb0, __TEXT.__rodata), descriptor length 54212 B, sha256 c30122d1adef6ac6
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5b0b6be (va 0x105b0b6be, __TEXT.__rodata), descriptor length 53912 B, sha256 d0a13588a1f3e233
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -1170,14 +1170,6 @@ message GetWebSearchResultsResponse {
   string summary = 3;
 }
 
-message GetWebDocsOptionsRequest {
-  codeium_common_pb.Metadata metadata = 1 [deprecated = true];
-}
-
-message GetWebDocsOptionsResponse {
-  repeated codeium_common_pb.WebDocsOption options = 1;
-}
-
 message GetWebSearchRedirectRequest {
   string original_url = 1;
 }
@@ -1494,7 +1486,6 @@ service ApiServerService {
   rpc RecordCascadeUsage(RecordCascadeUsageRequest) returns (RecordCascadeUsageResponse);
   rpc ApplyTrajectoryHeuristics(ApplyTrajectoryHeuristicsRequest) returns (ApplyTrajectoryHeuristicsResponse);
   rpc GetWebSearchResults(GetWebSearchResultsRequest) returns (GetWebSearchResultsResponse);
-  rpc GetWebDocsOptions(GetWebDocsOptionsRequest) returns (GetWebDocsOptionsResponse);
   rpc GetWebSearchRedirect(GetWebSearchRedirectRequest) returns (GetWebSearchRedirectResponse);
   rpc GetTranscription(GetTranscriptionRequest) returns (GetTranscriptionResponse);
   rpc GetImageGeneration(GetImageGenerationRequest) returns (GetImageGenerationResponse);

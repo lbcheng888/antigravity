@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3ddf049 (va 0x103ddf049, __TEXT.__rodata), descriptor length 2691 B, sha256 b2dd275979742161
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5618170 (va 0x105618170, __TEXT.__rodata), descriptor length 2803 B, sha256 861166e37261d197
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package devtools.jetski.telemetry.extensions;
 
@@ -20,6 +20,8 @@ export message CortexMetrics {
   string os_name = 4 [(unresolved_option_40075780) = 1500];
   string execution_id = 5 [(unresolved_option_40075780) = 2300];
   string cascade_id = 6 [(unresolved_option_40075780) = 2300];
+  string root_conversation_id = 21 [(unresolved_option_40075780) = 2300];
+  bool is_battle_mode_fork = 22 [(unresolved_option_40075780) = 2800];
   string trajectory_type = 7 [(unresolved_option_40075780) = 2800];
   string trajectory_source = 8 [(unresolved_option_40075780) = 2800];
   string trajectory_id = 9 [(unresolved_option_40075780) = 2300];

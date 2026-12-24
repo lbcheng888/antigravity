@@ -1,11 +1,12 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3dcb7bf (va 0x103dcb7bf, __TEXT.__rodata), descriptor length 2439 B, sha256 de39585da1fa44ee
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x56a7453 (va 0x1056a7453, __TEXT.__rodata), descriptor length 4324 B, sha256 93fdc892309de613
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
 
 package genai;
 
+import "learning/genai/api/interactions/proto/cache_control.proto";
 import "learning/genai/api/interactions/proto/thinking.proto";
 import "learning/genai/api/interactions/proto/tools.proto";
 import "learning/genai/api/parsing/genai_json_annotations.proto";
@@ -13,6 +14,8 @@ import "learning/genai/api/parsing/genai_json_annotations.proto";
 message ModelInteraction {
   string model = 1;
   GenerationConfig generation_config = 2;
+  RequestCacheControl cache_control = 10 [(unresolved_option_525000221) = "cache_control.mode"];
+  string prompt_cache_key = 11;
 }
 
 message GenerationConfig {
@@ -25,6 +28,7 @@ message GenerationConfig {
     ToolChoiceType tool_choice_mode = 14;
     ToolChoiceConfig tool_choice_config = 16;
   }
+  bool stream_function_call_arguments = 34;
   ThinkingLevel thinking_level = 10;
   ThinkingSummaries thinking_summaries = 11;
   int32 max_output_tokens = 9;
@@ -32,6 +36,8 @@ message GenerationConfig {
   VideoConfig video_config = 25;
   TranscriptionConfig transcription_config = 23;
   SpeakerConfig structured_speech_config = 27 [(unresolved_option_525000221) = "structured_speech_config.speakers"];
+  AudioConfig audio_config = 28;
+  ProactivityConfig proactivity_config = 30;
 }
 
 message VerbatimTranscriptionMode {
@@ -72,6 +78,14 @@ message TranscriptionConfig {
 
 message SpeakerConfig {
   repeated SpeechConfig speakers = 1;
+  TextNormalization text_normalization = 3;
+
+  enum TextNormalization {
+    TEXT_NORMALIZATION_UNSPECIFIED = 0;
+    AUTO = 1 [(unresolved_option_535802949) = "auto"];
+    ENABLED = 2 [(unresolved_option_535802949) = "enabled"];
+    DISABLED = 3 [(unresolved_option_535802949) = "disabled"];
+  }
 }
 
 message SpeechConfig {
@@ -80,9 +94,57 @@ message SpeechConfig {
   string speaker = 3;
 }
 
+message AudioConfig {
+  VadMode vad_mode = 1;
+  StartOfSpeechSensitivity start_of_speech_sensitivity = 3;
+  EndOfSpeechSensitivity end_of_speech_sensitivity = 5;
+  int32 prefix_padding_ms = 6;
+  int32 silence_duration_ms = 7;
+  StandbyConfig standby_config = 8;
+  repeated AudioStream input_stream = 10 [(unresolved_option_525000221) = "input_stream[0]", (unresolved_option_525000221) = "input_stream.mime_type"];
+
+  enum VadMode {
+    VAD_MODE_UNSPECIFIED = 0;
+    AUTO = 1;
+    MANUAL = 2;
+  }
+
+  enum StartOfSpeechSensitivity {
+    START_OF_SPEECH_SENSITIVITY_UNSPECIFIED = 0;
+    START_OF_SPEECH_SENSITIVITY_HIGH = 1;
+    START_OF_SPEECH_SENSITIVITY_LOW = 2;
+  }
+
+  enum EndOfSpeechSensitivity {
+    END_OF_SPEECH_SENSITIVITY_UNSPECIFIED = 0;
+    END_OF_SPEECH_SENSITIVITY_HIGH = 1;
+    END_OF_SPEECH_SENSITIVITY_LOW = 2;
+  }
+
+  message AudioStream {
+    string mime_type = 2;
+  }
+
+  message StandbyConfig {
+    int32 idle_timeout_seconds = 1;
+  }
+}
+
+message ProactivityConfig {
+  bool proactive_audio = 1;
+  bool proactive_video = 2;
+}
+
 message ImageConfig {
   string aspect_ratio = 1;
   string image_size = 2;
+  Task task = 5;
+
+  enum Task {
+    TASK_UNSPECIFIED = 0;
+    UPSCALE = 1 [(unresolved_option_535802949) = "upscale"];
+    SVG_LAYERING = 2 [(unresolved_option_535802949) = "svg_layering"];
+  }
 }
 
 message VideoConfig {

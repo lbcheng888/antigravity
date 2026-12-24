@@ -4,7 +4,19 @@
  */
 export type GuestAgentPredicate = (webContentsId: number) => boolean;
 
+/** Listener notified when active agent control is (re)asserted on a guest. */
+export type GuestAgentControlArmedListener = (webContentsId: number) => void;
+
 const predicates = new Set<GuestAgentPredicate>();
+const armedListeners = new Set<GuestAgentControlArmedListener>();
+
+function isValidWebContentsId(webContentsId: number): boolean {
+  return (
+    typeof webContentsId === 'number' &&
+    Number.isInteger(webContentsId) &&
+    webContentsId > 0
+  );
+}
 
 /**
  * Registers a predicate consulted by {@link isGuestAgentControlled} and returns
@@ -59,15 +71,43 @@ export function isGuestAgentOwned(webContentsId: number): boolean {
 }
 
 /**
+ * Subscribes to notifications emitted when active agent control is (re)asserted
+ * on a guest; listeners must be idempotent. Returns an idempotent unsubscribe
+ * callback.
+ */
+export function onGuestAgentControlArmed(
+  listener: GuestAgentControlArmedListener,
+): () => void {
+  armedListeners.add(listener);
+  return () => {
+    armedListeners.delete(listener);
+  };
+}
+
+/**
+ * Notifies registered {@link onGuestAgentControlArmed} listeners that active
+ * agent control is (re)asserted on guest `webContentsId`; listeners must be
+ * idempotent.
+ */
+export function notifyGuestAgentControlArmed(webContentsId: number): void {
+  if (!isValidWebContentsId(webContentsId)) {
+    return;
+  }
+  for (const listener of [...armedListeners]) {
+    try {
+      listener(webContentsId);
+    } catch {
+      // Ignore listener errors so remaining subscribers still run.
+    }
+  }
+}
+
+/**
  * Returns `true` when `webContentsId` is a positive integer marked as
  * agent-controlled by at least one registered predicate.
  */
 export function isGuestAgentControlled(webContentsId: number): boolean {
-  if (
-    typeof webContentsId !== 'number' ||
-    !Number.isInteger(webContentsId) ||
-    webContentsId <= 0
-  ) {
+  if (!isValidWebContentsId(webContentsId)) {
     return false;
   }
   for (const predicate of predicates) {

@@ -1,0 +1,60 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55bf903 (va 0x1055bf903, __TEXT.__rodata), descriptor length 1777 B, sha256 bed0b2624f509af5
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package jetski.product.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "third_party/jetski/product_api_pb/v1/conversation_group.proto";
+
+message ListConversationGroupsRequest {
+}
+
+message ListConversationGroupsResponse {
+  repeated ConversationGroup conversation_groups = 1;
+}
+
+message GetConversationGroupRequest {
+  string conversation_group_id = 1 [(unresolved_option_1052) = "\002"];
+}
+
+message CreateConversationGroupRequest {
+  string name = 1 [(unresolved_option_1052) = "\002"];
+}
+
+message CreateConversationGroupResponse {
+  ConversationGroup conversation_group = 1;
+}
+
+message UpdateConversationGroupRequest {
+  string conversation_group_id = 1 [(unresolved_option_1052) = "\002"];
+  string name = 2 [(unresolved_option_1052) = "\002"];
+}
+
+message DeleteConversationGroupRequest {
+  string conversation_group_id = 1 [(unresolved_option_1052) = "\002"];
+}
+
+message DeleteConversationGroupResponse {
+}
+
+service ConversationGroupService {
+  rpc ListConversationGroups(ListConversationGroupsRequest) returns (ListConversationGroupsResponse) {
+    option (unresolved_option_72295728) = "\022\026/v1/conversationGroups";
+  }
+  rpc GetConversationGroup(GetConversationGroupRequest) returns (ConversationGroup) {
+    option (unresolved_option_72295728) = "\022./v1/conversationGroups/{conversation_group_id}";
+  }
+  rpc CreateConversationGroup(CreateConversationGroupRequest) returns (CreateConversationGroupResponse) {
+    option (unresolved_option_72295728) = ":\001*\"\026/v1/conversationGroups";
+  }
+  rpc UpdateConversationGroup(UpdateConversationGroupRequest) returns (ConversationGroup) {
+    option (unresolved_option_72295728) = ":\001*2./v1/conversationGroups/{conversation_group_id}";
+  }
+  rpc DeleteConversationGroup(DeleteConversationGroupRequest) returns (DeleteConversationGroupResponse) {
+    option (unresolved_option_72295728) = "*./v1/conversationGroups/{conversation_group_id}";
+  }
+}

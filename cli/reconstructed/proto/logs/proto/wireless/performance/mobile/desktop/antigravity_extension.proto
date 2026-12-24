@@ -1,8 +1,8 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3da8348 (va 0x103da8348, __TEXT.__rodata), descriptor length 2017 B, sha256 275b5465c3ffa0f8
-// boundary: edition_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55f834d (va 0x1055f834d, __TEXT.__rodata), descriptor length 2420 B, sha256 8612e88f729b9133
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package logs.proto.wireless.performance.mobile.desktop;
 
@@ -17,7 +17,7 @@ message AntigravityExtension {
   UserTier user_tier = 2 [(unresolved_option_40075780) = 999];
   Severity severity = 6 [(unresolved_option_40075780) = 999];
   string error_id = 3 [(unresolved_option_40075780) = 999];
-  repeated string backend_trace_id = 4 [(unresolved_option_40075780) = 999];
+  repeated string backend_trace_id = 4 [deprecated = true, (unresolved_option_40075780) = 999];
   string installation_id = 5 [(unresolved_option_40075780) = 999];
 
   enum Severity {
@@ -64,12 +64,23 @@ message AntigravityExtension {
     GDP_PREMIUM_TIER = 14;
     GE_BUSINESS_TIER = 15;
     GE_BUSINESS_TRIAL_TIER = 16;
+    GE_BUSINESS_PREMIUM_TIER = 48;
+    GE_ESSENTIALS_TIER = 49;
+    GE_WORKSPACE_BUSINESS_STARTER_TIER = 39;
+    GE_WORKSPACE_BUSINESS_STANDARD_TIER = 40;
+    GE_WORKSPACE_BUSINESS_PLUS_TIER = 41;
+    GE_WORKSPACE_ENTERPRISE_STARTER_TIER = 42;
+    GE_WORKSPACE_ENTERPRISE_STANDARD_TIER = 43;
+    GE_WORKSPACE_ENTERPRISE_PLUS_TIER = 44;
+    GE_WORKSPACE_AI_EXPANDED_ACCESS_TIER = 45;
     GOOGLER_DOGFOOD_TIER = 17;
     GOOGLER_TIER = 18;
     LEGACY_TIER = 19;
     STANDARD_TIER = 20;
     UNLICENSED_TIER = 21;
     WS_AI_ULTRA_BUSINESS_TIER = 22;
+    WS_GEMINI_TEAMS_STANDARD_TIER = 46;
+    WS_GEMINI_TEAMS_PREMIUM_TIER = 47;
   }
 }
 

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3db1416 (va 0x103db1416, __TEXT.__rodata), descriptor length 2111 B, sha256 c7ba723b16342f76
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55fbc7e (va 0x1055fbc7e, __TEXT.__rodata), descriptor length 2470 B, sha256 ea5a665bd9a0808b
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -44,6 +44,7 @@ message NetboxAuth {
     OAuth2Config oauth2 = 4;
     TokenAuthConfig token_auth = 5;
     BasicAuthConfig basic_auth = 6;
+    SSOProxyAuthConfig ssoproxy = 15;
   }
   string delivery = 7;
   map<string, string> env = 8;
@@ -52,6 +53,13 @@ message NetboxAuth {
   repeated string clis = 11;
   bool optional = 12;
   map<string, string> basic_auth_users = 13;
+  repeated LegacyOAuth2Credential legacy_oauth2_credentials = 14;
+  string alternative_group = 16;
+}
+
+message LegacyOAuth2Credential {
+  OAuth2Config oauth2 = 1;
+  repeated string hosts = 2;
 }
 
 message IdentityProbeConfig {
@@ -84,4 +92,8 @@ message OAuth2Config {
     GITHUB = 2;
     CUSTOM = 3;
   }
+}
+
+message SSOProxyAuthConfig {
+  repeated string scopes = 1;
 }

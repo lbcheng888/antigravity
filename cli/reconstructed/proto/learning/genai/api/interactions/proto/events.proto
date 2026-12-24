@@ -1,11 +1,12 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3f17d62 (va 0x103f17d62, __TEXT.__rodata), descriptor length 6928 B, sha256 58e569781ee2b5f7
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5807514 (va 0x105807514, __TEXT.__rodata), descriptor length 10744 B, sha256 e25e82f22cceaa84
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2024";
 
 package genai;
 
+import "google/protobuf/timestamp.proto";
 import "google/rpc/status.proto";
 import "learning/genai/api/interactions/proto/agents.proto";
 import "learning/genai/api/interactions/proto/content.proto";
@@ -13,6 +14,7 @@ import "learning/genai/api/interactions/proto/elicitation.proto";
 import "learning/genai/api/interactions/proto/environment.proto";
 import "learning/genai/api/interactions/proto/hooks.proto";
 import "learning/genai/api/interactions/proto/interaction.proto";
+import "learning/genai/api/interactions/proto/interaction_config_update.proto";
 import "learning/genai/api/interactions/proto/media_stream_steps.proto";
 import "learning/genai/api/interactions/proto/models.proto";
 import "learning/genai/api/interactions/proto/remote_environment.proto";
@@ -33,7 +35,6 @@ enum InputDeliveryMode {
   QUEUE = 1;
   IMMEDIATE = 2;
   SILENT = 3;
-  BLOCKING = 4;
 }
 
 message ClientEventBatch {
@@ -53,12 +54,14 @@ message ClientEventBatch {
 message ClientEvent {
   oneof event_type {
     Payload payload = 3;
+    RetryInteractionEvent retry_interaction = 4;
   }
   int64 seq_num = 10;
   int64 timestamp_micros = 11;
 }
 
 message ServerEventBatch {
+  extensions 1000 to max;
   oneof connect_reply {
     InteractionCreatedEvent interaction_created = 7;
     InteractionReconnectedEvent interaction_reconnected = 8;
@@ -66,6 +69,7 @@ message ServerEventBatch {
   repeated ServerEvent events = 1;
   oneof end_signal {
     InteractionCompletedEvent interaction_completed = 6;
+    ReconnectionRequiredEvent reconnection_required = 9;
   }
   int64 ack_input_seq_num = 2;
 }
@@ -90,6 +94,7 @@ message ElicitationResultEvent {
     UserTimeout user_timeout = 3;
     ConfirmationResponse confirmation = 4;
     MultipleChoiceResponse multiple_choice = 5;
+    ElicitationCancelled cancelled = 8;
   }
 }
 
@@ -132,18 +137,38 @@ message CreateInteractionEvent {
   repeated Content developer_instructions = 20;
   AppendedDeveloperInstructions appended_developer_instructions = 21;
   string previous_interaction_id = 15;
+  oneof initial_history {
+    InitialSteps initial_steps = 27;
+    InteractionReference forked_interaction = 29;
+  }
   repeated Step inputs = 6 [json_name = "input", (unresolved_option_525000221) = "inputs.user_input.content_list.contents.text.text", (unresolved_option_525000221) = "inputs.user_input.content_list.contents", (unresolved_option_525000221) = "inputs.user_input.content_list.contents[0]"];
+  InputMode input_mode = 30;
   repeated Tool tools = 7;
   oneof environment {
     option (unresolved_option_525000029) = 1;
     string env_id = 8;
     EnvironmentConfig remote_environment = 9 [(unresolved_option_525000216) = "remote", (unresolved_option_525000218) = "type"];
   }
+  repeated string workspace_paths = 111;
   repeated ResponseModality response_modalities = 10;
   repeated ResponseFormat response_format = 12 [(unresolved_option_525000221) = "response_format[0]"];
   bool store = 50;
   bool background = 51;
+  string client_id = 18;
   ServiceTier service_tier = 13;
+}
+
+message InitialSteps {
+  repeated Step steps = 1;
+}
+
+message InteractionReference {
+  string interaction_id = 1;
+  StepFilter step_filter = 2;
+
+  message StepFilter {
+    int64 max_step_index = 1 [features.field_presence = EXPLICIT];
+  }
 }
 
 message InteractionCreatedEvent {
@@ -156,6 +181,8 @@ message ReconnectInteractionEvent {
   string interaction_id = 1 [json_name = "id"];
   int64 next_output_seq_num = 2;
   bool background = 3;
+  string client_id = 5;
+  string last_event_id = 6;
 }
 
 message InteractionReconnectedEvent {
@@ -176,6 +203,36 @@ message InteractionCompletedEvent {
   google.rpc.Status status = 1;
   string created = 2;
   string updated = 3;
+  Interaction.Usage usage = 4;
+}
+
+message ReconnectionRequiredEvent {
+}
+
+message OutputInterruptedEvent {
+}
+
+message MediaStandbyEvent {
+  Reason reason = 1;
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    IDLE_TIMEOUT = 1;
+  }
+}
+
+message MediaActiveEvent {
+  Reason reason = 1;
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    SPEECH_DETECTED = 1;
+    CLIENT_INPUT = 2;
+    SERVER_OUTPUT = 3;
+  }
+}
+
+message RetryInteractionEvent {
 }
 
 message Payload {
@@ -187,7 +244,13 @@ message Payload {
     StepDelta step_delta = 2 [(unresolved_option_525000216) = "step.delta"];
     StepStop step_stop = 3 [(unresolved_option_525000216) = "step.stop"];
     MediaStreamAppend media_stream_append = 202;
+    MediaStreamStop media_stream_stop = 211;
+    AudioActivityStart audio_activity_start = 212 [(unresolved_option_525000216) = "input.audio.activity_start"];
+    AudioActivityEnd audio_activity_end = 213 [(unresolved_option_525000216) = "input.audio.activity_end"];
     InputEvent input = 207 [(unresolved_option_525000216) = "input"];
+    InputCommitEvent input_commit = 208 [(unresolved_option_525000216) = "input.commit"];
+    InteractionConfigUpdate interaction_config_update = 209 [(unresolved_option_525000216) = "interaction.update"];
+    ErrorEvent error = 12 [(unresolved_option_525000216) = "error"];
     StateUpdate state_update = 13;
     Interaction.Usage usage_update = 30;
     FunctionInvocation function_invocation = 14;
@@ -196,17 +259,58 @@ message Payload {
     CommandExecutionRequest command_execution_request = 32;
     CapabilitiesUpdate capabilities_update = 17;
     HookRequest hook_request = 36;
+    OutputMediaStreamStart output_media_stream_start = 38;
+    OutputMediaStreamAppend output_media_stream_append = 39;
+    OutputMediaStreamStop output_media_stream_stop = 40;
+    TranscriptEventStart transcript_start = 41 [(unresolved_option_525000216) = "output.transcript.start"];
+    TranscriptEventDelta transcript_delta = 42 [(unresolved_option_525000216) = "output.transcript.delta"];
+    TranscriptEventStop transcript_stop = 43 [(unresolved_option_525000216) = "output.transcript.stop"];
+    InteractionStatusUpdate interaction_status_update = 44 [(unresolved_option_525000216) = "interaction.status_update"];
+    OutputInterruptedEvent output_interrupted = 45 [(unresolved_option_525000216) = "output.interrupted"];
+    MediaStandbyEvent media_standby = 46 [(unresolved_option_525000216) = "media.standby"];
+    MediaActiveEvent media_active = 47 [(unresolved_option_525000216) = "media.active"];
+    QueuedInputEvent queued_input = 49;
     CallHookResponse call_hook_response = 16;
     FilesystemResponse filesystem_response = 33;
     CommandExecutionResponse command_execution_response = 34;
     HookResponse hook_response = 37;
     FunctionResultEvent function_result = 18 [(unresolved_option_525000216) = "function_result"];
     ElicitationResultEvent elicitation_result = 19 [(unresolved_option_525000216) = "elicitation_result"];
+    CancelQueuedInputEvent cancel_queued_input = 50;
   }
 }
 
 message InputEvent {
+  extensions 1000 to max;
   repeated Content content = 1;
   repeated UserInputContent input_content = 6;
   InputDeliveryMode mode = 3;
+  repeated string resolved_thinker_invocation_ids = 4;
+  string client_input_id = 10;
+}
+
+message WorldSetupEvent {
+  TextContent world_prompt = 1 [(unresolved_option_525000221) = "world_prompt.text"];
+  ImageContent reference_image = 2;
+}
+
+message CancelQueuedInputEvent {
+  string client_input_id = 1;
+}
+
+message QueuedInputEvent {
+  QueuedInputsSnapshot snapshot = 1;
+}
+
+message QueuedInputsSnapshot {
+  int64 sequence_number = 1;
+  repeated QueuedInput queued_inputs = 2;
+  int32 total_count = 3;
+}
+
+message QueuedInput {
+  string client_input_id = 1;
+  InputDeliveryMode mode = 2;
+  google.protobuf.Timestamp enqueue_time = 3;
+  repeated Content content = 4;
 }

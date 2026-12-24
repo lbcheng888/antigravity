@@ -1,0 +1,16 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x550db5c (va 0x10550db5c, __TEXT.__rodata), descriptor length 194 B, sha256 351c631d85607cdf
+// boundary: edition_end; machine-code length cross-check OK
+
+edition = "2024";
+
+package genai;
+
+message RequestCacheControl {
+  Mode mode = 1;
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    OFF = 3;
+  }
+}

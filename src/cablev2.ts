@@ -2457,23 +2457,25 @@ let cableIpcRegistered = false;
 
 /**
  * Returns `'webview'` for `<webview>` guests, the tab state for registered
- * `WebContentsView` tabs, or `null` for senders that may not use `caBLEv2`.
+ * Returns the tab state for registered `WebContentsView` built-in browser
+ * tabs, or `null` for senders that may not use `caBLEv2` (including `<webview>`
+ * guests).
  */
 function resolveCableBrowserGuest(
   sender: WebContentsWithVisibility | null | undefined,
   resolveWcvTab?: CableWcvTabResolver,
-): 'webview' | CableWcvTabState | null {
+): CableWcvTabState | null {
   if (!sender || typeof sender.getType !== 'function') {
     return null;
   }
   if (sender.getType() === 'webview') {
-    return 'webview';
+    return null;
   }
   return resolveWcvTab?.(sender.id) ?? null;
 }
 
 /**
- * Registers main-process IPC handlers for `<webview>` `caBLEv2` WebAuthn
+ * Registers main-process IPC handlers for built-in browser `caBLEv2` WebAuthn
  * assertions. Safe to call multiple times (idempotent).
  */
 export function registerCableWebAuthnIpcHandlers(
@@ -2554,16 +2556,13 @@ export function registerCableWebAuthnIpcHandlers(
         sender.getVisibilityState() === 'hidden'
       ) {
         throw new Error(
-          '[NotAllowedError] WebAuthn caBLEv2 requires a visible <webview>',
+          '[NotAllowedError] WebAuthn caBLEv2 requires a visible browser tab',
         );
       }
       // Parked `WebContentsView` tabs stay attached and report `visible`, so
       // consult the registry: a hidden or agent-driven tab must not open a QR
       // prompt over the tab the user is looking at.
-      if (
-        browserGuest !== 'webview' &&
-        (!browserGuest.visible || browserGuest.isAgentStepActive)
-      ) {
+      if (!browserGuest.visible || browserGuest.isAgentStepActive) {
         throw new Error(
           '[NotAllowedError] WebAuthn caBLEv2 requires the visible, user-controlled browser tab',
         );
@@ -2575,7 +2574,7 @@ export function registerCableWebAuthnIpcHandlers(
         Date.now() - lastInputAt <= USER_ACTIVATION_WINDOW_MS;
       if (!isFocused && !hasRecentInput) {
         throw new Error(
-          '[NotAllowedError] WebAuthn caBLEv2 requires a focused <webview> or recent user interaction',
+          '[NotAllowedError] WebAuthn caBLEv2 requires a focused browser tab or recent user interaction',
         );
       }
       const senderId = sender.id;
@@ -2605,90 +2604,16 @@ export function registerCableWebAuthnIpcHandlers(
         sender.on('did-navigate', abortCeremony);
       }
       try {
-        const hostContents = sender.hostWebContents ?? sender;
-        const isPopupWindow = (w: unknown): boolean =>
-          Boolean(w && (w as PopupWindowFlag).__isWebviewPopupWindow);
-        const fromHost =
-          typeof BrowserWindow.fromWebContents === 'function'
-            ? BrowserWindow.fromWebContents(hostContents)
-            : null;
         // Static `BrowserWindow` focus/list lookups never return the Hub's
-        // `BaseWindow`, so fall back through the Hub window registry.
+        // `BaseWindow`, so resolve through the Hub window registry.
         const parentWindow =
-          (fromHost && !isPopupWindow(fromHost) ? fromHost : null) ??
           resolveHubWindowFromWebContents(sender) ??
           getFocusedHubWindow() ??
           getHubWindows()[0] ??
           null;
-        let webviewOffsetInParent: WebviewOffsetInParent | null = null;
-        if (
-          sender.hostWebContents &&
-          (typeof sender.hostWebContents.isDestroyed !== 'function' ||
-            !sender.hostWebContents.isDestroyed()) &&
-          typeof sender.hostWebContents.executeJavaScript === 'function'
-        ) {
-          try {
-            const guestId = Number(sender.id);
-            const probe = (await sender.hostWebContents.executeJavaScript(`(() => {
-                const wvs = Array.from(document.querySelectorAll('webview'));
-                const target = wvs.find((w) => {
-                  try {
-                    return typeof w.getWebContentsId === 'function' && w.getWebContentsId() === ${guestId};
-                  } catch {
-                    return false;
-                  }
-                });
-                if (!target) {
-                  return { found: false, hidden: true, x: 0, y: 0, width: 0, height: 0 };
-                }
-                const cs = getComputedStyle(target);
-                const r = target.getBoundingClientRect();
-                const hidden =
-                  cs.display === 'none' ||
-                  cs.visibility === 'hidden' ||
-                  r.width <= 0 ||
-                  r.height <= 0;
-                return {
-                  found: true,
-                  hidden,
-                  x: Math.round(r.left),
-                  y: Math.round(r.top),
-                  width: Math.round(r.width),
-                  height: Math.round(r.height),
-                };
-              })()`)) as WebviewBoundsProbe | null | undefined;
-            if (
-              !probe ||
-              probe.found === false ||
-              probe.hidden === true ||
-              probe.width <= 0 ||
-              probe.height <= 0
-            ) {
-              throw new Error(
-                '[NotAllowedError] WebAuthn caBLEv2 requires a visible <webview>',
-              );
-            }
-            webviewOffsetInParent = {
-              x: probe.x,
-              y: probe.y,
-              width: probe.width,
-              height: probe.height,
-            };
-          } catch (err) {
-            if (
-              err instanceof Error &&
-              err.message.startsWith('[NotAllowedError]')
-            ) {
-              throw err;
-            }
-            // Fall back to centering within parentWindow content bounds only if
-            // hostWebContents.executeJavaScript threw an unexpected IPC error.
-          }
-        }
         return await runAssertion(request, origin, {
           senderId,
           parentWindow,
-          webviewOffsetInParent,
           isHeadless: process.env.ELECTRON_OZONE_PLATFORM_HINT === 'headless',
         });
       } finally {

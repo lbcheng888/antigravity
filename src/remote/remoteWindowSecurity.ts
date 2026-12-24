@@ -4,15 +4,18 @@
  * the remote: the page must not reach the laptop's loopback or private network
  * (notably the local language server, whose CORS policy trusts any loopback
  * origin), hand other schemes or local addresses to the OS, leave its origin,
- * attach <webview> guests, get device, media or clipboard-read permissions or
- * a client certificate, run session-wide preloads, or veto unloading.
+ * attach <webview> guests, get device, camera, screen or clipboard-read
+ * permissions or a client certificate, run session-wide preloads, or veto
+ * unloading. The microphone is the one device: for voice, the window's own
+ * page may use it once the user allows its host (RemoteSessionPolicy's
+ * askMicrophone, which RemoteManager answers).
  * Sidecar UIs (`plugin:`) are the one other origin: their handler fetches the
  * remote's loopback through the same SOCKS proxy (remoteSidecars.ts).
  *
  * TODO(nathanjuan): Narrow the local language server's CORS policy too.
  */
 
-import { app, type Session } from 'electron';
+import { app } from 'electron';
 import { isSameOrigin, openExternalSafely } from '../externalUrl';
 import {
   disconnectedPageAction,
@@ -21,7 +24,6 @@ import {
   type DisconnectedPageContents,
 } from './disconnectedPage';
 import { isLocalNetworkHost, isRemoteOpenableUrl } from './localNetwork';
-import { trustLoopbackCertificate } from './transport';
 import { remoteBackendOf, type WebContentsLike } from './windowBackends';
 
 export interface RemoteContentsLike extends WebContentsLike {
@@ -41,6 +43,23 @@ export interface RemotePreloadSession {
 export interface RemoteSessionPolicy {
   allowedOrigin: () => string | undefined;
   onBlocked?: (url: string) => void;
+  askMicrophone?: (contents: RemoteContentsLike) => Promise<boolean>;
+  microphoneRefused?: (contents: RemoteContentsLike) => boolean;
+}
+
+export interface RemotePermissionRequestDetails {
+  mediaTypes?: readonly string[];
+  isMainFrame?: boolean;
+  requestingUrl?: string;
+  securityOrigin?: string;
+}
+
+export interface RemotePermissionCheckDetails {
+  mediaType?: string;
+  isMainFrame?: boolean;
+  requestingUrl?: string;
+  securityOrigin?: string;
+  embeddingOrigin?: string;
 }
 
 export interface RemoteBeforeRequestDetails {
@@ -66,21 +85,21 @@ export interface PreventableEventLike {
 
 export interface RemoteHardenedSession extends RemotePreloadSession {
   webRequest: RemoteWebRequest;
-  setCertificateVerifyProc?: (
-    proc: (
-      request: { hostname: string },
-      callback: (verificationResult: number) => void,
-    ) => void,
-  ) => void;
   setPermissionRequestHandler(
     handler: (
       webContents: unknown,
       permission: string,
       callback: (permissionGranted: boolean) => void,
+      details?: RemotePermissionRequestDetails,
     ) => void,
   ): void;
   setPermissionCheckHandler(
-    handler: (webContents: unknown, permission: string) => boolean,
+    handler: (
+      webContents: unknown,
+      permission: string,
+      requestingOrigin?: string,
+      details?: RemotePermissionCheckDetails,
+    ) => boolean,
   ): void;
   setDevicePermissionHandler(handler: () => boolean): void;
   on(
@@ -175,6 +194,13 @@ export function shouldBlockRemoteRequest(
     case 'https:':
     case 'wss:':
       break;
+    case 'http:':
+    case 'ws:':
+      // Cleartext only for the remote LS's own loopback origin (through the SSH tunnel).
+      if (!isLocalNetworkHost(url.hostname)) {
+        return true;
+      }
+      break;
     default:
       return true;
   }
@@ -190,7 +216,12 @@ export function shouldBlockRemoteRequest(
   } catch {
     return true;
   }
-  const protocol = url.protocol === 'wss:' ? 'https:' : url.protocol;
+  const protocol =
+    url.protocol === 'wss:'
+      ? 'https:'
+      : url.protocol === 'ws:'
+        ? 'http:'
+        : url.protocol;
   return !(
     protocol === allowed.protocol &&
     url.hostname === allowed.hostname &&
@@ -204,11 +235,72 @@ const ALWAYS_ALLOWED_PERMISSIONS: ReadonlySet<string> = new Set([
   'fullscreen',
 ]);
 
+function isOwnOrigin(url: unknown, allowedOrigin: string): boolean {
+  return typeof url === 'string' && isSameOrigin(url, allowedOrigin);
+}
+
+/**
+ * Whether a permission request is getUserMedia for the microphone alone, from
+ * the window's own page: its main frame, on `allowedOrigin` (undefined while
+ * disconnected). Not the camera, the screen or system audio (other or more
+ * `mediaTypes`), subframes such as sidecar UIs, nor other origins.
+ */
+function isOwnMicrophoneRequest(
+  permission: string,
+  details: RemotePermissionRequestDetails | undefined,
+  allowedOrigin: string | undefined,
+): boolean {
+  const types = details?.mediaTypes;
+  return (
+    permission === 'media' &&
+    !!allowedOrigin &&
+    Array.isArray(types) &&
+    types.length === 1 &&
+    types[0] === 'audio' &&
+    details?.isMainFrame === true &&
+    isOwnOrigin(details.requestingUrl, allowedOrigin) &&
+    (details.securityOrigin === undefined ||
+      isOwnOrigin(details.securityOrigin, allowedOrigin))
+  );
+}
+
+/**
+ * The same for a permission check: navigator.permissions, and the device
+ * names enumerateDevices() shows (microphones and speakers). Checks with no
+ * media type (Chromium re-reads a granted permission without one) or another
+ * one are refused.
+ */
+function isOwnMicrophoneCheck(
+  permission: string,
+  requestingOrigin: string | undefined,
+  details: RemotePermissionCheckDetails | undefined,
+  allowedOrigin: string | undefined,
+): boolean {
+  return (
+    permission === 'media' &&
+    !!allowedOrigin &&
+    details?.mediaType === 'audio' &&
+    details.isMainFrame === true &&
+    isOwnOrigin(requestingOrigin, allowedOrigin) &&
+    [
+      details.requestingUrl,
+      details.securityOrigin,
+      details.embeddingOrigin,
+    ].every((url) => url === undefined || isOwnOrigin(url, allowedOrigin))
+  );
+}
+
+/** The SSH window `contents` shows, unless it is gone or not one. */
+function liveRemoteBackend(contents: unknown): ReturnType<typeof remoteBackendOf> {
+  const c = contents as RemoteContentsLike | null | undefined;
+  return c && !c.isDestroyed?.() ? remoteBackendOf(c) : undefined;
+}
+
 const hardenedSessions = new WeakMap<object, RemoteSessionPolicy>();
 
 /** Whether `ses` belongs to an SSH window (see hardenRemoteSession). */
 export function isRemoteSession(ses: unknown): boolean {
-  return typeof ses === 'object' && ses !== null && hardenedSessions.has(ses);
+  return !!ses && typeof ses === 'object' && hardenedSessions.has(ses);
 }
 
 /** An SSH window, or anything else on an SSH session: every check uses this. */
@@ -279,12 +371,65 @@ export function hardenRemoteSession(
     }
     callback({ cancel });
   });
-  trustLoopbackCertificate(ses as Session);
-  ses.setPermissionRequestHandler((_contents, permission, callback) => {
-    callback(ALWAYS_ALLOWED_PERMISSIONS.has(permission));
-  });
-  ses.setPermissionCheckHandler((_contents, permission) =>
-    ALWAYS_ALLOWED_PERMISSIONS.has(permission),
+  ses.setPermissionRequestHandler(
+    (contents, permission, callback, details) => {
+      if (ALWAYS_ALLOWED_PERMISSIONS.has(permission)) {
+        callback(true);
+        return;
+      }
+      const ownMicrophone = (): boolean => {
+        try {
+          return isOwnMicrophoneRequest(
+            permission,
+            details,
+            current().allowedOrigin(),
+          );
+        } catch {
+          return false; // Fail closed.
+        }
+      };
+      const ask = current().askMicrophone;
+      if (!ask || !ownMicrophone() || !liveRemoteBackend(contents)) {
+        callback(false);
+        return;
+      }
+      // Re-checked once answered: the window may have closed or moved on.
+      void ask(contents as RemoteContentsLike)
+        .then(
+          (allowed) =>
+            allowed && !!liveRemoteBackend(contents) && ownMicrophone(),
+        )
+        .catch(() => false) // Fail closed.
+        .then(callback);
+    },
+  );
+  ses.setPermissionCheckHandler(
+    (contents, permission, requestingOrigin, details) => {
+      if (ALWAYS_ALLOWED_PERMISSIONS.has(permission)) {
+        return true;
+      }
+      try {
+        const policy = current();
+        // Granted until the user says no: the toolkit reads this before it
+        // calls getUserMedia, whose request asks the user. Until then the
+        // page sees microphone and speaker names, and WebRTC could list
+        // this computer's addresses but for hardenRemoteWindow's policy.
+        return (
+          !!policy.askMicrophone &&
+          isOwnMicrophoneCheck(
+            permission,
+            requestingOrigin,
+            details,
+            policy.allowedOrigin(),
+          ) &&
+          !!contents &&
+          !!liveRemoteBackend(contents) &&
+          !policy.microphoneRefused?.(contents as RemoteContentsLike)
+        );
+      } catch {
+        return false; // Fail closed.
+      }
+    },
   );
   // No USB/HID/serial devices (Electron would otherwise ask the app).
   ses.setDevicePermissionHandler(() => false);
@@ -314,6 +459,11 @@ function refuseRemoteClientCertificates(): void {
   app.on(
     'select-client-certificate',
     (event, contents, _url, _list, callback) => {
+      // Another listener (e.g. scriptJail) may already have answered a
+      // destroyed WebContents; never invoke Electron's callback twice.
+      if (event.defaultPrevented) {
+        return;
+      }
       // Without a WebContents (service workers) the session is unknown: keep
       // the default, which local ones may need.
       if (isRemoteContents(contents)) {
@@ -327,22 +477,33 @@ function refuseRemoteClientCertificates(): void {
 /**
  * Opens a URL from an SSH window in the OS browser if it is a web URL off the
  * local network: the browser would send the user's cookies to local services.
+ * `open`, if given, opens it instead (the window's connection, which relays
+ * sign-in callbacks to the host).
  */
-export function openRemoteUrl(url: unknown): RemoteUrlOpenResult {
+export function openRemoteUrl(
+  url: unknown,
+  open?: (url: string) => void,
+): RemoteUrlOpenResult {
   if (typeof url !== 'string' || !isRemoteOpenableUrl(url)) {
     return 'blocked';
   }
-  void openExternalSafely(url, 'unconfirmed');
+  if (open) {
+    open(url);
+  } else {
+    void openExternalSafely(url, 'unconfirmed');
+  }
   return 'opened';
 }
 
 /**
- * An SSH window stays on its origin; other URLs go to openRemoteUrl, except
- * the Disconnected page's buttons (`onPageAction`, while it shows that page).
+ * An SSH window stays on its origin; other URLs go to openRemoteUrl (with
+ * `open`), except the Disconnected page's buttons (`onPageAction`, while it
+ * shows that page).
  */
 export function remoteNavigationPolicy(
   allowedOrigin: () => string | undefined,
   onPageAction?: (action: DisconnectedPageAction) => void,
+  open?: (url: string) => void,
 ): RemoteNavigationPolicy {
   return {
     allowsNavigation: (url: string): boolean => {
@@ -357,7 +518,7 @@ export function remoteNavigationPolicy(
         }
         return;
       }
-      openRemoteUrl(url);
+      openRemoteUrl(url, open);
     },
   };
 }

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e20483 (va 0x103e20483, __TEXT.__rodata), descriptor length 3554 B, sha256 d8fe09dbf5477cdd
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x567075b (va 0x10567075b, __TEXT.__rodata), descriptor length 3839 B, sha256 7dadec33dde5bfa2
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2023";
@@ -37,7 +37,16 @@ message Tool {
   }
 }
 
+message Tools {
+  option (unresolved_option_535801963) = 2;
+  repeated Tool tools = 1;
+}
+
 message ToolSearch {
+  string name = 1;
+  string description = 2;
+  Value parameters = 3;
+  ExecutionMode execution = 4;
 
   enum ExecutionMode {
     EXECUTION_MODE_UNSPECIFIED = 0;
@@ -62,6 +71,8 @@ message McpServer {
   map<string, string> headers = 6;
   repeated AllowedTools allowed_tools = 4;
   google.protobuf.Duration timeout = 13;
+  bool defer_loading = 14;
+  string credential = 15;
 
   message StdioTransport {
     string command = 1;

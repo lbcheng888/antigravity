@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x413824b (va 0x10413824b, __TEXT.__rodata), descriptor length 26212 B, sha256 77a8ad4ebb044a96
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x59c493c (va 0x1059c493c, __TEXT.__rodata), descriptor length 30053 B, sha256 b7a77ef9bd7b0028
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -8,6 +8,7 @@ package google.gca.aicode.v1main;
 
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
+import "google/api/field_info.proto";
 import "google/api/versioning.proto";
 import "google/gca/aicode/v1main/aicode_content.proto";
 import "google/gca/aicode/v1main/quota_status.proto";
@@ -92,6 +93,17 @@ enum ActivityHandling {
   NO_INTERRUPTION = 2;
 }
 
+message ClaimBankedQuotaResetRequest {
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  string reset_id = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 2800];
+  string request_id = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 2800, (unresolved_option_291403980) = "\010\001"];
+}
+
+message ClaimBankedQuotaResetResponse {
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  QuotaSummary quota_summary = 1;
+}
+
 message GenerateContentRequest {
   oneof inference {
     string model = 1;
@@ -145,13 +157,13 @@ message GenerateContentResponse {
 }
 
 message BidiGenerateContentClientMessage {
-  string message_id = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
+  string message_id = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_143069646) = "\022\007v1alpha"];
   oneof message_type {
     BidiGenerateContentSetup setup = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
     BidiGenerateContentClientContent client_content = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
     BidiGenerateContentRealtimeInput realtime_input = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
     BidiGenerateContentToolResponse tool_response = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
-    BidiGenerateContentContextUpdate context_update = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+    BidiGenerateContentContextUpdate context_update = 6 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\007v1alpha"];
   }
 }
 
@@ -224,20 +236,47 @@ message Part {
     CodeExecutionResult code_execution_result = 7;
   }
   oneof metadata {
-    VideoMetadata video_metadata = 8;
+    VideoMetadata video_metadata = 8 [(unresolved_option_1052) = "\001"];
+    AudioMetadata audio_metadata = 14 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+    DocumentMetadata document_metadata = 12 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+    SpreadsheetMetadata spreadsheet_metadata = 13 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
   }
   bool thought = 9 [(unresolved_option_1052) = "\001"];
   bytes thought_signature = 10 [(unresolved_option_1052) = "\001"];
+  MediaResolution media_resolution = 11 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+  MediaProcessing media_processing = 15 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+
+  enum MediaProcessing {
+    option (unresolved_option_143069646) = "\022\007v1alpha";
+    MEDIA_PROCESSING_UNSPECIFIED = 0;
+    STATIC = 1;
+    AGENTIC = 2;
+  }
+
+  message MediaResolution {
+    option (unresolved_option_143069646) = "\022\007v1alpha";
+    Level level = 1 [(unresolved_option_1052) = "\001"];
+
+    enum Level {
+      MEDIA_RESOLUTION_UNSPECIFIED = 0;
+      MEDIA_RESOLUTION_LOW = 1;
+      MEDIA_RESOLUTION_MEDIUM = 2;
+      MEDIA_RESOLUTION_HIGH = 3;
+      MEDIA_RESOLUTION_ULTRA_HIGH = 4;
+    }
+  }
 }
 
 message Blob {
   string mime_type = 1 [(unresolved_option_1052) = "\002"];
   bytes data = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\007v1alpha"];
 }
 
 message FileData {
   string mime_type = 1 [(unresolved_option_1052) = "\002"];
   string file_uri = 2 [(unresolved_option_1052) = "\002"];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\007v1alpha"];
 }
 
 message FunctionCall {
@@ -256,12 +295,29 @@ message FunctionResponse {
 message FunctionResponsePart {
   oneof data {
     FunctionResponseBlob inline_data = 1;
+    FunctionResponseFileData file_data = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\007v1alpha"];
   }
+  Part.MediaResolution media_resolution = 3 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+  oneof metadata {
+    VideoMetadata video_metadata = 4 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+    AudioMetadata audio_metadata = 7 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+    DocumentMetadata document_metadata = 5 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+    SpreadsheetMetadata spreadsheet_metadata = 6 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+  }
+  Part.MediaProcessing media_processing = 8 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
 }
 
 message FunctionResponseBlob {
   string mime_type = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
   bytes data = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900, (unresolved_option_143069646) = "\022\007v1alpha"];
+}
+
+message FunctionResponseFileData {
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  string mime_type = 1 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  string file_uri = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900];
+  string display_name = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
 }
 
 message Tool {
@@ -469,6 +525,48 @@ message VideoMetadata {
   protobuf.Duration start_offset = 1 [(unresolved_option_1052) = "\001"];
   protobuf.Duration end_offset = 2 [(unresolved_option_1052) = "\001"];
   double fps = 3 [(unresolved_option_1052) = "\001"];
+  repeated ContentLayer content_layers = 4 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
+
+  enum ContentLayer {
+    option (unresolved_option_143069646) = "\022\007v1alpha";
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    FRAMES = 1;
+    AUDIO = 2;
+    TRANSCRIPT = 3;
+  }
+}
+
+message DocumentMetadata {
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  optional int32 start_page = 1 [(unresolved_option_1052) = "\001"];
+  optional int32 end_page = 2 [(unresolved_option_1052) = "\001"];
+  repeated ContentLayer content_layers = 3 [(unresolved_option_1052) = "\001"];
+
+  enum ContentLayer {
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    PAGE_IMAGE = 1;
+    PAGE_TEXT = 2;
+  }
+}
+
+message SpreadsheetMetadata {
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  optional string visible_cells = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  optional int32 sheet_index = 2 [(unresolved_option_1052) = "\001"];
+  repeated ContentLayer content_layers = 3 [(unresolved_option_1052) = "\001"];
+
+  enum ContentLayer {
+    CONTENT_LAYER_UNSPECIFIED = 0;
+    DATA = 1;
+    FORMULAS = 2;
+    VISUAL = 3;
+  }
+}
+
+message AudioMetadata {
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  protobuf.Duration start_offset = 1 [(unresolved_option_1052) = "\001"];
+  protobuf.Duration end_offset = 2 [(unresolved_option_1052) = "\001"];
 }
 
 message GroundingMetadata {
@@ -529,7 +627,7 @@ message BidiGenerateContentSetup {
   AudioTranscriptionConfig output_audio_transcription = 9 [(unresolved_option_1052) = "\001"];
   ProactivityConfig proactivity = 10 [(unresolved_option_1052) = "\001"];
   HistoryConfig history_config = 11 [(unresolved_option_1052) = "\001"];
-  repeated AsrContext asr_context = 12 [(unresolved_option_1052) = "\001"];
+  repeated AsrContext asr_context = 12 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
 }
 
 message BidiGenerateContentClientContent {
@@ -586,7 +684,7 @@ message RealtimeInputConfig {
 }
 
 message SessionResumptionConfig {
-  optional string handle = 1 [(unresolved_option_40075780) = 1100];
+  optional string handle = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1100];
 }
 
 message HistoryConfig {
@@ -594,13 +692,13 @@ message HistoryConfig {
 }
 
 message ContextWindowCompressionConfig {
-  optional int64 trigger_tokens = 1;
+  optional int64 trigger_tokens = 1 [(unresolved_option_1052) = "\001"];
   oneof compression_mechanism {
     SlidingWindow sliding_window = 2;
   }
 
   message SlidingWindow {
-    optional int64 target_tokens = 1;
+    optional int64 target_tokens = 1 [(unresolved_option_1052) = "\001"];
   }
 }
 
@@ -624,13 +722,14 @@ message ProactivityConfig {
 
 message BidiGenerateContentTranscription {
   string text = 1 [(unresolved_option_40075780) = 1900];
-  bool finished = 2;
-  int64 duration_ms = 3;
+  bool finished = 2 [(unresolved_option_143069646) = "\022\007v1alpha"];
+  int64 duration_ms = 3 [(unresolved_option_143069646) = "\022\007v1alpha"];
   string language_code = 4;
-  HardTokens hard_tokens = 5;
+  HardTokens hard_tokens = 5 [(unresolved_option_143069646) = "\022\007v1alpha"];
 }
 
 message HardTokens {
+  option (unresolved_option_143069646) = "\022\007v1alpha";
   repeated int32 tokens = 1 [(unresolved_option_40075780) = 1900];
 }
 
@@ -688,10 +787,12 @@ message BidiGenerateContentToolCall {
 }
 
 message BidiGenerateContentContextUpdate {
-  repeated AsrContext asr_context = 5 [(unresolved_option_1052) = "\001"];
+  option (unresolved_option_143069646) = "\022\007v1alpha";
+  repeated AsrContext asr_context = 5 [(unresolved_option_1052) = "\001", (unresolved_option_143069646) = "\022\007v1alpha"];
 }
 
 message AsrContext {
+  option (unresolved_option_143069646) = "\022\007v1alpha";
   Target target = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
   Mode mode = 2 [(unresolved_option_1052) = "\001"];
   Content content = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999];
@@ -731,11 +832,15 @@ service PredictionService {
     option (unresolved_option_8) = 0x4082c00000000000;
   }
   rpc BidiGenerateContent(stream BidiGenerateContentClientMessage) returns (stream BidiGenerateContentServerMessage) {
-    option (unresolved_option_143069646) = "\022\007v1alpha";
     option (unresolved_option_8) = 0x4072c00000000000;
   }
   rpc FetchQuotaStatus(FetchQuotaStatusRequest) returns (FetchQuotaStatusResponse) {
     option (unresolved_option_72295728) = "\022 /{$api_version}:fetchQuotaStatus";
+    option (unresolved_option_8) = 0x404e000000000000;
+  }
+  rpc ClaimBankedQuotaReset(ClaimBankedQuotaResetRequest) returns (ClaimBankedQuotaResetResponse) {
+    option (unresolved_option_72295728) = ":\001*\"%/{$api_version}:claimBankedQuotaReset";
+    option (unresolved_option_143069646) = "\022\007v1alpha";
     option (unresolved_option_8) = 0x404e000000000000;
   }
 }

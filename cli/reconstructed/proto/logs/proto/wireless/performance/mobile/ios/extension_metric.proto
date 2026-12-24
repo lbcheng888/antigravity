@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3daf35a (va 0x103daf35a, __TEXT.__rodata), descriptor length 2087 B, sha256 064c52c2f51e3170
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55e4a6d (va 0x1055e4a6d, __TEXT.__rodata), descriptor length 2183 B, sha256 a6b6b8360114c699
 // boundary: field_boundary; machine-code length cross-check OK
 
 syntax = "proto2";
@@ -33,4 +33,5 @@ message MetricExtension {
   extensions 14 [(unresolved_option_1) = "\n\033glasses_companion_extension\022Dlogs.proto.wireless.performance.mobile.ios.GlassesCompanionExtension"];
   extensions 15 [(unresolved_option_1) = "\n\034shared_docs_common_extension\022:logs.proto.wireless.performance.mobile.DocsCommonExtension"];
   extensions 16 [(unresolved_option_1) = "\n\025antigravity_extension\022?logs.proto.wireless.performance.mobile.ios.AntigravityExtension"];
+  extensions 17 [(unresolved_option_1) = "\n\024lightshade_extension\022>logs.proto.wireless.performance.mobile.ios.LightshadeExtension"];
 }

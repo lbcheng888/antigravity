@@ -1,6 +1,12 @@
-# Antigravity CLI (`agy` v1.5.10) L4-B Core Subsystems 1:1 Go Source Reconstruction
+# Antigravity CLI (`agy`) L4-B Core Subsystems 1:1 Go Source Reconstruction
 
-This document summarizes the L4-B 1:1 semantic Go source reconstruction of three core subsystems from `/Users/mac/.local/bin/agy` (v1.5.10, `Mach-O 64-bit arm64`), performed using `jetski-functions.jsonl`, `macho-segments.json`, `gopclntab` line/inline tables, `__DATA_CONST.__go_type` reflection metadata, `__TEXT.__rodata` string literals, and `/usr/bin/objdump -d` disassembly.
+> [!IMPORTANT]
+> **Baseline vs `v1.6.4` Delta Honesty Notice**
+> The **82** `.go` files under [cli/reconstructed/src/third_party/jetski/](file:///Users/mac/antigravity/cli/reconstructed/src/third_party/jetski/) are **`agy v1.5.10` baseline** semantic reconstructions (SHA-256 `780ee763...`). Their `// Binary VA: 0x...` comments reference `v1.5.10` addresses and have **not** been rewritten.
+>
+> Verified **`agy v1.6.4`** (`315,470,000 B`, SHA-256 `13582618a5470511c1fdecfb77f725757076785defb807e6803a06413e43f926`) additions and VA anchors for `cli/backend/auth/`, `cortex/core/native_swarm/`, `cli/acp/`, `cli/entrypoints/usage.go`, `cli/conversations/`, `cli/sharedserver/`, `cli/agentview/`, and `models/defaults/` are recorded separately in [DELTAS_1_6_4.md](file:///Users/mac/antigravity/cli/reconstructed/src/third_party/jetski/DELTAS_1_6_4.md).
+
+This document summarizes the L4-B 1:1 semantic Go source reconstruction of three core subsystems from `/Users/mac/.local/bin/agy` (**v1.5.10 baseline**, `Mach-O 64-bit arm64`), performed using `jetski-functions.jsonl`, `macho-segments.json`, `gopclntab` line/inline tables, `__DATA_CONST.__go_type` reflection metadata, `__TEXT.__rodata` string literals, and `/usr/bin/objdump -d` disassembly.
 
 All reconstructed files reside under [cli/reconstructed/src/third_party/jetski/](file:///Users/mac/antigravity/cli/reconstructed/src/third_party/jetski/) (**82 Go files** total; every file and function is annotated with `// Binary VA: 0x... | Size: ... B | Source: third_party/jetski/...:L...`, and inferred local names/glue are marked `/* inferred */`).
 
@@ -85,5 +91,14 @@ Full 660-function symbol-to-file table and per-file notes are recorded in [cli/a
 ---
 
 ## 4. VA Verification Notes
-- All VAs, function sizes, and source line numbers were sourced directly from `/Users/mac/antigravity/cli/metadata/jetski-functions.jsonl` (v1.5.10) and verified against `/Users/mac/.local/bin/agy` `gopclntab` + `/usr/bin/objdump -d` disassembly.
+- All VAs, function sizes, and source line numbers in Sections 1–3 were sourced directly from `agy v1.5.10` `jetski-functions.jsonl` and verified against `v1.5.10` `gopclntab` + `/usr/bin/objdump -d` disassembly.
 - All struct layouts, field offsets, JSON tags, and method signatures were cross-checked against `__DATA_CONST.__go_type` (`recovered-gotypes.json`).
+
+---
+
+## 5. `v1.6.4` Delta Summary (see [DELTAS_1_6_4.md](file:///Users/mac/antigravity/cli/reconstructed/src/third_party/jetski/DELTAS_1_6_4.md))
+
+- **`cli/backend/auth/`** (`11 → 16` files, `91 → 237` funcs): added `cli_login.go`, `cli_logout.go`, `token_storage_unified.go` (`-oauth-token-unified` slotted storage), `unified_oauth.go`, `unified_enterprise.go`, `token_storage_external.go`.
+- **`cortex/core/native_swarm/`** (`17 → 18` root files, `191 → 258` root funcs): added `kill_cleanup.go` (`cleanupKilledWorkersScratch` with `resolvePathStrict`/`isLocalSymlink` guards) and `cli/swarm/live/remote*.go`.
+- **`cli/acp/`**: added `acp/server/usage_command.go` (`formatUsageReport` / `handleUsageCommand`), `acp/session/questions.go` (`40` funcs for asked-question and tool-permission queues), and `acp/legacyimport/legacyimport.go` (`46` funcs).
+- **New `1.6.4` CLI packages**: `cli/entrypoints/usage.go`, `cli/conversations/{clean,compact,store}.go`, `cli/sharedserver/{sharedserver,proc_unix}.go`, `cli/agentview/*`, and `models/defaults/gemini_models.go` (`Gemini36Flash`, `Gemini37Flash`, `Gemini38Flash`, `Gemini4Argon`, `Gemini4Carbon`, `Gemini4Hydrogen`, `Gemini4Neon`, `GeminiHelium`).

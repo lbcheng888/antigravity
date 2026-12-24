@@ -1,0 +1,47 @@
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55a055b (va 0x1055a055b, __TEXT.__rodata), descriptor length 1433 B, sha256 8191a44230f82ae7
+// boundary: syntax_end; machine-code length cross-check OK
+
+syntax = "proto3";
+
+package google.cloud.aiplatform.v1beta1;
+
+import "google/api/field_behavior.proto";
+import "google/api/versioning.proto";
+import "google/protobuf/struct.proto";
+import "storage/datapol/annotations/proto/semantic_annotations.proto";
+
+option java_package = "com.google.cloud.aiplatform.v1beta1";
+option java_outer_classname = "ClientContextProto";
+option java_multiple_files = true;
+option csharp_namespace = "Google.Cloud.AIPlatform.V1Beta1";
+option php_namespace = "Google\\Cloud\\AIPlatform\\V1beta1";
+option ruby_package = "Google::Cloud::AIPlatform::V1beta1";
+
+message ClientContext {
+  option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+  A2uiClientContext a2ui = 1 [(unresolved_option_1052) = "\001"];
+}
+
+message A2uiClientContext {
+  option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+  DataModel client_data_model = 1 [(unresolved_option_1052) = "\001"];
+  Capabilities client_capabilities = 2 [(unresolved_option_1052) = "\001"];
+
+  message CatalogSupport {
+    option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+    repeated string supported_catalog_ids = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1500];
+  }
+
+  message Capabilities {
+    option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+    CatalogSupport v09 = 1 [(unresolved_option_1052) = "\001"];
+    CatalogSupport v10 = 2 [(unresolved_option_1052) = "\001"];
+  }
+
+  message DataModel {
+    option (unresolved_option_143069646) = "\022\020internal,v1beta1";
+    string version = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1500];
+    map<string, protobuf.Struct> surfaces = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  }
+}

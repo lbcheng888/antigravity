@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e88243 (va 0x103e88243, __TEXT.__rodata), descriptor length 4823 B, sha256 f43fc11e52f34a93
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5833fe8 (va 0x105833fe8, __TEXT.__rodata), descriptor length 12408 B, sha256 f8b3215fb7018c67
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -7,12 +7,19 @@ syntax = "proto3";
 package exa.remote_agent_proxy_pb;
 
 import "google/protobuf/timestamp.proto";
+import "google/rpc/code.proto";
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
 import "third_party/jetski/codeium_common_pb/codeium_common.proto";
 
 option java_package = "com.exafunction.codeium.remoteagentproxy";
 option java_outer_classname = "RemoteAgentProxySharedProto";
 option java_multiple_files = true;
+
+enum PlanExecuteMode {
+  PLAN_EXECUTE_MODE_UNSPECIFIED = 0;
+  PLAN_EXECUTE_MODE_DEFAULT = 1;
+  PLAN_EXECUTE_MODE_DISABLED = 2;
+}
 
 enum ModelTier {
   MODEL_TIER_UNSPECIFIED = 0;
@@ -27,6 +34,14 @@ enum TriggerCategory {
   TRIGGER_CATEGORY_EVENT = 2;
 }
 
+enum TriggerDeliveryPath {
+  TRIGGER_DELIVERY_PATH_UNSPECIFIED = 0;
+  TRIGGER_DELIVERY_PATH_RAP_DIRECT = 1;
+  TRIGGER_DELIVERY_PATH_RAP_CRON = 2;
+  TRIGGER_DELIVERY_PATH_CAPSULE_WATCHER = 3;
+  TRIGGER_DELIVERY_PATH_AGENCY = 4;
+}
+
 enum TriggerState {
   TRIGGER_STATE_UNSPECIFIED = 0;
   TRIGGER_STATE_ACTIVE = 1;
@@ -34,6 +49,77 @@ enum TriggerState {
   TRIGGER_STATE_EXPIRED = 3;
   TRIGGER_STATE_COMPLETED = 4;
   TRIGGER_STATE_ERROR = 5;
+}
+
+enum TriggerConversationMode {
+  TRIGGER_CONVERSATION_MODE_UNSPECIFIED = 0;
+  TRIGGER_CONVERSATION_MODE_PER_ENTITY = 1;
+  TRIGGER_CONVERSATION_MODE_STATIC_SESSION = 2;
+  TRIGGER_CONVERSATION_MODE_NEW_PER_EVENT = 3;
+  TRIGGER_CONVERSATION_MODE_OWNER_SESSION = 4;
+}
+
+enum TriggerOwnerSessionUnmatchedPolicy {
+  TRIGGER_OWNER_SESSION_UNMATCHED_POLICY_UNSPECIFIED = 0;
+  TRIGGER_OWNER_SESSION_UNMATCHED_POLICY_FALLBACK_PER_ENTITY = 1;
+  TRIGGER_OWNER_SESSION_UNMATCHED_POLICY_DROP = 2;
+}
+
+enum TriggerInFlightPolicy {
+  TRIGGER_IN_FLIGHT_POLICY_UNSPECIFIED = 0;
+  TRIGGER_IN_FLIGHT_POLICY_STEER = 1;
+  TRIGGER_IN_FLIGHT_POLICY_QUEUE = 2;
+  TRIGGER_IN_FLIGHT_POLICY_CANCEL_TURN = 3;
+  TRIGGER_IN_FLIGHT_POLICY_SKIP = 4;
+}
+
+enum TriggerWatchMode {
+  TRIGGER_WATCH_MODE_UNSPECIFIED = 0;
+  TRIGGER_WATCH_MODE_PERSISTENT = 1;
+  TRIGGER_WATCH_MODE_ONE_SHOT = 2;
+}
+
+enum TriggerQuotaBelowFloorAction {
+  TRIGGER_QUOTA_BELOW_FLOOR_ACTION_UNSPECIFIED = 0;
+  TRIGGER_QUOTA_BELOW_FLOOR_ACTION_DEFER = 1;
+  TRIGGER_QUOTA_BELOW_FLOOR_ACTION_SKIP = 2;
+}
+
+enum TriggerDeliveryDestination {
+  TRIGGER_DELIVERY_DESTINATION_UNSPECIFIED = 0;
+  TRIGGER_DELIVERY_DESTINATION_GROUP_CHAT = 1;
+  TRIGGER_DELIVERY_DESTINATION_MY_SPACE = 2;
+  TRIGGER_DELIVERY_DESTINATION_TOPIC = 3;
+}
+
+enum TriggerRunStatus {
+  TRIGGER_RUN_STATUS_UNSPECIFIED = 0;
+  TRIGGER_RUN_STATUS_PENDING = 1;
+  TRIGGER_RUN_STATUS_DELIVERED = 2;
+  TRIGGER_RUN_STATUS_IGNORED = 3;
+  TRIGGER_RUN_STATUS_FAILED = 4;
+}
+
+enum TriggerPluginPauseReason {
+  TRIGGER_PLUGIN_PAUSE_REASON_UNSPECIFIED = 0;
+  TRIGGER_PLUGIN_PAUSE_REASON_PLUGIN_DISABLED = 1;
+  TRIGGER_PLUGIN_PAUSE_REASON_MISSING_CONNECTOR = 2;
+}
+
+enum ConversationSidecarAction {
+  CONVERSATION_SIDECAR_ACTION_UNSPECIFIED = 0;
+  CONVERSATION_SIDECAR_ACTION_START = 1;
+  CONVERSATION_SIDECAR_ACTION_RESTART = 2;
+  CONVERSATION_SIDECAR_ACTION_RUN_NOW = 3;
+  CONVERSATION_SIDECAR_ACTION_ENABLE = 4;
+  CONVERSATION_SIDECAR_ACTION_DISABLE = 5;
+}
+
+enum ConversationSidecarCallbackMode {
+  CONVERSATION_SIDECAR_CALLBACK_MODE_UNSPECIFIED = 0;
+  CONVERSATION_SIDECAR_CALLBACK_MODE_BROWSER_HOST = 1;
+  CONVERSATION_SIDECAR_CALLBACK_MODE_IN_VM_CORP_PROXY = 2;
+  CONVERSATION_SIDECAR_CALLBACK_MODE_IN_VM_SCOPED_TOKEN = 3;
 }
 
 message Environment {
@@ -84,6 +170,11 @@ message ConfigOverrides {
   bool autonomous = 3 [(unresolved_option_40075780) = 999];
   codeium_common_pb.AgentPermissionPreset permission_preset = 4 [(unresolved_option_40075780) = 999];
   string finish_tool_schema_json = 5 [(unresolved_option_40075780) = 999];
+  oneof plan_execute_override {
+    codeium_common_pb.Model executor_model = 6 [(unresolved_option_40075780) = 12012];
+    PlanExecuteMode plan_execute_mode = 7 [(unresolved_option_40075780) = 12012];
+  }
+  bool disable_telemetry = 8 [(unresolved_option_40075780) = 12012];
 }
 
 message FieldSpec {
@@ -96,6 +187,12 @@ message FieldSpec {
   repeated string allowed_values = 7 [(unresolved_option_40075780) = 999];
   bool is_cel_only = 8 [(unresolved_option_40075780) = 999];
   string cel_type = 9 [(unresolved_option_40075780) = 999];
+  bool is_primary = 10 [(unresolved_option_40075780) = 12028];
+  repeated string supported_event_types = 11 [(unresolved_option_40075780) = 12028];
+  bool match_any_supported_event_type = 12 [(unresolved_option_40075780) = 12028];
+  bool supports_self = 13 [(unresolved_option_40075780) = 12028];
+  string self_label = 14 [(unresolved_option_40075780) = 12028];
+  string requires_field = 15 [(unresolved_option_40075780) = 12028];
 }
 
 message TriggerOption {
@@ -106,6 +203,30 @@ message TriggerOption {
   repeated FieldSpec fields = 5;
   bool oauth_consent_required = 6 [(unresolved_option_40075780) = 3000];
   string oauth_authorize_uri = 7 [(unresolved_option_40075780) = 1300, (unresolved_option_40093572) = "\010\316\010", (unresolved_option_40221563) = 3];
+  TriggerDeliveryPath delivery_path = 8 [(unresolved_option_40075780) = 12028];
+  string connector_surface = 9 [(unresolved_option_40075780) = 12028];
+}
+
+message TriggerQuotaPolicy {
+  optional int32 min_remaining_quota_percent = 1 [(unresolved_option_40075780) = 12012];
+  TriggerQuotaBelowFloorAction below_floor_action = 2 [(unresolved_option_40075780) = 12012];
+  bool disable_model_fallback = 3 [(unresolved_option_40075780) = 12012];
+}
+
+message RemoteTriggerRunSummary {
+  string run_id = 1 [(unresolved_option_40075780) = 1100];
+  TriggerRunStatus status = 2 [(unresolved_option_40075780) = 12017];
+  google.protobuf.Timestamp start_time = 3;
+  google.protobuf.Timestamp finish_time = 4;
+  string conversation_id = 5 [(unresolved_option_40075780) = 2300];
+}
+
+message TriggerPluginAutomation {
+  string plugin_id = 1 [(unresolved_option_40075780) = 12015];
+  string automation_id = 2 [(unresolved_option_40075780) = 12028];
+  bool user_modified = 3 [(unresolved_option_40075780) = 12012];
+  TriggerPluginPauseReason pause_reason = 4 [(unresolved_option_40075780) = 12012];
+  bool prompt_modified = 5 [(unresolved_option_40075780) = 12012];
 }
 
 message FieldValues {
@@ -130,6 +251,22 @@ message RemoteTrigger {
   google.protobuf.Timestamp credential_expiration_time = 14;
   string project_id = 15 [(unresolved_option_40075780) = 2300];
   string interaction_id = 16 [(unresolved_option_40075780) = 2300];
+  TriggerConversationMode conversation_mode = 17 [(unresolved_option_40075780) = 12012];
+  TriggerInFlightPolicy in_flight_policy = 18 [(unresolved_option_40075780) = 12012];
+  google.protobuf.Timestamp last_fired_time = 19;
+  string static_session_key = 20 [(unresolved_option_40075780) = 1900];
+  TriggerDeliveryPath delivery_path = 21 [(unresolved_option_40075780) = 12028];
+  TriggerWatchMode watch_mode = 22 [(unresolved_option_40075780) = 12012];
+  google.rpc.Code last_error_code = 23 [(unresolved_option_40075780) = 12017];
+  string managed_by_connector = 24 [(unresolved_option_40075780) = 12028];
+  string last_error_conversation_id = 25 [(unresolved_option_40075780) = 2300];
+  google.protobuf.Timestamp last_error_quota_reset_time = 26;
+  string last_error_model = 27 [(unresolved_option_40075780) = 12017];
+  TriggerQuotaPolicy quota_policy = 28;
+  TriggerDeliveryDestination delivery_destination = 29 [(unresolved_option_40075780) = 12012];
+  repeated RemoteTriggerRunSummary recent_runs = 30;
+  TriggerOwnerSessionUnmatchedPolicy owner_session_unmatched_policy = 31 [(unresolved_option_40075780) = 12012];
+  TriggerPluginAutomation plugin_automation = 32;
 }
 
 message ResourceProviderInfo {
@@ -143,6 +280,7 @@ message PluginConnection {
   State state = 2 [(unresolved_option_40075780) = 999];
   repeated string granted_scopes = 3 [(unresolved_option_40075780) = 999];
   string account = 4 [(unresolved_option_40075780) = 1106];
+  bool is_default = 5 [(unresolved_option_40075780) = 999];
 
   enum State {
     STATE_UNSPECIFIED = 0;
@@ -159,10 +297,71 @@ message PluginInfo {
   string logo_uri = 5 [(unresolved_option_40075780) = 999];
   bool auth_required = 6 [(unresolved_option_40075780) = 999];
   repeated PluginConnection connections = 7;
-  string authorize_uri = 8 [(unresolved_option_40075780) = 999];
+  string authorize_uri = 8 [debug_redact = true, (unresolved_option_40075780) = 1300, (unresolved_option_40093572) = "\010\250\024"];
   string credential_key = 9 [(unresolved_option_40075780) = 999];
   string connect_uri = 10 [(unresolved_option_40075780) = 999];
   string bundle_uri = 11 [(unresolved_option_40075780) = 999];
+  string catalog_id = 12 [(unresolved_option_40075780) = 999];
+  PluginAuthor author = 13;
+  string homepage_url = 14 [(unresolved_option_40075780) = 1900];
+  string repository_url = 15 [(unresolved_option_40075780) = 1900];
+  repeated PluginSkill skills = 16;
+  repeated PluginMcpServerSummary mcp_servers = 17;
+  PluginVariableSpec variable_spec = 18;
+  repeated PluginSidecarSummary sidecars = 19;
+  PluginVariableSpec dynamic_oauth_variable_spec = 20;
+  optional bool remote_installed = 21 [(unresolved_option_40075780) = 12012];
+  bool has_hooks = 22 [(unresolved_option_40075780) = 12028];
+  bool single_account = 23 [(unresolved_option_40075780) = 12028];
+}
+
+message PluginSidecarSummary {
+  string sidecar_id = 1 [(unresolved_option_40075780) = 1100];
+  string display_name = 2 [(unresolved_option_40075780) = 1900];
+  bool has_web_ui = 3 [(unresolved_option_40075780) = 12028];
+  bool has_schedule = 4 [(unresolved_option_40075780) = 12028];
+}
+
+message ConversationSidecarIngress {
+  string web_url = 1 [(unresolved_option_40075780) = 1900];
+  string preview_hostname = 2 [(unresolved_option_40075780) = 1300];
+  string preview_token = 3 [(unresolved_option_40075780) = 2602];
+  google.protobuf.Timestamp preview_expire_time = 4 [(unresolved_option_40075780) = 2100];
+  int32 loopback_port = 5 [(unresolved_option_40075780) = 2800];
+  string ui_token = 6 [(unresolved_option_40075780) = 2602];
+}
+
+message PluginAuthor {
+  string name = 1 [(unresolved_option_40075780) = 1103];
+  string url = 2 [(unresolved_option_40075780) = 1900];
+}
+
+message PluginSkill {
+  string name = 1 [(unresolved_option_40075780) = 1900];
+  string description = 2 [(unresolved_option_40075780) = 1900];
+  bool disable_slash_command = 3 [(unresolved_option_40075780) = 12028];
+  string content = 4 [(unresolved_option_40075780) = 1900];
+}
+
+message PluginMcpServerSummary {
+  string name = 1 [(unresolved_option_40075780) = 1900];
+  string server_url = 2 [(unresolved_option_40075780) = 1900];
+}
+
+message PluginVariable {
+  string name = 1 [(unresolved_option_40075780) = 12028];
+  string title = 2 [(unresolved_option_40075780) = 12028];
+  string description = 3 [(unresolved_option_40075780) = 12028];
+  string link = 4 [(unresolved_option_40075780) = 12028];
+  bool secret = 5 [(unresolved_option_40075780) = 12028];
+}
+
+message PluginVariableSpec {
+  string server_url = 1 [(unresolved_option_40075780) = 1300];
+  repeated string allowed_hosts = 2 [(unresolved_option_40075780) = 1300];
+  string header_name = 3 [(unresolved_option_40075780) = 12028];
+  string header_prefix = 4 [(unresolved_option_40075780) = 12028];
+  repeated PluginVariable variables = 5;
 }
 
 message SandboxHttpHeader {

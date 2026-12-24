@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3dc6d27 (va 0x103dc6d27, __TEXT.__rodata), descriptor length 2338 B, sha256 5786bbae51cb872c
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55eb27c (va 0x1055eb27c, __TEXT.__rodata), descriptor length 2253 B, sha256 30bfdf7588054efd
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -16,8 +16,8 @@ option java_multiple_files = true;
 option (unresolved_option_46) = "OPEN_TO_OPAQUE_HYBRID";
 
 message Input {
-  reserved 1, 3, 7, 8, 11, 12, 14, 16;
-  reserved "acknowledge_code_edit", "acknowledge_code_action_step", "resolve_outstanding_steps", "subtrajectory_update";
+  reserved 1, 3, 7, 8, 11, 12, 14, 15, 16;
+  reserved "acknowledge_code_edit", "acknowledge_code_action_step", "resolve_outstanding_steps", "send_steps_to_background", "subtrajectory_update";
   oneof kind {
     SendUserMessage send_user_message = 10;
     exa.language_server_pb.CancelCascadeInvocationRequest cancel_invocation = 5;
@@ -27,7 +27,6 @@ message Input {
     AppendTrajectorySuffixRequest append_trajectory_suffix = 17;
     RawSteps raw_steps = 4;
     exa.language_server_pb.SkipBrowserSubagentRequest skip_browser_subagent = 13 [deprecated = true];
-    exa.language_server_pb.SendStepsToBackgroundRequest send_steps_to_background = 15 [deprecated = true];
   }
 }
 

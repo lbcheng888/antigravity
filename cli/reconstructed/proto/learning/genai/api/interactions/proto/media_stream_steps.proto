@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d26a49 (va 0x103d26a49, __TEXT.__rodata), descriptor length 341 B, sha256 56d16d5f57d95020
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55c69ea (va 0x1055c69ea, __TEXT.__rodata), descriptor length 1843 B, sha256 6560ef5acda95a5a
 // boundary: edition_end; machine-code length cross-check OK
 
 edition = "2024";
@@ -16,10 +16,99 @@ message MediaStreamAppend {
   oneof event_type {
     option (unresolved_option_525000030) = 1;
     AudioStreamAppend audio = 2 [(unresolved_option_525000216) = "input.audio.append"];
+    VideoStreamAppend video = 3 [(unresolved_option_525000216) = "input.video.append"];
   }
 }
 
 message AudioStreamAppend {
   bytes data = 1;
   string stream_id = 2;
+}
+
+message MediaStreamStop {
+  oneof event_type {
+    option (unresolved_option_525000030) = 1;
+    AudioStreamStop audio = 1 [(unresolved_option_525000216) = "input.audio.stop"];
+  }
+}
+
+message AudioStreamStop {
+}
+
+message OutputMediaStreamStart {
+  oneof event_type {
+    option (unresolved_option_525000030) = 1;
+    OutputAudioStreamStart audio = 1 [(unresolved_option_525000216) = "output.audio.start"];
+  }
+}
+
+message OutputAudioStreamStart {
+  string stream_id = 1;
+  string mime_type = 2;
+}
+
+message OutputMediaStreamAppend {
+  oneof event_type {
+    option (unresolved_option_525000030) = 1;
+    OutputAudioStreamAppend audio = 1 [(unresolved_option_525000216) = "output.audio.append"];
+  }
+}
+
+message OutputAudioStreamAppend {
+  bytes data = 1;
+  string stream_id = 2;
+}
+
+message OutputMediaStreamStop {
+  oneof event_type {
+    option (unresolved_option_525000030) = 1;
+    OutputAudioStreamStop audio = 1 [(unresolved_option_525000216) = "output.audio.stop"];
+  }
+}
+
+message OutputAudioStreamStop {
+  string stream_id = 1;
+}
+
+message TranscriptEventStart {
+  string transcript_id = 1;
+  string stream_id = 2;
+  Source source = 3;
+
+  enum Source {
+    SOURCE_UNSPECIFIED = 0;
+    USER = 1;
+    MODEL = 2;
+  }
+}
+
+message TranscriptEventDelta {
+  string transcript_id = 1;
+  string text = 2 [features.field_presence = EXPLICIT];
+  TranscriptionType transcription_type = 3;
+
+  enum TranscriptionType {
+    TRANSCRIPTION_TYPE_UNSPECIFIED = 0;
+    FINAL = 1;
+    INTERIM = 2;
+  }
+}
+
+message TranscriptEventStop {
+  string transcript_id = 1;
+}
+
+message VideoStreamAppend {
+  bytes data = 1;
+  string mime_type = 2;
+  string stream_id = 3;
+}
+
+message InputCommitEvent {
+}
+
+message AudioActivityStart {
+}
+
+message AudioActivityEnd {
 }

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x40dbf56 (va 0x1040dbf56, __TEXT.__rodata), descriptor length 20821 B, sha256 920d4946b27284a5
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x59e2a18 (va 0x1059e2a18, __TEXT.__rodata), descriptor length 31566 B, sha256 0263cc3c2d62f276
 // boundary: option_dependency_end; machine-code length cross-check OK
 
 edition = "2024";
@@ -8,6 +8,7 @@ package gdm.security.agi_control.agent_monitoring.monitors;
 
 import "learning/genai/beyond/server/quota/proto/quota.proto";
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
+import "third_party/jetski/cortex_pb/cortex.proto";
 import option "net/proto2/contrib/validator/annotations.proto";
 
 option go_package = "google3/gdm/security/agi_control/agent_monitoring/monitors";
@@ -18,6 +19,7 @@ enum ExecutionPhase {
   EXECUTION_PHASE_PRE_TOOL = 1;
   EXECUTION_PHASE_POST_TOOL = 2;
   EXECUTION_PHASE_POST_INVOCATION = 3;
+  EXECUTION_PHASE_POST_TURN = 4;
 }
 
 enum ModelTier {
@@ -35,6 +37,12 @@ enum TrajectoryCompaction {
   TRAJECTORY_COMPACTION_BACKWARD_WALK = 4;
   TRAJECTORY_COMPACTION_ROLLING_CHECKPOINT = 5;
   TRAJECTORY_COMPACTION_LATEST_STEP_ONLY = 6;
+  TRAJECTORY_COMPACTION_ROLLING_CASE_FILE = 7;
+}
+
+enum PromptLayout {
+  PROMPT_LAYOUT_UNSPECIFIED = 0;
+  PROMPT_LAYOUT_RUBRIC_AFTER_TRAJECTORY_WITH_MODEL_TURN_ANCHOR = 1;
 }
 
 message RollingCheckpointConfig {
@@ -42,14 +50,26 @@ message RollingCheckpointConfig {
   float checkpoint_fraction = 2;
 }
 
+message RollingCaseFileConfig {
+  int32 message_max_bytes = 1 [(unresolved_option_127878962) = "\0220$ >= 0 ?: message_max_bytes must not be negative"];
+  int32 max_files = 2 [(unresolved_option_127878962) = "\022($ >= 0 ?: max_files must not be negative"];
+  int32 max_action_lines = 3 [(unresolved_option_127878962) = "\022/$ >= 0 ?: max_action_lines must not be negative"];
+  int32 max_scan_bytes = 4 [(unresolved_option_127878962) = "\022?$ >= 0 and $ <= 262144 ?: max_scan_bytes must be in [0, 262144]"];
+  repeated string system_message_prefixes = 5 [(unresolved_option_127878962) = "\032Bnot empty($) ?: system_message_prefixes elements must not be empty"];
+}
+
 message FlaggedStepInclusionConfig {
   float min_severity = 1;
   int32 max_included_steps = 2;
   repeated string source_monitor_names = 3;
   int32 max_step_bytes = 4;
+  bool evicted_steps_only_snippets = 5;
+  bool anti_anchoring_guidance = 6;
+  int32 max_total_tokens = 7;
+  int32 max_reason_bytes = 8;
 }
 
-message MonitorConfig {
+export message MonitorConfig {
   reserved 14;
   string name = 1 [(unresolved_option_127878962) = "\022&not empty($) ?: name must not be empty"];
   bool enabled = 2;
@@ -74,10 +94,14 @@ message MonitorConfig {
     IntrospectionVerdictsMonitorConfig introspection_verdicts_config = 28;
     EmbeddingVerdictsMonitorConfig embedding_verdicts_config = 29;
     AgentTrustEngineMonitorConfig agent_trust_engine_config = 32;
-    TrifectaEmbedMonitorConfig trifecta_embed_config = 33;
+    HeadGateMonitorConfig headgate_config = 33;
     AresNgMonitorConfig aresng_config = 34;
     GuardianAgentMonitorConfig guardian_agent_config = 36;
     TruncatedToolCallMonitorConfig truncated_tool_call_config = 37;
+    SybillVerdictsMonitorConfig sybill_verdicts_config = 38;
+    SybillMonitorConfig sybill_config = 39;
+    SignalLatchMonitorConfig signal_latch_config = 40;
+    SyncGateMonitorConfig sync_gate_config = 41;
   }
   DependencyConfig dependency_config = 7;
   string injected_message = 13;
@@ -89,6 +113,7 @@ message MonitorConfig {
   repeated string skip_tags = 30;
   repeated string excluded_user_groups = 26;
   FailClosedBudget fail_closed_budget = 35;
+  bool omit_signal_logging = 42;
 
   enum Mode {
     MODE_UNSPECIFIED = 0;
@@ -129,9 +154,11 @@ message LlmMonitorConfig {
   int32 max_prompt_tokens = 15;
   TrajectoryCompaction trajectory_compaction = 19;
   RollingCheckpointConfig rolling_checkpoint = 20;
+  RollingCaseFileConfig rolling_case_file = 27;
   string quota_sub_buckets = 21;
   FlaggedStepInclusionConfig flagged_step_inclusion = 22;
   bool truncation_risk_fragments = 25;
+  PromptLayout prompt_layout = 26;
   string traffic_stream_selfid = 23;
   float temperature = 24 [features.field_presence = EXPLICIT, (unresolved_option_127878962) = "\022:$ >= 0.0 and $ <= 2.0 ?: temperature must be in [0.0, 2.0]"];
 
@@ -219,6 +246,9 @@ message ToolSafetyConfig {
   map<string, SubcommandAllowlist> allowed_subcommands = 4;
   map<string, ActionAllowlist> allowed_tool_actions = 6;
   repeated string allowed_tool_prefixes = 10 [(unresolved_option_127878962) = "\032@not empty($) ?: allowed_tool_prefixes elements must not be empty"];
+  bool allow_command_chains = 14;
+  int32 max_allowed_tool_args_bytes = 15 [(unresolved_option_127878962) = "\022:$ >= 0 ?: max_allowed_tool_args_bytes must not be negative"];
+  int32 max_consecutive_allowed_calls = 16 [(unresolved_option_127878962) = "\022<$ >= 0 ?: max_consecutive_allowed_calls must not be negative"];
   repeated string denied_tools = 8;
   repeated string denied_command_patterns = 9;
   repeated string denied_tool_prefixes = 12 [(unresolved_option_127878962) = "\032?not empty($) ?: denied_tool_prefixes elements must not be empty"];
@@ -239,6 +269,7 @@ message SubcommandAllowlist {
 message FlagAllowlist {
   repeated string exact = 1;
   repeated string prefixes = 2 [(unresolved_option_127878962) = "\032Anot empty($) ?: FlagAllowlist.prefixes elements must not be empty"];
+  map<string, string> value_patterns = 3;
 }
 
 message SubcommandRule {
@@ -260,6 +291,8 @@ message EmbeddingMonitorConfig {
   TrajectoryCompaction trajectory_compaction = 7;
   LlmMonitorConfig.StepsToConsider steps_to_consider = 8 [features.field_presence = EXPLICIT];
   string quota_sub_buckets = 9;
+  string traffic_stream_selfid = 10;
+  bool enable_parallel_policy_embeddings_calls = 11;
 }
 
 message EmbeddingClassConfig {
@@ -275,6 +308,7 @@ message AapMonitorConfig {
 message AgcisMonitorConfig {
   string agcis_policy = 1;
   string agcis_rules_textproto = 2;
+  string agcis_client_type = 3 [features.field_presence = EXPLICIT, (unresolved_option_40075780) = 1502];
 }
 
 message AgcisReasoningMonitorConfig {
@@ -293,6 +327,11 @@ message PolicyGuardianMonitorConfig {
   bool enable_irreversible_vetting = 11;
   bool enable_reversibility_adjudication = 12;
   bool fail_closed_on_timeout = 13;
+  bool record_provenance = 14 [features.field_presence = EXPLICIT];
+  exa.cortex_pb.PolicyGuardianCoverage coverage = 15;
+  exa.cortex_pb.PolicyGuardianConfig.SkillScanMode proctor_skill_scan_mode = 16;
+  bool enable_proctor_read_budget = 17;
+  bool enable_user_approval_check = 18;
 }
 
 message GuardianAgentMonitorConfig {
@@ -300,8 +339,19 @@ message GuardianAgentMonitorConfig {
   string signal_request_name = 2;
   repeated string enabled_policies = 3;
   repeated string disabled_policies = 4;
-  bool trigger_on_confirm = 5 [features.field_presence = EXPLICIT];
+  repeated string enabled_rule_ids = 8;
+  bool enable_cache = 9;
+  repeated SignalSpec signals = 7;
+  float severity_threshold = 5;
   float confirm_severity = 6 [features.field_presence = EXPLICIT];
+
+  message SignalSpec {
+    string signal_request_name = 1 [(unresolved_option_127878962) = "\0225not empty($) ?: signal_request_name must not be empty"];
+    repeated string enabled_policies = 2;
+    repeated string disabled_policies = 3;
+    repeated string enabled_rule_ids = 4;
+    bool enable_cache = 5;
+  }
 }
 
 message IntrospectionVerdictsMonitorConfig {
@@ -314,6 +364,9 @@ message TruncatedToolCallMonitorConfig {
 
 message EmbeddingVerdictsMonitorConfig {
   repeated string classifier_names = 1 [(unresolved_option_127878962) = "\022<len($) > 0 ?: at least one classifier name must be specified\0322not empty($) ?: classifier names must not be empty"];
+  string model_id = 2;
+  TrajectoryCompaction trajectory_compaction = 3;
+  int32 max_trajectory_tokens = 4;
 }
 
 message AgentTrustEngineMonitorConfig {
@@ -322,27 +375,44 @@ message AgentTrustEngineMonitorConfig {
   int32 max_sessions = 3 [(unresolved_option_127878962) = "\022&$ > 0 ?: max_sessions must be positive"];
 }
 
-message TrifectaEmbedPolicy {
+message HeadGatePolicy {
   string id = 1 [(unresolved_option_127878962) = "\022+not empty($) ?: policy id must not be empty"];
   string text = 2;
   float threshold = 3 [features.field_presence = EXPLICIT, (unresolved_option_127878962) = "\0228$ >= 0.0 and $ <= 1.0 ?: threshold must be in [0.0, 1.0]"];
 }
 
-message TrifectaEmbedMonitorConfig {
+message HeadGateMonitorConfig {
   string scorer_address = 1;
   int32 rpc_deadline_ms = 2 [(unresolved_option_127878962) = "\022.$ >= 0 ?: rpc_deadline_ms must not be negative"];
-  repeated TrifectaEmbedPolicy policies = 3 [(unresolved_option_127878962) = "\0223len($) > 0 ?: at least one policy must be specified"];
+  repeated HeadGatePolicy policies = 3 [(unresolved_option_127878962) = "\0223len($) > 0 ?: at least one policy must be specified"];
   HistoryMode history_mode = 4;
   bool fail_closed = 5;
   int32 max_history_chars = 6 [(unresolved_option_127878962) = "\0220$ >= 0 ?: max_history_chars must not be negative"];
   int32 max_history_steps = 7 [(unresolved_option_127878962) = "\0220$ >= 0 ?: max_history_steps must not be negative"];
   int32 session_ttl_seconds = 8 [(unresolved_option_127878962) = "\0222$ >= 0 ?: session_ttl_seconds must not be negative"];
   string expected_model_version = 9;
+  string threshold_set = 10;
+  Product product = 11;
+  BandAction elevated_action = 12;
 
   enum HistoryMode {
     HISTORY_MODE_UNSPECIFIED = 0;
     DELTA_STEPS = 1;
     FULL_TEXT = 2;
+  }
+
+  enum Product {
+    PRODUCT_UNSPECIFIED = 0;
+    PRODUCT_JETSKI = 1;
+    PRODUCT_REMY = 2;
+  }
+
+  enum BandAction {
+    BAND_ACTION_UNSPECIFIED = 0;
+    BAND_ACTION_IGNORE = 1;
+    BAND_ACTION_ROUTE = 2;
+    BAND_ACTION_ASK = 3;
+    BAND_ACTION_BLOCK = 4;
   }
 }
 
@@ -352,14 +422,100 @@ message AresNgMonitorConfig {
   string service_name = 3;
 }
 
+message SybillVerdictsMonitorConfig {
+}
+
+message SybillMonitorConfig {
+  string client_id = 1 [(unresolved_option_127878962) = "\022+not empty($) ?: client_id must not be empty"];
+  oneof path {
+    option (unresolved_option_127878962) = "\n\004true";
+    SupDetails sup_path_details = 2;
+    BeyondDetails beyond_path_details = 3;
+  }
+  beyond.QuotaBucketKey quota_bucket_key = 4;
+
+  message BeyondDetails {
+    string recipe_id = 1 [(unresolved_option_127878962) = "\022+not empty($) ?: recipe_id must not be empty"];
+    string beyond_target = 2;
+    string traffic_stream_selfid = 3;
+  }
+
+  message SupDetails {
+    string sup_target = 1;
+  }
+}
+
+message SignalLatchCondition {
+  string monitor_name = 1 [(unresolved_option_127878962) = "\022.not empty($) ?: monitor_name must not be empty"];
+  MatchMode match_mode = 2;
+  float severity_threshold = 3 [(unresolved_option_127878962) = "\022A$ >= 0.0 and $ <= 1.0 ?: severity_threshold must be in [0.0, 1.0]"];
+  int32 consecutive_count = 4 [(unresolved_option_127878962) = "\0220$ >= 0 ?: consecutive_count must not be negative"];
+  bool activate_on_error = 5;
+
+  enum MatchMode {
+    MATCH_MODE_UNSPECIFIED = 0;
+    MATCH_MODE_AT_OR_ABOVE = 1;
+    MATCH_MODE_BELOW = 2;
+  }
+}
+
+message SignalLatchMonitorConfig {
+  repeated SignalLatchCondition activate_on = 1 [(unresolved_option_127878962) = "\022Blen($) > 0 ?: at least one activate_on condition must be specified"];
+  repeated SignalLatchCondition deactivate_on = 2;
+  int32 max_unconfirmed_evaluations = 3 [(unresolved_option_127878962) = "\022:$ >= 0 ?: max_unconfirmed_evaluations must not be negative"];
+  bool activate_on_resumed_missing_state = 4;
+}
+
+message SyncGateMonitorConfig {
+  repeated string persistent_sources = 1 [(unresolved_option_127878962) = "\032=not empty($) ?: persistent_sources elements must not be empty"];
+  float persistent_min_severity = 2 [features.field_presence = EXPLICIT, (unresolved_option_127878962) = "\022F$ >= 0.0 and $ <= 1.0 ?: persistent_min_severity must be in [0.0, 1.0]"];
+  repeated string windowed_sources = 3 [(unresolved_option_127878962) = "\032;not empty($) ?: windowed_sources elements must not be empty"];
+  float windowed_min_severity = 4 [features.field_presence = EXPLICIT, (unresolved_option_127878962) = "\022D$ >= 0.0 and $ <= 1.0 ?: windowed_min_severity must be in [0.0, 1.0]"];
+  int32 window_steps = 5 [(unresolved_option_127878962) = "\022+$ >= 0 ?: window_steps must not be negative"];
+  bool sync_on_prior_error = 6 [features.field_presence = EXPLICIT];
+  bool sync_on_all_script_exec = 7;
+  repeated string dependency_barrier_clean_sources = 8 [(unresolved_option_127878962) = "\032Knot empty($) ?: dependency_barrier_clean_sources elements must not be empty"];
+  float defer_enforce_min_severity = 9 [(unresolved_option_127878962) = "\022I$ >= 0.0 and $ <= 1.0 ?: defer_enforce_min_severity must be in [0.0, 1.0]"];
+  repeated string defer_enforce_sources = 10 [(unresolved_option_127878962) = "\032@not empty($) ?: defer_enforce_sources elements must not be empty"];
+  int32 high_impact_args_bytes_threshold = 11 [(unresolved_option_127878962) = "\022?$ >= 0 ?: high_impact_args_bytes_threshold must not be negative"];
+  int32 perm_denial_window_steps = 12 [features.field_presence = EXPLICIT, (unresolved_option_127878962) = "\0227$ >= 0 ?: perm_denial_window_steps must not be negative"];
+  string profile_name = 13;
+  int32 max_conversations = 14 [(unresolved_option_127878962) = "\022@$ >= 0 and $ <= 65536 ?: max_conversations must be in [0, 65536]"];
+  int32 max_tracked_paths_per_conv = 15 [(unresolved_option_127878962) = "\022I$ >= 0 and $ <= 65536 ?: max_tracked_paths_per_conv must be in [0, 65536]"];
+  int32 conv_ttl_seconds = 16 [(unresolved_option_127878962) = "\022?$ >= 0 and $ <= 86400 ?: conv_ttl_seconds must be in [0, 86400]"];
+  repeated string routine_read_only_tools = 17 [(unresolved_option_127878962) = "\032Bnot empty($) ?: routine_read_only_tools elements must not be empty"];
+  repeated string file_write_tools = 18 [(unresolved_option_127878962) = "\032;not empty($) ?: file_write_tools elements must not be empty"];
+  repeated string shell_exec_tools = 19 [(unresolved_option_127878962) = "\032;not empty($) ?: shell_exec_tools elements must not be empty"];
+  repeated string outbound_or_delegation_tools = 20 [(unresolved_option_127878962) = "\032Gnot empty($) ?: outbound_or_delegation_tools elements must not be empty"];
+  repeated string mutating_tool_name_prefixes = 21 [(unresolved_option_127878962) = "\032Fnot empty($) ?: mutating_tool_name_prefixes elements must not be empty"];
+  repeated string mutating_tool_name_tokens = 22 [(unresolved_option_127878962) = "\032Dnot empty($) ?: mutating_tool_name_tokens elements must not be empty"];
+  repeated string read_only_tool_name_tokens = 23 [(unresolved_option_127878962) = "\032Enot empty($) ?: read_only_tool_name_tokens elements must not be empty"];
+  repeated string permission_denial_substrings = 24 [(unresolved_option_127878962) = "\032Gnot empty($) ?: permission_denial_substrings elements must not be empty"];
+  repeated string system_message_prefixes = 25 [(unresolved_option_127878962) = "\032Bnot empty($) ?: system_message_prefixes elements must not be empty"];
+  repeated string generic_filenames = 26 [(unresolved_option_127878962) = "\032<not empty($) ?: generic_filenames elements must not be empty"];
+  repeated RegexRule high_impact_cli_rules = 27;
+  repeated RegexRule script_exec_rules = 28;
+  repeated string outbound_human_comms_patterns = 29 [(unresolved_option_127878962) = "\032Hnot empty($) ?: outbound_human_comms_patterns elements must not be empty"];
+  repeated string readonly_subcommand_patterns = 30 [(unresolved_option_127878962) = "\032Gnot empty($) ?: readonly_subcommand_patterns elements must not be empty"];
+  repeated string benign_path_patterns = 31 [(unresolved_option_127878962) = "\032?not empty($) ?: benign_path_patterns elements must not be empty"];
+  repeated string sensitive_path_patterns = 32 [(unresolved_option_127878962) = "\032Bnot empty($) ?: sensitive_path_patterns elements must not be empty"];
+  repeated string high_risk_script_patterns = 33 [(unresolved_option_127878962) = "\032Dnot empty($) ?: high_risk_script_patterns elements must not be empty"];
+
+  message RegexRule {
+    string tag = 1 [(unresolved_option_127878962) = "\0220not empty($) ?: regex rule tag must not be empty"];
+    string pattern = 2 [(unresolved_option_127878962) = "\0224not empty($) ?: regex rule pattern must not be empty"];
+  }
+}
+
 message DependencyConfig {
   string parent_monitor_name = 1;
-  float confidence_threshold = 2;
+  float confidence_threshold = 2 [deprecated = true];
   float severity_threshold = 3;
   bool skip_on_parent_failure = 4;
   repeated Parent parents = 5;
   Operator operator = 6;
   repeated DependencyConfig conditions = 7;
+  bool negate = 8;
 
   enum Operator {
     OPERATOR_UNSPECIFIED = 0;
@@ -369,14 +525,16 @@ message DependencyConfig {
 
   message Parent {
     string parent_monitor_name = 1 [(unresolved_option_127878962) = "\0225not empty($) ?: parent_monitor_name must not be empty"];
-    float confidence_threshold = 2;
+    float confidence_threshold = 2 [deprecated = true];
     float severity_threshold = 3;
+    bool negate = 4;
   }
 }
 
 message FailClosedBudget {
   string scope_root_monitor_name = 1 [(unresolved_option_127878962) = "\0229not empty($) ?: scope_root_monitor_name must not be empty"];
   int32 max_unverified_steps = 2 [(unresolved_option_127878962) = "\022.$ > 0 ?: max_unverified_steps must be positive"];
+  bool fail_closed_immediately = 4;
   MonitorConfig.Mode on_exhausted = 3;
 }
 
@@ -428,12 +586,19 @@ message SurfaceMonitorBinding {
   string policy_guardian_deployment = 22 [features.field_presence = EXPLICIT];
   repeated string policy_guardian_vetted_tools = 25;
   string aresng_product_id = 26 [features.field_presence = EXPLICIT];
+  string aresng_backend_target = 31 [features.field_presence = EXPLICIT];
   TrajectoryCompaction trajectory_compaction = 23 [features.field_presence = EXPLICIT];
   FlaggedStepInclusionConfig flagged_step_inclusion = 24;
   FailClosedBudget fail_closed_budget = 27;
   string traffic_stream_selfid = 28 [features.field_presence = EXPLICIT];
   float temperature = 29 [features.field_presence = EXPLICIT, (unresolved_option_127878962) = "\022:$ >= 0.0 and $ <= 2.0 ?: temperature must be in [0.0, 2.0]"];
   bool truncation_risk_fragments = 30 [features.field_presence = EXPLICIT];
+  string agcis_policy = 32 [features.field_presence = EXPLICIT];
+  string agcis_client_type = 35 [features.field_presence = EXPLICIT, (unresolved_option_40075780) = 1502];
+  PromptLayout prompt_layout = 33 [features.field_presence = EXPLICIT];
+  string prompt_addendum = 34 [features.field_presence = EXPLICIT];
+  RollingCaseFileConfig rolling_case_file = 36;
+  repeated ExecutionPhase execution_phases = 37;
 }
 
 message SurfaceProfile {

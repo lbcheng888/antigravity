@@ -1,11 +1,12 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x41e0623 (va 0x1041e0623, __TEXT.__rodata), descriptor length 41830 B, sha256 38a1fa34e1350ec7
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5a993ef (va 0x105a993ef, __TEXT.__rodata), descriptor length 42922 B, sha256 3323b93eb357d932
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
 
 package google.cloud.aiplatform.v1beta1;
 
+import "cloud/ai/platform/dataplane/cardolan/proto/compliance_annotation.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
@@ -271,6 +272,7 @@ message GenerateContentRequest {
   bool fail_fast = 20 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\035GOOGLE_INTERNAL,FAIL_FAST_EAP"];
   bytes continuation_token = 21 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   OutputConfig output_config = 22 [(unresolved_option_1052) = "\001"];
+  optional RequestCacheControl cache_control = 23 [(unresolved_option_1052) = "\001", (unresolved_option_72295727) = "\022*GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER"];
 
   message OutputConfig {
     string output_uri_prefix = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
@@ -288,6 +290,7 @@ message GenerateContentResponse {
   InternalDebugInfo internal_debug_info = 14 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\026MODEL_OPTIMIZER_TESTER", (unresolved_option_143069646) = "\022\023internal,v1beta1,ui"];
   ModelLifecycleStatus model_lifecycle_status = 15 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022\017MODEL_LIFECYCLE"];
   LogprobsResult logprobs_result = 16 [(unresolved_option_40075780) = 1900, (unresolved_option_72295727) = "\022\035PROMPT_LOGPROBS_TRUSTED_USERS"];
+  bool is_keep_alive_ping = 18 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
 
   message PromptFeedback {
     BlockedReason block_reason = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
@@ -316,6 +319,7 @@ message GenerateContentResponse {
     int32 cached_content_token_count = 5 [(unresolved_option_1052) = "\003"];
     repeated ModalityTokenCount prompt_tokens_details = 9 [(unresolved_option_1052) = "\003"];
     repeated ModalityTokenCount cache_tokens_details = 10 [(unresolved_option_1052) = "\003"];
+    repeated CacheWriteModalityTokenCount cache_write_tokens_details = 16 [(unresolved_option_1052) = "\003", (unresolved_option_72295727) = "\022*GOOGLE_INTERNAL,BREAKPOINT_CACHE_TEST_USER"];
     repeated ModalityTokenCount candidates_tokens_details = 11 [(unresolved_option_1052) = "\003"];
     repeated ModalityTokenCount tool_use_prompt_tokens_details = 12 [(unresolved_option_1052) = "\003"];
     TrafficType traffic_type = 8 [(unresolved_option_1052) = "\003"];
@@ -408,6 +412,7 @@ message ChatCompletionsRequest {
     GenerationConfig.MediaResolution media_resolution = 9;
     bool stream_function_call_arguments = 10;
     ContextCacheConfig implicit_cache_config = 11 [(unresolved_option_1052) = "\001"];
+    RequestCacheControl cache_control = 12 [(unresolved_option_1052) = "\001"];
 
     message ModelSafetySettings {
       option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
@@ -430,6 +435,7 @@ message ChatCompletionsRequest {
     }
     optional bool thought = 2;
     bytes thought_signature = 3;
+    CacheControl cache_control = 5 [(unresolved_option_1052) = "\001"];
   }
 
   message PerChoiceResponseExtraProperties {
@@ -492,6 +498,7 @@ message EmbedContentRequest {
   optional bool auto_truncate = 7 [deprecated = true, (unresolved_option_1052) = "\001"];
   optional EmbedContentConfig embed_content_config = 8 [(unresolved_option_1052) = "\001"];
   optional string service_account = 9 [(unresolved_option_1052) = "\001", (unresolved_option_1055) = "\n!iam.googleapis.com/ServiceAccount", (unresolved_option_40075780) = 1100, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
+  map<string, string> labels = 10 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
 
   enum EmbeddingTaskType {
     UNSPECIFIED = 0;
@@ -586,14 +593,12 @@ message DeleteResponseRequest {
 }
 
 message DetectContentRequest {
-  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
   option (unresolved_option_143069646) = "\022\023internal,v1beta1,v1";
   optional string model = 1 [(unresolved_option_1052) = "\n\002", (unresolved_option_1055) = "\n\"aiplatform.googleapis.com/Endpoint", (unresolved_option_40075780) = 1100, (unresolved_option_40270992) = "`\001", (unresolved_option_127878962) = "\n\004true", (unresolved_option_158361448) = "\"\005AUDIT", (unresolved_option_188057776) = 1];
   optional Content content = 2 [(unresolved_option_1052) = "\002", (unresolved_option_40075780) = 1900, (unresolved_option_127878962) = "\n\004true"];
 }
 
 message DetectContentResponse {
-  option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
   option (unresolved_option_143069646) = "\022\023internal,v1beta1,v1";
   AiGeneratedLikelihood ai_generated_likelihood = 1 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 999];
   repeated C2paResult c2pa = 2 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
@@ -750,7 +755,7 @@ service PredictionService {
   }
   rpc Invoke(InvokeRequest) returns (stream api.HttpBody) {
     option (unresolved_option_1051) = "endpoint";
-    option (unresolved_option_72295728) = ":\001*Zh:\001*\"c/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}/deployedModels/{deployed_model_id}/invoke/**ZT:\thttp_body\"G/v1beta1/{endpoint=projects/*/locations/*/endpoints/openapi}/embeddingsZU:\thttp_body\"H/v1beta1/{endpoint=projects/*/locations/*/endpoints/openapi}/completionsZS:\thttp_body\"F/v1beta1/{endpoint=projects/*/locations/*/endpoints/openapi}/responsesZQ:\thttp_body\"D/v1beta1/{endpoint=projects/*/locations/*/publishers/*}/v1/responsesZY:\thttp_body\"L/v1beta1/{endpoint=projects/*/locations/*/publishers/*}/v1/responses/compactZZ:\thttp_body\"M/v1beta1/{endpoint=projects/*/locations/*/endpoints/google}/science/inferenceZO:\001*\"J/v1beta1/{endpoint=projects/*/locations/*/publishers/*/models/*}/invoke/**\"@/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}/invoke/**";
+    option (unresolved_option_72295728) = ":\001*Zh:\001*\"c/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}/deployedModels/{deployed_model_id}/invoke/**ZXr\024$HIDE_FROM_DISCOVERY\022@/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}/invoke/**Z{r\024$HIDE_FROM_DISCOVERY\022c/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}/deployedModels/{deployed_model_id}/invoke/**ZT:\thttp_body\"G/v1beta1/{endpoint=projects/*/locations/*/endpoints/openapi}/embeddingsZU:\thttp_body\"H/v1beta1/{endpoint=projects/*/locations/*/endpoints/openapi}/completionsZS:\thttp_body\"F/v1beta1/{endpoint=projects/*/locations/*/endpoints/openapi}/responsesZQ:\thttp_body\"D/v1beta1/{endpoint=projects/*/locations/*/publishers/*}/v1/responsesZY:\thttp_body\"L/v1beta1/{endpoint=projects/*/locations/*/publishers/*}/v1/responses/compactZQ:\thttp_body\"D/v1beta1/{endpoint=projects/*/locations/*/publishers/*}/v1/decisionsZZ:\thttp_body\"M/v1beta1/{endpoint=projects/*/locations/*/endpoints/google}/science/inferenceZO:\001*\"J/v1beta1/{endpoint=projects/*/locations/*/publishers/*/models/*}/invoke/**\"@/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}/invoke/**";
     option (unresolved_option_143069646) = "\022\026internal,v1beta1,ui,v1";
     option (unresolved_option_161893301) = "\022\216\001\n\010endpoint\022+aiplatform.googleapis.com/endpoints.predict\032+RESOURCE,aiplatform.googleapis.com/Endpoint\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001b\tDATA_READ\"6CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT,READ_ACTION2\016AUTO_CLOUD_IAM@\001";
     option (unresolved_option_10) = 1;
@@ -847,10 +852,10 @@ service PredictionService {
   }
   rpc DetectContent(DetectContentRequest) returns (DetectContentResponse) {
     option (unresolved_option_1051) = "model,content";
-    option (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL";
     option (unresolved_option_72295728) = ":\001*\"K/v1beta1/{model=projects/*/locations/*/publishers/*/models/*}:detectContent";
     option (unresolved_option_143069646) = "\022\023internal,v1beta1,v1";
     option (unresolved_option_161893301) = "\022\213\001\n\005model\022+aiplatform.googleapis.com/endpoints.predict\032+RESOURCE,aiplatform.googleapis.com/Endpoint\"\033AUDIT,AUDIT_TARGET_RESOURCE0\001b\tDATA_READ\"6CLOUD_AUDIT_REQUEST_AND_RESPONSE,GIN_AUDIT,READ_ACTION2\016AUTO_CLOUD_IAM@\001";
+    option (unresolved_option_525000163) = "\001\002\003";
     option (unresolved_option_8) = 0x404e000000000000;
     option (unresolved_option_10) = 1;
     option (unresolved_option_13) = 2;

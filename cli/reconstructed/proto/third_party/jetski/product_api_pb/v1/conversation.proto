@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d6a113 (va 0x103d6a113, __TEXT.__rodata), descriptor length 1177 B, sha256 6999e3e7762c36bf
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5591002 (va 0x105591002, __TEXT.__rodata), descriptor length 1260 B, sha256 2fe0db0b5a1db9c3
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -31,6 +31,7 @@ message ConversationAnnotations {
   optional bool archived = 3;
   optional bool pinned = 4;
   optional bool starred = 5;
+  optional string conversation_group_id = 6;
 }
 
 message ConversationState {

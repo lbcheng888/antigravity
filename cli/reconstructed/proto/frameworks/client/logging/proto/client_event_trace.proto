@@ -1,13 +1,12 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3d28f64 (va 0x103d28f64, __TEXT.__rodata), descriptor length 367 B, sha256 4127cc7aa824c67f
-// boundary: option_dependency_end; machine-code length cross-check OK
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x55359df (va 0x1055359df, __TEXT.__rodata), descriptor length 323 B, sha256 affbacde8e1b4845
+// boundary: syntax_end
 
-edition = "2024";
+edition = "2023";
 
 package frameworks.client.logging.proto;
 
 import "storage/datapol/annotations/proto/semantic_annotations.proto";
-import option "third_party/protobuf/cpp_features.proto";
 
 option java_package = "com.google.frameworks.client.logging.proto";
 option java_outer_classname = "ClientEventTraceOuterClass";

@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3e55934 (va 0x103e55934, __TEXT.__rodata), descriptor length 4118 B, sha256 f02257bffe1a92f3
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x5699d28 (va 0x105699d28, __TEXT.__rodata), descriptor length 4198 B, sha256 99da3891a2c8e7b7
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -38,6 +38,7 @@ enum Language {
   ACTIONSCRIPT = 18;
   ADA = 19;
   ADL = 214;
+  AGX = 327;
   AIDL = 20;
   AIS = 313;
   ANGULAR = 253;
@@ -68,6 +69,7 @@ enum Language {
   BRIGHTSCRIPT = 275;
   CALC = 264;
   CAPS = 224;
+  CARBON = 328;
   CBN = 293;
   CEL = 287;
   CELPOLICY = 294;
@@ -122,6 +124,7 @@ enum Language {
   FBTD = 286;
   FIDL = 192;
   FISH = 234;
+  FLOSS = 324;
   FLOW = 318;
   FNDLOAD = 180;
   FORTH = 60;
@@ -215,6 +218,7 @@ enum Language {
   PDQL = 107;
   PDL = 267;
   PDLL = 252;
+  PERFETTO_SQL = 325;
   PERL = 108;
   PHP = 109;
   PICCOLO = 110;
@@ -282,6 +286,7 @@ enum Language {
   SWIG = 145;
   TABLEGEN = 201;
   TCL = 146;
+  TE_FLOW = 326;
   TERRAFORM = 176;
   TEX = 147;
   TEXINFO = 148;
@@ -330,4 +335,5 @@ enum Language {
   EKO = 315;
   FASTACHE = 316;
   HIDL = 319;
+  CPLAN = 323;
 }

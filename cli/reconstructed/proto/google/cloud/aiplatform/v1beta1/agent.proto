@@ -1,5 +1,5 @@
-// Recovered from agy v1.5.10 (/Users/mac/.local/bin/agy) by cli/scripts/recover-protos.py
-// source: rawDesc @ file offset 0x3fa3d33 (va 0x103fa3d33, __TEXT.__rodata), descriptor length 10839 B, sha256 cbb07302e9efbdc9
+// Recovered from agy v1.6.4 (/Users/mac/.local/bin/agy) by cli/tools/agy-analyzer
+// source: rawDesc @ file offset 0x581a19d (va 0x10581a19d, __TEXT.__rodata), descriptor length 11348 B, sha256 a13d5dac4516e85e
 // boundary: syntax_end; machine-code length cross-check OK
 
 syntax = "proto3";
@@ -13,6 +13,7 @@ import "google/api/versioning.proto";
 import "google/api/visibility.proto";
 import "google/cloud/aiplatform/common/proto_field_options.proto";
 import "google/cloud/aiplatform/v1beta1/encryption_spec.proto";
+import "google/cloud/aiplatform/v1beta1/memory_write_mode.proto";
 import "google/cloud/automl/common/proto_field_options.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
@@ -73,7 +74,7 @@ message Agent {
 
   message ModelConfig {
     string model = 1 [(unresolved_option_1052) = "\001", (unresolved_option_1055) = "\n(aiplatform.googleapis.com/PublisherModel", (unresolved_option_40075780) = 999];
-    float temperature = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+    float temperature = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL"];
   }
 }
 
@@ -109,6 +110,7 @@ message AgentTool {
 
 message AgentMemoryConfig {
   bool disable_memory = 1 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012];
+  MemoryWriteMode write_mode = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_72295727) = "\022\017GOOGLE_INTERNAL", (unresolved_option_143069646) = "\022\020internal,v1beta1"];
 }
 
 message Persona {
@@ -116,6 +118,7 @@ message Persona {
   string role = 2 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   string avatar_url = 3 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
   string personality = 4 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 1900];
+  string voice_name = 5 [(unresolved_option_1052) = "\001", (unresolved_option_40075780) = 12012, (unresolved_option_127878962) = "\022Hlen($)<=64 ?: [FIELD_INVALID] voice_name can have at most 64 characters.\022imatches($, `^[A-Za-z0-9-]*$`) ?: [FIELD_INVALID] voice_name can only contain letters, digits and hyphens."];
 }
 
 message AgentIdentity {
@@ -131,6 +134,7 @@ message Tenant {
   enum Type {
     TYPE_UNSPECIFIED = 0;
     WORKSPACE_CUSTOMER = 1;
+    GCP_PROJECT = 2;
   }
 }
 
@@ -226,6 +230,7 @@ message AgentMemoryProvenance {
       MemoryEntrySource entry = 2 [(unresolved_option_1052) = "\003"];
     }
     TrustClass trust_class = 3 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 2800];
+    string title = 4 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1900];
     string footnote_key = 5 [(unresolved_option_1052) = "\003", (unresolved_option_40075780) = 1100];
   }
 
