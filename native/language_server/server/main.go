@@ -126,6 +126,8 @@ func main() {
 
 	rpcRouter := NewConnectRouter(token, logger)
 	llmCfg := LoadLLMConfigFromEnv()
+	acpMgr := NewACPManager(store)
+	defer acpMgr.Close()
 	env := &ServerEnv{
 		Store:       store,
 		AppConfig:   appCfg,
@@ -135,6 +137,7 @@ func main() {
 		ConfigDir:   filepath.Join(absDataDir, "config"),
 		DefaultMods: defaultModelConfigs(),
 		LLMConfig:   llmCfg,
+		ACPManager:  acpMgr,
 	}
 	RegisterHandlers(rpcRouter, env)
 
@@ -152,11 +155,19 @@ func main() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		_ = srv.Shutdown(ctx)
+		acpMgr.Close()
 	}()
 
-	llmMode := "local-offline (no AGY_LLM_API_KEY)"
-	if llmCfg.Enabled() {
+	var llmMode string
+	switch llmCfg.ProviderName() {
+	case "agy-acp":
+		llmMode = fmt.Sprintf("agy-acp (sandbox=%v, lean=%v)", llmCfg.AgyACPSandboxEnabled(), llmCfg.ACPLean)
+	case "agy-cli":
+		llmMode = "agy-cli (cli-print)"
+	case "openai-compatible":
 		llmMode = fmt.Sprintf("openai-compatible (%s)", llmCfg.BaseURL)
+	default:
+		llmMode = "local-offline (no AGY_APP_DATA_DIR or AGY_LLM_API_KEY)"
 	}
 	logger.Printf("antigravity standalone language_server 2.43.1")
 	logger.Printf("  url:         http://%s/", *addr)

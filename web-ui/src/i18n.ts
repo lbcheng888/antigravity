@@ -242,6 +242,71 @@ const MESSAGES = {
     en: 'No active swarm',
     'zh-CN': '当前无活跃 Swarm',
   },
+  mode: {
+    id: 'mode_label',
+    en: 'Mode',
+    'zh-CN': '模式',
+  },
+  modeDefault: {
+    id: 'mode_default_label',
+    en: 'Default',
+    'zh-CN': '默认',
+  },
+  modePlan: {
+    id: 'mode_plan_label',
+    en: 'Plan',
+    'zh-CN': '方案',
+  },
+  modeAcceptEdits: {
+    id: 'mode_accept_edits_label',
+    en: 'Accept Edits',
+    'zh-CN': '接受编辑',
+  },
+  stop: {
+    id: 'stop_label',
+    en: 'Stop',
+    'zh-CN': '停止',
+  },
+  stopping: {
+    id: 'stopping_label',
+    en: 'Stopping…',
+    'zh-CN': '正在停止…',
+  },
+  thinking: {
+    id: 'thinking_label',
+    en: 'Thinking',
+    'zh-CN': '思考过程',
+  },
+  toolCalls: {
+    id: 'tool_calls_label',
+    en: 'Tool Calls',
+    'zh-CN': '工具调用',
+  },
+  toolError: {
+    id: 'tool_error_label',
+    en: 'Error',
+    'zh-CN': '错误',
+  },
+  permissionRequired: {
+    id: 'permission_required_label',
+    en: 'Permission Required',
+    'zh-CN': '需要权限审批',
+  },
+  allow: {
+    id: 'allow_label',
+    en: 'Allow',
+    'zh-CN': '允许',
+  },
+  deny: {
+    id: 'deny_label',
+    en: 'Deny',
+    'zh-CN': '拒绝',
+  },
+  streaming: {
+    id: 'streaming_label',
+    en: 'Streaming…',
+    'zh-CN': '生成中…',
+  },
 } satisfies Record<string, MessageEntry>;
 
 export type MessageKey = keyof typeof MESSAGES;

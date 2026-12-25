@@ -191,6 +191,67 @@ export interface ReadProjectsResponse {
   notFoundIds?: string[];
 }
 
+export type CascadeMode = 'default' | 'plan' | 'accept-edits';
+
+export interface ToolCallRecord {
+  toolCallId: string;
+  name: string;
+  title?: string;
+  status: string;
+  isError: boolean;
+}
+
+export interface PendingInteractionOption {
+  optionId: string;
+  name?: string;
+  kind: string;
+}
+
+export interface PendingInteraction {
+  id: string;
+  cascadeId: string;
+  method: string;
+  title: string;
+  options: PendingInteractionOption[];
+  createdAt: string;
+}
+
+export interface CancelCascadeInvocationResponse {
+  cascadeId: string;
+  canceled: boolean;
+}
+
+export interface GetPendingInteractionsResponse {
+  interactions: PendingInteraction[];
+}
+
+export interface HandleCascadeUserInteractionRequest {
+  interactionId: string;
+  cascadeId?: string;
+  decision?: 'allow' | 'deny' | 'cancel';
+  optionId?: string;
+}
+
+export interface HandleCascadeUserInteractionResponse {
+  interactionId: string;
+  cascadeId: string;
+  resolved: boolean;
+  outcome: 'selected' | 'cancelled';
+  optionId?: string;
+}
+
+export interface SendUserCascadeMessageResponse {
+  cascadeId?: string;
+  stepCount?: number;
+  model?: string;
+  provider?: 'agy-acp' | 'agy-cli' | 'openai-compatible' | 'local-offline' | string;
+  mode?: CascadeMode | string;
+  agyConversationId?: string;
+  acpSessionId?: string;
+  acpPid?: number;
+  [key: string]: unknown;
+}
+
 export interface CascadeTrajectorySummary {
   summary?: string;
   stepCount?: number;
@@ -201,6 +262,9 @@ export interface CascadeTrajectorySummary {
   lastUserInputTime?: string;
   lastUserInputStepIndex?: number;
   workspaceUris?: string[];
+  agyConversationId?: string;
+  acpSessionId?: string;
+  acpPid?: number;
   [key: string]: unknown;
 }
 
@@ -218,6 +282,7 @@ export interface TrajectoryStep {
   metadata?: { createdAt?: string; viewableAt?: string; finishedGeneratingAt?: string };
   userInput?: { text?: string; userResponse?: string; items?: Array<{ text?: string }> };
   plannerResponse?: { response?: string; modifiedResponse?: string; thinking?: string };
+  toolCalls?: ToolCallRecord[];
   [key: string]: unknown;
 }
 
@@ -230,6 +295,9 @@ export interface GetCascadeTrajectoryResponse {
   };
   status?: string;
   numTotalSteps?: number;
+  agyConversationId?: string;
+  acpSessionId?: string;
+  acpPid?: number;
 }
 
 export interface TurnSummary {
@@ -1260,10 +1328,12 @@ export class ConnectClient {
   sendUserCascadeMessage(
     cascadeId: string,
     text: string,
-    options: { planMode?: boolean; model?: string } = {}
-  ): Promise<Record<string, unknown>> {
-    const plannerConfig: Record<string, unknown> = {};
-    if (options.planMode !== undefined) plannerConfig.planMode = options.planMode;
+    options: { planMode?: boolean; mode?: CascadeMode; model?: string } = {}
+  ): Promise<SendUserCascadeMessageResponse> {
+    const mode: CascadeMode = options.mode ?? (options.planMode ? 'plan' : 'default');
+    const plannerConfig: Record<string, unknown> = {
+      planMode: mode === 'plan',
+    };
     if (options.model) {
       plannerConfig.requestedModel = { model: options.model };
       plannerConfig.modelName = options.model;
@@ -1271,9 +1341,24 @@ export class ConnectClient {
     return this.unary('SendUserCascadeMessage', {
       cascadeId,
       items: [{ text }],
+      mode,
       ...(options.model ? { model: options.model, modelId: options.model } : {}),
-      ...(Object.keys(plannerConfig).length > 0 ? { cascadeConfig: { plannerConfig } } : {}),
+      cascadeConfig: { plannerConfig },
     });
+  }
+
+  cancelCascadeInvocation(cascadeId: string): Promise<CancelCascadeInvocationResponse> {
+    return this.unary('CancelCascadeInvocation', { cascadeId });
+  }
+
+  getPendingInteractions(cascadeId?: string): Promise<GetPendingInteractionsResponse> {
+    return this.unary('GetPendingInteractions', cascadeId ? { cascadeId } : {});
+  }
+
+  handleCascadeUserInteraction(
+    req: HandleCascadeUserInteractionRequest
+  ): Promise<HandleCascadeUserInteractionResponse> {
+    return this.unary('HandleCascadeUserInteraction', req);
   }
 
   // --- Customizations: MCP / Skills / Rules / Workflows / Plugins CRUD ---

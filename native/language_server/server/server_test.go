@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"net"
@@ -16,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -25,6 +27,11 @@ func newTestServer(t *testing.T, csrf string) (*httptest.Server, *Store, string)
 }
 
 func newTestServerWithLLM(t *testing.T, csrf string, llmCfg LLMConfig) (*httptest.Server, *Store, string) {
+	ts, store, dataDir, _ := newTestServerWithACP(t, csrf, llmCfg)
+	return ts, store, dataDir
+}
+
+func newTestServerWithACP(t *testing.T, csrf string, llmCfg LLMConfig) (*httptest.Server, *Store, string, *ACPManager) {
 	t.Helper()
 	bundleDir := t.TempDir()
 	dataDir := t.TempDir()
@@ -64,6 +71,7 @@ func newTestServerWithLLM(t *testing.T, csrf string, llmCfg LLMConfig) (*httptes
 		t.Fatalf("NewWebHost: %v", err)
 	}
 	rpc := NewConnectRouter(csrf, log.New(io.Discard, "", 0))
+	acpMgr := NewACPManager(store)
 	RegisterHandlers(rpc, &ServerEnv{
 		Store:       store,
 		AppConfig:   cfg,
@@ -73,11 +81,15 @@ func newTestServerWithLLM(t *testing.T, csrf string, llmCfg LLMConfig) (*httptes
 		ConfigDir:   filepath.Join(dataDir, "config"),
 		DefaultMods: defaultModelConfigs(),
 		LLMConfig:   llmCfg,
+		ACPManager:  acpMgr,
 	})
 
 	ts := httptest.NewServer(buildHandler(webHost, rpc))
-	t.Cleanup(ts.Close)
-	return ts, store, dataDir
+	t.Cleanup(func() {
+		acpMgr.Close()
+		ts.Close()
+	})
+	return ts, store, dataDir, acpMgr
 }
 
 func writeTestFile(t *testing.T, path string, data []byte) {
@@ -1217,6 +1229,7 @@ esac
 	ts, _, dataDir := newTestServerWithLLM(t, token, LLMConfig{
 		AgyAppDataDir: "TestProfile",
 		AgyBin:        fakeBin,
+		LLMMode:       "cli-print",
 	})
 
 	// Turn 1: legacy model gemini-2.5-pro maps to gemini-4-neon-high; no --conversation yet.
@@ -1386,5 +1399,430 @@ esac
 		if strings.Contains(last.PlannerResponse.Response, "[Local offline assistant") {
 			t.Fatalf("mode %s persisted offline banner in ERROR step", mode)
 		}
+	}
+}
+
+func writeFakeACPBin(t *testing.T, dir string) (fakeBin string, logFile string) {
+	t.Helper()
+	logFile = filepath.Join(dir, "acp.log")
+	fakeBin = filepath.Join(dir, "fake-acp")
+	script := `#!/bin/sh
+set -eu
+LOG="` + logFile + `"
+printf 'PID=%s ENV_FORCE=%s ARGS=%s\n' "$$" "${AGY_CLI_FORCE_FILE_TOKEN_STORAGE:-}" "$*" >> "$LOG"
+SID="acp-sess-$$"
+
+extract_id() {
+  printf '%s' "$1" | sed -n 's/.*"id":\([0-9][0-9]*\).*/\1/p'
+}
+
+while IFS= read -r line; do
+  printf 'RX=%s\n' "$line" >> "$LOG"
+  case "$line" in
+    *'"method":"initialize"'*)
+      id="$(extract_id "$line")"
+      printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":1,"agentInfo":{"name":"fake-agy-acp"}}}\n' "$id"
+      ;;
+    *'"method":"session/new"'*)
+      id="$(extract_id "$line")"
+      printf '{"jsonrpc":"2.0","id":%s,"result":{"sessionId":"%s"}}\n' "$id" "$SID"
+      ;;
+    *'"method":"session/set_model"'*)
+      id="$(extract_id "$line")"
+      printf '{"jsonrpc":"2.0","id":%s,"result":{}}\n' "$id"
+      ;;
+    *'"method":"session/set_mode"'*)
+      id="$(extract_id "$line")"
+      printf '{"jsonrpc":"2.0","id":%s,"result":{}}\n' "$id"
+      ;;
+    *'"method":"session/prompt"'*)
+      id="$(extract_id "$line")"
+      case "$line" in
+        *'"CANCEL_ME"'*)
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"Working..."}}}}\n' "$SID"
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"partial-"}}}}\n' "$SID"
+          if IFS= read -r cancel_line; then
+            printf 'RX_CANCEL=%s\n' "$cancel_line" >> "$LOG"
+          fi
+          printf '{"jsonrpc":"2.0","id":%s,"result":{"stopReason":"cancelled"}}\n' "$id"
+          ;;
+        *'"ASK_PERM"'*)
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"tool_call","toolCallId":"tc-perm","name":"run_command","title":"Run shell","status":"pending"}}}\n' "$SID"
+          printf '{"jsonrpc":"2.0","id":9001,"method":"session/request_permission","params":{"sessionId":"%s","toolCall":{"toolCallId":"tc-perm","name":"run_command","title":"Approve shell command"},"options":[{"optionId":"opt_allow_once","name":"Allow once","kind":"allow_once"},{"optionId":"opt_reject_once","name":"Reject once","kind":"reject_once"}]}}\n' "$SID"
+          if IFS= read -r perm_line; then
+            printf 'PERM_RESP=%s\n' "$perm_line" >> "$LOG"
+          else
+            perm_line=""
+          fi
+          case "$perm_line" in
+            *'opt_allow_once'*)
+              printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"tool_call_update","toolCallId":"tc-perm","status":"completed","isError":false}}}\n' "$SID"
+              printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"PERM_ALLOWED"}}}}\n' "$SID"
+              ;;
+            *)
+              printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"tool_call_update","toolCallId":"tc-perm","status":"failed","isError":true}}}\n' "$SID"
+              printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"PERM_DENIED"}}}}\n' "$SID"
+              ;;
+          esac
+          printf '{"jsonrpc":"2.0","id":%s,"result":{"stopReason":"end_turn"}}\n' "$id"
+          ;;
+        *)
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"Plan step "}}}}\n' "$SID"
+          sleep 0.05
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"one."}}}}\n' "$SID"
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"tool_call","toolCallId":"tc-1","name":"read_file","title":"Read README","status":"in_progress"}}}\n' "$SID"
+          sleep 0.05
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"tool_call_update","toolCallId":"tc-1","status":"completed","isError":false}}}\n' "$SID"
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Hello "}}}}\n' "$SID"
+          sleep 0.05
+          printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"%s","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"from ACP!"}}}}\n' "$SID"
+          printf '{"jsonrpc":"2.0","id":%s,"result":{"stopReason":"end_turn","usage":{"inputTokens":12,"outputTokens":8}}}\n' "$id"
+          ;;
+      esac
+      ;;
+  esac
+done
+`
+	if err := os.WriteFile(fakeBin, []byte(script), 0o755); err != nil {
+		t.Fatalf("write fakeBin: %v", err)
+	}
+	return fakeBin, logFile
+}
+
+func dialTestWS(t *testing.T, ts *httptest.Server) (net.Conn, *bufio.Reader) {
+	t.Helper()
+	u, err := url.Parse(ts.URL)
+	if err != nil {
+		t.Fatalf("parse url: %v", err)
+	}
+	conn, err := net.DialTimeout("tcp", u.Host, 2*time.Second)
+	if err != nil {
+		t.Fatalf("dial ws: %v", err)
+	}
+	_ = conn.SetDeadline(time.Now().Add(8 * time.Second))
+	var keyBytes [16]byte
+	_, _ = rand.Read(keyBytes[:])
+	wsKey := base64.StdEncoding.EncodeToString(keyBytes[:])
+	_, _ = conn.Write([]byte("GET /connect-websocket HTTP/1.1\r\nHost: " + u.Host + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " + wsKey + "\r\nSec-WebSocket-Version: 13\r\n\r\n"))
+	br := bufio.NewReader(conn)
+	resp, err := http.ReadResponse(br, nil)
+	if err != nil || resp.StatusCode != 101 {
+		_ = conn.Close()
+		t.Fatalf("ws upgrade failed: resp=%v err=%v", resp, err)
+	}
+	return conn, br
+}
+
+func TestACPPersistentReuseLiveStreamingAndCleanClose(t *testing.T) {
+	fakeBin, logFile := writeFakeACPBin(t, t.TempDir())
+	const token = "66666666666666666666666666666666"
+	ts, _, dataDir, acpMgr := newTestServerWithACP(t, token, LLMConfig{
+		AgyAppDataDir: "TestProfile",
+		AgyBin:        fakeBin,
+		ACPLean:       true,
+	})
+
+	// Invalid mode must be rejected fail-closed with invalid_argument.
+	r := postUnary(t, ts, "StartCascade", token, `{}`)
+	b, _ := io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	var sc struct {
+		CascadeID string `json:"cascadeId"`
+	}
+	if err := json.Unmarshal(b, &sc); err != nil || sc.CascadeID == "" {
+		t.Fatalf("StartCascade failed status=%d body=%s err=%v", r.StatusCode, b, err)
+	}
+	r = postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","mode":"bogus","items":[{"text":"nope"}]}`)
+	b, _ = io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	if r.StatusCode != http.StatusBadRequest || !strings.Contains(string(b), "invalid_argument") {
+		t.Fatalf("expected invalid_argument for bogus mode, got %d %s", r.StatusCode, b)
+	}
+
+	// Subscribe to StreamAgentStateUpdates over /connect-websocket BEFORE Turn 1.
+	conn, br := dialTestWS(t, ts)
+	defer conn.Close()
+	subMsg, _ := json.Marshal(map[string]any{
+		"streamId":  "acp_state",
+		"type":      "start",
+		"procedure": LanguageServerServicePrefix + "StreamAgentStateUpdates",
+		"stream":    true,
+		"headers":   map[string][]string{CSRFHeader: {token}},
+		"payload":   map[string]any{"conversationId": sc.CascadeID},
+	})
+	writeMaskedWSClientText(t, conn, subMsg)
+
+	// Drain initial snapshot frame.
+	_, _ = readWSServerFrame(t, br)
+
+	type turnResp struct {
+		Provider          string `json:"provider"`
+		Model             string `json:"model"`
+		Mode              string `json:"mode"`
+		AgyConversationID string `json:"agyConversationId"`
+		ACPSessionID      string `json:"acpSessionId"`
+		ACPPid            int    `json:"acpPid"`
+	}
+	t1Ch := make(chan turnResp, 1)
+	t1ErrCh := make(chan string, 1)
+	go func() {
+		resp := postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","modelId":"gemini-2.5-flash","mode":"plan","items":[{"text":"First ACP turn"}]}`)
+		body, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t1ErrCh <- string(body)
+			return
+		}
+		var tr turnResp
+		if err := json.Unmarshal(body, &tr); err != nil {
+			t1ErrCh <- err.Error()
+			return
+		}
+		t1Ch <- tr
+	}()
+
+	var sawThought, sawToolStart, sawToolDone, sawTextChunk bool
+	for !sawThought || !sawToolStart || !sawToolDone || !sawTextChunk {
+		_ = conn.SetReadDeadline(time.Now().Add(3 * time.Second))
+		op, p := readWSServerFrame(t, br)
+		if op != wsOpText {
+			continue
+		}
+		s := string(p)
+		if strings.Contains(s, "Plan step ") {
+			sawThought = true
+		}
+		if strings.Contains(s, `"toolCallId":"tc-1"`) && strings.Contains(s, `"status":"in_progress"`) {
+			sawToolStart = true
+		}
+		if strings.Contains(s, `"toolCallId":"tc-1"`) && strings.Contains(s, `"status":"completed"`) {
+			sawToolDone = true
+		}
+		if strings.Contains(s, "Hello ") {
+			sawTextChunk = true
+		}
+	}
+
+	var t1 turnResp
+	select {
+	case errStr := <-t1ErrCh:
+		t.Fatalf("turn 1 failed: %s", errStr)
+	case tr := <-t1Ch:
+		t1 = tr
+	case <-time.After(3 * time.Second):
+		t.Fatalf("timed out waiting for turn 1 HTTP response")
+	}
+
+	if t1.Provider != "agy-acp" || t1.Model != "gemini-helium-low" || t1.Mode != "plan" || t1.ACPSessionID == "" || t1.ACPPid <= 0 {
+		t.Fatalf("unexpected turn 1 response: %+v", t1)
+	}
+	if t1.AgyConversationID != t1.ACPSessionID {
+		t.Fatalf("expected agyConversationId == acpSessionId, got %q vs %q", t1.AgyConversationID, t1.ACPSessionID)
+	}
+
+	// Verify state.json persisted AgyConversationID.
+	reopened, err := OpenStore(dataDir)
+	if err != nil {
+		t.Fatalf("reopen store: %v", err)
+	}
+	rec, err := reopened.GetTrajectory(sc.CascadeID)
+	if err != nil || rec.AgyConversationID != t1.ACPSessionID {
+		t.Fatalf("persisted AgyConversationID mismatch: %+v err=%v", rec, err)
+	}
+	if len(rec.Trajectory.Steps) != 2 || rec.Trajectory.Steps[1].PlannerResponse.Thinking != "Plan step one." ||
+		rec.Trajectory.Steps[1].PlannerResponse.Response != "Hello from ACP!" ||
+		len(rec.Trajectory.Steps[1].ToolCalls) != 1 || rec.Trajectory.Steps[1].ToolCalls[0].Status != "completed" {
+		t.Fatalf("unexpected persisted turn 1 step: %+v", rec.Trajectory.Steps)
+	}
+
+	// Turn 2: MUST reuse EXACT SAME persistent child PID & sessionId!
+	r = postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","modelId":"gemini-2.5-pro","mode":"accept-edits","items":[{"text":"Second ACP turn"}]}`)
+	b, _ = io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		t.Fatalf("turn 2 failed status=%d body=%s", r.StatusCode, b)
+	}
+	var t2 turnResp
+	if err := json.Unmarshal(b, &t2); err != nil {
+		t.Fatalf("decode turn 2: %v", err)
+	}
+	if t2.ACPPid != t1.ACPPid || t2.ACPSessionID != t1.ACPSessionID {
+		t.Fatalf("persistent reuse failed: t1=(pid=%d,sid=%s) t2=(pid=%d,sid=%s)", t1.ACPPid, t1.ACPSessionID, t2.ACPPid, t2.ACPSessionID)
+	}
+	if t2.Model != "gemini-4-neon-high" || t2.Mode != "accept-edits" {
+		t.Fatalf("turn 2 model/mode mismatch: %+v", t2)
+	}
+
+	// Check spawn flags (--sandbox default ON, --include-default-customizations=false because ACPLean=true, ENV_FORCE=1).
+	logData, err := os.ReadFile(logFile)
+	if err != nil {
+		t.Fatalf("read acp log: %v", err)
+	}
+	logStr := string(logData)
+	if !strings.Contains(logStr, "ENV_FORCE=1 ARGS=acp --stdio --sandbox --include-default-customizations=false --app_data_dir TestProfile") {
+		t.Fatalf("unexpected spawn args/env in log:\n%s", logStr)
+	}
+	if strings.Count(logStr, "PID=") != 1 {
+		t.Fatalf("expected exactly 1 spawned child process, got:\n%s", logStr)
+	}
+
+	// Verify GetServerConfiguration reports cancel & sandbox honestly.
+	r = postUnary(t, ts, "GetServerConfiguration", token, `{}`)
+	b, _ = io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	if !strings.Contains(string(b), `"supportsRemoteSessionCancelRunningTurn":true`) || !strings.Contains(string(b), `"sandboxAvailable":true`) {
+		t.Fatalf("unexpected server configuration: %s", b)
+	}
+
+	// Verify Close() terminates and reaps the child process completely (ESRCH).
+	acpMgr.Close()
+	if err := syscall.Kill(t1.ACPPid, 0); !errors.Is(err, syscall.ESRCH) {
+		t.Fatalf("expected child PID %d to be reaped (ESRCH), got err=%v", t1.ACPPid, err)
+	}
+}
+
+func TestACPPermissionInteractiveAllowAndFailClosedTimeout(t *testing.T) {
+	fakeBin, logFile := writeFakeACPBin(t, t.TempDir())
+	const token = "77777777777777777777777777777777"
+	ts, _, _, _ := newTestServerWithACP(t, token, LLMConfig{
+		AgyAppDataDir:          "TestProfile",
+		AgyBin:                 fakeBin,
+		ACPPermissionTimeoutMs: 400,
+	})
+
+	r := postUnary(t, ts, "StartCascade", token, `{}`)
+	b, _ := io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	var sc struct {
+		CascadeID string `json:"cascadeId"`
+	}
+	_ = json.Unmarshal(b, &sc)
+
+	// 1) Interactive explicit ALLOW via GetPendingInteractions + HandleCascadeUserInteraction.
+	allowDone := make(chan string, 1)
+	go func() {
+		resp := postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","items":[{"text":"ASK_PERM"}]}`)
+		body, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		allowDone <- string(body)
+	}()
+
+	var interID string
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		resp := postUnary(t, ts, "GetPendingInteractions", token, `{"cascadeId":"`+sc.CascadeID+`"}`)
+		body, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		var pi struct {
+			Interactions []PendingInteraction `json:"interactions"`
+		}
+		if json.Unmarshal(body, &pi) == nil && len(pi.Interactions) == 1 {
+			interID = pi.Interactions[0].ID
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if interID == "" {
+		t.Fatalf("did not observe pending permission interaction")
+	}
+
+	resp := postUnary(t, ts, "HandleCascadeUserInteraction", token, `{"interactionId":"`+interID+`","cascadeId":"`+sc.CascadeID+`","decision":"allow"}`)
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), `"optionId":"opt_allow_once"`) {
+		t.Fatalf("HandleCascadeUserInteraction allow failed status=%d body=%s", resp.StatusCode, body)
+	}
+	<-allowDone
+
+	r = postUnary(t, ts, "GetCascadeTrajectory", token, `{"cascadeId":"`+sc.CascadeID+`"}`)
+	b, _ = io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	if !strings.Contains(string(b), "PERM_ALLOWED") {
+		t.Fatalf("expected PERM_ALLOWED after explicit allow, got: %s", b)
+	}
+
+	// 2) Fail-closed timeout (no approval sent, default policy != allow).
+	resp = postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","items":[{"text":"ASK_PERM"}]}`)
+	b, _ = io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("timeout turn expected completed turn with denied tool, got %d %s", resp.StatusCode, b)
+	}
+	r = postUnary(t, ts, "GetCascadeTrajectory", token, `{"cascadeId":"`+sc.CascadeID+`"}`)
+	b, _ = io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	if !strings.Contains(string(b), "PERM_DENIED") {
+		t.Fatalf("expected PERM_DENIED on fail-closed timeout, got: %s", b)
+	}
+	logData, _ := os.ReadFile(logFile)
+	if !strings.Contains(string(logData), "opt_reject_once") {
+		t.Fatalf("expected reject outcome logged on timeout, got:\n%s", string(logData))
+	}
+}
+
+func TestACPCancelCascadeInvocation(t *testing.T) {
+	fakeBin, logFile := writeFakeACPBin(t, t.TempDir())
+	const token = "88888888888888888888888888888888"
+	ts, store, _, _ := newTestServerWithACP(t, token, LLMConfig{
+		AgyAppDataDir: "TestProfile",
+		AgyBin:        fakeBin,
+	})
+
+	r := postUnary(t, ts, "StartCascade", token, `{}`)
+	b, _ := io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	var sc struct {
+		CascadeID string `json:"cascadeId"`
+	}
+	_ = json.Unmarshal(b, &sc)
+
+	turnDone := make(chan int, 1)
+	turnBody := make(chan string, 1)
+	go func() {
+		resp := postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","items":[{"text":"CANCEL_ME"}]}`)
+		body, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		turnDone <- resp.StatusCode
+		turnBody <- string(body)
+	}()
+
+	// Wait until streaming partial chunk appears in store.
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		rec, err := store.GetTrajectory(sc.CascadeID)
+		if err == nil && len(rec.Trajectory.Steps) == 2 && rec.Trajectory.Steps[1].PlannerResponse != nil &&
+			strings.Contains(rec.Trajectory.Steps[1].PlannerResponse.Response, "partial-") {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+
+	cResp := postUnary(t, ts, "CancelCascadeInvocation", token, `{"cascadeId":"`+sc.CascadeID+`"}`)
+	cb, _ := io.ReadAll(cResp.Body)
+	_ = cResp.Body.Close()
+	if cResp.StatusCode != http.StatusOK || !strings.Contains(string(cb), `"canceled":true`) {
+		t.Fatalf("CancelCascadeInvocation failed status=%d body=%s", cResp.StatusCode, cb)
+	}
+
+	status := <-turnDone
+	body := <-turnBody
+	if status == http.StatusOK || !strings.Contains(body, "canceled") {
+		t.Fatalf("expected canceled turn response, got status=%d body=%s", status, body)
+	}
+
+	rec, err := store.GetTrajectory(sc.CascadeID)
+	if err != nil {
+		t.Fatalf("GetTrajectory: %v", err)
+	}
+	if rec.Summary.Status != "CASCADE_RUN_STATUS_IDLE" || rec.Summary.NotFullyIdle {
+		t.Fatalf("expected IDLE after cancel, got %+v", rec.Summary)
+	}
+	if rec.Trajectory.Steps[1].Status != "CORTEX_STEP_STATUS_CANCELED" {
+		t.Fatalf("expected CANCELED step status, got %s", rec.Trajectory.Steps[1].Status)
+	}
+
+	logData, _ := os.ReadFile(logFile)
+	if !strings.Contains(string(logData), `"method":"session/cancel"`) {
+		t.Fatalf("expected session/cancel notification logged, got:\n%s", string(logData))
 	}
 }

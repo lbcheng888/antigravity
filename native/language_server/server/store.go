@@ -67,12 +67,46 @@ type CortexStepPlannerResponse struct {
 	Thinking string `json:"thinking,omitempty"`
 }
 
+type ToolCallRecord struct {
+	ToolCallID string `json:"toolCallId"`
+	Name       string `json:"name"`
+	Title      string `json:"title,omitempty"`
+	Status     string `json:"status"`
+	IsError    bool   `json:"isError"`
+}
+
+type PermissionOption struct {
+	OptionID string `json:"optionId"`
+	Name     string `json:"name,omitempty"`
+	Kind     string `json:"kind"`
+}
+
+type PendingInteraction struct {
+	ID        string             `json:"id"`
+	CascadeID string             `json:"cascadeId"`
+	Method    string             `json:"method"`
+	Title     string             `json:"title"`
+	Options   []PermissionOption `json:"options"`
+	CreatedAt string             `json:"createdAt"`
+}
+
+type InteractionResolution struct {
+	Outcome  string `json:"outcome"`
+	OptionID string `json:"optionId,omitempty"`
+}
+
+type pendingInteractionEntry struct {
+	interaction PendingInteraction
+	replyCh     chan InteractionResolution
+}
+
 type TrajectoryStep struct {
 	Type            string                     `json:"type"`
 	Status          string                     `json:"status"`
 	Metadata        StepMetadata               `json:"metadata"`
 	UserInput       *CortexStepUserInput       `json:"userInput,omitempty"`
 	PlannerResponse *CortexStepPlannerResponse `json:"plannerResponse,omitempty"`
+	ToolCalls       []ToolCallRecord           `json:"toolCalls,omitempty"`
 }
 
 type Trajectory struct {
@@ -96,6 +130,8 @@ type CascadeTrajectorySummary struct {
 	TrajectoryType    string   `json:"trajectoryType"`
 	NotFullyIdle      bool     `json:"notFullyIdle"`
 	HasActivity       bool     `json:"hasActivity"`
+	ACPSessionID      string   `json:"acpSessionId,omitempty"`
+	ACPPid            int      `json:"acpPid,omitempty"`
 	WorkspaceURIs     []string `json:"-"`
 }
 
@@ -215,13 +251,15 @@ type StoreUpdate struct {
 }
 
 type Store struct {
-	mu          sync.RWMutex
-	dataDir     string
-	statePath   string
-	state       PersistedState
-	subMu       sync.Mutex
-	nextSubID   uint64
-	subscribers map[uint64]chan StoreUpdate
+	mu           sync.RWMutex
+	dataDir      string
+	statePath    string
+	state        PersistedState
+	subMu        sync.Mutex
+	nextSubID    uint64
+	subscribers  map[uint64]chan StoreUpdate
+	interMu      sync.RWMutex
+	interactions map[string]*pendingInteractionEntry
 }
 
 func OpenStore(dataDir string) (*Store, error) {
@@ -232,9 +270,10 @@ func OpenStore(dataDir string) (*Store, error) {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
 	s := &Store{
-		dataDir:     dataDir,
-		statePath:   filepath.Join(dataDir, "state.json"),
-		subscribers: make(map[uint64]chan StoreUpdate),
+		dataDir:      dataDir,
+		statePath:    filepath.Join(dataDir, "state.json"),
+		subscribers:  make(map[uint64]chan StoreUpdate),
+		interactions: make(map[string]*pendingInteractionEntry),
 	}
 
 	raw, err := os.ReadFile(s.statePath)
@@ -1308,7 +1347,9 @@ func (s *Store) UpdateAssistantTurn(cascadeID string, stepIdx int, accumulated, 
 	if st.PlannerResponse == nil {
 		st.PlannerResponse = &CortexStepPlannerResponse{}
 	}
-	st.PlannerResponse.Response = accumulated
+	if accumulated != "" {
+		st.PlannerResponse.Response = accumulated
+	}
 	if thinking != "" {
 		st.PlannerResponse.Thinking = thinking
 	}
@@ -1318,6 +1359,217 @@ func (s *Store) UpdateAssistantTurn(cascadeID string, stepIdx int, accumulated, 
 	ver := s.state.Version
 	s.mu.Unlock()
 	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "message_streaming"})
+}
+
+// UpsertAssistantToolCall updates or appends a live tool call record on the assistant step and broadcasts it.
+func (s *Store) UpsertAssistantToolCall(cascadeID string, stepIdx int, tc ToolCallRecord) {
+	s.mu.Lock()
+	rec, ok := s.state.Trajectories[cascadeID]
+	if !ok || stepIdx < 0 || stepIdx >= len(rec.Trajectory.Steps) {
+		s.mu.Unlock()
+		return
+	}
+	st := &rec.Trajectory.Steps[stepIdx]
+	found := false
+	for i := range st.ToolCalls {
+		if st.ToolCalls[i].ToolCallID == tc.ToolCallID {
+			st.ToolCalls[i] = tc
+			found = true
+			break
+		}
+	}
+	if !found {
+		st.ToolCalls = append(st.ToolCalls, tc)
+	}
+	st.Status = "CORTEX_STEP_STATUS_GENERATING"
+	rec.Summary.LastModifiedTime = time.Now().UTC().Format(time.RFC3339)
+	s.state.Version++
+	ver := s.state.Version
+	s.mu.Unlock()
+	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "tool_call_updated"})
+}
+
+// CancelAssistantTurn marks an interrupted assistant turn cleanly without discarding streamed content.
+func (s *Store) CancelAssistantTurn(cascadeID string, stepIdx int, partialText, partialThinking string, toolCalls []ToolCallRecord) (*TrajectoryRecord, error) {
+	s.mu.Lock()
+	rec, ok := s.state.Trajectories[cascadeID]
+	if !ok {
+		s.mu.Unlock()
+		return nil, ErrTrajectoryNotFound
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	if stepIdx >= 0 && stepIdx < len(rec.Trajectory.Steps) {
+		st := &rec.Trajectory.Steps[stepIdx]
+		st.Status = "CORTEX_STEP_STATUS_CANCELED"
+		st.Metadata.FinishedGeneratingAt = now
+		if st.PlannerResponse == nil {
+			st.PlannerResponse = &CortexStepPlannerResponse{}
+		}
+		if partialText != "" {
+			st.PlannerResponse.Response = partialText
+		}
+		if partialThinking != "" {
+			st.PlannerResponse.Thinking = partialThinking
+		}
+		if len(toolCalls) > 0 {
+			st.ToolCalls = append([]ToolCallRecord(nil), toolCalls...)
+		}
+	}
+	rec.Summary.StepCount = uint32(len(rec.Trajectory.Steps))
+	rec.Summary.LastModifiedTime = now
+	rec.Summary.Status = "CASCADE_RUN_STATUS_IDLE"
+	rec.Summary.NotFullyIdle = false
+	s.state.Version++
+	ver := s.state.Version
+	cp := cloneTrajectoryRecord(rec)
+	saveErr := s.saveLocked()
+	s.mu.Unlock()
+	if saveErr != nil {
+		return nil, saveErr
+	}
+	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "message_canceled"})
+	return cp, nil
+}
+
+// --- Ephemeral Pending Interactions (ACP session/request_permission) ---
+
+func (s *Store) AddPendingInteraction(inter PendingInteraction, replyCh chan InteractionResolution) {
+	cp := clonePendingInteraction(inter)
+	s.interMu.Lock()
+	if s.interactions == nil {
+		s.interactions = make(map[string]*pendingInteractionEntry)
+	}
+	s.interactions[cp.ID] = &pendingInteractionEntry{
+		interaction: cp,
+		replyCh:     replyCh,
+	}
+	s.interMu.Unlock()
+
+	s.mu.Lock()
+	s.state.Version++
+	ver := s.state.Version
+	s.mu.Unlock()
+	s.publish(StoreUpdate{Version: ver, CascadeID: cp.CascadeID, Kind: "interaction_changed"})
+}
+
+func (s *Store) ListPendingInteractions(cascadeID string) []PendingInteraction {
+	s.interMu.RLock()
+	out := make([]PendingInteraction, 0, len(s.interactions))
+	for _, entry := range s.interactions {
+		if cascadeID != "" && entry.interaction.CascadeID != cascadeID {
+			continue
+		}
+		out = append(out, clonePendingInteraction(entry.interaction))
+	}
+	s.interMu.RUnlock()
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].CreatedAt == out[j].CreatedAt {
+			return out[i].ID < out[j].ID
+		}
+		return out[i].CreatedAt < out[j].CreatedAt
+	})
+	return out
+}
+
+func (s *Store) ResolvePendingInteraction(interactionID, cascadeID, decision, optionID string) (PendingInteraction, InteractionResolution, error) {
+	if interactionID == "" {
+		return PendingInteraction{}, InteractionResolution{}, fmt.Errorf("%w: interactionId is required", ErrInvalidArgument)
+	}
+	s.interMu.Lock()
+	entry, ok := s.interactions[interactionID]
+	if !ok {
+		s.interMu.Unlock()
+		return PendingInteraction{}, InteractionResolution{}, ErrItemNotFound
+	}
+	if cascadeID != "" && entry.interaction.CascadeID != cascadeID {
+		s.interMu.Unlock()
+		return PendingInteraction{}, InteractionResolution{}, fmt.Errorf("%w: interaction %q does not belong to cascade %q", ErrInvalidArgument, interactionID, cascadeID)
+	}
+	if optionID == "" {
+		switch decision {
+		case "allow", "deny", "cancel":
+		default:
+			s.interMu.Unlock()
+			return PendingInteraction{}, InteractionResolution{}, fmt.Errorf("%w: decision must be allow, deny, or cancel (or provide optionId)", ErrInvalidArgument)
+		}
+	}
+	outcomeMap := resolvePermissionOutcome(entry.interaction.Options, decision, optionID)
+	res := InteractionResolution{
+		Outcome: "cancelled",
+	}
+	if o, ok := outcomeMap["outcome"].(string); ok {
+		res.Outcome = o
+	}
+	if oid, ok := outcomeMap["optionId"].(string); ok {
+		res.OptionID = oid
+	}
+	interCopy := clonePendingInteraction(entry.interaction)
+	ch := entry.replyCh
+	delete(s.interactions, interactionID)
+	s.interMu.Unlock()
+
+	select {
+	case ch <- res:
+	default:
+	}
+
+	s.mu.Lock()
+	s.state.Version++
+	ver := s.state.Version
+	s.mu.Unlock()
+	s.publish(StoreUpdate{Version: ver, CascadeID: interCopy.CascadeID, Kind: "interaction_changed"})
+	return interCopy, res, nil
+}
+
+func (s *Store) RemovePendingInteraction(interactionID string) {
+	if interactionID == "" {
+		return
+	}
+	s.interMu.Lock()
+	entry, ok := s.interactions[interactionID]
+	if !ok {
+		s.interMu.Unlock()
+		return
+	}
+	cascadeID := entry.interaction.CascadeID
+	delete(s.interactions, interactionID)
+	s.interMu.Unlock()
+
+	s.mu.Lock()
+	s.state.Version++
+	ver := s.state.Version
+	s.mu.Unlock()
+	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "interaction_changed"})
+}
+
+func (s *Store) CancelPendingInteractionsForCascade(cascadeID string) int {
+	if cascadeID == "" {
+		return 0
+	}
+	s.interMu.Lock()
+	var toCancel []*pendingInteractionEntry
+	for id, entry := range s.interactions {
+		if entry.interaction.CascadeID == cascadeID {
+			toCancel = append(toCancel, entry)
+			delete(s.interactions, id)
+		}
+	}
+	s.interMu.Unlock()
+	if len(toCancel) == 0 {
+		return 0
+	}
+	for _, entry := range toCancel {
+		select {
+		case entry.replyCh <- InteractionResolution{Outcome: "cancelled"}:
+		default:
+		}
+	}
+	s.mu.Lock()
+	s.state.Version++
+	ver := s.state.Version
+	s.mu.Unlock()
+	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "interaction_changed"})
+	return len(toCancel)
 }
 
 func (s *Store) SetAgyConversationID(cascadeID, agyConvID string) error {
@@ -1680,6 +1932,11 @@ func cloneTrajectoryRecord(rec *TrajectoryRecord) *TrajectoryRecord {
 			pr := *st.PlannerResponse
 			st.PlannerResponse = &pr
 		}
+		if st.ToolCalls != nil {
+			tcs := make([]ToolCallRecord, len(st.ToolCalls))
+			copy(tcs, st.ToolCalls)
+			st.ToolCalls = tcs
+		}
 		cp.Trajectory.Steps[i] = st
 	}
 	cp.Chapters = make([]ConversationChapter, len(rec.Chapters))
@@ -1688,4 +1945,16 @@ func cloneTrajectoryRecord(rec *TrajectoryRecord) *TrajectoryRecord {
 		cp.WorkspaceURIs = append([]string(nil), rec.WorkspaceURIs...)
 	}
 	return &cp
+}
+
+func clonePendingInteraction(in PendingInteraction) PendingInteraction {
+	cp := in
+	if in.Options != nil {
+		opts := make([]PermissionOption, len(in.Options))
+		copy(opts, in.Options)
+		cp.Options = opts
+	} else {
+		cp.Options = []PermissionOption{}
+	}
+	return cp
 }

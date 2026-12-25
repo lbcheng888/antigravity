@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -27,17 +28,22 @@ const (
 	maxAgyStderrBytes        = 16 * 1024
 )
 
-// LLMConfig controls optional live providers (agy-cli or OpenAI-compatible HTTP).
+// LLMConfig controls optional live providers (agy-acp, agy-cli, or OpenAI-compatible HTTP).
 // When both AgyAppDataDir and APIKey are empty, the server runs in honest deterministic
 // local offline workspace assistant mode.
 type LLMConfig struct {
-	APIKey                string
-	BaseURL               string
-	Model                 string
-	Client                *http.Client
-	AgyAppDataDir         string
-	AgyBin                string
-	ForceFileTokenStorage string
+	APIKey                 string
+	BaseURL                string
+	Model                  string
+	Client                 *http.Client
+	AgyAppDataDir          string
+	AgyBin                 string
+	ForceFileTokenStorage  string
+	LLMMode                string // "" / "acp" (default when AGY_APP_DATA_DIR set) or "cli-print"
+	DisableACPSandbox      bool   // true when AGY_ACP_SANDBOX=0; sandbox ON by default
+	ACPLean                bool   // true when AGY_ACP_LEAN=1
+	ACPPermissionPolicy    string // "" (fail-closed interactive), "deny", or "allow"
+	ACPPermissionTimeoutMs int    // default 15000 ms
 }
 
 func LoadLLMConfigFromEnv() LLMConfig {
@@ -45,18 +51,50 @@ func LoadLLMConfigFromEnv() LLMConfig {
 	if base == "" {
 		base = defaultOpenAIBaseURL
 	}
-	return LLMConfig{
-		APIKey:                strings.TrimSpace(os.Getenv("AGY_LLM_API_KEY")),
-		BaseURL:               base,
-		Model:                 strings.TrimSpace(os.Getenv("AGY_LLM_MODEL")),
-		AgyAppDataDir:         strings.TrimSpace(os.Getenv("AGY_APP_DATA_DIR")),
-		AgyBin:                strings.TrimSpace(os.Getenv("AGY_BIN")),
-		ForceFileTokenStorage: strings.TrimSpace(os.Getenv("AGY_CLI_FORCE_FILE_TOKEN_STORAGE")),
+	permTimeoutMs := defaultACPPermissionWaitMs
+	if raw := strings.TrimSpace(os.Getenv("AGY_ACP_PERMISSION_TIMEOUT_MS")); raw != "" {
+		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
+			permTimeoutMs = parsed
+		}
 	}
+	return LLMConfig{
+		APIKey:                 strings.TrimSpace(os.Getenv("AGY_LLM_API_KEY")),
+		BaseURL:                base,
+		Model:                  strings.TrimSpace(os.Getenv("AGY_LLM_MODEL")),
+		AgyAppDataDir:          strings.TrimSpace(os.Getenv("AGY_APP_DATA_DIR")),
+		AgyBin:                 strings.TrimSpace(os.Getenv("AGY_BIN")),
+		ForceFileTokenStorage:  strings.TrimSpace(os.Getenv("AGY_CLI_FORCE_FILE_TOKEN_STORAGE")),
+		LLMMode:                strings.TrimSpace(os.Getenv("AGY_LLM_MODE")),
+		DisableACPSandbox:      strings.TrimSpace(os.Getenv("AGY_ACP_SANDBOX")) == "0",
+		ACPLean:                strings.TrimSpace(os.Getenv("AGY_ACP_LEAN")) == "1",
+		ACPPermissionPolicy:    strings.TrimSpace(os.Getenv("AGY_ACP_PERMISSION_POLICY")),
+		ACPPermissionTimeoutMs: permTimeoutMs,
+	}
+}
+
+func (c LLMConfig) AgyACPEnabled() bool {
+	return strings.TrimSpace(c.AgyAppDataDir) != "" &&
+		strings.ToLower(strings.TrimSpace(c.LLMMode)) != "cli-print"
+}
+
+func (c LLMConfig) AgyCLIEnabled() bool {
+	return strings.TrimSpace(c.AgyAppDataDir) != "" &&
+		strings.ToLower(strings.TrimSpace(c.LLMMode)) == "cli-print"
 }
 
 func (c LLMConfig) AgyEnabled() bool {
 	return strings.TrimSpace(c.AgyAppDataDir) != ""
+}
+
+func (c LLMConfig) AgyACPSandboxEnabled() bool {
+	return !c.DisableACPSandbox
+}
+
+func (c LLMConfig) PermissionTimeout() time.Duration {
+	if c.ACPPermissionTimeoutMs > 0 {
+		return time.Duration(c.ACPPermissionTimeoutMs) * time.Millisecond
+	}
+	return time.Duration(defaultACPPermissionWaitMs) * time.Millisecond
 }
 
 func (c LLMConfig) OpenAIEnabled() bool {
@@ -69,7 +107,9 @@ func (c LLMConfig) Enabled() bool {
 
 func (c LLMConfig) ProviderName() string {
 	switch {
-	case c.AgyEnabled():
+	case c.AgyACPEnabled():
+		return "agy-acp"
+	case c.AgyCLIEnabled():
 		return "agy-cli"
 	case strings.TrimSpace(c.APIKey) != "":
 		return "openai-compatible"

@@ -106,12 +106,18 @@ function printHelp() {
       '                         multi-turn->Turns->Chapters, restart persistence)',
       '  --live-model           With --check --full: require AGY_APP_DATA_DIR or',
       '                         AGY_LLM_API_KEY and verify real streamed live replies,',
-      '                         multi-turn reuse, and restart persistence',
+      '                         persistent ACP session/PID reuse, timing, restart',
+      '                         persistence, and clean child reap on shutdown',
       '  --help                 Show this help',
       '',
       'Environment forwarded to the Go server:',
-      '  AGY_APP_DATA_DIR                 Enables live agy-cli provider when non-empty',
-      '  AGY_CLI_FORCE_FILE_TOKEN_STORAGE Passed through to agy-cli (default 1 in Go)',
+      '  AGY_APP_DATA_DIR                 Enables live agy provider when non-empty',
+      '  AGY_LLM_MODE                     "acp" (default with AGY_APP_DATA_DIR) or "cli-print"',
+      '  AGY_ACP_SANDBOX                  "1" (default) or "0" to disable --sandbox',
+      '  AGY_ACP_LEAN                     "1" adds --include-default-customizations=false',
+      '  AGY_ACP_PERMISSION_POLICY        Default fail-closed; "deny" or explicit "allow"',
+      '  AGY_ACP_PERMISSION_TIMEOUT_MS    Wait timeout for pending permission prompt (default 15000)',
+      '  AGY_CLI_FORCE_FILE_TOKEN_STORAGE Passed through to agy (default 1 in Go)',
       '  AGY_BIN                          Explicit path to agy binary (optional)',
       '  AGY_LLM_API_KEY                  Enables OpenAI-compatible provider (fallback off)',
     ].join('\n')
@@ -619,12 +625,46 @@ async function checkStaticAssetsAndImports(host, port, indexHtml) {
 
 function buildServerEnv() {
   const env = { ...process.env };
-  for (const key of ['AGY_APP_DATA_DIR', 'AGY_CLI_FORCE_FILE_TOKEN_STORAGE', 'AGY_BIN']) {
+  const forwarded = [
+    'AGY_APP_DATA_DIR',
+    'AGY_CLI_FORCE_FILE_TOKEN_STORAGE',
+    'AGY_BIN',
+    'AGY_LLM_MODE',
+    'AGY_ACP_SANDBOX',
+    'AGY_ACP_LEAN',
+    'AGY_ACP_PERMISSION_POLICY',
+    'AGY_ACP_PERMISSION_TIMEOUT_MS',
+  ];
+  for (const key of forwarded) {
     if (process.env[key] !== undefined) {
       env[key] = process.env[key];
     }
   }
   return env;
+}
+
+async function waitForPidExit(pid, timeoutMs = 3000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      process.kill(pid, 0);
+    } catch (err) {
+      if (err && err.code === 'ESRCH') {
+        return true;
+      }
+      throw err;
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch (err) {
+    if (err && err.code === 'ESRCH') {
+      return true;
+    }
+    throw err;
+  }
 }
 
 async function spawnServer(serverBin, host, port, webDir, dataDir, csrfToken) {
@@ -791,7 +831,24 @@ async function runCheck(opts) {
       }
 
       let expectedAgyConvId = '';
+      let liveAcpPid = 0;
+      let expectedProvider = '';
       if (opts.liveModel) {
+        const llmMode = (process.env.AGY_LLM_MODE || '').trim();
+        expectedProvider = hasAgyDir
+          ? llmMode === 'cli-print'
+            ? 'agy-cli'
+            : 'agy-acp'
+          : 'openai-compatible';
+
+        const pendingInit = assertOkRpc(
+          'GetPendingInteractions',
+          await rpcCall(host, port1, csrfToken, 'GetPendingInteractions', { cascadeId })
+        );
+        if (!Array.isArray(pendingInit.interactions)) {
+          throw new Error(`GetPendingInteractions expected interactions array: ${JSON.stringify(pendingInit)}`);
+        }
+
         const liveWs = await connectWsMux(host, port1, csrfToken);
         const stateStream = liveWs.openStream('StreamAgentStateUpdates', { conversationId: cascadeId });
         const initState = await stateStream.nextFrame(5000);
@@ -802,6 +859,7 @@ async function runCheck(opts) {
         }
 
         const turn1Prompt = 'Reply with exactly one token: STANDALONE_LIVE_GECK_OK';
+        const t1Start = Date.now();
         const turn1RpcPromise = rpcCall(
           host,
           port1,
@@ -818,6 +876,9 @@ async function runCheck(opts) {
 
         let streamFrames = 0;
         let lastStreamedText = '';
+        let maxThoughtChars = 0;
+        let maxToolCalls = 0;
+        let sawPendingInteractionsArray = Array.isArray(initState?.update?.pendingInteractions);
         let turn1Done = false;
         let turn1RawRes = null;
         turn1RpcPromise.then(
@@ -839,23 +900,42 @@ async function runCheck(opts) {
           }
           if (!frame) break;
           streamFrames++;
+          if (Array.isArray(frame.update?.pendingInteractions)) {
+            sawPendingInteractionsArray = true;
+          }
           const steps = frame.update?.mainTrajectoryUpdate?.stepsUpdate?.steps ?? [];
-          if (steps.length >= 2 && steps[1]?.plannerResponse?.response) {
-            lastStreamedText = steps[1].plannerResponse.response;
+          if (steps.length >= 2) {
+            if (steps[1]?.plannerResponse?.response) {
+              lastStreamedText = steps[1].plannerResponse.response;
+            }
+            const thinkLen = (steps[1]?.plannerResponse?.thinking ?? '').length;
+            if (thinkLen > maxThoughtChars) maxThoughtChars = thinkLen;
+            const tcLen = Array.isArray(steps[1]?.toolCalls) ? steps[1].toolCalls.length : 0;
+            if (tcLen > maxToolCalls) maxToolCalls = tcLen;
           }
           if (frame.update?.status === 'CASCADE_RUN_STATUS_IDLE' && lastStreamedText) {
             break;
           }
         }
         const turn1Res = assertOkRpc('SendUserCascadeMessage[live-1]', await turn1RpcPromise);
+        const liveTurn1Ms = Date.now() - t1Start;
         if (!lastStreamedText) {
           // Drain one more frame if the RPC returned just before the socket delivered it.
           try {
             const finalFrame = await stateStream.nextFrame(2000);
             const steps = finalFrame?.update?.mainTrajectoryUpdate?.stepsUpdate?.steps ?? [];
-            if (steps.length >= 2 && steps[1]?.plannerResponse?.response) {
-              lastStreamedText = steps[1].plannerResponse.response;
-              streamFrames++;
+            if (steps.length >= 2) {
+              if (steps[1]?.plannerResponse?.response) {
+                lastStreamedText = steps[1].plannerResponse.response;
+                streamFrames++;
+              }
+              const thinkLen = (steps[1]?.plannerResponse?.thinking ?? '').length;
+              if (thinkLen > maxThoughtChars) maxThoughtChars = thinkLen;
+              const tcLen = Array.isArray(steps[1]?.toolCalls) ? steps[1].toolCalls.length : 0;
+              if (tcLen > maxToolCalls) maxToolCalls = tcLen;
+            }
+            if (Array.isArray(finalFrame?.update?.pendingInteractions)) {
+              sawPendingInteractionsArray = true;
             }
           } catch {}
         }
@@ -874,14 +954,39 @@ async function runCheck(opts) {
         if (observed1.includes('[Local offline assistant')) {
           throw new Error(`Live turn 1 unexpectedly emitted offline assistant banner: ${JSON.stringify(observed1)}`);
         }
-        if (hasAgyDir && turn1Res.provider !== 'agy-cli') {
-          throw new Error(`Live turn 1 expected provider="agy-cli", got ${JSON.stringify(turn1Res.provider)}`);
+        if (turn1Res.provider !== expectedProvider) {
+          throw new Error(
+            `Live turn 1 expected provider="${expectedProvider}", got ${JSON.stringify(turn1Res.provider)}`
+          );
         }
         if (hasAgyDir && !turn1Res.agyConversationId) {
           throw new Error(`Live turn 1 missing agyConversationId: ${JSON.stringify(turn1Res)}`);
         }
-        expectedAgyConvId = turn1Res.agyConversationId || '';
 
+        const turn1AcpSessionId = turn1Res.acpSessionId || '';
+        const turn1AcpPid = typeof turn1Res.acpPid === 'number' ? turn1Res.acpPid : 0;
+        if (expectedProvider === 'agy-acp') {
+          if (!turn1AcpSessionId) {
+            throw new Error(`Live turn 1 (agy-acp) missing acpSessionId: ${JSON.stringify(turn1Res)}`);
+          }
+          if (!(turn1AcpPid > 0)) {
+            throw new Error(`Live turn 1 (agy-acp) missing valid acpPid: ${JSON.stringify(turn1Res)}`);
+          }
+          if (traj1.acpSessionId && traj1.acpSessionId !== turn1AcpSessionId) {
+            throw new Error(
+              `GetCascadeTrajectory[live-1] acpSessionId mismatch: rpc=${turn1AcpSessionId}, traj=${traj1.acpSessionId}`
+            );
+          }
+          if (typeof traj1.acpPid === 'number' && traj1.acpPid > 0 && traj1.acpPid !== turn1AcpPid) {
+            throw new Error(
+              `GetCascadeTrajectory[live-1] acpPid mismatch: rpc=${turn1AcpPid}, traj=${traj1.acpPid}`
+            );
+          }
+          liveAcpPid = turn1AcpPid;
+        }
+        expectedAgyConvId = turn1AcpSessionId || turn1Res.agyConversationId || '';
+
+        const t2Start = Date.now();
         const turn2Res = assertOkRpc(
           'SendUserCascadeMessage[live-2]',
           await rpcCall(
@@ -898,6 +1003,7 @@ async function runCheck(opts) {
             100000
           )
         );
+        const liveTurn2Ms = Date.now() - t2Start;
         const traj2 = assertOkRpc(
           'GetCascadeTrajectory[live-2]',
           await rpcCall(host, port1, csrfToken, 'GetCascadeTrajectory', { cascadeId })
@@ -915,12 +1021,42 @@ async function runCheck(opts) {
           );
         }
 
+        const turn2AcpSessionId = turn2Res.acpSessionId || '';
+        const turn2AcpPid = typeof turn2Res.acpPid === 'number' ? turn2Res.acpPid : 0;
+        let liveAcpSessionReused = false;
+        let liveAcpPidReused = false;
+        if (expectedProvider === 'agy-acp') {
+          liveAcpSessionReused = Boolean(turn1AcpSessionId) && turn2AcpSessionId === turn1AcpSessionId;
+          liveAcpPidReused = turn1AcpPid > 0 && turn2AcpPid === turn1AcpPid;
+          if (!liveAcpSessionReused) {
+            throw new Error(
+              `Live turn 2 did not reuse ACP sessionId: turn1=${turn1AcpSessionId}, turn2=${turn2AcpSessionId}`
+            );
+          }
+          if (!liveAcpPidReused) {
+            throw new Error(
+              `Live turn 2 did not reuse persistent ACP PID: turn1=${turn1AcpPid}, turn2=${turn2AcpPid}`
+            );
+          }
+        }
+
         report.checks.liveProvider = turn1Res.provider;
         report.checks.liveTurn1Model = turn1Res.model;
+        report.checks.liveTurn1Ms = liveTurn1Ms;
+        report.checks.liveTurn2Ms = liveTurn2Ms;
         report.checks.liveTurn1StreamFrames = streamFrames;
+        report.checks.liveTurn1ThoughtChars = maxThoughtChars;
+        report.checks.liveTurn1ToolCallCount = maxToolCalls;
+        report.checks.livePendingInteractionsArrayOk = sawPendingInteractionsArray;
         report.checks.liveTurn1TokenMatched = true;
         report.checks.liveTurn2TokenMatched = true;
         report.checks.liveConversationReused = hasAgyDir ? turn2Res.agyConversationId === expectedAgyConvId : true;
+        if (expectedProvider === 'agy-acp') {
+          report.checks.liveAcpSessionId = turn1AcpSessionId;
+          report.checks.liveAcpPid = turn1AcpPid;
+          report.checks.liveAcpSessionReused = liveAcpSessionReused;
+          report.checks.liveAcpPidReused = liveAcpPidReused;
+        }
         void turn1RawRes;
       } else {
         assertOkRpc(
@@ -978,8 +1114,17 @@ async function runCheck(opts) {
       report.checks.chaptersBeforeRestart = chapters.length;
 
       // 4. Restart server against the SAME dataDir and verify state.json persistence
+      //    and clean shutdown of any persistent ACP child process.
       await stopChild(child);
       child = null;
+
+      if (opts.liveModel && expectedProvider === 'agy-acp' && liveAcpPid > 0) {
+        const reaped = await waitForPidExit(liveAcpPid, 3000);
+        if (!reaped) {
+          throw new Error(`Persistent ACP child PID ${liveAcpPid} is still alive after server shutdown`);
+        }
+        report.checks.liveAcpChildReaped = true;
+      }
 
       const statePath = path.join(dataDir, 'state.json');
       if (!fs.existsSync(statePath)) {

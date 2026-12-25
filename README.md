@@ -108,8 +108,8 @@ npm run check
 | `agy-desktop-script` | Swift + JSC + Seatbelt | `212,944 B` | [`native/agy-desktop-script/`](native/agy-desktop-script/) | 原文 `bootstrap.js` + `swiftc -O` + `selftest` 通过 |
 | `agy-desktop-rtc` | Go + Pion WebRTC v4 | `14.96 MB` | [`native/agy-desktop-rtc/`](native/agy-desktop-rtc/) | `go build/vet` & `go test` 6/6 通过 |
 | `agy-desktop-helper` | Swift + SCK + VT + Metal | `11.86 MB` | [`native/agy-desktop-helper/`](native/agy-desktop-helper/) | `0` `fatalError`，`swiftc -O` 实编，真实 `AGYF` fd 3 协议 + Metal + H.264 通过，与 `agy-desktop-rtc` 实时管道联调通过 |
-| `language_server` | Go + `agy_hub_web_bundle` | `232.56 MB` | [`native/language_server/`](native/language_server/) | `225` Desktop-only `.proto` + `570/570` ZIP CRC + 独立 Go 服务端（`81` RPC + RFC 6455 `/connect-websocket` + 原子 `state.json` v2 CRUD + 可选 OpenAI 兼容 SSE / 离线助手） |
-| `web-ui`（源码镜像） | Strict TS + `jetbox`/`tailwind` CSS | — | [`web-ui/`](web-ui/) | `tsc` strict 0 错误 + `build.mjs` + WS 多路复用 + 模型/配额/项目/多轮对话/设置/Swarm 空态交互（`--check --full --mode=bundle\|src` 全绿） |
+| `language_server` | Go + `agy_hub_web_bundle` | `232.56 MB` | [`native/language_server/`](native/language_server/) | `225` Desktop-only `.proto` + `570/570` ZIP CRC + 独立 Go 服务端（RFC 6455 `/connect-websocket` + 原子 `state.json` v2 CRUD + 持久化 `agy acp --stdio` / 可选 `cli-print` / OpenAI 兼容 SSE / 离线助手 + 权限审批与取消） |
+| `web-ui`（源码镜像） | Strict TS + `jetbox`/`tailwind` CSS | — | [`web-ui/`](web-ui/) | `tsc` strict 0 错误 + `build.mjs` + WS 多路复用 + Thinking/推理折叠、实时工具调用胶囊、Stop 取消、模式选择器（Default/Plan/Accept Edits）、权限审批卡片、模型/配额/项目/多轮对话/设置/Swarm 空态（`--check --full --mode=bundle\|src` 全绿） |
 
 Wave 10 Pure-Cheng CraftAnything 验证回执见 [`metadata/craft-anything/wave10-verified-2.43.1.json`](metadata/craft-anything/wave10-verified-2.43.1.json)；内嵌 Web UI 架构报告见 [`native/language_server/docs/web-ui-architecture-2.43.1.md`](native/language_server/docs/web-ui-architecture-2.43.1.md)。
 
@@ -125,7 +125,16 @@ node scripts/run-standalone.js --mode=bundle
 node scripts/run-standalone.js --check --full --mode=bundle
 node scripts/run-standalone.js --check --full --mode=src
 
-# 可选：显式设置 AGY_APP_DATA_DIR=<dir> 启用真实 agy-cli 流式模型并运行端到端校验（默认空值保持离线模式）
+# 可选：显式设置 AGY_APP_DATA_DIR=<dir> 启用持久化 `agy acp --stdio` 流式会话（默认空值保持离线模式）
+# 支持环境变量：
+#   AGY_APP_DATA_DIR=<dir>             启用真实 agy 提供方（未设置则保持离线本地助手）
+#   AGY_LLM_MODE=acp|cli-print         默认 acp（持久化 stdio 会话）；cli-print 为单次子进程模式
+#   AGY_ACP_SANDBOX=1|0                默认 1（传递 --sandbox）；0 关闭
+#   AGY_ACP_LEAN=1                     可选添加 --include-default-customizations=false
+#   AGY_ACP_PERMISSION_POLICY=deny|allow 默认 fail-closed 等待审批，超时/deny 拒绝；仅显式 allow 自动放行
+#   AGY_ACP_PERMISSION_TIMEOUT_MS=15000 权限审批等待超时（毫秒）
+#   AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1 透传给 agy 进程
+#   AGY_BIN=<path>                     可选显式指定 agy 可执行文件路径
 AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1 AGY_APP_DATA_DIR=<dir> node scripts/run-standalone.js --check --full --live-model --mode=bundle
 AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1 AGY_APP_DATA_DIR=<dir> node scripts/run-standalone.js --check --full --live-model --mode=src
 ```

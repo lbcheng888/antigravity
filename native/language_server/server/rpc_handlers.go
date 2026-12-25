@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -22,6 +23,7 @@ type ServerEnv struct {
 	ConfigDir   string
 	DefaultMods []map[string]any
 	LLMConfig   LLMConfig
+	ACPManager  *ACPManager
 }
 
 func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
@@ -61,6 +63,8 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			"planInfo": map[string]any{
 				"planName": func() string {
 					switch env.LLMConfig.ProviderName() {
+					case "agy-acp":
+						return "Live agy-acp"
 					case "agy-cli":
 						return "Live agy-cli"
 					case "openai-compatible":
@@ -107,8 +111,16 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		if err := json.Unmarshal(reqJSON, &req); err != nil {
 			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse GetAllCascadeTrajectoriesRequest: %v", err))
 		}
+		summaries := env.Store.GetAllTrajectories(req.ExcludeSubtrajectories)
+		for id, sum := range summaries {
+			if sid, pid := env.acpSessionInfo(id); sid != "" || pid > 0 {
+				sum.ACPSessionID = sid
+				sum.ACPPid = pid
+				summaries[id] = sum
+			}
+		}
 		return map[string]any{
-			"trajectorySummaries": env.Store.GetAllTrajectories(req.ExcludeSubtrajectories),
+			"trajectorySummaries": summaries,
 		}, nil
 	})
 
@@ -126,13 +138,27 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		if err != nil {
 			return nil, err
 		}
-		return map[string]any{
+		resp := map[string]any{
 			"trajectory":                rec.Trajectory,
 			"status":                    rec.Summary.Status,
 			"numTotalSteps":             uint32(len(rec.Trajectory.Steps)),
 			"numTotalGeneratorMetadata": 0,
 			"numTotalExecutorMetadata":  0,
-		}, nil
+		}
+		if rec.AgyConversationID != "" {
+			resp["agyConversationId"] = rec.AgyConversationID
+		}
+		if sid, pid := env.acpSessionInfo(req.CascadeID); sid != "" || pid > 0 {
+			if sid != "" {
+				resp["acpSessionId"] = sid
+			}
+			if pid > 0 {
+				resp["acpPid"] = pid
+			}
+		} else if env.LLMConfig.AgyACPEnabled() && rec.AgyConversationID != "" {
+			resp["acpSessionId"] = rec.AgyConversationID
+		}
+		return resp, nil
 	})
 
 	router.HandleUnary("DeleteCascadeTrajectory", func(_ context.Context, reqJSON []byte) (any, error) {
@@ -145,7 +171,83 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		if err := env.Store.DeleteTrajectory(req.CascadeID); err != nil {
 			return nil, err
 		}
+		if env.ACPManager != nil {
+			env.ACPManager.CloseSession(req.CascadeID)
+		}
 		return map[string]any{}, nil
+	})
+
+	router.HandleUnary("CancelCascadeInvocation", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			CascadeID string `json:"cascadeId"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse CancelCascadeInvocationRequest: %v", err))
+		}
+		if strings.TrimSpace(req.CascadeID) == "" {
+			return nil, NewConnectError("invalid_argument", "cascadeId is required")
+		}
+		canceled := false
+		if env.ACPManager != nil {
+			canceled = env.ACPManager.CancelCascade(req.CascadeID)
+		} else {
+			env.Store.CancelPendingInteractionsForCascade(req.CascadeID)
+		}
+		return map[string]any{
+			"cascadeId": req.CascadeID,
+			"canceled":  canceled,
+		}, nil
+	})
+
+	router.HandleUnary("GetPendingInteractions", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			CascadeID string `json:"cascadeId"`
+		}
+		if len(reqJSON) > 0 {
+			if err := json.Unmarshal(reqJSON, &req); err != nil {
+				return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse GetPendingInteractionsRequest: %v", err))
+			}
+		}
+		return map[string]any{
+			"interactions": env.Store.ListPendingInteractions(strings.TrimSpace(req.CascadeID)),
+		}, nil
+	})
+
+	router.HandleUnary("HandleCascadeUserInteraction", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			InteractionID string `json:"interactionId"`
+			CascadeID     string `json:"cascadeId"`
+			Decision      string `json:"decision"`
+			OptionID      string `json:"optionId"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse HandleCascadeUserInteractionRequest: %v", err))
+		}
+		inter, res, err := env.Store.ResolvePendingInteraction(
+			strings.TrimSpace(req.InteractionID),
+			strings.TrimSpace(req.CascadeID),
+			strings.ToLower(strings.TrimSpace(req.Decision)),
+			strings.TrimSpace(req.OptionID),
+		)
+		if err != nil {
+			if errors.Is(err, ErrItemNotFound) {
+				return nil, NewConnectError("not_found", fmt.Sprintf("pending interaction %q not found", req.InteractionID))
+			}
+			if errors.Is(err, ErrInvalidArgument) {
+				return nil, NewConnectError("invalid_argument", err.Error())
+			}
+			return nil, err
+		}
+		resp := map[string]any{
+			"interactionId": inter.ID,
+			"cascadeId":     inter.CascadeID,
+			"resolved":      true,
+			"outcome":       res.Outcome,
+		}
+		if res.OptionID != "" {
+			resp["optionId"] = res.OptionID
+		}
+		return resp, nil
 	})
 
 	router.HandleUnary("GetTrajectoryTurns", func(_ context.Context, reqJSON []byte) (any, error) {
@@ -218,6 +320,7 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			Items         []TextOrScopeItem `json:"items"`
 			Model         string            `json:"model"`
 			ModelID       string            `json:"modelId"`
+			Mode          string            `json:"mode"`
 			CascadeConfig struct {
 				PlannerConfig struct {
 					RequestedModel struct {
@@ -228,6 +331,10 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		}
 		if err := json.Unmarshal(reqJSON, &req); err != nil {
 			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SendUserCascadeMessageRequest: %v", err))
+		}
+		mode, err := normalizeACPMode(req.Mode)
+		if err != nil {
+			return nil, err
 		}
 		var parts []string
 		for _, item := range req.Items {
@@ -255,6 +362,72 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			return nil, err
 		}
 
+		if env.LLMConfig.AgyACPEnabled() && env.ACPManager != nil {
+			var (
+				liveMu      sync.Mutex
+				liveText    string
+				liveThought string
+			)
+			acpRes, acpErr := env.ACPManager.RunTurn(
+				ctx,
+				env.LLMConfig,
+				rec,
+				req.CascadeID,
+				text,
+				requestedModel,
+				mode,
+				ACPTurnCallbacks{
+					OnTextDelta: func(_, accumulated string) {
+						liveMu.Lock()
+						liveText = accumulated
+						th := liveThought
+						liveMu.Unlock()
+						env.Store.UpdateAssistantTurn(req.CascadeID, stepIdx, accumulated, th)
+					},
+					OnThoughtDelta: func(_, accumulated string) {
+						liveMu.Lock()
+						liveThought = accumulated
+						tx := liveText
+						liveMu.Unlock()
+						env.Store.UpdateAssistantTurn(req.CascadeID, stepIdx, tx, accumulated)
+					},
+					OnToolCall: func(tc ToolCallRecord) {
+						env.Store.UpsertAssistantToolCall(req.CascadeID, stepIdx, tc)
+					},
+				},
+			)
+			if acpErr != nil {
+				if acpRes.Canceled || errors.Is(acpErr, context.Canceled) {
+					_, _ = env.Store.CancelAssistantTurn(req.CascadeID, stepIdx, acpRes.Text, acpRes.Thinking, acpRes.ToolCalls)
+					return nil, acpErr
+				}
+				_, _ = env.Store.FailAssistantTurn(req.CascadeID, stepIdx, acpErr.Error())
+				return nil, acpErr
+			}
+			if acpRes.SessionID != "" {
+				_ = env.Store.SetAgyConversationID(req.CascadeID, acpRes.SessionID)
+			}
+			updated, err := env.Store.FinishAssistantTurn(req.CascadeID, stepIdx, acpRes.Text, acpRes.Thinking)
+			if err != nil {
+				return nil, err
+			}
+			resp := map[string]any{
+				"cascadeId": updated.CascadeID,
+				"stepCount": updated.Summary.StepCount,
+				"model":     acpRes.Model,
+				"provider":  "agy-acp",
+				"mode":      acpRes.Mode,
+			}
+			if acpRes.SessionID != "" {
+				resp["agyConversationId"] = acpRes.SessionID
+				resp["acpSessionId"] = acpRes.SessionID
+			}
+			if acpRes.PID > 0 {
+				resp["acpPid"] = acpRes.PID
+			}
+			return resp, nil
+		}
+
 		res, genErr := GenerateReply(ctx, env.LLMConfig, env.Store, rec, text, requestedModel, func(_, accumulated string) error {
 			env.Store.UpdateAssistantTurn(req.CascadeID, stepIdx, accumulated, "")
 			return nil
@@ -276,6 +449,7 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			"stepCount": updated.Summary.StepCount,
 			"model":     res.Model,
 			"provider":  res.Provider,
+			"mode":      mode,
 		}
 		if res.ConversationID != "" {
 			resp["agyConversationId"] = res.ConversationID
@@ -289,12 +463,17 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			Model     string `json:"model"`
 			ModelID   string `json:"modelId"`
 			CascadeID string `json:"cascadeId"`
+			Mode      string `json:"mode"`
 		}
 		if err := json.Unmarshal(reqJSON, &req); err != nil {
 			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse GetModelResponseRequest: %v", err))
 		}
 		if strings.TrimSpace(req.Prompt) == "" {
 			return nil, NewConnectError("invalid_argument", "prompt is required")
+		}
+		mode, err := normalizeACPMode(req.Mode)
+		if err != nil {
+			return nil, err
 		}
 		var rec *TrajectoryRecord
 		if req.CascadeID != "" {
@@ -303,6 +482,33 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		model := req.ModelID
 		if model == "" {
 			model = req.Model
+		}
+		if env.LLMConfig.AgyACPEnabled() && env.ACPManager != nil {
+			cid := req.CascadeID
+			if cid == "" {
+				cid = "__stateless__"
+			}
+			acpRes, err := env.ACPManager.RunTurn(ctx, env.LLMConfig, rec, cid, req.Prompt, model, mode, ACPTurnCallbacks{})
+			if err != nil {
+				return nil, err
+			}
+			if req.CascadeID != "" && acpRes.SessionID != "" {
+				_ = env.Store.SetAgyConversationID(req.CascadeID, acpRes.SessionID)
+			}
+			resp := map[string]any{
+				"response": acpRes.Text,
+				"model":    acpRes.Model,
+				"provider": "agy-acp",
+				"mode":     acpRes.Mode,
+			}
+			if acpRes.SessionID != "" {
+				resp["agyConversationId"] = acpRes.SessionID
+				resp["acpSessionId"] = acpRes.SessionID
+			}
+			if acpRes.PID > 0 {
+				resp["acpPid"] = acpRes.PID
+			}
+			return resp, nil
 		}
 		res, err := GenerateReply(ctx, env.LLMConfig, env.Store, rec, req.Prompt, model, nil)
 		if err != nil {
@@ -328,12 +534,17 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			Model     string `json:"model"`
 			ModelID   string `json:"modelId"`
 			CascadeID string `json:"cascadeId"`
+			Mode      string `json:"mode"`
 		}
 		if err := json.Unmarshal(reqJSON, &req); err != nil {
 			return NewConnectError("invalid_argument", fmt.Sprintf("parse StreamModelResponseRequest: %v", err))
 		}
 		if strings.TrimSpace(req.Prompt) == "" {
 			return NewConnectError("invalid_argument", "prompt is required")
+		}
+		mode, err := normalizeACPMode(req.Mode)
+		if err != nil {
+			return err
 		}
 		var rec *TrajectoryRecord
 		if req.CascadeID != "" {
@@ -342,6 +553,42 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		model := req.ModelID
 		if model == "" {
 			model = req.Model
+		}
+		if env.LLMConfig.AgyACPEnabled() && env.ACPManager != nil {
+			cid := req.CascadeID
+			if cid == "" {
+				cid = "__stateless__"
+			}
+			var emitErrMu sync.Mutex
+			var emitErr error
+			acpRes, err := env.ACPManager.RunTurn(ctx, env.LLMConfig, rec, cid, req.Prompt, model, mode, ACPTurnCallbacks{
+				OnTextDelta: func(delta, _ string) {
+					emitErrMu.Lock()
+					if emitErr != nil {
+						emitErrMu.Unlock()
+						return
+					}
+					emitErrMu.Unlock()
+					if e := emit(map[string]any{"response": delta}); e != nil {
+						emitErrMu.Lock()
+						emitErr = e
+						emitErrMu.Unlock()
+					}
+				},
+			})
+			if err != nil {
+				return err
+			}
+			emitErrMu.Lock()
+			firstEmitErr := emitErr
+			emitErrMu.Unlock()
+			if firstEmitErr != nil {
+				return firstEmitErr
+			}
+			if req.CascadeID != "" && acpRes.SessionID != "" {
+				_ = env.Store.SetAgyConversationID(req.CascadeID, acpRes.SessionID)
+			}
+			return nil
 		}
 		res, err := GenerateReply(ctx, env.LLMConfig, env.Store, rec, req.Prompt, model, func(delta, _ string) error {
 			return emit(map[string]any{
@@ -393,8 +640,8 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 				"appDataDir":                             env.DataDir,
 				"configDir":                              env.ConfigDir,
 				"antigravityHub":                         true,
-				"sandboxAvailable":                       false,
-				"supportsRemoteSessionCancelRunningTurn": false,
+				"sandboxAvailable":                       env.LLMConfig.AgyACPEnabled() && env.LLMConfig.AgyACPSandboxEnabled(),
+				"supportsRemoteSessionCancelRunningTurn": true,
 			},
 		}, nil
 	})
@@ -973,7 +1220,7 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 
 		if targetID != "" {
 			if rec, err := env.Store.GetTrajectory(targetID); err == nil {
-				if err := emit(buildAgentStateUpdate(rec)); err != nil {
+				if err := emit(buildAgentStateUpdate(rec, env)); err != nil {
 					return err
 				}
 			}
@@ -997,7 +1244,7 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 				if err != nil {
 					continue
 				}
-				if err := emit(buildAgentStateUpdate(rec)); err != nil {
+				if err := emit(buildAgentStateUpdate(rec, env)); err != nil {
 					return err
 				}
 			}
@@ -1294,22 +1541,41 @@ func (env *ServerEnv) modelConfigs() []map[string]any {
 	return defaultModelConfigs()
 }
 
-func buildAgentStateUpdate(rec *TrajectoryRecord) map[string]any {
-	return map[string]any{
-		"update": map[string]any{
-			"conversationId":     rec.CascadeID,
-			"trajectoryId":       rec.Trajectory.TrajectoryID,
-			"status":             rec.Summary.Status,
-			"executableStatus":   rec.Summary.Status,
-			"executorLoopStatus": rec.Summary.Status,
-			"fullyIdle":          !rec.Summary.NotFullyIdle,
-			"mainTrajectoryUpdate": map[string]any{
-				"stepsUpdate": map[string]any{
-					"steps":       rec.Trajectory.Steps,
-					"totalLength": len(rec.Trajectory.Steps),
-				},
+func (env *ServerEnv) acpSessionInfo(cascadeID string) (string, int) {
+	if env == nil || env.ACPManager == nil {
+		return "", 0
+	}
+	return env.ACPManager.SessionInfo(cascadeID)
+}
+
+func buildAgentStateUpdate(rec *TrajectoryRecord, env *ServerEnv) map[string]any {
+	upd := map[string]any{
+		"conversationId":      rec.CascadeID,
+		"trajectoryId":        rec.Trajectory.TrajectoryID,
+		"status":              rec.Summary.Status,
+		"executableStatus":    rec.Summary.Status,
+		"executorLoopStatus":  rec.Summary.Status,
+		"fullyIdle":           !rec.Summary.NotFullyIdle,
+		"pendingInteractions": env.Store.ListPendingInteractions(rec.CascadeID),
+		"mainTrajectoryUpdate": map[string]any{
+			"stepsUpdate": map[string]any{
+				"steps":       rec.Trajectory.Steps,
+				"totalLength": len(rec.Trajectory.Steps),
 			},
 		},
+	}
+	if sid, pid := env.acpSessionInfo(rec.CascadeID); sid != "" || pid > 0 {
+		if sid != "" {
+			upd["acpSessionId"] = sid
+		}
+		if pid > 0 {
+			upd["acpPid"] = pid
+		}
+	} else if env != nil && env.LLMConfig.AgyACPEnabled() && rec.AgyConversationID != "" {
+		upd["acpSessionId"] = rec.AgyConversationID
+	}
+	return map[string]any{
+		"update": upd,
 	}
 }
 
