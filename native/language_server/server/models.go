@@ -1,11 +1,59 @@
 package main
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 const (
-	defaultAgentModelID  = "gemini-2.5-pro"
-	defaultThreadModelID = "gemini-2.5-flash"
+	defaultAgentModelID  = "gemini-4-neon-high"
+	defaultThreadModelID = "gemini-helium-low"
 )
+
+type modelSpec struct {
+	label                      string
+	modelID                    string
+	enumName                   string
+	description                string
+	group                      string // "Gemini" or "Claude"
+	supportsImages             bool
+	supportsThoughtCirculation bool
+	tagTitle                   string
+	tagDescription             string
+	remainingFraction          float64
+	weekly                     bool
+	contextWindows             []map[string]any
+}
+
+var legacyModelToAgy = map[string]string{
+	"gemini-2.5-pro":                         "gemini-4-neon-high",
+	"MODEL_GOOGLE_GEMINI_2_5_PRO":            "gemini-4-neon-high",
+	"gemini-2.5-flash":                       "gemini-helium-low",
+	"MODEL_GOOGLE_GEMINI_2_5_FLASH":          "gemini-helium-low",
+	"gemini-2.5-flash-thinking":              "gemini-4-hydrogen-medium",
+	"MODEL_GOOGLE_GEMINI_2_5_FLASH_THINKING": "gemini-4-hydrogen-medium",
+	"gemini-2.5-flash-lite":                  "gemini-helium-low",
+	"MODEL_GOOGLE_GEMINI_2_5_FLASH_LITE":     "gemini-helium-low",
+	"claude-sonnet-4-5":                      "claude-sonnet-5-5-medium",
+	"MODEL_CLAUDE_4_5_SONNET":                "claude-sonnet-5-5-medium",
+	"claude-sonnet-4-5-thinking":             "claude-sonnet-5-5-high",
+	"MODEL_CLAUDE_4_5_SONNET_THINKING":       "claude-sonnet-5-5-high",
+	"claude-opus-4":                          "claude-opus-5-5-high",
+	"MODEL_CLAUDE_4_OPUS":                    "claude-opus-5-5-high",
+	"gpt-oss-120b-medium":                    "gemini-4-carbon-medium",
+	"MODEL_OPENAI_GPT_OSS_120B_MEDIUM":       "gemini-4-carbon-medium",
+}
+
+func mapLegacyModelToAgy(model string) string {
+	trimmed := strings.TrimSpace(model)
+	if trimmed == "" {
+		return defaultAgentModelID
+	}
+	if mapped, ok := legacyModelToAgy[trimmed]; ok {
+		return mapped
+	}
+	return trimmed
+}
 
 func defaultSupportedMimeTypes() map[string]bool {
 	return map[string]bool{
@@ -19,191 +67,106 @@ func defaultSupportedMimeTypes() map[string]bool {
 	}
 }
 
-func defaultModelConfigs() []map[string]any {
-	reset5h := time.Now().UTC().Add(4*time.Hour + 30*time.Minute).Format(time.RFC3339)
-	resetWeekly := time.Now().UTC().Add(5*24*time.Hour + 12*time.Hour).Format(time.RFC3339)
-	textOnlyMimes := map[string]bool{
-		"text/plain":       true,
-		"text/markdown":    true,
-		"application/json": true,
+func liveModelSpecs() []modelSpec {
+	std200k := []map[string]any{
+		{"name": "200k", "description": "Standard 200K context window", "expensive": false},
 	}
-	return []map[string]any{
-		{
-			"label":                      "Gemini 2.5 Pro",
-			"modelId":                    "gemini-2.5-pro",
-			"modelOrAlias":               map[string]any{"model": "MODEL_GOOGLE_GEMINI_2_5_PRO"},
-			"description":                "High-capability reasoning and coding model ($1.25 / $10.00 per 1M tokens)",
-			"disabled":                   false,
-			"supportsImages":             true,
-			"supportsThoughtCirculation": true,
-			"supportedMimeTypes":         defaultSupportedMimeTypes(),
-			"tagTitle":                   "Default",
-			"tagDescription":             "Recommended default model for complex coding and multi-turn tasks",
-			"quotaInfo": map[string]any{
-				"remainingFraction": 0.86,
-				"resetTime":         reset5h,
-			},
-			"contextWindowOptions": []map[string]any{
-				{"name": "200k", "description": "Standard 200K context window", "expensive": false},
-				{"name": "1M", "description": "Extended 1M context window", "expensive": true},
-			},
-		},
-		{
-			"label":                      "Gemini 2.5 Flash",
-			"modelId":                    "gemini-2.5-flash",
-			"modelOrAlias":               map[string]any{"model": "MODEL_GOOGLE_GEMINI_2_5_FLASH"},
-			"description":                "Fast, low-latency model for quick edits and chat ($0.15 / $0.60 per 1M tokens)",
-			"disabled":                   false,
-			"supportsImages":             true,
-			"supportsThoughtCirculation": true,
-			"supportedMimeTypes":         defaultSupportedMimeTypes(),
-			"tagTitle":                   "Fast",
-			"tagDescription":             "Low-latency general assistant",
-			"quotaInfo": map[string]any{
-				"remainingFraction": 0.94,
-				"resetTime":         reset5h,
-			},
-			"contextWindowOptions": []map[string]any{
-				{"name": "200k", "description": "Standard 200K context window", "expensive": false},
-				{"name": "1M", "description": "Extended 1M context window", "expensive": true},
-			},
-		},
-		{
-			"label":                      "Gemini 2.5 Flash Thinking",
-			"modelId":                    "gemini-2.5-flash-thinking",
-			"modelOrAlias":               map[string]any{"model": "MODEL_GOOGLE_GEMINI_2_5_FLASH_THINKING"},
-			"description":                "Fast reasoning model with visible thought traces ($0.30 / $3.50 per 1M tokens)",
-			"disabled":                   false,
-			"supportsImages":             true,
-			"supportsThoughtCirculation": true,
-			"supportedMimeTypes":         defaultSupportedMimeTypes(),
-			"tagTitle":                   "Thinking",
-			"tagDescription":             "Extended reasoning traces at Flash latency",
-			"quotaInfo": map[string]any{
-				"remainingFraction": 0.89,
-				"resetTime":         reset5h,
-			},
-			"contextWindowOptions": []map[string]any{
-				{"name": "200k", "description": "Standard 200K context window", "expensive": false},
-			},
-		},
-		{
-			"label":                      "Gemini 2.5 Flash Lite",
-			"modelId":                    "gemini-2.5-flash-lite",
-			"modelOrAlias":               map[string]any{"model": "MODEL_GOOGLE_GEMINI_2_5_FLASH_LITE"},
-			"description":                "Ultra-lightweight model for rapid summaries and titles ($0.10 / $0.40 per 1M tokens)",
-			"disabled":                   false,
-			"supportsImages":             false,
-			"supportsThoughtCirculation": false,
-			"supportedMimeTypes":         textOnlyMimes,
-			"tagTitle":                   "Lite",
-			"tagDescription":             "Lowest-cost model for lightweight tasks",
-			"quotaInfo": map[string]any{
-				"remainingFraction": 0.98,
-				"resetTime":         resetWeekly,
-			},
-		},
-		{
-			"label":                      "Claude Sonnet 4.5",
-			"modelId":                    "claude-sonnet-4-5",
-			"modelOrAlias":               map[string]any{"model": "MODEL_CLAUDE_4_5_SONNET"},
-			"description":                "Anthropic Claude Sonnet 4.5 alias ($3.00 / $15.00 per 1M tokens)",
-			"disabled":                   false,
-			"supportsImages":             true,
-			"supportsThoughtCirculation": false,
-			"supportedMimeTypes":         defaultSupportedMimeTypes(),
-			"tagTitle":                   "Partner",
-			"tagDescription":             "Balanced engineering and analysis model",
-			"quotaInfo": map[string]any{
-				"remainingFraction": 0.78,
-				"resetTime":         reset5h,
-			},
-			"contextWindowOptions": []map[string]any{
-				{"name": "200k", "description": "Standard 200K context window", "expensive": false},
-			},
-		},
-		{
-			"label":                      "Claude Sonnet 4.5 Thinking",
-			"modelId":                    "claude-sonnet-4-5-thinking",
-			"modelOrAlias":               map[string]any{"model": "MODEL_CLAUDE_4_5_SONNET_THINKING"},
-			"description":                "Anthropic Claude Sonnet 4.5 with extended thinking ($3.00 / $15.00 per 1M tokens)",
-			"disabled":                   false,
-			"supportsImages":             true,
-			"supportsThoughtCirculation": true,
-			"supportedMimeTypes":         defaultSupportedMimeTypes(),
-			"tagTitle":                   "Thinking",
-			"tagDescription":             "Deep reasoning partner model",
-			"quotaInfo": map[string]any{
-				"remainingFraction": 0.72,
-				"resetTime":         reset5h,
-			},
-			"contextWindowOptions": []map[string]any{
-				{"name": "200k", "description": "Standard 200K context window", "expensive": false},
-			},
-		},
-		{
-			"label":                      "Claude Opus 4",
-			"modelId":                    "claude-opus-4",
-			"modelOrAlias":               map[string]any{"model": "MODEL_CLAUDE_4_OPUS"},
-			"description":                "Anthropic Claude Opus 4 flagship alias ($15.00 / $75.00 per 1M tokens)",
-			"disabled":                   false,
-			"supportsImages":             true,
-			"supportsThoughtCirculation": true,
-			"supportedMimeTypes":         defaultSupportedMimeTypes(),
-			"tagTitle":                   "Max",
-			"tagDescription":             "Flagship reasoning capacity",
-			"quotaInfo": map[string]any{
-				"remainingFraction": 0.64,
-				"resetTime":         resetWeekly,
-			},
-			"contextWindowOptions": []map[string]any{
-				{"name": "200k", "description": "Standard 200K context window", "expensive": false},
-			},
-		},
-		{
-			"label":                      "GPT-OSS 120B (Medium)",
-			"modelId":                    "gpt-oss-120b-medium",
-			"modelOrAlias":               map[string]any{"model": "MODEL_OPENAI_GPT_OSS_120B_MEDIUM"},
-			"description":                "Open-weights GPT-OSS 120B alias ($0.50 / $1.50 per 1M tokens)",
-			"disabled":                   false,
-			"supportsImages":             false,
-			"supportsThoughtCirculation": true,
-			"supportedMimeTypes":         textOnlyMimes,
-			"tagTitle":                   "OSS",
-			"tagDescription":             "Open-weights GPT alias for structured coding",
-			"quotaInfo": map[string]any{
-				"remainingFraction": 0.88,
-				"resetTime":         resetWeekly,
-			},
-			"contextWindowOptions": []map[string]any{
-				{"name": "128k", "description": "Standard 128K context window", "expensive": false},
-			},
-		},
+	geminiCtx := []map[string]any{
+		{"name": "200k", "description": "Standard 200K context window", "expensive": false},
+		{"name": "1M", "description": "Extended 1M context window", "expensive": true},
+	}
+	return []modelSpec{
+		// Gemini 4 Neon
+		{label: "Gemini 4 Neon (High)", modelID: "gemini-4-neon-high", enumName: "MODEL_GOOGLE_GEMINI_4_NEON_HIGH", description: "Flagship reasoning and coding model (High effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Default", tagDescription: "Recommended default model for complex coding and multi-turn tasks", remainingFraction: 0.88, contextWindows: geminiCtx},
+		{label: "Gemini 4 Neon (XHigh)", modelID: "gemini-4-neon-xhigh", enumName: "MODEL_GOOGLE_GEMINI_4_NEON_XHIGH", description: "Flagship reasoning and coding model (XHigh effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "XHigh", tagDescription: "Maximum deliberation effort", remainingFraction: 0.82, contextWindows: geminiCtx},
+		{label: "Gemini 4 Neon (Medium)", modelID: "gemini-4-neon-medium", enumName: "MODEL_GOOGLE_GEMINI_4_NEON_MEDIUM", description: "Flagship reasoning and coding model (Medium effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Balanced", tagDescription: "Balanced speed and reasoning", remainingFraction: 0.90, contextWindows: geminiCtx},
+		{label: "Gemini 4 Neon (Low)", modelID: "gemini-4-neon-low", enumName: "MODEL_GOOGLE_GEMINI_4_NEON_LOW", description: "Flagship reasoning and coding model (Low effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Fast", tagDescription: "Lower latency Neon tier", remainingFraction: 0.92, contextWindows: geminiCtx},
+		// Gemini 4 Carbon
+		{label: "Gemini 4 Carbon (High)", modelID: "gemini-4-carbon-high", enumName: "MODEL_GOOGLE_GEMINI_4_CARBON_HIGH", description: "Gemini 4 Carbon general model (High effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, remainingFraction: 0.89, contextWindows: geminiCtx},
+		{label: "Gemini 4 Carbon (Medium)", modelID: "gemini-4-carbon-medium", enumName: "MODEL_GOOGLE_GEMINI_4_CARBON_MEDIUM", description: "Gemini 4 Carbon general model (Medium effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, remainingFraction: 0.91, contextWindows: geminiCtx},
+		{label: "Gemini 4 Carbon (Low)", modelID: "gemini-4-carbon-low", enumName: "MODEL_GOOGLE_GEMINI_4_CARBON_LOW", description: "Gemini 4 Carbon general model (Low effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, remainingFraction: 0.93, contextWindows: geminiCtx},
+		// Gemini Helium
+		{label: "Gemini Helium (High)", modelID: "gemini-helium-high", enumName: "MODEL_GOOGLE_GEMINI_HELIUM_HIGH", description: "Fast Gemini Helium model (High effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Fast", tagDescription: "Low-latency general assistant", remainingFraction: 0.94, contextWindows: geminiCtx},
+		{label: "Gemini Helium (XHigh)", modelID: "gemini-helium-xhigh", enumName: "MODEL_GOOGLE_GEMINI_HELIUM_XHIGH", description: "Fast Gemini Helium model (XHigh effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, remainingFraction: 0.92, contextWindows: geminiCtx},
+		{label: "Gemini Helium (Medium)", modelID: "gemini-helium-medium", enumName: "MODEL_GOOGLE_GEMINI_HELIUM_MEDIUM", description: "Fast Gemini Helium model (Medium effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, remainingFraction: 0.95, contextWindows: geminiCtx},
+		{label: "Gemini Helium (Low)", modelID: "gemini-helium-low", enumName: "MODEL_GOOGLE_GEMINI_HELIUM_LOW", description: "Ultra-fast Gemini Helium model (Low effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: false, tagTitle: "Lite", tagDescription: "Lowest-latency model for quick turns and threads", remainingFraction: 0.98, contextWindows: geminiCtx},
+		// Gemini 4 Hydrogen
+		{label: "Gemini 4 Hydrogen (High)", modelID: "gemini-4-hydrogen-high", enumName: "MODEL_GOOGLE_GEMINI_4_HYDROGEN_HIGH", description: "Gemini 4 Hydrogen reasoning model (High effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, remainingFraction: 0.87, contextWindows: geminiCtx},
+		{label: "Gemini 4 Hydrogen (XHigh)", modelID: "gemini-4-hydrogen-xhigh", enumName: "MODEL_GOOGLE_GEMINI_4_HYDROGEN_XHIGH", description: "Gemini 4 Hydrogen reasoning model (XHigh effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, remainingFraction: 0.84, contextWindows: geminiCtx},
+		{label: "Gemini 4 Hydrogen (Medium)", modelID: "gemini-4-hydrogen-medium", enumName: "MODEL_GOOGLE_GEMINI_4_HYDROGEN_MEDIUM", description: "Gemini 4 Hydrogen reasoning model (Medium effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Thinking", tagDescription: "Extended reasoning at balanced latency", remainingFraction: 0.90, contextWindows: geminiCtx},
+		{label: "Gemini 4 Hydrogen (Low)", modelID: "gemini-4-hydrogen-low", enumName: "MODEL_GOOGLE_GEMINI_4_HYDROGEN_LOW", description: "Gemini 4 Hydrogen reasoning model (Low effort)", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, remainingFraction: 0.93, contextWindows: geminiCtx},
+		// Orchestrators
+		{label: "Gemini Pro Orchestrator (Neon)", modelID: "gemini-pro-orchestrator-neon", enumName: "MODEL_GOOGLE_GEMINI_PRO_ORCHESTRATOR_NEON", description: "Gemini Pro multi-step orchestrator backed by Neon", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Orchestrator", tagDescription: "Multi-step planning and coordination", remainingFraction: 0.80, weekly: true, contextWindows: geminiCtx},
+		{label: "Gemini Pro Orchestrator", modelID: "gemini-pro-orchestrator", enumName: "MODEL_GOOGLE_GEMINI_PRO_ORCHESTRATOR", description: "Gemini Pro multi-step orchestrator", group: "Gemini", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Orchestrator", tagDescription: "Multi-step planning and coordination", remainingFraction: 0.83, weekly: true, contextWindows: geminiCtx},
+		// Claude Opus 5.5
+		{label: "Claude Opus 5.5 (Low)", modelID: "claude-opus-5-5-low", enumName: "MODEL_CLAUDE_5_5_OPUS_LOW", description: "Anthropic Claude Opus 5.5 (Low effort)", group: "Claude", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Partner", tagDescription: "Flagship reasoning partner model", remainingFraction: 0.76, weekly: true, contextWindows: std200k},
+		{label: "Claude Opus 5.5 (Medium)", modelID: "claude-opus-5-5-medium", enumName: "MODEL_CLAUDE_5_5_OPUS_MEDIUM", description: "Anthropic Claude Opus 5.5 (Medium effort)", group: "Claude", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Partner", tagDescription: "Flagship reasoning partner model", remainingFraction: 0.72, weekly: true, contextWindows: std200k},
+		{label: "Claude Opus 5.5 (High)", modelID: "claude-opus-5-5-high", enumName: "MODEL_CLAUDE_5_5_OPUS_HIGH", description: "Anthropic Claude Opus 5.5 (High effort)", group: "Claude", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Max", tagDescription: "Maximum Claude reasoning capacity", remainingFraction: 0.66, weekly: true, contextWindows: std200k},
+		// Claude Sonnet 5.5
+		{label: "Claude Sonnet 5.5 (Low)", modelID: "claude-sonnet-5-5-low", enumName: "MODEL_CLAUDE_5_5_SONNET_LOW", description: "Anthropic Claude Sonnet 5.5 (Low effort)", group: "Claude", supportsImages: true, supportsThoughtCirculation: false, tagTitle: "Partner", tagDescription: "Fast engineering partner model", remainingFraction: 0.84, contextWindows: std200k},
+		{label: "Claude Sonnet 5.5 (Medium)", modelID: "claude-sonnet-5-5-medium", enumName: "MODEL_CLAUDE_5_5_SONNET_MEDIUM", description: "Anthropic Claude Sonnet 5.5 (Medium effort)", group: "Claude", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Partner", tagDescription: "Balanced engineering and analysis model", remainingFraction: 0.80, contextWindows: std200k},
+		{label: "Claude Sonnet 5.5 (High)", modelID: "claude-sonnet-5-5-high", enumName: "MODEL_CLAUDE_5_5_SONNET_HIGH", description: "Anthropic Claude Sonnet 5.5 (High effort)", group: "Claude", supportsImages: true, supportsThoughtCirculation: true, tagTitle: "Thinking", tagDescription: "Deep reasoning partner model", remainingFraction: 0.74, contextWindows: std200k},
 	}
 }
 
+func defaultModelConfigs() []map[string]any {
+	reset5h := time.Now().UTC().Add(4*time.Hour + 30*time.Minute).Format(time.RFC3339)
+	resetWeekly := time.Now().UTC().Add(5*24*time.Hour + 12*time.Hour).Format(time.RFC3339)
+	specs := liveModelSpecs()
+	out := make([]map[string]any, 0, len(specs))
+	for _, sp := range specs {
+		reset := reset5h
+		if sp.weekly {
+			reset = resetWeekly
+		}
+		entry := map[string]any{
+			"label":                      sp.label,
+			"modelId":                    sp.modelID,
+			"modelOrAlias":               map[string]any{"model": sp.enumName},
+			"description":                sp.description,
+			"disabled":                   false,
+			"supportsImages":             sp.supportsImages,
+			"supportsThoughtCirculation": sp.supportsThoughtCirculation,
+			"supportedMimeTypes":         defaultSupportedMimeTypes(),
+			"quotaInfo": map[string]any{
+				"remainingFraction": sp.remainingFraction,
+				"resetTime":         reset,
+			},
+			"contextWindowOptions": sp.contextWindows,
+		}
+		if sp.tagTitle != "" {
+			entry["tagTitle"] = sp.tagTitle
+		}
+		if sp.tagDescription != "" {
+			entry["tagDescription"] = sp.tagDescription
+		}
+		out = append(out, entry)
+	}
+	return out
+}
+
 func defaultModelSorts() []map[string]any {
+	specs := liveModelSpecs()
+	geminiLabels := make([]string, 0, len(specs))
+	claudeLabels := make([]string, 0, len(specs))
+	for _, sp := range specs {
+		if sp.group == "Claude" {
+			claudeLabels = append(claudeLabels, sp.label)
+		} else {
+			geminiLabels = append(geminiLabels, sp.label)
+		}
+	}
 	return []map[string]any{
 		{
 			"name": "Recommended",
 			"groups": []map[string]any{
 				{
-					"groupName": "Gemini",
-					"modelLabels": []string{
-						"Gemini 2.5 Pro",
-						"Gemini 2.5 Flash",
-						"Gemini 2.5 Flash Thinking",
-						"Gemini 2.5 Flash Lite",
-					},
+					"groupName":   "Gemini",
+					"modelLabels": geminiLabels,
 				},
 				{
-					"groupName": "Claude and GPT",
-					"modelLabels": []string{
-						"Claude Sonnet 4.5",
-						"Claude Sonnet 4.5 Thinking",
-						"Claude Opus 4",
-						"GPT-OSS 120B (Medium)",
-					},
+					"groupName":   "Claude",
+					"modelLabels": claudeLabels,
 				},
 			},
 		},
@@ -232,9 +195,19 @@ func defaultQuotaSummary(llmCfg LLMConfig) map[string]any {
 	reset5h := now.Add(4*time.Hour + 30*time.Minute).Format(time.RFC3339)
 	resetWeekly := now.Add(5*24*time.Hour + 12*time.Hour).Format(time.RFC3339)
 
-	modeDesc := "Local offline mode (no AGY_LLM_API_KEY configured). Quota figures are local metadata placeholders."
-	if llmCfg.Enabled() {
+	var modeDesc string
+	switch llmCfg.ProviderName() {
+	case "agy-cli":
+		modeDesc = "Live agy-cli provider configured. Quota figures are local metadata placeholders."
+	case "openai-compatible":
 		modeDesc = "External OpenAI-compatible provider configured (" + llmCfg.BaseURL + "). Local rolling window metadata."
+	default:
+		modeDesc = "Local offline mode (no AGY_APP_DATA_DIR or AGY_LLM_API_KEY configured). Quota figures are local metadata placeholders."
+	}
+
+	avail := make(map[string]any, len(liveModelSpecs()))
+	for _, sp := range liveModelSpecs() {
+		avail[sp.modelID] = map[string]any{"available": true}
 	}
 
 	return map[string]any{
@@ -247,16 +220,16 @@ func defaultQuotaSummary(llmCfg LLMConfig) map[string]any {
 					"buckets": []map[string]any{
 						{
 							"bucketId":          "gemini-5h",
-							"displayName":       "Gemini 2.5 Pro / Flash",
+							"displayName":       "Gemini 4 Neon / Carbon / Helium / Hydrogen",
 							"window":            "5h",
-							"remainingFraction": 0.86,
+							"remainingFraction": 0.88,
 							"resetTime":         reset5h,
 							"description":       "5-hour rolling window",
 							"disabled":          false,
 						},
 						{
 							"bucketId":          "gemini-weekly",
-							"displayName":       "Gemini Weekly",
+							"displayName":       "Gemini Weekly / Orchestrator",
 							"window":            "weekly",
 							"remainingFraction": 0.94,
 							"resetTime":         resetWeekly,
@@ -266,22 +239,22 @@ func defaultQuotaSummary(llmCfg LLMConfig) map[string]any {
 					},
 				},
 				{
-					"displayName": "Claude and GPT",
+					"displayName": "Claude Models",
 					"buckets": []map[string]any{
 						{
-							"bucketId":          "claude-gpt-5h",
-							"displayName":       "Claude and GPT 5h",
+							"bucketId":          "claude-5h",
+							"displayName":       "Claude Sonnet 5.5",
 							"window":            "5h",
-							"remainingFraction": 0.78,
+							"remainingFraction": 0.80,
 							"resetTime":         reset5h,
 							"description":       "5-hour rolling window",
 							"disabled":          false,
 						},
 						{
-							"bucketId":          "claude-gpt-weekly",
-							"displayName":       "Claude and GPT Weekly",
+							"bucketId":          "claude-weekly",
+							"displayName":       "Claude Opus 5.5 Weekly",
 							"window":            "weekly",
-							"remainingFraction": 0.88,
+							"remainingFraction": 0.72,
 							"resetTime":         resetWeekly,
 							"description":       "Weekly rolling window",
 							"disabled":          false,
@@ -289,16 +262,7 @@ func defaultQuotaSummary(llmCfg LLMConfig) map[string]any {
 					},
 				},
 			},
-			"modelAvailabilities": map[string]any{
-				"gemini-2.5-pro":             map[string]any{"available": true},
-				"gemini-2.5-flash":           map[string]any{"available": true},
-				"gemini-2.5-flash-thinking":  map[string]any{"available": true},
-				"gemini-2.5-flash-lite":      map[string]any{"available": true},
-				"claude-sonnet-4-5":          map[string]any{"available": true},
-				"claude-sonnet-4-5-thinking": map[string]any{"available": true},
-				"claude-opus-4":              map[string]any{"available": true},
-				"gpt-oss-120b-medium":        map[string]any{"available": true},
-			},
+			"modelAvailabilities": avail,
 		},
 		"fromBusinessAiCode": false,
 	}

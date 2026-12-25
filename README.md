@@ -124,6 +124,10 @@ node native/verify-all.mjs
 node scripts/run-standalone.js --mode=bundle
 node scripts/run-standalone.js --check --full --mode=bundle
 node scripts/run-standalone.js --check --full --mode=src
+
+# 可选：显式设置 AGY_APP_DATA_DIR=<dir> 启用真实 agy-cli 流式模型并运行端到端校验（默认空值保持离线模式）
+AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1 AGY_APP_DATA_DIR=<dir> node scripts/run-standalone.js --check --full --live-model --mode=bundle
+AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1 AGY_APP_DATA_DIR=<dir> node scripts/run-standalone.js --check --full --live-model --mode=src
 ```
 
 ---

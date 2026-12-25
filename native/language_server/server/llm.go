@@ -11,24 +11,33 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 )
 
 const (
-	defaultOpenAIBaseURL = "https://api.openai.com/v1"
-	localAssistantBanner = "[Local offline assistant — no AGY_LLM_API_KEY configured]"
+	defaultOpenAIBaseURL     = "https://api.openai.com/v1"
+	localAssistantBanner     = "[Local offline assistant — no AGY_APP_DATA_DIR or AGY_LLM_API_KEY configured]"
+	defaultAgyPrintTimeout   = 90 * time.Second
+	defaultAgyCommandTimeout = 95 * time.Second
+	maxAgyStderrBytes        = 16 * 1024
 )
 
-// LLMConfig controls optional OpenAI-compatible HTTP chat completion.
-// When APIKey is empty, the server runs in honest deterministic local workspace assistant mode.
+// LLMConfig controls optional live providers (agy-cli or OpenAI-compatible HTTP).
+// When both AgyAppDataDir and APIKey are empty, the server runs in honest deterministic
+// local offline workspace assistant mode.
 type LLMConfig struct {
-	APIKey  string
-	BaseURL string
-	Model   string
-	Client  *http.Client
+	APIKey                string
+	BaseURL               string
+	Model                 string
+	Client                *http.Client
+	AgyAppDataDir         string
+	AgyBin                string
+	ForceFileTokenStorage string
 }
 
 func LoadLLMConfigFromEnv() LLMConfig {
@@ -37,14 +46,36 @@ func LoadLLMConfigFromEnv() LLMConfig {
 		base = defaultOpenAIBaseURL
 	}
 	return LLMConfig{
-		APIKey:  strings.TrimSpace(os.Getenv("AGY_LLM_API_KEY")),
-		BaseURL: base,
-		Model:   strings.TrimSpace(os.Getenv("AGY_LLM_MODEL")),
+		APIKey:                strings.TrimSpace(os.Getenv("AGY_LLM_API_KEY")),
+		BaseURL:               base,
+		Model:                 strings.TrimSpace(os.Getenv("AGY_LLM_MODEL")),
+		AgyAppDataDir:         strings.TrimSpace(os.Getenv("AGY_APP_DATA_DIR")),
+		AgyBin:                strings.TrimSpace(os.Getenv("AGY_BIN")),
+		ForceFileTokenStorage: strings.TrimSpace(os.Getenv("AGY_CLI_FORCE_FILE_TOKEN_STORAGE")),
 	}
 }
 
+func (c LLMConfig) AgyEnabled() bool {
+	return strings.TrimSpace(c.AgyAppDataDir) != ""
+}
+
+func (c LLMConfig) OpenAIEnabled() bool {
+	return !c.AgyEnabled() && strings.TrimSpace(c.APIKey) != ""
+}
+
 func (c LLMConfig) Enabled() bool {
-	return strings.TrimSpace(c.APIKey) != ""
+	return c.AgyEnabled() || strings.TrimSpace(c.APIKey) != ""
+}
+
+func (c LLMConfig) ProviderName() string {
+	switch {
+	case c.AgyEnabled():
+		return "agy-cli"
+	case strings.TrimSpace(c.APIKey) != "":
+		return "openai-compatible"
+	default:
+		return "local-offline"
+	}
 }
 
 func (c LLMConfig) httpClient() *http.Client {
@@ -64,20 +95,52 @@ func (c LLMConfig) resolvedModel(requested string) string {
 	return defaultAgentModelID
 }
 
+func (c LLMConfig) resolveAgyBin() (string, error) {
+	if explicit := strings.TrimSpace(c.AgyBin); explicit != "" {
+		info, err := os.Stat(explicit)
+		if err != nil {
+			return "", NewConnectError("unavailable", fmt.Sprintf("AGY_BIN %q not accessible: %v", explicit, err))
+		}
+		if info.IsDir() {
+			return "", NewConnectError("unavailable", fmt.Sprintf("AGY_BIN %q is a directory", explicit))
+		}
+		return explicit, nil
+	}
+	if found, err := exec.LookPath("agy"); err == nil && found != "" {
+		return found, nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil || strings.TrimSpace(home) == "" {
+		home = os.Getenv("HOME")
+	}
+	if strings.TrimSpace(home) != "" {
+		candidate := filepath.Join(home, ".local", "bin", "agy")
+		if info, statErr := os.Stat(candidate); statErr == nil && !info.IsDir() {
+			return candidate, nil
+		}
+	}
+	return "", NewConnectError("unavailable", "agy CLI binary not found (set AGY_BIN or install agy in PATH / ~/.local/bin/agy)")
+}
+
 type llmMessage struct {
 	Role    string `json:"role"`
 	Content string `json:"content"`
 }
 
 type llmResult struct {
-	Text     string
-	Thinking string
-	Model    string
-	Provider string // "openai-compatible" or "local-offline"
+	Text           string
+	Thinking       string
+	Model          string
+	Provider       string // "agy-cli", "openai-compatible", or "local-offline"
+	ConversationID string
+	DurationSec    float64
+	Usage          map[string]any
 }
 
-// GenerateReply streams a response from either the configured OpenAI-compatible HTTP endpoint
-// (strictly fail-closed on HTTP/transport/parse errors) or the honest deterministic local workspace assistant.
+// GenerateReply streams a response from:
+//  1. agy-cli (when AGY_APP_DATA_DIR is non-empty; strictly fail-closed)
+//  2. OpenAI-compatible HTTP endpoint (when AGY_LLM_API_KEY is non-empty; strictly fail-closed)
+//  3. Honest deterministic local workspace assistant (when neither is configured).
 func GenerateReply(
 	ctx context.Context,
 	cfg LLMConfig,
@@ -88,10 +151,267 @@ func GenerateReply(
 	onChunk func(delta string, accumulated string) error,
 ) (llmResult, error) {
 	model := cfg.resolvedModel(requestedModel)
-	if cfg.Enabled() {
+	if cfg.AgyEnabled() {
+		return generateAgyCLI(ctx, cfg, rec, userText, mapLegacyModelToAgy(model), onChunk)
+	}
+	if strings.TrimSpace(cfg.APIKey) != "" {
 		return generateOpenAICompatible(ctx, cfg, rec, userText, model, onChunk)
 	}
 	return generateLocalWorkspaceReply(ctx, store, rec, userText, model, onChunk)
+}
+
+type limitedBuffer struct {
+	mu    sync.Mutex
+	buf   bytes.Buffer
+	limit int
+}
+
+func (l *limitedBuffer) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	orig := len(p)
+	if l.limit > 0 {
+		rem := l.limit - l.buf.Len()
+		if rem <= 0 {
+			return orig, nil
+		}
+		if len(p) > rem {
+			p = p[:rem]
+		}
+	}
+	_, err := l.buf.Write(p)
+	return orig, err
+}
+
+func (l *limitedBuffer) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return strings.TrimSpace(l.buf.String())
+}
+
+func buildAgyEnv(forceVal string) []string {
+	val := strings.TrimSpace(forceVal)
+	if val == "" {
+		val = "1"
+	}
+	base := os.Environ()
+	out := make([]string, 0, len(base)+1)
+	const prefix = "AGY_CLI_FORCE_FILE_TOKEN_STORAGE="
+	for _, entry := range base {
+		if strings.HasPrefix(entry, prefix) {
+			continue
+		}
+		out = append(out, entry)
+	}
+	out = append(out, prefix+val)
+	return out
+}
+
+type agyStreamEvent struct {
+	Event          string `json:"event"`
+	ConversationID string `json:"conversation_id"`
+	StepUpdate     *struct {
+		ConversationID string `json:"conversation_id"`
+		StepType       string `json:"step_type"`
+		State          string `json:"state"`
+		TextDelta      string `json:"text_delta"`
+	} `json:"step_update"`
+	Result *struct {
+		ConversationID  string         `json:"conversation_id"`
+		Status          string         `json:"status"`
+		Response        string         `json:"response"`
+		Error           string         `json:"error"`
+		DurationSeconds float64        `json:"duration_seconds"`
+		Usage           map[string]any `json:"usage"`
+	} `json:"result"`
+}
+
+func generateAgyCLI(
+	ctx context.Context,
+	cfg LLMConfig,
+	rec *TrajectoryRecord,
+	userText string,
+	model string,
+	onChunk func(delta string, accumulated string) error,
+) (llmResult, error) {
+	bin, err := cfg.resolveAgyBin()
+	if err != nil {
+		return llmResult{}, err
+	}
+
+	appDataDir := strings.TrimSpace(cfg.AgyAppDataDir)
+	args := []string{
+		"--app_data_dir", appDataDir,
+		"--no-server",
+		"--output-format", "stream-json",
+		"--model", model,
+		"--print-timeout", fmt.Sprintf("%ds", int(defaultAgyPrintTimeout.Seconds())),
+	}
+	if rec != nil && strings.TrimSpace(rec.AgyConversationID) != "" {
+		args = append(args, "--conversation", strings.TrimSpace(rec.AgyConversationID))
+	}
+	args = append(args, "-p", userText)
+
+	cmdCtx, cancel := context.WithTimeout(ctx, defaultAgyCommandTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(cmdCtx, bin, args...)
+	cmd.Env = buildAgyEnv(cfg.ForceFileTokenStorage)
+
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return llmResult{}, NewConnectError("internal", fmt.Sprintf("open agy-cli stdout pipe: %v", err))
+	}
+	stderrBuf := &limitedBuffer{limit: maxAgyStderrBytes}
+	cmd.Stderr = stderrBuf
+
+	if err := cmd.Start(); err != nil {
+		return llmResult{}, NewConnectError("unavailable", fmt.Sprintf("start agy-cli (%s): %v", bin, err))
+	}
+
+	var (
+		acc            strings.Builder
+		conversationID string
+		sawResult      bool
+		resultStatus   string
+		resultResponse string
+		resultError    string
+		resultDuration float64
+		resultUsage    map[string]any
+		streamErr      error
+	)
+
+	scanner := bufio.NewScanner(stdout)
+	scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+		var ev agyStreamEvent
+		if err := json.Unmarshal([]byte(line), &ev); err != nil {
+			streamErr = NewConnectError("internal", fmt.Sprintf("malformed agy-cli NDJSON line: %v", err))
+			cancel()
+			break
+		}
+		if ev.ConversationID != "" {
+			conversationID = ev.ConversationID
+		}
+		switch ev.Event {
+		case "init":
+			// conversation_id already captured above when present.
+		case "step_update":
+			if ev.StepUpdate != nil {
+				if ev.StepUpdate.ConversationID != "" {
+					conversationID = ev.StepUpdate.ConversationID
+				}
+				if ev.StepUpdate.StepType == "agent_response" && ev.StepUpdate.TextDelta != "" {
+					delta := ev.StepUpdate.TextDelta
+					acc.WriteString(delta)
+					if onChunk != nil {
+						if err := onChunk(delta, acc.String()); err != nil {
+							streamErr = err
+							cancel()
+							break
+						}
+					}
+				}
+			}
+		case "result":
+			sawResult = true
+			if ev.Result == nil {
+				streamErr = NewConnectError("internal", "agy-cli result event missing payload")
+				cancel()
+				break
+			}
+			if ev.Result.ConversationID != "" {
+				conversationID = ev.Result.ConversationID
+			}
+			resultStatus = ev.Result.Status
+			resultResponse = ev.Result.Response
+			resultError = ev.Result.Error
+			resultDuration = ev.Result.DurationSeconds
+			resultUsage = ev.Result.Usage
+		}
+		if streamErr != nil {
+			break
+		}
+	}
+	scanErr := scanner.Err()
+	if streamErr == nil && scanErr != nil {
+		streamErr = NewConnectError("unavailable", fmt.Sprintf("read agy-cli stdout stream: %v", scanErr))
+		cancel()
+	}
+
+	// Drain remaining stdout only if we broke out early? cancel() stops the process,
+	// and Wait() closes the pipe safely after reading terminates.
+	waitErr := cmd.Wait()
+	stderrStr := stderrBuf.String()
+
+	if streamErr != nil {
+		return llmResult{}, streamErr
+	}
+	if waitErr != nil {
+		if errors.Is(cmdCtx.Err(), context.DeadlineExceeded) {
+			return llmResult{}, NewConnectError("deadline_exceeded", fmt.Sprintf("agy-cli timed out after %s", defaultAgyPrintTimeout))
+		}
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return llmResult{}, NewConnectError("canceled", "agy-cli request canceled")
+		}
+		msg := fmt.Sprintf("agy-cli exited with error: %v", waitErr)
+		if stderrStr != "" {
+			msg += fmt.Sprintf(" (stderr: %s)", truncate(stderrStr, 400))
+		}
+		return llmResult{}, NewConnectError("unavailable", msg)
+	}
+	if !sawResult {
+		msg := "agy-cli stream ended without result event"
+		if stderrStr != "" {
+			msg += fmt.Sprintf(" (stderr: %s)", truncate(stderrStr, 400))
+		}
+		return llmResult{}, NewConnectError("internal", msg)
+	}
+	if resultStatus != "SUCCESS" {
+		msg := fmt.Sprintf("agy-cli returned non-SUCCESS status %q", resultStatus)
+		if resultError != "" {
+			msg += ": " + truncate(resultError, 300)
+		} else if stderrStr != "" {
+			msg += fmt.Sprintf(" (stderr: %s)", truncate(stderrStr, 300))
+		}
+		return llmResult{}, NewConnectError("internal", msg)
+	}
+
+	finalText := resultResponse
+	if finalText == "" {
+		finalText = acc.String()
+	}
+	if strings.TrimSpace(finalText) == "" {
+		return llmResult{}, NewConnectError("internal", "agy-cli returned empty response")
+	}
+	if acc.Len() == 0 && onChunk != nil {
+		if err := onChunk(finalText, finalText); err != nil {
+			return llmResult{}, err
+		}
+	}
+
+	thinking := fmt.Sprintf("Streamed via agy-cli (model=%s", model)
+	if conversationID != "" {
+		thinking += fmt.Sprintf(", conversation=%s", conversationID)
+	}
+	if resultDuration > 0 {
+		thinking += fmt.Sprintf(", duration=%.2fs", resultDuration)
+	}
+	thinking += ")."
+
+	return llmResult{
+		Text:           finalText,
+		Thinking:       thinking,
+		Model:          model,
+		Provider:       "agy-cli",
+		ConversationID: conversationID,
+		DurationSec:    resultDuration,
+		Usage:          resultUsage,
+	}, nil
 }
 
 func buildHistoryMessages(rec *TrajectoryRecord, currentUserText string) []llmMessage {
@@ -370,7 +690,7 @@ func generateLocalWorkspaceReply(
 		}
 		fmt.Fprintf(&b, "State summary: %d project(s), %d skill(s), %d rule(s), %d workflow(s), %d MCP server(s).\n",
 			len(projects), len(skills), len(rules), len(workflows), len(mcps))
-		b.WriteString("Set `AGY_LLM_API_KEY` (and optional `AGY_LLM_BASE_URL` / `AGY_LLM_MODEL`) to enable real OpenAI-compatible cloud completions.\n")
+		b.WriteString("Set `AGY_APP_DATA_DIR` (live `agy-cli`) or `AGY_LLM_API_KEY` (OpenAI-compatible) to enable real model completions.\n")
 	}
 
 	full := strings.TrimSpace(b.String())
@@ -391,7 +711,7 @@ func generateLocalWorkspaceReply(
 
 	return llmResult{
 		Text:     full,
-		Thinking: "Running in deterministic local offline assistant mode because AGY_LLM_API_KEY is not set; reading local state.json and workspace metadata only.",
+		Thinking: "Running in deterministic local offline assistant mode because neither AGY_APP_DATA_DIR nor AGY_LLM_API_KEY is set; reading local state.json and workspace metadata only.",
 		Model:    model,
 		Provider: "local-offline",
 	}, nil

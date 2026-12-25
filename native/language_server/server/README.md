@@ -9,8 +9,8 @@ Pure Go stdlib server serving `web-bundle-2.43.1/` (or `web-ui/dist/`) with `win
 - `webhost.go` — static asset MIME serving, `<head>` injection of `window.__APP_CONFIG__`, 12-route SPA fallback, `/healthz`
 - `ws.go` — pure Go stdlib RFC 6455 `/connect-websocket` multiplexer (eliminates Chromium's 6-connection HTTP/1.1 cap when all 6 live boot streams run concurrently)
 - `connect.go` — `x-codeium-csrf-token` enforcement (`401 unauthenticated`), Connect unary (`application/json`), Connect envelope streaming (`application/connect+json`, `[flags:1][len:4 BE]` + `flags=0x02` end-stream trailer), gRPC-Web JSON (`application/grpc-web+json`, trailer `flags=0x80`), explicit `415` for binary `application/*proto`, explicit `404 unimplemented` for unknown RPCs
-- `models.go` — `clientModelConfigs` (Gemini 2.5 Pro/Flash/Flash Thinking/Flash Lite + Claude Sonnet 4.5/Thinking/Opus 4 + GPT-OSS 120B Medium with `modelOrAlias`), `clientModelSorts`, `ListAvailableModels`, and `RetrieveUserQuotaSummary` `groups` matching `gBa`/`eBa`/`Tnb`
-- `llm.go` — optional OpenAI-compatible HTTP SSE streaming client (`AGY_LLM_API_KEY`, `AGY_LLM_BASE_URL`, `AGY_LLM_MODEL`; strictly fail-closed on upstream errors) and honest deterministic local workspace assistant when no API key is configured
+- `models.go` — `clientModelConfigs` aligned with live `agy models` catalog (Gemini 4 Neon/Carbon/Helium/Hydrogen + Orchestrator + Claude Opus 5.5/Sonnet 5.5 with `modelOrAlias`), legacy ID mapping (`gemini-2.5-pro` → `gemini-4-neon-high`, `gemini-2.5-flash` → `gemini-helium-low`, etc.), `clientModelSorts`, `ListAvailableModels`, and `RetrieveUserQuotaSummary` `groups` matching `gBa`/`eBa`/`Tnb`
+- `llm.go` — optional live `agy-cli` NDJSON streaming provider (`AGY_APP_DATA_DIR`, `AGY_BIN`, `AGY_CLI_FORCE_FILE_TOKEN_STORAGE`; strictly fail-closed, persists `agyConversationId` for multi-turn `--conversation` reuse), optional OpenAI-compatible HTTP SSE streaming client (`AGY_LLM_API_KEY`, `AGY_LLM_BASE_URL`, `AGY_LLM_MODEL`; strictly fail-closed), and honest deterministic local workspace assistant when neither is configured
 - `store.go` — thread-safe atomic temp+chmod+fsync+rename+dirsync JSON store (`state.json` schema v2, backward-compatible with v1) persisting trajectories, settings, projects, skills, rules, workflows, MCP servers, and events with in-process pub/sub
 - `rpc_handlers.go` — `exa.language_server_pb.LanguageServerService` handlers (unary + server-streaming)
 - `server_test.go` — unit/integration tests covering static serving, config injection, SPA fallback, CSRF rejection, unimplemented/415 paths, models/quota schema, OpenAI-compatible SSE + fail-closed errors, full CRUD restart persistence, Connect streaming, gRPC-Web JSON framing, and `/connect-websocket` multiplexing
@@ -35,10 +35,13 @@ Flags:
 - `--dev-mode` (default `false`)
 - `--allowed-domains` (comma-separated, optional)
 
-Optional LLM environment variables:
-- `AGY_LLM_API_KEY` — enables real OpenAI-compatible `/chat/completions` HTTP streaming (fail-closed on HTTP/transport/parse errors). When unset, the server runs in honest deterministic local offline assistant mode reading real local workspace metadata only.
-- `AGY_LLM_BASE_URL` — base URL (default `https://api.openai.com/v1`)
-- `AGY_LLM_MODEL` — model override (defaults to request model, then `gemini-2.5-pro`)
+Optional live LLM environment variables:
+- `AGY_APP_DATA_DIR` — enables live `agy-cli` NDJSON streaming (`agy --app_data_dir <dir> --no-server --output-format stream-json --model <model> --print-timeout 90s [--conversation <agyConvID>] -p <prompt>`). Default is empty (offline mode unless explicitly set). Strictly fail-closed on non-zero exit, non-SUCCESS status, malformed JSON, or empty response; never falls back to the local offline banner.
+- `AGY_BIN` — explicit path to the `agy` CLI binary (resolution order: `AGY_BIN` → `PATH` → `$HOME/.local/bin/agy`).
+- `AGY_CLI_FORCE_FILE_TOKEN_STORAGE` — forwarded to `agy-cli` (defaults to `1` when unset; preserves explicit caller value when set).
+- `AGY_LLM_API_KEY` — when `AGY_APP_DATA_DIR` is empty, enables real OpenAI-compatible `/chat/completions` HTTP streaming (fail-closed on HTTP/transport/parse errors). When neither `AGY_APP_DATA_DIR` nor `AGY_LLM_API_KEY` is set, the server runs in honest deterministic local offline assistant mode reading real local workspace metadata only.
+- `AGY_LLM_BASE_URL` — base URL for OpenAI-compatible mode (default `https://api.openai.com/v1`)
+- `AGY_LLM_MODEL` — model override (defaults to request model, then `gemini-4-neon-high`)
 
 ## Implemented RPCs (`/exa.language_server_pb.LanguageServerService/*`)
 

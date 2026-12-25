@@ -44,6 +44,7 @@ function parseArgs(argv) {
     csrfToken: '',
     check: false,
     full: false,
+    liveModel: false,
     help: false,
   };
 
@@ -55,6 +56,8 @@ function parseArgs(argv) {
       opts.check = true;
     } else if (arg === '--full') {
       opts.full = true;
+    } else if (arg === '--live-model') {
+      opts.liveModel = true;
     } else if (arg.startsWith('--mode=')) {
       opts.mode = arg.slice('--mode='.length);
     } else if (arg === '--mode' && i + 1 < argv.length) {
@@ -101,7 +104,16 @@ function printHelp() {
       '  --full                 With --check: run full end-to-end suite (assets,',
       '                         /connect-websocket multiplexing, Project->Cascade->',
       '                         multi-turn->Turns->Chapters, restart persistence)',
+      '  --live-model           With --check --full: require AGY_APP_DATA_DIR or',
+      '                         AGY_LLM_API_KEY and verify real streamed live replies,',
+      '                         multi-turn reuse, and restart persistence',
       '  --help                 Show this help',
+      '',
+      'Environment forwarded to the Go server:',
+      '  AGY_APP_DATA_DIR                 Enables live agy-cli provider when non-empty',
+      '  AGY_CLI_FORCE_FILE_TOKEN_STORAGE Passed through to agy-cli (default 1 in Go)',
+      '  AGY_BIN                          Explicit path to agy binary (optional)',
+      '  AGY_LLM_API_KEY                  Enables OpenAI-compatible provider (fallback off)',
     ].join('\n')
   );
 }
@@ -183,7 +195,7 @@ function getFreePort() {
   });
 }
 
-function httpRequest({ host, port, method, reqPath, headers = {}, body = '' }) {
+function httpRequest({ host, port, method, reqPath, headers = {}, body = '', timeoutMs = 10000 }) {
   return new Promise((resolve, reject) => {
     const req = http.request(
       {
@@ -192,7 +204,7 @@ function httpRequest({ host, port, method, reqPath, headers = {}, body = '' }) {
         method,
         path: reqPath,
         headers,
-        timeout: 10000,
+        timeout: timeoutMs,
       },
       (res) => {
         const chunks = [];
@@ -216,7 +228,7 @@ function httpRequest({ host, port, method, reqPath, headers = {}, body = '' }) {
   });
 }
 
-async function rpcCall(host, port, csrfToken, method, payload = {}) {
+async function rpcCall(host, port, csrfToken, method, payload = {}, timeoutMs = 10000) {
   const res = await httpRequest({
     host,
     port,
@@ -228,6 +240,7 @@ async function rpcCall(host, port, csrfToken, method, payload = {}) {
       'x-codeium-csrf-token': csrfToken,
     },
     body: JSON.stringify(payload),
+    timeoutMs,
   });
   let json = {};
   if (res.body.trim()) {
@@ -604,11 +617,21 @@ async function checkStaticAssetsAndImports(host, port, indexHtml) {
   return results;
 }
 
+function buildServerEnv() {
+  const env = { ...process.env };
+  for (const key of ['AGY_APP_DATA_DIR', 'AGY_CLI_FORCE_FILE_TOKEN_STORAGE', 'AGY_BIN']) {
+    if (process.env[key] !== undefined) {
+      env[key] = process.env[key];
+    }
+  }
+  return env;
+}
+
 async function spawnServer(serverBin, host, port, webDir, dataDir, csrfToken) {
   const child = spawn(
     serverBin,
     ['--addr', `${host}:${port}`, '--web-bundle', webDir, '--data-dir', dataDir, '--csrf-token', csrfToken],
-    { stdio: ['ignore', 'pipe', 'pipe'] }
+    { stdio: ['ignore', 'pipe', 'pipe'], env: buildServerEnv() }
   );
   let stderrBuf = '';
   child.stderr.on('data', (chunk) => {
@@ -619,6 +642,12 @@ async function spawnServer(serverBin, host, port, webDir, dataDir, csrfToken) {
 }
 
 async function runCheck(opts) {
+  const hasAgyDir = Boolean((process.env.AGY_APP_DATA_DIR || '').trim());
+  const hasApiKey = Boolean((process.env.AGY_LLM_API_KEY || '').trim());
+  if (opts.liveModel && !hasAgyDir && !hasApiKey) {
+    throw new Error('--live-model requires AGY_APP_DATA_DIR or AGY_LLM_API_KEY to be set (fail-closed)');
+  }
+
   const webDir = ensureWebDir(opts.mode);
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-standalone-'));
   const ownsDataDir = !opts.dataDir;
@@ -673,6 +702,7 @@ async function runCheck(opts) {
       ok: true,
       mode: opts.mode,
       full: opts.full,
+      liveModel: opts.liveModel,
       webDir,
       addr: `${host}:${port1}`,
       checks: {
@@ -760,24 +790,158 @@ async function runCheck(opts) {
         throw new Error(`StartCascade returned no cascadeId: ${JSON.stringify(started)}`);
       }
 
-      assertOkRpc(
-        'SendUserCascadeMessage[1]',
-        await rpcCall(host, port1, csrfToken, 'SendUserCascadeMessage', {
-          cascadeId,
-          items: [{ text: 'First E2E turn: verify standalone persistence.' }],
-          model: 'gemini-2.5-pro',
-          modelId: 'gemini-2.5-pro',
-        })
-      );
-      assertOkRpc(
-        'SendUserCascadeMessage[2]',
-        await rpcCall(host, port1, csrfToken, 'SendUserCascadeMessage', {
-          cascadeId,
-          items: [{ text: 'Second E2E turn: verify turns and chapters.' }],
-          model: 'gemini-2.5-flash',
-          modelId: 'gemini-2.5-flash',
-        })
-      );
+      let expectedAgyConvId = '';
+      if (opts.liveModel) {
+        const liveWs = await connectWsMux(host, port1, csrfToken);
+        const stateStream = liveWs.openStream('StreamAgentStateUpdates', { conversationId: cascadeId });
+        const initState = await stateStream.nextFrame(5000);
+        if (!initState) {
+          stateStream.cancel();
+          liveWs.close();
+          throw new Error('WS StreamAgentStateUpdates did not emit initial frame');
+        }
+
+        const turn1Prompt = 'Reply with exactly one token: STANDALONE_LIVE_GECK_OK';
+        const turn1RpcPromise = rpcCall(
+          host,
+          port1,
+          csrfToken,
+          'SendUserCascadeMessage',
+          {
+            cascadeId,
+            items: [{ text: turn1Prompt }],
+            model: 'gemini-helium-low',
+            modelId: 'gemini-helium-low',
+          },
+          100000
+        );
+
+        let streamFrames = 0;
+        let lastStreamedText = '';
+        let turn1Done = false;
+        let turn1RawRes = null;
+        turn1RpcPromise.then(
+          (res) => {
+            turn1Done = true;
+            turn1RawRes = res;
+          },
+          () => {
+            turn1Done = true;
+          }
+        );
+
+        while (!turn1Done) {
+          let frame;
+          try {
+            frame = await stateStream.nextFrame(1500);
+          } catch {
+            continue;
+          }
+          if (!frame) break;
+          streamFrames++;
+          const steps = frame.update?.mainTrajectoryUpdate?.stepsUpdate?.steps ?? [];
+          if (steps.length >= 2 && steps[1]?.plannerResponse?.response) {
+            lastStreamedText = steps[1].plannerResponse.response;
+          }
+          if (frame.update?.status === 'CASCADE_RUN_STATUS_IDLE' && lastStreamedText) {
+            break;
+          }
+        }
+        const turn1Res = assertOkRpc('SendUserCascadeMessage[live-1]', await turn1RpcPromise);
+        if (!lastStreamedText) {
+          // Drain one more frame if the RPC returned just before the socket delivered it.
+          try {
+            const finalFrame = await stateStream.nextFrame(2000);
+            const steps = finalFrame?.update?.mainTrajectoryUpdate?.stepsUpdate?.steps ?? [];
+            if (steps.length >= 2 && steps[1]?.plannerResponse?.response) {
+              lastStreamedText = steps[1].plannerResponse.response;
+              streamFrames++;
+            }
+          } catch {}
+        }
+        stateStream.cancel();
+        liveWs.close();
+
+        const traj1 = assertOkRpc(
+          'GetCascadeTrajectory[live-1]',
+          await rpcCall(host, port1, csrfToken, 'GetCascadeTrajectory', { cascadeId })
+        );
+        const reply1 = traj1.trajectory?.steps?.[1]?.plannerResponse?.response ?? '';
+        const observed1 = lastStreamedText || reply1;
+        if (!observed1.includes('STANDALONE_LIVE_GECK_OK')) {
+          throw new Error(`Live turn 1 reply missing STANDALONE_LIVE_GECK_OK: ${JSON.stringify(observed1)}`);
+        }
+        if (observed1.includes('[Local offline assistant')) {
+          throw new Error(`Live turn 1 unexpectedly emitted offline assistant banner: ${JSON.stringify(observed1)}`);
+        }
+        if (hasAgyDir && turn1Res.provider !== 'agy-cli') {
+          throw new Error(`Live turn 1 expected provider="agy-cli", got ${JSON.stringify(turn1Res.provider)}`);
+        }
+        if (hasAgyDir && !turn1Res.agyConversationId) {
+          throw new Error(`Live turn 1 missing agyConversationId: ${JSON.stringify(turn1Res)}`);
+        }
+        expectedAgyConvId = turn1Res.agyConversationId || '';
+
+        const turn2Res = assertOkRpc(
+          'SendUserCascadeMessage[live-2]',
+          await rpcCall(
+            host,
+            port1,
+            csrfToken,
+            'SendUserCascadeMessage',
+            {
+              cascadeId,
+              items: [{ text: 'Reply with exactly one token: FOLLOWUP_OK' }],
+              model: 'gemini-helium-low',
+              modelId: 'gemini-helium-low',
+            },
+            100000
+          )
+        );
+        const traj2 = assertOkRpc(
+          'GetCascadeTrajectory[live-2]',
+          await rpcCall(host, port1, csrfToken, 'GetCascadeTrajectory', { cascadeId })
+        );
+        const reply2 = traj2.trajectory?.steps?.[3]?.plannerResponse?.response ?? '';
+        if (!reply2.includes('FOLLOWUP_OK')) {
+          throw new Error(`Live turn 2 reply missing FOLLOWUP_OK: ${JSON.stringify(reply2)}`);
+        }
+        if (reply2.includes('[Local offline assistant')) {
+          throw new Error(`Live turn 2 unexpectedly emitted offline assistant banner: ${JSON.stringify(reply2)}`);
+        }
+        if (hasAgyDir && turn2Res.agyConversationId !== expectedAgyConvId) {
+          throw new Error(
+            `Live turn 2 did not reuse conversation: turn1=${expectedAgyConvId}, turn2=${turn2Res.agyConversationId}`
+          );
+        }
+
+        report.checks.liveProvider = turn1Res.provider;
+        report.checks.liveTurn1Model = turn1Res.model;
+        report.checks.liveTurn1StreamFrames = streamFrames;
+        report.checks.liveTurn1TokenMatched = true;
+        report.checks.liveTurn2TokenMatched = true;
+        report.checks.liveConversationReused = hasAgyDir ? turn2Res.agyConversationId === expectedAgyConvId : true;
+        void turn1RawRes;
+      } else {
+        assertOkRpc(
+          'SendUserCascadeMessage[1]',
+          await rpcCall(host, port1, csrfToken, 'SendUserCascadeMessage', {
+            cascadeId,
+            items: [{ text: 'First E2E turn: verify standalone persistence.' }],
+            model: 'gemini-2.5-pro',
+            modelId: 'gemini-2.5-pro',
+          })
+        );
+        assertOkRpc(
+          'SendUserCascadeMessage[2]',
+          await rpcCall(host, port1, csrfToken, 'SendUserCascadeMessage', {
+            cascadeId,
+            items: [{ text: 'Second E2E turn: verify turns and chapters.' }],
+            model: 'gemini-2.5-flash',
+            modelId: 'gemini-2.5-flash',
+          })
+        );
+      }
 
       const turnsRes = assertOkRpc(
         'GetTrajectoryTurns',
@@ -804,7 +968,7 @@ async function runCheck(opts) {
       assertOkRpc(
         'SetUserSettings',
         await rpcCall(host, port1, csrfToken, 'SetUserSettings', {
-          userSettings: { lastSelectedModelName: 'gemini-2.5-flash', e2eMarker: settingsMarker },
+          userSettings: { lastSelectedModelName: 'gemini-helium-low', e2eMarker: settingsMarker },
         })
       );
 
@@ -820,6 +984,16 @@ async function runCheck(opts) {
       const statePath = path.join(dataDir, 'state.json');
       if (!fs.existsSync(statePath)) {
         throw new Error(`Expected state.json to exist at ${statePath}`);
+      }
+      if (opts.liveModel && hasAgyDir) {
+        const persistedState = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+        const persistedConvId = persistedState?.trajectories?.[cascadeId]?.agyConversationId ?? '';
+        if (!persistedConvId || persistedConvId !== expectedAgyConvId) {
+          throw new Error(
+            `state.json did not preserve agyConversationId for ${cascadeId}: expected ${expectedAgyConvId}, got ${persistedConvId}`
+          );
+        }
+        report.checks.liveAgyConversationIdPersisted = true;
       }
 
       const port2 = await getFreePort();
@@ -899,7 +1073,7 @@ async function runForeground(opts) {
   const child = spawn(
     serverBin,
     ['--addr', addr, '--web-bundle', webDir, '--data-dir', dataDir, '--csrf-token', csrfToken],
-    { stdio: 'inherit' }
+    { stdio: 'inherit', env: buildServerEnv() }
   );
 
   const cleanup = () => {

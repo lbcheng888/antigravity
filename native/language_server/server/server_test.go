@@ -758,12 +758,12 @@ func TestModelsAndQuotaSummarySchema(t *testing.T) {
 		} else {
 			configs = parsed["clientModelConfigs"].([]any)
 		}
-		if len(configs) < 6 {
-			t.Fatalf("%s expected >=6 model configs, got %d", method, len(configs))
+		if len(configs) < 8 {
+			t.Fatalf("%s expected >=8 model configs, got %d", method, len(configs))
 		}
 		geminiCount := 0
 		hasClaude := false
-		hasGPT := false
+		hasOrchestrator := false
 		for _, raw := range configs {
 			m := raw.(map[string]any)
 			label, _ := m["label"].(string)
@@ -774,8 +774,8 @@ func TestModelsAndQuotaSummarySchema(t *testing.T) {
 			if strings.Contains(lower, "claude") {
 				hasClaude = true
 			}
-			if strings.Contains(lower, "gpt") {
-				hasGPT = true
+			if strings.Contains(lower, "orchestrator") {
+				hasOrchestrator = true
 			}
 			moa, ok := m["modelOrAlias"].(map[string]any)
 			if !ok || moa["model"] == "" {
@@ -785,8 +785,8 @@ func TestModelsAndQuotaSummarySchema(t *testing.T) {
 				t.Fatalf("%s model %q missing quotaInfo", method, label)
 			}
 		}
-		if geminiCount < 3 || !hasClaude || !hasGPT {
-			t.Fatalf("%s models incomplete: gemini=%d claude=%v gpt=%v", method, geminiCount, hasClaude, hasGPT)
+		if geminiCount < 4 || !hasClaude || !hasOrchestrator {
+			t.Fatalf("%s models incomplete: gemini=%d claude=%v orchestrator=%v", method, geminiCount, hasClaude, hasOrchestrator)
 		}
 	}
 
@@ -1159,5 +1159,232 @@ func TestFullCRUDAtomicPersistenceAcrossRestart(t *testing.T) {
 	_ = r.Body.Close()
 	if r.StatusCode != http.StatusOK || !strings.Contains(string(b), `"notFoundOnDisk":true`) {
 		t.Fatalf("ReadProject missing mismatch status=%d body=%s", r.StatusCode, b)
+	}
+}
+
+func TestAgyCLIStreamingMultiTurnAndFailClosed(t *testing.T) {
+	tmpDir := t.TempDir()
+	argsLog := filepath.Join(tmpDir, "args.log")
+	modeFile := filepath.Join(tmpDir, "mode.txt")
+	fakeBin := filepath.Join(tmpDir, "fake-agy")
+
+	if err := os.WriteFile(modeFile, []byte("ok"), 0o600); err != nil {
+		t.Fatalf("write modeFile: %v", err)
+	}
+
+	script := `#!/bin/sh
+set -eu
+MODE="$(cat "` + modeFile + `")"
+printf 'ENV_FORCE=%s ARGS=%s\n' "${AGY_CLI_FORCE_FILE_TOKEN_STORAGE:-}" "$*" >> "` + argsLog + `"
+CONV="conv-live-001"
+PREV=""
+for arg in "$@"; do
+  if [ "$PREV" = "--conversation" ]; then
+    CONV="$arg"
+  fi
+  PREV="$arg"
+done
+case "$MODE" in
+  ok)
+    printf '{"event":"init","conversation_id":"%s"}\n' "$CONV"
+    printf '{"event":"step_update","step_update":{"step_type":"agent_response","state":"ACTIVE","text_delta":"Hello "}}\n'
+    printf '{"event":"step_update","step_update":{"step_type":"agent_response","state":"ACTIVE","text_delta":"from "}}\n'
+    printf '{"event":"step_update","step_update":{"step_type":"agent_response","state":"ACTIVE","text_delta":"agy-cli!"}}\n'
+    printf '{"event":"result","result":{"conversation_id":"%s","status":"SUCCESS","response":"Hello from agy-cli!","duration_seconds":0.42,"usage":{"input_tokens":10,"output_tokens":5}}}\n' "$CONV"
+    ;;
+  fail_exit)
+    echo "simulated cli crash" >&2
+    exit 2
+    ;;
+  fail_status)
+    printf '{"event":"init","conversation_id":"%s"}\n' "$CONV"
+    printf '{"event":"result","result":{"conversation_id":"%s","status":"ERROR","error":"quota exceeded"}}\n' "$CONV"
+    ;;
+  fail_json)
+    printf '{not valid json\n'
+    ;;
+  *)
+    echo "unknown mode: $MODE" >&2
+    exit 3
+    ;;
+esac
+`
+	if err := os.WriteFile(fakeBin, []byte(script), 0o755); err != nil {
+		t.Fatalf("write fakeBin: %v", err)
+	}
+
+	const token = "55555555555555555555555555555555"
+	ts, _, dataDir := newTestServerWithLLM(t, token, LLMConfig{
+		AgyAppDataDir: "TestProfile",
+		AgyBin:        fakeBin,
+	})
+
+	// Turn 1: legacy model gemini-2.5-pro maps to gemini-4-neon-high; no --conversation yet.
+	r := postUnary(t, ts, "StartCascade", token, `{}`)
+	b, _ := io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	var sc struct {
+		CascadeID string `json:"cascadeId"`
+	}
+	if err := json.Unmarshal(b, &sc); err != nil || sc.CascadeID == "" {
+		t.Fatalf("StartCascade failed status=%d body=%s err=%v", r.StatusCode, b, err)
+	}
+
+	r = postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","modelId":"gemini-2.5-pro","items":[{"text":"First live turn"}]}`)
+	b, _ = io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		t.Fatalf("turn 1 failed status=%d body=%s", r.StatusCode, b)
+	}
+	var t1 struct {
+		Provider          string `json:"provider"`
+		Model             string `json:"model"`
+		AgyConversationID string `json:"agyConversationId"`
+	}
+	if err := json.Unmarshal(b, &t1); err != nil {
+		t.Fatalf("decode turn 1: %v", err)
+	}
+	if t1.Provider != "agy-cli" || t1.Model != "gemini-4-neon-high" || t1.AgyConversationID != "conv-live-001" {
+		t.Fatalf("turn 1 unexpected response: %+v", t1)
+	}
+
+	// Verify state.json persisted AgyConversationID across reopen (restart simulation).
+	reopened, err := OpenStore(dataDir)
+	if err != nil {
+		t.Fatalf("reopen store: %v", err)
+	}
+	rec, err := reopened.GetTrajectory(sc.CascadeID)
+	if err != nil {
+		t.Fatalf("reopened GetTrajectory: %v", err)
+	}
+	if rec.AgyConversationID != "conv-live-001" {
+		t.Fatalf("persisted AgyConversationID=%q want=conv-live-001", rec.AgyConversationID)
+	}
+	if strings.Contains(rec.Trajectory.Steps[1].PlannerResponse.Response, "[Local offline assistant") {
+		t.Fatalf("unexpected offline banner in live reply")
+	}
+
+	// Turn 2: legacy model gemini-2.5-flash maps to gemini-helium-low; reuses --conversation conv-live-001.
+	r = postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","modelId":"gemini-2.5-flash","items":[{"text":"Second live turn"}]}`)
+	b, _ = io.ReadAll(r.Body)
+	_ = r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		t.Fatalf("turn 2 failed status=%d body=%s", r.StatusCode, b)
+	}
+	var t2 struct {
+		Provider          string `json:"provider"`
+		Model             string `json:"model"`
+		AgyConversationID string `json:"agyConversationId"`
+	}
+	if err := json.Unmarshal(b, &t2); err != nil {
+		t.Fatalf("decode turn 2: %v", err)
+	}
+	if t2.Model != "gemini-helium-low" || t2.AgyConversationID != "conv-live-001" {
+		t.Fatalf("turn 2 unexpected response: %+v", t2)
+	}
+
+	// Check args log for turn 1 & turn 2.
+	logBytes, err := os.ReadFile(argsLog)
+	if err != nil {
+		t.Fatalf("read argsLog: %v", err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(logBytes)), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("expected 2 fake-agy calls, got %d:\n%s", len(lines), string(logBytes))
+	}
+	if !strings.Contains(lines[0], "ENV_FORCE=1") || !strings.Contains(lines[0], "--model gemini-4-neon-high") || strings.Contains(lines[0], "--conversation") {
+		t.Fatalf("turn 1 args mismatch: %s", lines[0])
+	}
+	if !strings.Contains(lines[1], "ENV_FORCE=1") || !strings.Contains(lines[1], "--model gemini-helium-low") || !strings.Contains(lines[1], "--conversation conv-live-001") {
+		t.Fatalf("turn 2 args mismatch: %s", lines[1])
+	}
+
+	// (a) Verify StreamModelResponse over /connect-websocket emits live NDJSON text_delta frames.
+	u, _ := url.Parse(ts.URL)
+	conn, err := net.DialTimeout("tcp", u.Host, 2*time.Second)
+	if err != nil {
+		t.Fatalf("dial ws: %v", err)
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+	var keyBytes [16]byte
+	_, _ = rand.Read(keyBytes[:])
+	wsKey := base64.StdEncoding.EncodeToString(keyBytes[:])
+	_, _ = conn.Write([]byte("GET /connect-websocket HTTP/1.1\r\nHost: " + u.Host + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " + wsKey + "\r\nSec-WebSocket-Version: 13\r\n\r\n"))
+	br := bufio.NewReader(conn)
+	resp, err := http.ReadResponse(br, nil)
+	if err != nil || resp.StatusCode != 101 {
+		t.Fatalf("ws upgrade failed: %v", err)
+	}
+	streamMsg, _ := json.Marshal(map[string]any{
+		"streamId":  "agy1",
+		"type":      "start",
+		"procedure": LanguageServerServicePrefix + "StreamModelResponse",
+		"stream":    true,
+		"headers":   map[string][]string{CSRFHeader: {token}},
+		"payload":   map[string]any{"prompt": "stream check", "modelId": "gemini-helium-low"},
+	})
+	writeMaskedWSClientText(t, conn, streamMsg)
+
+	var combined strings.Builder
+	dataFrames := 0
+	for {
+		op, p := readWSServerFrame(t, br)
+		if op != wsOpText {
+			t.Fatalf("unexpected opcode %d", op)
+		}
+		var f struct {
+			Type       string `json:"type"`
+			StatusCode int    `json:"statusCode"`
+			Payload    struct {
+				Response string `json:"response"`
+			} `json:"payload"`
+		}
+		if err := json.Unmarshal(p, &f); err != nil {
+			t.Fatalf("unmarshal ws: %v", err)
+		}
+		if f.Type == "data" {
+			dataFrames++
+			combined.WriteString(f.Payload.Response)
+		} else if f.Type == "end" {
+			if f.StatusCode != 200 {
+				t.Fatalf("stream end status=%d want=200", f.StatusCode)
+			}
+			break
+		}
+	}
+	if dataFrames != 3 || combined.String() != "Hello from agy-cli!" {
+		t.Fatalf("agy-cli stream mismatch frames=%d text=%q", dataFrames, combined.String())
+	}
+
+	// (c) Fail-closed checks: non-zero exit, non-SUCCESS status, malformed JSON.
+	for _, mode := range []string{"fail_exit", "fail_status", "fail_json"} {
+		if err := os.WriteFile(modeFile, []byte(mode), 0o600); err != nil {
+			t.Fatalf("write mode %s: %v", mode, err)
+		}
+		r = postUnary(t, ts, "SendUserCascadeMessage", token, `{"cascadeId":"`+sc.CascadeID+`","items":[{"text":"Trigger `+mode+`"}]}`)
+		b, _ = io.ReadAll(r.Body)
+		_ = r.Body.Close()
+		if r.StatusCode < 500 {
+			t.Fatalf("mode %s expected HTTP >=500 fail-closed, got %d body=%s", mode, r.StatusCode, b)
+		}
+		if strings.Contains(string(b), "[Local offline assistant") {
+			t.Fatalf("mode %s leaked offline banner: %s", mode, b)
+		}
+		reopenedFail, err := OpenStore(dataDir)
+		if err != nil {
+			t.Fatalf("reopen store (%s): %v", mode, err)
+		}
+		recFail, err := reopenedFail.GetTrajectory(sc.CascadeID)
+		if err != nil {
+			t.Fatalf("GetTrajectory (%s): %v", mode, err)
+		}
+		last := recFail.Trajectory.Steps[len(recFail.Trajectory.Steps)-1]
+		if last.Status != "CORTEX_STEP_STATUS_ERROR" {
+			t.Fatalf("mode %s expected last step ERROR, got %s", mode, last.Status)
+		}
+		if strings.Contains(last.PlannerResponse.Response, "[Local offline assistant") {
+			t.Fatalf("mode %s persisted offline banner in ERROR step", mode)
+		}
 	}
 }

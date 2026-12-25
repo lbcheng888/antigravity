@@ -34,10 +34,7 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 	})
 
 	router.HandleUnary("GetStatus", func(_ context.Context, _ []byte) (any, error) {
-		mode := "local-offline"
-		if env.LLMConfig.Enabled() {
-			mode = "openai-compatible"
-		}
+		mode := env.LLMConfig.ProviderName()
 		return map[string]any{
 			"status": map[string]any{
 				"level":   "STATUS_LEVEL_INFO",
@@ -63,10 +60,14 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			},
 			"planInfo": map[string]any{
 				"planName": func() string {
-					if env.LLMConfig.Enabled() {
+					switch env.LLMConfig.ProviderName() {
+					case "agy-cli":
+						return "Live agy-cli"
+					case "openai-compatible":
 						return "OpenAI-Compatible BYOK"
+					default:
+						return "Local Standalone"
 					}
-					return "Local Standalone"
 				}(),
 			},
 		}, nil
@@ -263,16 +264,23 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			return nil, genErr
 		}
 
+		if res.ConversationID != "" {
+			_ = env.Store.SetAgyConversationID(req.CascadeID, res.ConversationID)
+		}
 		updated, err := env.Store.FinishAssistantTurn(req.CascadeID, stepIdx, res.Text, res.Thinking)
 		if err != nil {
 			return nil, err
 		}
-		return map[string]any{
+		resp := map[string]any{
 			"cascadeId": updated.CascadeID,
 			"stepCount": updated.Summary.StepCount,
 			"model":     res.Model,
 			"provider":  res.Provider,
-		}, nil
+		}
+		if res.ConversationID != "" {
+			resp["agyConversationId"] = res.ConversationID
+		}
+		return resp, nil
 	})
 
 	router.HandleUnary("GetModelResponse", func(ctx context.Context, reqJSON []byte) (any, error) {
@@ -300,11 +308,18 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		if err != nil {
 			return nil, err
 		}
-		return map[string]any{
+		if req.CascadeID != "" && res.ConversationID != "" {
+			_ = env.Store.SetAgyConversationID(req.CascadeID, res.ConversationID)
+		}
+		resp := map[string]any{
 			"response": res.Text,
 			"model":    res.Model,
 			"provider": res.Provider,
-		}, nil
+		}
+		if res.ConversationID != "" {
+			resp["agyConversationId"] = res.ConversationID
+		}
+		return resp, nil
 	})
 
 	router.HandleStream("StreamModelResponse", func(ctx context.Context, reqJSON []byte, emit StreamEmitter) error {
@@ -328,12 +343,18 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		if model == "" {
 			model = req.Model
 		}
-		_, err := GenerateReply(ctx, env.LLMConfig, env.Store, rec, req.Prompt, model, func(delta, _ string) error {
+		res, err := GenerateReply(ctx, env.LLMConfig, env.Store, rec, req.Prompt, model, func(delta, _ string) error {
 			return emit(map[string]any{
 				"response": delta,
 			})
 		})
-		return err
+		if err != nil {
+			return err
+		}
+		if req.CascadeID != "" && res.ConversationID != "" {
+			_ = env.Store.SetAgyConversationID(req.CascadeID, res.ConversationID)
+		}
+		return nil
 	})
 
 	// --- Workspaces & Server Configuration ---

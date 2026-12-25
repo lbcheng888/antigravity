@@ -118,12 +118,13 @@ type StepRange struct {
 }
 
 type TrajectoryRecord struct {
-	CascadeID     string                   `json:"cascadeId"`
-	Summary       CascadeTrajectorySummary `json:"summary"`
-	Trajectory    Trajectory               `json:"trajectory"`
-	Chapters      []ConversationChapter    `json:"chapters"`
-	WorkspaceURIs []string                 `json:"workspaceUris,omitempty"`
-	ParentCascade string                   `json:"parentConversationId,omitempty"`
+	CascadeID         string                   `json:"cascadeId"`
+	AgyConversationID string                   `json:"agyConversationId,omitempty"`
+	Summary           CascadeTrajectorySummary `json:"summary"`
+	Trajectory        Trajectory               `json:"trajectory"`
+	Chapters          []ConversationChapter    `json:"chapters"`
+	WorkspaceURIs     []string                 `json:"workspaceUris,omitempty"`
+	ParentCascade     string                   `json:"parentConversationId,omitempty"`
 }
 
 type ProjectResources struct {
@@ -1317,6 +1318,27 @@ func (s *Store) UpdateAssistantTurn(cascadeID string, stepIdx int, accumulated, 
 	ver := s.state.Version
 	s.mu.Unlock()
 	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "message_streaming"})
+}
+
+func (s *Store) SetAgyConversationID(cascadeID, agyConvID string) error {
+	if cascadeID == "" || agyConvID == "" {
+		return nil
+	}
+	s.mu.Lock()
+	rec, ok := s.state.Trajectories[cascadeID]
+	if !ok {
+		s.mu.Unlock()
+		return ErrTrajectoryNotFound
+	}
+	if rec.AgyConversationID == agyConvID {
+		s.mu.Unlock()
+		return nil
+	}
+	rec.AgyConversationID = agyConvID
+	s.state.Version++
+	err := s.saveLocked()
+	s.mu.Unlock()
+	return err
 }
 
 func (s *Store) FinishAssistantTurn(cascadeID string, stepIdx int, fullText, thinking string) (*TrajectoryRecord, error) {
