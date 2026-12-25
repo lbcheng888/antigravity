@@ -1,10 +1,16 @@
 /**
  * AppShell with exact 12-route Antigravity 2.43.1 router, anti-flash
- * `hostTheme` dark/light toggle, left sidebar, and top bar.
+ * `hostTheme` dark/light toggle, Project CRUD sidebar, multiplexed
+ * `/connect-websocket` live stream subscriptions, and top bar.
  */
 
 import { getAppConfig } from '../config.js';
-import type { CascadeTrajectorySummary, ConnectClient } from '../connectClient.js';
+import type {
+  CascadeTrajectorySummary,
+  ConnectClient,
+  ProjectInfo,
+  TransportMode,
+} from '../connectClient.js';
 import { clear, el, formatTimestamp } from '../dom.js';
 import { getLocale, setLocale, t, type Locale } from '../i18n.js';
 import { ConversationView } from './ConversationView.js';
@@ -14,6 +20,8 @@ import {
   createComputerViewerPane,
   createCustomizationsView,
   createSettingsView,
+  createSwarmBoardView,
+  type SwarmBoardHandle,
 } from './Views.js';
 
 export const APP_ROUTES = [
@@ -49,9 +57,21 @@ function getInitialTheme(): 'dark' | 'light' {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+function getProjectWorkspaceUris(proj: ProjectInfo): string[] {
+  const resources = proj.projectResources?.resources;
+  if (!Array.isArray(resources)) return [];
+  const out: string[] = [];
+  for (const r of resources) {
+    const uri = r.workspaceUri ?? r.uri;
+    if (typeof uri === 'string' && uri.trim()) out.push(uri.trim());
+  }
+  return out;
+}
+
 export class AppShell {
   private readonly root: HTMLElement;
   private readonly client: ConnectClient;
+  private readonly projectListEl: HTMLElement;
   private readonly convListEl: HTMLElement;
   private readonly navListEl: HTMLElement;
   private readonly contentEl: HTMLElement;
@@ -59,13 +79,23 @@ export class AppShell {
   private readonly routePillEl: HTMLElement;
   private readonly statusDotEl: HTMLElement;
   private readonly statusTextEl: HTMLElement;
+  private readonly transportBadgeEl: HTMLElement;
 
   private route: AppRoute;
   private theme: 'dark' | 'light';
+  private activeProjectId = '';
+  private editingProjectId = '';
+  private showCreateProject = false;
+  private projects: ProjectInfo[] = [];
   private activeCascadeId = '';
   private summaries: Record<string, CascadeTrajectorySummary> = {};
   private activeConvView: ConversationView | null = null;
-  private streamAbort: AbortController | null = null;
+  private activeSwarmHandle: SwarmBoardHandle | null = null;
+  private stateStreamAbort: AbortController | null = null;
+  private summariesStreamAbort: AbortController | null = null;
+  private projectStreamAbort: AbortController | null = null;
+  private connected = false;
+  private unsubscribeTransport: () => void;
 
   constructor(root: HTMLElement, client: ConnectClient) {
     this.root = root;
@@ -75,6 +105,7 @@ export class AppShell {
     this.applyTheme(this.theme);
 
     const cfg = getAppConfig();
+    this.projectListEl = el('div', { className: 'agy-project-list' });
     this.convListEl = el('div', { className: 'agy-conv-list' });
     this.navListEl = el('div', { className: 'agy-nav-list' });
     this.contentEl = el('main', { className: 'agy-content' });
@@ -82,6 +113,11 @@ export class AppShell {
     this.routePillEl = el('span', { className: 'agy-route-pill' }, [this.route]);
     this.statusDotEl = el('span', { className: 'agy-status-dot' });
     this.statusTextEl = el('span', { className: 'agy-muted' }, ['connecting']);
+    this.transportBadgeEl = el('span', { className: 'agy-brand-badge' }, ['WS']);
+
+    this.unsubscribeTransport = this.client.onTransportChange((mode, detail) => {
+      this.updateTransportBadge(mode, detail);
+    });
 
     const sidebar = el('aside', { className: 'agy-sidebar' }, [
       el('div', { className: 'agy-brand' }, [
@@ -95,11 +131,31 @@ export class AppShell {
           type: 'button',
           onClick: () => {
             this.activeCascadeId = '';
+            this.stateStreamAbort?.abort();
             this.navigate('/');
           },
         },
         [t('newConversation')]
       ),
+      el('div', {}, [
+        el('div', { className: 'agy-section-header' }, [
+          el('span', { className: 'agy-section-label', style: 'margin:0' }, [t('projects')]),
+          el(
+            'button',
+            {
+              className: 'agy-icon-btn',
+              type: 'button',
+              title: t('newProject'),
+              onClick: () => {
+                this.showCreateProject = !this.showCreateProject;
+                this.renderProjectList();
+              },
+            },
+            ['+']
+          ),
+        ]),
+        this.projectListEl,
+      ]),
       el('div', {}, [
         el('div', { className: 'agy-section-label' }, [t('conversations')]),
         this.convListEl,
@@ -108,10 +164,20 @@ export class AppShell {
         el('div', { className: 'agy-section-label' }, ['Views']),
         this.navListEl,
       ]),
-      el('div', { style: 'margin-top:auto;display:flex;align-items:center;gap:6px;padding:4px 6px' }, [
-        this.statusDotEl,
-        this.statusTextEl,
-      ]),
+      el(
+        'div',
+        {
+          style:
+            'margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px',
+        },
+        [
+          el('div', { style: 'display:flex;align-items:center;gap:6px' }, [
+            this.statusDotEl,
+            this.statusTextEl,
+          ]),
+          this.transportBadgeEl,
+        ]
+      ),
     ]);
 
     const topbar = el('header', { className: 'agy-topbar' }, [
@@ -139,6 +205,7 @@ export class AppShell {
             onClick: () => {
               const next: Locale = getLocale() === 'en' ? 'zh-CN' : 'en';
               setLocale(next);
+              this.renderProjectList();
               this.renderNav();
               this.renderRoute();
             },
@@ -172,10 +239,36 @@ export class AppShell {
       this.renderNav();
       this.renderRoute();
     });
+    window.addEventListener('beforeunload', () => this.dispose());
 
+    this.renderProjectList();
     this.renderNav();
     this.renderRoute();
     void this.boot();
+  }
+
+  private updateTransportBadge(mode: TransportMode, detail?: string): void {
+    const label =
+      mode === 'ws'
+        ? 'WS'
+        : mode === 'http-fallback'
+          ? 'HTTP'
+          : mode === 'connecting'
+            ? '…'
+            : 'OFF';
+    this.transportBadgeEl.textContent = label;
+    this.transportBadgeEl.title = detail ?? `Transport: ${mode}`;
+    if (this.connected) {
+      this.statusDotEl.className = mode === 'disconnected' ? 'agy-status-dot err' : 'agy-status-dot ok';
+      this.statusTextEl.textContent =
+        mode === 'ws'
+          ? 'connected'
+          : mode === 'http-fallback'
+            ? 'connected (fallback)'
+            : mode === 'connecting'
+              ? 'reconnecting'
+              : 'offline';
+    }
   }
 
   private applyTheme(theme: 'dark' | 'light'): void {
@@ -206,12 +299,21 @@ export class AppShell {
     this.renderRoute();
   }
 
+  private activeProjectWorkspaceUris(): string[] {
+    if (!this.activeProjectId) return [];
+    const proj = this.projects.find((p) => p.id === this.activeProjectId);
+    return proj ? getProjectWorkspaceUris(proj) : [];
+  }
+
   private async boot(): Promise<void> {
     try {
       await this.client.heartbeat();
+      this.connected = true;
       this.statusDotEl.className = 'agy-status-dot ok';
       this.statusTextEl.textContent = 'connected';
+      this.updateTransportBadge(this.client.getTransportMode());
     } catch (err) {
+      this.connected = false;
       this.statusDotEl.className = 'agy-status-dot err';
       this.statusTextEl.textContent = 'offline';
       this.contentEl.prepend(
@@ -221,24 +323,259 @@ export class AppShell {
       );
     }
     await this.refreshState();
+    this.startSummariesStream();
+    this.startProjectStream();
   }
 
   async refreshState(): Promise<void> {
-    try {
-      const res = await this.client.getAllCascadeTrajectories(false);
-      this.summaries = res.trajectorySummaries ?? {};
+    const [projRes, trajRes] = await Promise.allSettled([
+      this.client.listProjects(),
+      this.client.getAllCascadeTrajectories(false),
+    ]);
+
+    if (projRes.status === 'fulfilled') {
+      const ids = projRes.value.projectIds ?? [];
+      if (ids.length === 0) {
+        this.projects = projRes.value.projects ?? [];
+      } else {
+        try {
+          const readRes = await this.client.readProjects(ids);
+          this.projects =
+            readRes.projects && readRes.projects.length > 0
+              ? readRes.projects
+              : ids.map((id) => ({ id, name: id }));
+        } catch {
+          this.projects = ids.map((id) => ({ id, name: id }));
+        }
+      }
+      if (
+        this.activeProjectId &&
+        !this.projects.some((p) => p.id === this.activeProjectId)
+      ) {
+        this.activeProjectId = '';
+      }
+      this.renderProjectList();
+    }
+
+    if (trajRes.status === 'fulfilled') {
+      this.summaries = trajRes.value.trajectorySummaries ?? {};
       if (!this.activeCascadeId) {
         const firstId = Object.keys(this.summaries)[0];
         if (firstId) {
           this.activeCascadeId = firstId;
+          this.startStateStream(firstId);
           if (this.route === '/' && this.activeConvView) {
             await this.activeConvView.loadConversation(firstId);
           }
         }
       }
       this.renderConversationList();
-    } catch {
-      // Status indicator already surfaces connectivity failure.
+    }
+  }
+
+  private showSidebarError(msg: string): void {
+    this.contentEl.prepend(
+      el('div', { className: 'agy-error-banner', style: 'margin:12px' }, [msg])
+    );
+  }
+
+  private renderProjectList(): void {
+    clear(this.projectListEl);
+
+    if (this.showCreateProject) {
+      const nameInput = el('input', {
+        className: 'agy-input agy-compact-input',
+        type: 'text',
+        placeholder: 'Project name',
+      });
+      const uriInput = el('input', {
+        className: 'agy-input agy-compact-input',
+        type: 'text',
+        placeholder: 'file:///path (optional)',
+      });
+      const form = el(
+        'form',
+        {
+          className: 'agy-project-form',
+          onSubmit: (ev) => {
+            ev.preventDefault();
+            const name = nameInput.value.trim();
+            if (!name) return;
+            const rawUri = uriInput.value.trim();
+            const workspaceUri = rawUri
+              ? rawUri.startsWith('file://')
+                ? rawUri
+                : `file://${rawUri}`
+              : undefined;
+            void (async () => {
+              try {
+                const res = await this.client.createProject({
+                  name,
+                  workspaceUri,
+                });
+                const createdId = res.project?.id ?? '';
+                this.showCreateProject = false;
+                if (createdId) this.activeProjectId = createdId;
+                await this.refreshState();
+              } catch (err) {
+                this.showSidebarError(
+                  err instanceof Error ? err.message : String(err)
+                );
+              }
+            })();
+          },
+        },
+        [
+          nameInput,
+          uriInput,
+          el('div', { style: 'display:flex;gap:4px' }, [
+            el('button', { className: 'agy-btn agy-btn-primary', type: 'submit' }, [
+              t('save'),
+            ]),
+            el(
+              'button',
+              {
+                className: 'agy-btn',
+                type: 'button',
+                onClick: () => {
+                  this.showCreateProject = false;
+                  this.renderProjectList();
+                },
+              },
+              [t('cancel')]
+            ),
+          ]),
+        ]
+      );
+      this.projectListEl.appendChild(form);
+    }
+
+    if (this.projects.length === 0) {
+      this.projectListEl.appendChild(
+        el('div', { className: 'agy-muted', style: 'padding:2px 8px;font-size:12px' }, [
+          'No projects yet',
+        ])
+      );
+      return;
+    }
+
+    for (const proj of this.projects) {
+      if (this.editingProjectId === proj.id) {
+        const renameInput = el('input', {
+          className: 'agy-input agy-compact-input',
+          type: 'text',
+          value: proj.name ?? proj.id,
+        });
+        this.projectListEl.appendChild(
+          el(
+            'form',
+            {
+              className: 'agy-project-form',
+              onSubmit: (ev) => {
+                ev.preventDefault();
+                const nextName = renameInput.value.trim();
+                if (!nextName) return;
+                void (async () => {
+                  try {
+                    await this.client.updateProject({ id: proj.id, name: nextName });
+                    this.editingProjectId = '';
+                    await this.refreshState();
+                  } catch (err) {
+                    this.showSidebarError(
+                      err instanceof Error ? err.message : String(err)
+                    );
+                  }
+                })();
+              },
+            },
+            [
+              renameInput,
+              el('div', { style: 'display:flex;gap:4px' }, [
+                el('button', { className: 'agy-btn agy-btn-primary', type: 'submit' }, [
+                  t('save'),
+                ]),
+                el(
+                  'button',
+                  {
+                    className: 'agy-btn',
+                    type: 'button',
+                    onClick: () => {
+                      this.editingProjectId = '';
+                      this.renderProjectList();
+                    },
+                  },
+                  [t('cancel')]
+                ),
+              ]),
+            ]
+          )
+        );
+        continue;
+      }
+
+      const row = el(
+        'div',
+        {
+          className: `agy-project-row${proj.id === this.activeProjectId ? ' is-active' : ''}`,
+        },
+        [
+          el(
+            'button',
+            {
+              className: 'agy-project-select',
+              type: 'button',
+              title: getProjectWorkspaceUris(proj)[0] ?? proj.description ?? proj.id,
+              onClick: () => {
+                this.activeProjectId =
+                  this.activeProjectId === proj.id ? '' : proj.id;
+                this.renderProjectList();
+                this.renderConversationList();
+              },
+            },
+            [proj.archived ? `${proj.name || proj.id} (archived)` : proj.name || proj.id]
+          ),
+          el('div', { className: 'agy-project-actions' }, [
+            el(
+              'button',
+              {
+                className: 'agy-icon-btn',
+                type: 'button',
+                title: t('rename'),
+                onClick: () => {
+                  this.editingProjectId = proj.id;
+                  this.renderProjectList();
+                },
+              },
+              ['✎']
+            ),
+            el(
+              'button',
+              {
+                className: 'agy-icon-btn',
+                type: 'button',
+                title: t('deleteLabel'),
+                onClick: () => {
+                  void (async () => {
+                    try {
+                      await this.client.deleteProject(proj.id);
+                      if (this.activeProjectId === proj.id) {
+                        this.activeProjectId = '';
+                      }
+                      await this.refreshState();
+                    } catch (err) {
+                      this.showSidebarError(
+                        err instanceof Error ? err.message : String(err)
+                      );
+                    }
+                  })();
+                },
+              },
+              ['×']
+            ),
+          ]),
+        ]
+      );
+      this.projectListEl.appendChild(row);
     }
   }
 
@@ -255,35 +592,118 @@ export class AppShell {
     }
 
     for (const [id, summary] of entries) {
-      const item = el(
-        'button',
+      const row = el(
+        'div',
         {
-          className: `agy-conv-item${id === this.activeCascadeId ? ' is-active' : ''}`,
-          type: 'button',
-          onClick: () => {
-            this.activeCascadeId = id;
-            this.startStateStream(id);
-            this.renderConversationList();
-            this.navigate('/');
-          },
+          className: `agy-project-row${id === this.activeCascadeId ? ' is-active' : ''}`,
         },
         [
-          el('span', { className: 'agy-conv-title' }, [summary.summary || id]),
+          el(
+            'button',
+            {
+              className: 'agy-project-select',
+              type: 'button',
+              title: summary.summary || id,
+              onClick: () => {
+                this.activeCascadeId = id;
+                this.startStateStream(id);
+                this.renderConversationList();
+                this.navigate('/');
+              },
+            },
+            [summary.summary || id]
+          ),
           el('span', { className: 'agy-conv-meta' }, [
             summary.lastModifiedTime
               ? formatTimestamp(summary.lastModifiedTime)
               : `${summary.stepCount ?? 0}`,
           ]),
+          el(
+            'button',
+            {
+              className: 'agy-icon-btn',
+              type: 'button',
+              title: t('deleteLabel'),
+              onClick: () => {
+                void (async () => {
+                  try {
+                    await this.client.deleteCascadeTrajectory(id);
+                    delete this.summaries[id];
+                    if (this.activeCascadeId === id) {
+                      this.activeCascadeId = '';
+                      this.stateStreamAbort?.abort();
+                      if (this.route === '/' && this.activeConvView) {
+                        await this.activeConvView.loadConversation('');
+                      }
+                    }
+                    this.renderConversationList();
+                  } catch (err) {
+                    this.showSidebarError(
+                      err instanceof Error ? err.message : String(err)
+                    );
+                  }
+                })();
+              },
+            },
+            ['×']
+          ),
         ]
       );
-      this.convListEl.appendChild(item);
+      this.convListEl.appendChild(row);
     }
   }
 
-  private startStateStream(cascadeId: string): void {
-    this.streamAbort?.abort();
+  private startProjectStream(): void {
+    this.projectStreamAbort?.abort();
     const controller = new AbortController();
-    this.streamAbort = controller;
+    this.projectStreamAbort = controller;
+    void (async () => {
+      try {
+        for await (const frame of this.client.projectUpdatesStream(controller.signal)) {
+          if (frame.endStream) break;
+          if (frame.payload.projectList || frame.payload.projectUpdatedId) {
+            await this.refreshState();
+          }
+        }
+      } catch {
+        // Disconnects cleanly on abort or offline backend.
+      }
+    })();
+  }
+
+  private startSummariesStream(): void {
+    this.summariesStreamAbort?.abort();
+    const controller = new AbortController();
+    this.summariesStreamAbort = controller;
+    void (async () => {
+      try {
+        for await (const frame of this.client.jetboxSubscribeToSummaries(
+          controller.signal
+        )) {
+          if (frame.endStream) break;
+          const updates = frame.payload.updates;
+          if (updates && typeof updates === 'object') {
+            this.summaries = { ...this.summaries, ...updates };
+          }
+          const deletes = frame.payload.deletes;
+          if (Array.isArray(deletes)) {
+            for (const delId of deletes) {
+              delete this.summaries[delId];
+            }
+          }
+          this.renderConversationList();
+        }
+      } catch {
+        // Disconnects cleanly on abort or offline backend.
+      }
+    })();
+  }
+
+  private startStateStream(cascadeId: string): void {
+    this.stateStreamAbort?.abort();
+    if (!cascadeId) return;
+    const controller = new AbortController();
+    this.stateStreamAbort = controller;
     void (async () => {
       try {
         for await (const frame of this.client.streamAgentStateUpdates(
@@ -291,6 +711,9 @@ export class AppShell {
           controller.signal
         )) {
           if (frame.endStream) break;
+          if (this.activeConvView && this.activeCascadeId === cascadeId) {
+            this.activeConvView.applyLiveUpdate(frame.payload);
+          }
         }
       } catch {
         // Stream disconnects cleanly on abort or unimplemented endpoint.
@@ -332,6 +755,8 @@ export class AppShell {
   private renderRoute(): void {
     this.activeConvView?.destroy();
     this.activeConvView = null;
+    this.activeSwarmHandle?.destroy();
+    this.activeSwarmHandle = null;
     clear(this.contentEl);
     this.routePillEl.textContent = this.route;
 
@@ -340,6 +765,7 @@ export class AppShell {
       setTheme: (th: 'dark' | 'light') => this.applyTheme(th),
       setLocale: (loc: Locale) => {
         setLocale(loc);
+        this.renderProjectList();
         this.renderNav();
         this.renderRoute();
       },
@@ -349,8 +775,10 @@ export class AppShell {
       case '/': {
         this.titleEl.textContent = t('conversations');
         const view = new ConversationView(this.client, {
+          getWorkspaceUris: () => this.activeProjectWorkspaceUris(),
           onConversationCreated: (id) => {
             this.activeCascadeId = id;
+            this.startStateStream(id);
             this.renderConversationList();
           },
           onNavigateRoute: (r) => this.navigate(r),
@@ -386,20 +814,13 @@ export class AppShell {
         this.titleEl.textContent = t('bundles');
         this.contentEl.appendChild(createCustomizationsView(this.client, 'bundles'));
         break;
-      case '/sidecars':
+      case '/sidecars': {
         this.titleEl.textContent = t('openSwarmUi');
-        this.contentEl.appendChild(
-          el('div', { className: 'agy-view-scroll' }, [
-            el('div', { className: 'agy-card' }, [
-              el('h2', {}, [t('openSwarmUi')]),
-              el('p', { className: 'agy-muted agy-mono' }, ['sidecar://swarm/swarm_board']),
-              el('p', { className: 'agy-muted' }, [
-                'Sidecar surface for Swarm board and auxiliary sandboxed extensions.',
-              ]),
-            ]),
-          ])
-        );
+        const handle = createSwarmBoardView(this.client);
+        this.activeSwarmHandle = handle;
+        this.contentEl.appendChild(handle.element);
         break;
+      }
       case '/feeds':
         this.titleEl.textContent = t('feeds');
         this.contentEl.appendChild(
@@ -447,5 +868,15 @@ export class AppShell {
         );
         break;
     }
+  }
+
+  dispose(): void {
+    this.stateStreamAbort?.abort();
+    this.summariesStreamAbort?.abort();
+    this.projectStreamAbort?.abort();
+    this.activeConvView?.destroy();
+    this.activeSwarmHandle?.destroy();
+    this.unsubscribeTransport();
+    this.client.close();
   }
 }

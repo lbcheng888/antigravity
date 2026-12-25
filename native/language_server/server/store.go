@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -15,6 +16,8 @@ import (
 
 var (
 	ErrTrajectoryNotFound = errors.New("trajectory not found")
+	ErrProjectNotFound    = errors.New("project not found")
+	ErrItemNotFound       = errors.New("item not found")
 	ErrInvalidArgument    = errors.New("invalid argument")
 )
 
@@ -123,6 +126,65 @@ type TrajectoryRecord struct {
 	ParentCascade string                   `json:"parentConversationId,omitempty"`
 }
 
+type ProjectResources struct {
+	Resources []map[string]any `json:"resources,omitempty"`
+}
+
+type ProjectRecord struct {
+	ID               string           `json:"id"`
+	Name             string           `json:"name"`
+	Description      string           `json:"description,omitempty"`
+	ProjectResources ProjectResources `json:"projectResources,omitempty"`
+	IsWorkspaceOnly  bool             `json:"isWorkspaceOnly,omitempty"`
+	Settings         map[string]any   `json:"settings,omitempty"`
+	Archived         bool             `json:"archived,omitempty"`
+	CreatedAt        string           `json:"createdAt,omitempty"`
+	UpdatedAt        string           `json:"updatedAt,omitempty"`
+}
+
+type SkillRecord struct {
+	SkillID     string `json:"skillId"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Content     string `json:"content,omitempty"`
+	Path        string `json:"path,omitempty"`
+	Enabled     bool   `json:"enabled"`
+	Scope       string `json:"scope,omitempty"`
+	UpdatedAt   string `json:"updatedAt,omitempty"`
+}
+
+type RuleRecord struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Content     string `json:"content,omitempty"`
+	Enabled     bool   `json:"enabled"`
+	Scope       string `json:"scope,omitempty"`
+	UpdatedAt   string `json:"updatedAt,omitempty"`
+}
+
+type WorkflowRecord struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Content     string `json:"content,omitempty"`
+	Enabled     bool   `json:"enabled"`
+	Scope       string `json:"scope,omitempty"`
+	UpdatedAt   string `json:"updatedAt,omitempty"`
+}
+
+type McpServerRecord struct {
+	ServerName string            `json:"serverName"`
+	Command    string            `json:"command,omitempty"`
+	Args       []string          `json:"args,omitempty"`
+	Env        map[string]string `json:"env,omitempty"`
+	URL        string            `json:"url,omitempty"`
+	Enabled    bool              `json:"enabled"`
+	Status     string            `json:"status"`
+	Tools      []map[string]any  `json:"tools"`
+	UpdatedAt  string            `json:"updatedAt,omitempty"`
+}
+
 type ClientEventRecord struct {
 	EventName string            `json:"eventName"`
 	Timestamp string            `json:"timestamp"`
@@ -135,6 +197,11 @@ type PersistedState struct {
 	Version       uint64                       `json:"version"`
 	UserSettings  map[string]any               `json:"userSettings"`
 	Workspaces    []WorkspaceInfo              `json:"workspaces"`
+	Projects      map[string]*ProjectRecord    `json:"projects"`
+	Skills        map[string]*SkillRecord      `json:"skills"`
+	Rules         map[string]*RuleRecord       `json:"rules"`
+	Workflows     map[string]*WorkflowRecord   `json:"workflows"`
+	McpServers    map[string]*McpServerRecord  `json:"mcpServers"`
 	Trajectories  map[string]*TrajectoryRecord `json:"trajectories"`
 	Events        []ClientEventRecord          `json:"events"`
 }
@@ -142,6 +209,7 @@ type PersistedState struct {
 type StoreUpdate struct {
 	Version   uint64
 	CascadeID string
+	ProjectID string
 	Kind      string
 }
 
@@ -183,8 +251,29 @@ func OpenStore(dataDir string) (*Store, error) {
 	if err := json.Unmarshal(raw, &s.state); err != nil {
 		return nil, fmt.Errorf("parse state file %s: %w", s.statePath, err)
 	}
+	needsSave := false
+	if s.state.SchemaVersion < 2 {
+		s.state.SchemaVersion = 2
+		needsSave = true
+	}
 	if s.state.UserSettings == nil {
 		s.state.UserSettings = defaultUserSettings()
+		needsSave = true
+	}
+	if s.state.Projects == nil {
+		s.state.Projects = make(map[string]*ProjectRecord)
+	}
+	if s.state.Skills == nil {
+		s.state.Skills = make(map[string]*SkillRecord)
+	}
+	if s.state.Rules == nil {
+		s.state.Rules = make(map[string]*RuleRecord)
+	}
+	if s.state.Workflows == nil {
+		s.state.Workflows = make(map[string]*WorkflowRecord)
+	}
+	if s.state.McpServers == nil {
+		s.state.McpServers = make(map[string]*McpServerRecord)
 	}
 	if s.state.Trajectories == nil {
 		s.state.Trajectories = make(map[string]*TrajectoryRecord)
@@ -193,8 +282,11 @@ func OpenStore(dataDir string) (*Store, error) {
 		rec := buildSampleTrajectory(dataDir)
 		s.state.Trajectories[rec.CascadeID] = rec
 		s.state.Version++
+		needsSave = true
+	}
+	if needsSave {
 		if err := s.saveLocked(); err != nil {
-			return nil, fmt.Errorf("persist sample trajectory: %w", err)
+			return nil, fmt.Errorf("upgrade state file: %w", err)
 		}
 	}
 	return s, nil
@@ -204,7 +296,7 @@ func defaultUserSettings() map[string]any {
 	return map[string]any{
 		"themePreference":                "THEME_PREFERENCE_DARK",
 		"openMostRecentChatConversation": true,
-		"lastSelectedModelName":          "gemini-2.5-pro",
+		"lastSelectedModelName":          defaultAgentModelID,
 		"cascadeAllowedCommands":         []string{},
 		"cascadeDeniedCommands":          []string{},
 		"disableTelemetry":               true,
@@ -219,7 +311,7 @@ func seedInitialState(dataDir string) PersistedState {
 	uri := "file://" + filepath.ToSlash(absDir)
 	sample := buildSampleTrajectory(absDir)
 	return PersistedState{
-		SchemaVersion: 1,
+		SchemaVersion: 2,
 		Version:       1,
 		UserSettings:  defaultUserSettings(),
 		Workspaces: []WorkspaceInfo{
@@ -228,6 +320,11 @@ func seedInitialState(dataDir string) PersistedState {
 				GitRootURI:   uri,
 			},
 		},
+		Projects:   make(map[string]*ProjectRecord),
+		Skills:     make(map[string]*SkillRecord),
+		Rules:      make(map[string]*RuleRecord),
+		Workflows:  make(map[string]*WorkflowRecord),
+		McpServers: make(map[string]*McpServerRecord),
 		Trajectories: map[string]*TrajectoryRecord{
 			sample.CascadeID: sample,
 		},
@@ -269,8 +366,8 @@ func buildSampleTrajectory(absDir string) *TrajectoryRecord {
 				FinishedGeneratingAt: ts(4),
 			},
 			PlannerResponse: &CortexStepPlannerResponse{
-				Thinking: "Outline webhost.go, connect.go, store.go, and rpc_handlers.go responsibilities.",
-				Response: "The standalone server splits cleanly into four components: webhost.go serves static assets and injects window.__APP_CONFIG__ into index.html with 12-route SPA fallback; connect.go enforces x-codeium-csrf-token and handles Connect JSON unary and 5-byte envelope streaming; store.go persists trajectories atomically to disk; rpc_handlers.go serves core LanguageServerService RPCs.",
+				Thinking: "Outline webhost.go, connect.go, ws.go, store.go, models.go, llm.go, and rpc_handlers.go responsibilities.",
+				Response: "The standalone server splits cleanly into focused stdlib modules: webhost.go serves static assets and injects window.__APP_CONFIG__ into index.html with 12-route SPA fallback; ws.go multiplexes Connect RPCs over RFC 6455 /connect-websocket; connect.go enforces x-codeium-csrf-token and handles Connect JSON unary and 5-byte envelope streaming; store.go persists state atomically to disk; models.go and llm.go power model metadata, quotas, and optional OpenAI-compatible or local offline responses.",
 			},
 		},
 		{
@@ -294,8 +391,8 @@ func buildSampleTrajectory(absDir string) *TrajectoryRecord {
 				FinishedGeneratingAt: ts(35),
 			},
 			PlannerResponse: &CortexStepPlannerResponse{
-				Thinking: "Cite x-codeium-csrf-token, Connect-Protocol-Version, and 5-byte envelope framing.",
-				Response: "Requests must include x-codeium-csrf-token matching window.__APP_CONFIG__.csrfToken. Unary calls use application/json. Server streams use application/connect+json with 5-byte frames [flags:1][length:4 BE] terminated by a flags=0x02 end-stream trailer frame.",
+				Thinking: "Cite x-codeium-csrf-token, Connect-Protocol-Version, /connect-websocket, and 5-byte envelope framing.",
+				Response: "Requests must include x-codeium-csrf-token matching window.__APP_CONFIG__.csrfToken. By default main.js uses /connect-websocket with JSON frames whose headers map values are string arrays. HTTP unary calls use application/json, and HTTP server streams use application/connect+json with 5-byte frames [flags:1][length:4 BE] terminated by a flags=0x02 end-stream trailer frame.",
 			},
 		},
 		{
@@ -407,12 +504,16 @@ func (s *Store) saveLocked() error {
 	if err := os.Rename(tmpPath, s.statePath); err != nil {
 		return fmt.Errorf("rename temp state file: %w", err)
 	}
+	if dirF, err := os.Open(s.dataDir); err == nil {
+		_ = dirF.Sync()
+		_ = dirF.Close()
+	}
 	cleanup = false
 	return nil
 }
 
 func (s *Store) Subscribe() (uint64, <-chan StoreUpdate) {
-	ch := make(chan StoreUpdate, 16)
+	ch := make(chan StoreUpdate, 32)
 	s.subMu.Lock()
 	s.nextSubID++
 	id := s.nextSubID
@@ -447,6 +548,8 @@ func (s *Store) Version() uint64 {
 	return s.state.Version
 }
 
+// --- Settings ---
+
 func (s *Store) GetUserSettings() map[string]any {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -473,6 +576,8 @@ func (s *Store) SetUserSettings(patch map[string]any) (map[string]any, error) {
 	return snapshot, nil
 }
 
+// --- Workspaces ---
+
 func (s *Store) GetWorkspaces() []WorkspaceInfo {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -480,6 +585,539 @@ func (s *Store) GetWorkspaces() []WorkspaceInfo {
 	copy(out, s.state.Workspaces)
 	return out
 }
+
+// --- Projects CRUD ---
+
+func (s *Store) ListProjectIDs() []string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	ids := make([]string, 0, len(s.state.Projects))
+	for id := range s.state.Projects {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	return ids
+}
+
+func (s *Store) ListProjects() []*ProjectRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	ids := make([]string, 0, len(s.state.Projects))
+	for id := range s.state.Projects {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	out := make([]*ProjectRecord, 0, len(ids))
+	for _, id := range ids {
+		out = append(out, cloneProjectRecord(s.state.Projects[id]))
+	}
+	return out
+}
+
+func (s *Store) GetProject(id string) (*ProjectRecord, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	p, ok := s.state.Projects[id]
+	if !ok {
+		return nil, ErrProjectNotFound
+	}
+	return cloneProjectRecord(p), nil
+}
+
+func (s *Store) CreateProject(in ProjectRecord) (*ProjectRecord, error) {
+	if in.Name == "" {
+		return nil, fmt.Errorf("%w: project name is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if s.state.Projects == nil {
+		s.state.Projects = make(map[string]*ProjectRecord)
+	}
+	id := in.ID
+	if id == "" {
+		var err error
+		id, err = randomUUID()
+		if err != nil {
+			s.mu.Unlock()
+			return nil, err
+		}
+	}
+	if _, exists := s.state.Projects[id]; exists {
+		s.mu.Unlock()
+		return nil, NewConnectError("already_exists", fmt.Sprintf("project %q already exists", id))
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	rec := &ProjectRecord{
+		ID:               id,
+		Name:             in.Name,
+		Description:      in.Description,
+		ProjectResources: cloneProjectResources(in.ProjectResources),
+		IsWorkspaceOnly:  in.IsWorkspaceOnly,
+		Settings:         cloneMap(in.Settings),
+		Archived:         in.Archived,
+		CreatedAt:        now,
+		UpdatedAt:        now,
+	}
+	s.state.Projects[id] = rec
+	s.state.Version++
+	ver := s.state.Version
+	cp := cloneProjectRecord(rec)
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	s.publish(StoreUpdate{Version: ver, ProjectID: id, Kind: "project_created"})
+	return cp, nil
+}
+
+func (s *Store) UpdateProject(in ProjectRecord, hasName, hasDesc, hasResources, hasSettings, hasWorkspaceOnly, hasArchived bool) (*ProjectRecord, error) {
+	if in.ID == "" {
+		return nil, fmt.Errorf("%w: project id is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	rec, ok := s.state.Projects[in.ID]
+	if !ok {
+		s.mu.Unlock()
+		return nil, ErrProjectNotFound
+	}
+	if hasName {
+		if in.Name == "" {
+			s.mu.Unlock()
+			return nil, fmt.Errorf("%w: project name must not be empty", ErrInvalidArgument)
+		}
+		rec.Name = in.Name
+	}
+	if hasDesc {
+		rec.Description = in.Description
+	}
+	if hasResources {
+		rec.ProjectResources = cloneProjectResources(in.ProjectResources)
+	}
+	if hasSettings {
+		rec.Settings = cloneMap(in.Settings)
+	}
+	if hasWorkspaceOnly {
+		rec.IsWorkspaceOnly = in.IsWorkspaceOnly
+	}
+	if hasArchived {
+		rec.Archived = in.Archived
+	}
+	rec.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+	s.state.Version++
+	ver := s.state.Version
+	cp := cloneProjectRecord(rec)
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	s.publish(StoreUpdate{Version: ver, ProjectID: in.ID, Kind: "project_updated"})
+	return cp, nil
+}
+
+func (s *Store) SetProjectArchived(id string, archived bool) (*ProjectRecord, error) {
+	return s.UpdateProject(ProjectRecord{ID: id, Archived: archived}, false, false, false, false, false, true)
+}
+
+func (s *Store) DeleteProject(id string) error {
+	if id == "" {
+		return fmt.Errorf("%w: project id is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if _, ok := s.state.Projects[id]; !ok {
+		s.mu.Unlock()
+		return ErrProjectNotFound
+	}
+	delete(s.state.Projects, id)
+	s.state.Version++
+	ver := s.state.Version
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	s.publish(StoreUpdate{Version: ver, ProjectID: id, Kind: "project_deleted"})
+	return nil
+}
+
+// --- Skills CRUD ---
+
+func (s *Store) ListSkills() []*SkillRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	ids := make([]string, 0, len(s.state.Skills))
+	for id := range s.state.Skills {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	out := make([]*SkillRecord, 0, len(ids))
+	for _, id := range ids {
+		cp := *s.state.Skills[id]
+		out = append(out, &cp)
+	}
+	return out
+}
+
+func (s *Store) UpsertSkill(in SkillRecord) (*SkillRecord, error) {
+	if in.Name == "" && in.SkillID == "" {
+		return nil, fmt.Errorf("%w: skillId or name is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if s.state.Skills == nil {
+		s.state.Skills = make(map[string]*SkillRecord)
+	}
+	id := in.SkillID
+	if id == "" {
+		var err error
+		id, err = randomUUID()
+		if err != nil {
+			s.mu.Unlock()
+			return nil, err
+		}
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	name := in.Name
+	if name == "" {
+		name = id
+	}
+	scope := in.Scope
+	if scope == "" {
+		scope = "local"
+	}
+	rec := &SkillRecord{
+		SkillID:     id,
+		Name:        name,
+		Description: in.Description,
+		Content:     in.Content,
+		Path:        in.Path,
+		Enabled:     in.Enabled,
+		Scope:       scope,
+		UpdatedAt:   now,
+	}
+	s.state.Skills[id] = rec
+	s.state.Version++
+	ver := s.state.Version
+	cp := *rec
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "skill"})
+	return &cp, nil
+}
+
+func (s *Store) DeleteSkill(skillID string) error {
+	if skillID == "" {
+		return fmt.Errorf("%w: skillId is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if _, ok := s.state.Skills[skillID]; !ok {
+		s.mu.Unlock()
+		return ErrItemNotFound
+	}
+	delete(s.state.Skills, skillID)
+	s.state.Version++
+	ver := s.state.Version
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "skill"})
+	return nil
+}
+
+// --- Rules CRUD ---
+
+func (s *Store) ListRules() []*RuleRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	ids := make([]string, 0, len(s.state.Rules))
+	for id := range s.state.Rules {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	out := make([]*RuleRecord, 0, len(ids))
+	for _, id := range ids {
+		cp := *s.state.Rules[id]
+		out = append(out, &cp)
+	}
+	return out
+}
+
+func (s *Store) UpsertRule(in RuleRecord) (*RuleRecord, error) {
+	if in.Name == "" && in.ID == "" {
+		return nil, fmt.Errorf("%w: rule id or name is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if s.state.Rules == nil {
+		s.state.Rules = make(map[string]*RuleRecord)
+	}
+	id := in.ID
+	if id == "" {
+		var err error
+		id, err = randomUUID()
+		if err != nil {
+			s.mu.Unlock()
+			return nil, err
+		}
+	}
+	name := in.Name
+	if name == "" {
+		name = id
+	}
+	scope := in.Scope
+	if scope == "" {
+		scope = "local"
+	}
+	rec := &RuleRecord{
+		ID:          id,
+		Name:        name,
+		Description: in.Description,
+		Content:     in.Content,
+		Enabled:     in.Enabled,
+		Scope:       scope,
+		UpdatedAt:   time.Now().UTC().Format(time.RFC3339),
+	}
+	s.state.Rules[id] = rec
+	s.state.Version++
+	ver := s.state.Version
+	cp := *rec
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "rule"})
+	return &cp, nil
+}
+
+func (s *Store) DeleteRule(id string) error {
+	if id == "" {
+		return fmt.Errorf("%w: rule id is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if _, ok := s.state.Rules[id]; !ok {
+		s.mu.Unlock()
+		return ErrItemNotFound
+	}
+	delete(s.state.Rules, id)
+	s.state.Version++
+	ver := s.state.Version
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "rule"})
+	return nil
+}
+
+// --- Workflows CRUD ---
+
+func (s *Store) ListWorkflows() []*WorkflowRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	ids := make([]string, 0, len(s.state.Workflows))
+	for id := range s.state.Workflows {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	out := make([]*WorkflowRecord, 0, len(ids))
+	for _, id := range ids {
+		cp := *s.state.Workflows[id]
+		out = append(out, &cp)
+	}
+	return out
+}
+
+func (s *Store) UpsertWorkflow(in WorkflowRecord) (*WorkflowRecord, error) {
+	if in.Name == "" && in.ID == "" {
+		return nil, fmt.Errorf("%w: workflow id or name is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if s.state.Workflows == nil {
+		s.state.Workflows = make(map[string]*WorkflowRecord)
+	}
+	id := in.ID
+	if id == "" {
+		var err error
+		id, err = randomUUID()
+		if err != nil {
+			s.mu.Unlock()
+			return nil, err
+		}
+	}
+	name := in.Name
+	if name == "" {
+		name = id
+	}
+	scope := in.Scope
+	if scope == "" {
+		scope = "local"
+	}
+	rec := &WorkflowRecord{
+		ID:          id,
+		Name:        name,
+		Description: in.Description,
+		Content:     in.Content,
+		Enabled:     in.Enabled,
+		Scope:       scope,
+		UpdatedAt:   time.Now().UTC().Format(time.RFC3339),
+	}
+	s.state.Workflows[id] = rec
+	s.state.Version++
+	ver := s.state.Version
+	cp := *rec
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "workflow"})
+	return &cp, nil
+}
+
+func (s *Store) DeleteWorkflow(id string) error {
+	if id == "" {
+		return fmt.Errorf("%w: workflow id is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if _, ok := s.state.Workflows[id]; !ok {
+		s.mu.Unlock()
+		return ErrItemNotFound
+	}
+	delete(s.state.Workflows, id)
+	s.state.Version++
+	ver := s.state.Version
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "workflow"})
+	return nil
+}
+
+// --- MCP Servers CRUD ---
+
+func (s *Store) ListMcpServers() []*McpServerRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	names := make([]string, 0, len(s.state.McpServers))
+	for name := range s.state.McpServers {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	out := make([]*McpServerRecord, 0, len(names))
+	for _, name := range names {
+		out = append(out, cloneMcpServerRecord(s.state.McpServers[name]))
+	}
+	return out
+}
+
+func (s *Store) UpsertMcpServer(in McpServerRecord) (*McpServerRecord, error) {
+	if in.ServerName == "" {
+		return nil, fmt.Errorf("%w: serverName is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if s.state.McpServers == nil {
+		s.state.McpServers = make(map[string]*McpServerRecord)
+	}
+	status := "MCP_SERVER_STATUS_DISCONNECTED"
+	if in.Enabled {
+		status = "MCP_SERVER_STATUS_READY"
+	}
+	tools := in.Tools
+	if tools == nil {
+		tools = []map[string]any{}
+	}
+	var args []string
+	if in.Args != nil {
+		args = append([]string(nil), in.Args...)
+	} else {
+		args = []string{}
+	}
+	envCopy := make(map[string]string, len(in.Env))
+	for k, v := range in.Env {
+		envCopy[k] = v
+	}
+	rec := &McpServerRecord{
+		ServerName: in.ServerName,
+		Command:    in.Command,
+		Args:       args,
+		Env:        envCopy,
+		URL:        in.URL,
+		Enabled:    in.Enabled,
+		Status:     status,
+		Tools:      tools,
+		UpdatedAt:  time.Now().UTC().Format(time.RFC3339),
+	}
+	s.state.McpServers[in.ServerName] = rec
+	s.state.Version++
+	ver := s.state.Version
+	cp := cloneMcpServerRecord(rec)
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "mcp"})
+	return cp, nil
+}
+
+func (s *Store) ToggleMcpServer(serverName string, enabled bool) (*McpServerRecord, error) {
+	if serverName == "" {
+		return nil, fmt.Errorf("%w: serverName is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	rec, ok := s.state.McpServers[serverName]
+	if !ok {
+		s.mu.Unlock()
+		return nil, ErrItemNotFound
+	}
+	rec.Enabled = enabled
+	if enabled {
+		rec.Status = "MCP_SERVER_STATUS_READY"
+	} else {
+		rec.Status = "MCP_SERVER_STATUS_DISCONNECTED"
+	}
+	rec.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+	s.state.Version++
+	ver := s.state.Version
+	cp := cloneMcpServerRecord(rec)
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "mcp"})
+	return cp, nil
+}
+
+func (s *Store) DeleteMcpServer(serverName string) error {
+	if serverName == "" {
+		return fmt.Errorf("%w: serverName is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if _, ok := s.state.McpServers[serverName]; !ok {
+		s.mu.Unlock()
+		return ErrItemNotFound
+	}
+	delete(s.state.McpServers, serverName)
+	s.state.Version++
+	ver := s.state.Version
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	s.publish(StoreUpdate{Version: ver, Kind: "mcp"})
+	return nil
+}
+
+// --- Trajectories ---
 
 func (s *Store) GetAllTrajectories(excludeSub bool) map[string]CascadeTrajectorySummary {
 	s.mu.RLock()
@@ -502,6 +1140,27 @@ func (s *Store) GetTrajectory(cascadeID string) (*TrajectoryRecord, error) {
 		return nil, ErrTrajectoryNotFound
 	}
 	return cloneTrajectoryRecord(rec), nil
+}
+
+func (s *Store) DeleteTrajectory(cascadeID string) error {
+	if cascadeID == "" {
+		return fmt.Errorf("%w: cascadeId is required", ErrInvalidArgument)
+	}
+	s.mu.Lock()
+	if _, ok := s.state.Trajectories[cascadeID]; !ok {
+		s.mu.Unlock()
+		return ErrTrajectoryNotFound
+	}
+	delete(s.state.Trajectories, cascadeID)
+	s.state.Version++
+	ver := s.state.Version
+	err := s.saveLocked()
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "cascade_deleted"})
+	return nil
 }
 
 func (s *Store) StartCascade(requestedID string, workspaceURIs []string, parentID string) (*TrajectoryRecord, error) {
@@ -568,19 +1227,20 @@ func (s *Store) StartCascade(requestedID string, workspaceURIs []string, parentI
 	return cp, nil
 }
 
-func (s *Store) AppendUserMessage(cascadeID, text string) (*TrajectoryRecord, error) {
+// BeginAssistantTurn appends a completed user input step and a generating assistant step atomically.
+func (s *Store) BeginAssistantTurn(cascadeID, text string) (*TrajectoryRecord, int, error) {
 	if cascadeID == "" {
-		return nil, fmt.Errorf("%w: cascadeId is required", ErrInvalidArgument)
+		return nil, -1, fmt.Errorf("%w: cascadeId is required", ErrInvalidArgument)
 	}
 	if text == "" {
-		return nil, fmt.Errorf("%w: message text is required", ErrInvalidArgument)
+		return nil, -1, fmt.Errorf("%w: message text is required", ErrInvalidArgument)
 	}
 
 	s.mu.Lock()
 	rec, ok := s.state.Trajectories[cascadeID]
 	if !ok {
 		s.mu.Unlock()
-		return nil, ErrTrajectoryNotFound
+		return nil, -1, ErrTrajectoryNotFound
 	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	userIdx := uint32(len(rec.Trajectory.Steps))
@@ -596,17 +1256,16 @@ func (s *Store) AppendUserMessage(cascadeID, text string) (*TrajectoryRecord, er
 			UserResponse: text,
 		},
 	}
-	replyText := fmt.Sprintf("Recorded locally by standalone language_server (no remote model backend attached): %q", text)
+	assistantIdx := len(rec.Trajectory.Steps) + 1
 	assistantStep := TrajectoryStep{
 		Type:   "CORTEX_STEP_TYPE_PLANNER_RESPONSE",
-		Status: "CORTEX_STEP_STATUS_DONE",
+		Status: "CORTEX_STEP_STATUS_GENERATING",
 		Metadata: StepMetadata{
-			CreatedAt:            now,
-			ViewableAt:           now,
-			FinishedGeneratingAt: now,
+			CreatedAt:  now,
+			ViewableAt: now,
 		},
 		PlannerResponse: &CortexStepPlannerResponse{
-			Response: replyText,
+			Response: "",
 		},
 	}
 	rec.Trajectory.Steps = append(rec.Trajectory.Steps, userStep, assistantStep)
@@ -619,30 +1278,74 @@ func (s *Store) AppendUserMessage(cascadeID, text string) (*TrajectoryRecord, er
 	rec.Summary.LastUserInputTime = now
 	rec.Summary.LastUserInputStep = &userIdx
 	rec.Summary.HasActivity = true
-	rec.Summary.Status = "CASCADE_RUN_STATUS_IDLE"
+	rec.Summary.Status = "CASCADE_RUN_STATUS_RUNNING"
+	rec.Summary.NotFullyIdle = true
 
-	// Ensure chapter coverage stays synchronized with turns.
-	endIdx := int32(len(rec.Trajectory.Steps))
-	if len(rec.Chapters) == 0 {
-		rec.Chapters = append(rec.Chapters, ConversationChapter{
-			StartStepIndex:        0,
-			EndStepIndexExclusive: endIdx,
-			Title:                 truncate(text, 48),
-			GeneratedAt:           now,
-		})
-	} else {
-		last := &rec.Chapters[len(rec.Chapters)-1]
-		if endIdx-last.StartStepIndex >= 6 {
-			rec.Chapters = append(rec.Chapters, ConversationChapter{
-				StartStepIndex:        int32(userIdx),
-				EndStepIndexExclusive: endIdx,
-				Title:                 truncate(text, 48),
-				GeneratedAt:           now,
-			})
-		} else {
-			last.EndStepIndexExclusive = endIdx
-		}
+	updateChaptersLocked(rec, int32(userIdx), int32(len(rec.Trajectory.Steps)), text, now)
+
+	s.state.Version++
+	ver := s.state.Version
+	cp := cloneTrajectoryRecord(rec)
+	saveErr := s.saveLocked()
+	s.mu.Unlock()
+	if saveErr != nil {
+		return nil, -1, saveErr
 	}
+	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "message_streaming"})
+	return cp, assistantIdx, nil
+}
+
+// UpdateAssistantTurn publishes incremental streaming content to subscribers without fsyncing per token.
+func (s *Store) UpdateAssistantTurn(cascadeID string, stepIdx int, accumulated, thinking string) {
+	s.mu.Lock()
+	rec, ok := s.state.Trajectories[cascadeID]
+	if !ok || stepIdx < 0 || stepIdx >= len(rec.Trajectory.Steps) {
+		s.mu.Unlock()
+		return
+	}
+	st := &rec.Trajectory.Steps[stepIdx]
+	if st.PlannerResponse == nil {
+		st.PlannerResponse = &CortexStepPlannerResponse{}
+	}
+	st.PlannerResponse.Response = accumulated
+	if thinking != "" {
+		st.PlannerResponse.Thinking = thinking
+	}
+	st.Status = "CORTEX_STEP_STATUS_GENERATING"
+	rec.Summary.LastModifiedTime = time.Now().UTC().Format(time.RFC3339)
+	s.state.Version++
+	ver := s.state.Version
+	s.mu.Unlock()
+	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "message_streaming"})
+}
+
+func (s *Store) FinishAssistantTurn(cascadeID string, stepIdx int, fullText, thinking string) (*TrajectoryRecord, error) {
+	s.mu.Lock()
+	rec, ok := s.state.Trajectories[cascadeID]
+	if !ok {
+		s.mu.Unlock()
+		return nil, ErrTrajectoryNotFound
+	}
+	if stepIdx < 0 || stepIdx >= len(rec.Trajectory.Steps) {
+		s.mu.Unlock()
+		return nil, fmt.Errorf("%w: step index out of bounds", ErrInvalidArgument)
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	st := &rec.Trajectory.Steps[stepIdx]
+	st.Status = "CORTEX_STEP_STATUS_DONE"
+	st.Metadata.FinishedGeneratingAt = now
+	if st.PlannerResponse == nil {
+		st.PlannerResponse = &CortexStepPlannerResponse{}
+	}
+	st.PlannerResponse.Response = fullText
+	if thinking != "" {
+		st.PlannerResponse.Thinking = thinking
+	}
+	rec.Summary.StepCount = uint32(len(rec.Trajectory.Steps))
+	rec.Summary.LastModifiedTime = now
+	rec.Summary.Status = "CASCADE_RUN_STATUS_IDLE"
+	rec.Summary.NotFullyIdle = false
+	rec.Summary.HasActivity = true
 
 	s.state.Version++
 	ver := s.state.Version
@@ -654,6 +1357,82 @@ func (s *Store) AppendUserMessage(cascadeID, text string) (*TrajectoryRecord, er
 	}
 	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "message_appended"})
 	return cp, nil
+}
+
+func (s *Store) FailAssistantTurn(cascadeID string, stepIdx int, errMsg string) (*TrajectoryRecord, error) {
+	s.mu.Lock()
+	rec, ok := s.state.Trajectories[cascadeID]
+	if !ok {
+		s.mu.Unlock()
+		return nil, ErrTrajectoryNotFound
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	if stepIdx >= 0 && stepIdx < len(rec.Trajectory.Steps) {
+		st := &rec.Trajectory.Steps[stepIdx]
+		st.Status = "CORTEX_STEP_STATUS_ERROR"
+		st.Metadata.FinishedGeneratingAt = now
+		st.PlannerResponse = &CortexStepPlannerResponse{
+			Response: "Error: " + errMsg,
+			Thinking: "Upstream LLM request failed; fail-closed without fallback.",
+		}
+	}
+	rec.Summary.LastModifiedTime = now
+	rec.Summary.Status = "CASCADE_RUN_STATUS_IDLE"
+	rec.Summary.NotFullyIdle = false
+	s.state.Version++
+	ver := s.state.Version
+	cp := cloneTrajectoryRecord(rec)
+	saveErr := s.saveLocked()
+	s.mu.Unlock()
+	if saveErr != nil {
+		return nil, saveErr
+	}
+	s.publish(StoreUpdate{Version: ver, CascadeID: cascadeID, Kind: "message_failed"})
+	return cp, nil
+}
+
+// AppendUserMessage synchronously appends a user message and deterministic local assistant reply.
+func (s *Store) AppendUserMessage(cascadeID, text string) (*TrajectoryRecord, error) {
+	rec, stepIdx, err := s.BeginAssistantTurn(cascadeID, text)
+	if err != nil {
+		return nil, err
+	}
+	res, err := generateLocalWorkspaceReply(
+		context.Background(),
+		s,
+		rec,
+		text,
+		defaultAgentModelID,
+		nil,
+	)
+	if err != nil {
+		_, _ = s.FailAssistantTurn(cascadeID, stepIdx, err.Error())
+		return nil, err
+	}
+	return s.FinishAssistantTurn(cascadeID, stepIdx, res.Text, res.Thinking)
+}
+
+func updateChaptersLocked(rec *TrajectoryRecord, userIdx, endIdx int32, text, now string) {
+	if len(rec.Chapters) == 0 {
+		rec.Chapters = append(rec.Chapters, ConversationChapter{
+			StartStepIndex:        0,
+			EndStepIndexExclusive: endIdx,
+			Title:                 truncate(text, 48),
+			GeneratedAt:           now,
+		})
+		return
+	}
+	last := &rec.Chapters[len(rec.Chapters)-1]
+	if endIdx-last.StartStepIndex >= 6 {
+		rec.Chapters = append(rec.Chapters, ConversationChapter{
+			StartStepIndex:        userIdx,
+			EndStepIndexExclusive: endIdx,
+			Title:                 truncate(text, 48),
+			GeneratedAt:           now,
+		})
+	} else {
+		last.EndStepIndexExclusive = endIdx
+	}
 }
 
 func (s *Store) RecordEvents(events []ClientEventRecord) error {
@@ -805,6 +1584,56 @@ func cloneMap(src map[string]any) map[string]any {
 	return out
 }
 
+func cloneProjectResources(src ProjectResources) ProjectResources {
+	if src.Resources == nil {
+		return ProjectResources{Resources: []map[string]any{}}
+	}
+	out := make([]map[string]any, len(src.Resources))
+	for i, m := range src.Resources {
+		out[i] = cloneMap(m)
+	}
+	return ProjectResources{Resources: out}
+}
+
+func cloneProjectRecord(p *ProjectRecord) *ProjectRecord {
+	if p == nil {
+		return nil
+	}
+	cp := *p
+	cp.ProjectResources = cloneProjectResources(p.ProjectResources)
+	cp.Settings = cloneMap(p.Settings)
+	return &cp
+}
+
+func cloneMcpServerRecord(m *McpServerRecord) *McpServerRecord {
+	if m == nil {
+		return nil
+	}
+	cp := *m
+	if m.Args != nil {
+		cp.Args = append([]string(nil), m.Args...)
+	} else {
+		cp.Args = []string{}
+	}
+	if m.Env != nil {
+		cp.Env = make(map[string]string, len(m.Env))
+		for k, v := range m.Env {
+			cp.Env[k] = v
+		}
+	} else {
+		cp.Env = map[string]string{}
+	}
+	if m.Tools != nil {
+		cp.Tools = make([]map[string]any, len(m.Tools))
+		for i, t := range m.Tools {
+			cp.Tools[i] = cloneMap(t)
+		}
+	} else {
+		cp.Tools = []map[string]any{}
+	}
+	return &cp
+}
+
 func cloneTrajectoryRecord(rec *TrajectoryRecord) *TrajectoryRecord {
 	if rec == nil {
 		return nil
@@ -815,7 +1644,22 @@ func cloneTrajectoryRecord(rec *TrajectoryRecord) *TrajectoryRecord {
 		cp.Summary.LastUserInputStep = &v
 	}
 	cp.Trajectory.Steps = make([]TrajectoryStep, len(rec.Trajectory.Steps))
-	copy(cp.Trajectory.Steps, rec.Trajectory.Steps)
+	for i, st := range rec.Trajectory.Steps {
+		if st.UserInput != nil {
+			ui := *st.UserInput
+			if ui.Items != nil {
+				items := make([]TextOrScopeItem, len(ui.Items))
+				copy(items, ui.Items)
+				ui.Items = items
+			}
+			st.UserInput = &ui
+		}
+		if st.PlannerResponse != nil {
+			pr := *st.PlannerResponse
+			st.PlannerResponse = &pr
+		}
+		cp.Trajectory.Steps[i] = st
+	}
 	cp.Chapters = make([]ConversationChapter, len(rec.Chapters))
 	copy(cp.Chapters, rec.Chapters)
 	if rec.WorkspaceURIs != nil {

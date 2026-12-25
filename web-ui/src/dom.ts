@@ -20,9 +20,10 @@ export interface ElementAttrs {
   onInput?: (ev: Event) => void;
   onChange?: (ev: Event) => void;
   onKeyDown?: (ev: KeyboardEvent) => void;
+  onSubmit?: (ev: SubmitEvent) => void;
   onMouseEnter?: (ev: MouseEvent) => void;
   onMouseLeave?: (ev: MouseEvent) => void;
-  [key: string]: AttrValue;
+  [key: string]: AttrValue | ((ev: SubmitEvent) => void);
 }
 
 export function el<K extends keyof HTMLElementTagNameMap>(
@@ -44,6 +45,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
         node.addEventListener('change', value as EventListener);
       } else if (key === 'onKeyDown' && typeof value === 'function') {
         node.addEventListener('keydown', value as EventListener);
+      } else if (key === 'onSubmit' && typeof value === 'function') {
+        node.addEventListener('submit', value as EventListener);
       } else if (key === 'onMouseEnter' && typeof value === 'function') {
         node.addEventListener('mouseenter', value as EventListener);
       } else if (key === 'onMouseLeave' && typeof value === 'function') {

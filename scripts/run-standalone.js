@@ -16,7 +16,24 @@ const SRC_BUILD_SCRIPT = path.join(REPO_ROOT, 'web-ui', 'build.mjs');
 const SRC_DIST_DIR = path.join(REPO_ROOT, 'web-ui', 'dist');
 const EXTRACT_SCRIPT = path.join(REPO_ROOT, 'scripts', 'extract-web-bundle.js');
 const DEFAULT_DATA_DIR = path.join(os.homedir(), '.antigravity-standalone');
-const HEARTBEAT_PATH = '/exa.language_server_pb.LanguageServerService/Heartbeat';
+const SERVICE_PREFIX = '/exa.language_server_pb.LanguageServerService/';
+const HEARTBEAT_PATH = `${SERVICE_PREFIX}Heartbeat`;
+const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC5B11';
+
+const SPA_ROUTES = [
+  '/',
+  '/artifact',
+  '/chatski-connect',
+  '/customizations',
+  '/customizations/bundles',
+  '/feeds',
+  '/onboarding',
+  '/s',
+  '/settings',
+  '/settings-standalone',
+  '/sidecars',
+  '/terminal-standalone',
+];
 
 function parseArgs(argv) {
   const opts = {
@@ -26,6 +43,7 @@ function parseArgs(argv) {
     dataDir: '',
     csrfToken: '',
     check: false,
+    full: false,
     help: false,
   };
 
@@ -35,6 +53,8 @@ function parseArgs(argv) {
       opts.help = true;
     } else if (arg === '--check') {
       opts.check = true;
+    } else if (arg === '--full') {
+      opts.full = true;
     } else if (arg.startsWith('--mode=')) {
       opts.mode = arg.slice('--mode='.length);
     } else if (arg === '--mode' && i + 1 < argv.length) {
@@ -78,6 +98,9 @@ function printHelp() {
       '  --data-dir=DIR         Persistent state directory for language_server',
       '  --csrf-token=TOKEN     Explicit CSRF token (random 32-hex if omitted)',
       '  --check                Run self-check on ephemeral port and exit 0',
+      '  --full                 With --check: run full end-to-end suite (assets,',
+      '                         /connect-websocket multiplexing, Project->Cascade->',
+      '                         multi-turn->Turns->Chapters, restart persistence)',
       '  --help                 Show this help',
     ].join('\n')
   );
@@ -169,7 +192,7 @@ function httpRequest({ host, port, method, reqPath, headers = {}, body = '' }) {
         method,
         path: reqPath,
         headers,
-        timeout: 5000,
+        timeout: 10000,
       },
       (res) => {
         const chunks = [];
@@ -179,6 +202,7 @@ function httpRequest({ host, port, method, reqPath, headers = {}, body = '' }) {
             status: res.statusCode ?? 0,
             headers: res.headers,
             body: Buffer.concat(chunks).toString('utf8'),
+            bytes: chunks.reduce((sum, c) => sum + c.length, 0),
           });
         });
       }
@@ -190,6 +214,37 @@ function httpRequest({ host, port, method, reqPath, headers = {}, body = '' }) {
     if (body) req.write(body);
     req.end();
   });
+}
+
+async function rpcCall(host, port, csrfToken, method, payload = {}) {
+  const res = await httpRequest({
+    host,
+    port,
+    method: 'POST',
+    reqPath: `${SERVICE_PREFIX}${method}`,
+    headers: {
+      'Content-Type': 'application/json',
+      'Connect-Protocol-Version': '1',
+      'x-codeium-csrf-token': csrfToken,
+    },
+    body: JSON.stringify(payload),
+  });
+  let json = {};
+  if (res.body.trim()) {
+    try {
+      json = JSON.parse(res.body);
+    } catch {
+      throw new Error(`${method} returned invalid JSON (status=${res.status}): ${res.body}`);
+    }
+  }
+  return { status: res.status, json, raw: res.body };
+}
+
+function assertOkRpc(method, res) {
+  if (res.status !== 200) {
+    throw new Error(`${method} expected HTTP 200, got ${res.status}: ${res.raw}`);
+  }
+  return res.json;
 }
 
 async function waitForServer(host, port, child, timeoutMs = 10000) {
@@ -234,32 +289,353 @@ function stopChild(child) {
   });
 }
 
+// --- Minimal zero-dependency RFC 6455 client for /connect-websocket checks ---
+
+function encodeMaskedWsFrame(opcode, payloadBuf) {
+  const mask = crypto.randomBytes(4);
+  const len = payloadBuf.length;
+  let header;
+  if (len < 126) {
+    header = Buffer.alloc(6);
+    header[0] = 0x80 | opcode;
+    header[1] = 0x80 | len;
+    mask.copy(header, 2);
+  } else if (len <= 65535) {
+    header = Buffer.alloc(8);
+    header[0] = 0x80 | opcode;
+    header[1] = 0x80 | 126;
+    header.writeUInt16BE(len, 2);
+    mask.copy(header, 4);
+  } else {
+    header = Buffer.alloc(14);
+    header[0] = 0x80 | opcode;
+    header[1] = 0x80 | 127;
+    header.writeBigUInt64BE(BigInt(len), 2);
+    mask.copy(header, 10);
+  }
+  const masked = Buffer.alloc(len);
+  for (let i = 0; i < len; i++) {
+    masked[i] = payloadBuf[i] ^ mask[i & 3];
+  }
+  return Buffer.concat([header, masked]);
+}
+
+function connectWsMux(host, port, csrfToken) {
+  return new Promise((resolve, reject) => {
+    const key = crypto.randomBytes(16).toString('base64');
+    const expectedAccept = crypto
+      .createHash('sha1')
+      .update(key + WS_GUID)
+      .digest('base64');
+
+    const req = http.request({
+      hostname: host,
+      port,
+      path: '/connect-websocket',
+      headers: {
+        Connection: 'Upgrade',
+        Upgrade: 'websocket',
+        'Sec-WebSocket-Version': '13',
+        'Sec-WebSocket-Key': key,
+      },
+    });
+
+    req.once('error', reject);
+    req.once('response', (res) => {
+      reject(new Error(`WS upgrade rejected with HTTP ${res.statusCode}`));
+    });
+
+    req.once('upgrade', (res, socket, head) => {
+      const accept = res.headers['sec-websocket-accept'];
+      if (accept !== expectedAccept) {
+        socket.destroy();
+        reject(new Error(`Invalid Sec-WebSocket-Accept: ${accept}`));
+        return;
+      }
+
+      let buf = head && head.length > 0 ? Buffer.from(head) : Buffer.alloc(0);
+      const listeners = new Map();
+      let seq = 0;
+      let closed = false;
+
+      const failAll = (err) => {
+        for (const [, entry] of listeners) {
+          entry.onEnd(0, { code: 'ws_closed', message: err.message });
+        }
+        listeners.clear();
+      };
+
+      const sendFrame = (obj) => {
+        // Enforce headers values are string[] on the wire.
+        if (obj.headers) {
+          for (const [hk, hv] of Object.entries(obj.headers)) {
+            if (!Array.isArray(hv) || !hv.every((x) => typeof x === 'string')) {
+              throw new Error(`WS header "${hk}" must be string[], got ${JSON.stringify(hv)}`);
+            }
+          }
+        }
+        const raw = Buffer.from(JSON.stringify(obj), 'utf8');
+        socket.write(encodeMaskedWsFrame(0x1, raw));
+      };
+
+      const processBuffer = () => {
+        while (buf.length >= 2) {
+          const opcode = buf[0] & 0x0f;
+          const masked = (buf[1] & 0x80) !== 0;
+          let payloadLen = buf[1] & 0x7f;
+          let offset = 2;
+          if (payloadLen === 126) {
+            if (buf.length < 4) return;
+            payloadLen = buf.readUInt16BE(2);
+            offset = 4;
+          } else if (payloadLen === 127) {
+            if (buf.length < 10) return;
+            payloadLen = Number(buf.readBigUInt64BE(2));
+            offset = 10;
+          }
+          if (masked) offset += 4;
+          if (buf.length < offset + payloadLen) return;
+          const payload = buf.subarray(offset, offset + payloadLen);
+          buf = buf.subarray(offset + payloadLen);
+
+          if (opcode === 0x9) {
+            socket.write(encodeMaskedWsFrame(0xa, payload));
+            continue;
+          }
+          if (opcode === 0x8) {
+            closed = true;
+            socket.end();
+            return;
+          }
+          if (opcode === 0x1 || opcode === 0x2) {
+            let msg;
+            try {
+              msg = JSON.parse(payload.toString('utf8'));
+            } catch {
+              continue;
+            }
+            const entry = listeners.get(msg.streamId);
+            if (!entry) continue;
+            if (msg.type === 'data') {
+              entry.onData(msg.payload ?? {});
+            } else if (msg.type === 'end') {
+              listeners.delete(msg.streamId);
+              entry.onEnd(msg.statusCode ?? 200, msg.error);
+            }
+          }
+        }
+      };
+
+      socket.on('data', (chunk) => {
+        buf = Buffer.concat([buf, chunk]);
+        processBuffer();
+      });
+      socket.on('error', (err) => failAll(err));
+      socket.on('close', () => {
+        closed = true;
+        failAll(new Error('socket closed'));
+      });
+      if (buf.length > 0) processBuffer();
+
+      const buildHeaders = (contentType) => ({
+        'Content-Type': [contentType],
+        'Connect-Protocol-Version': ['1'],
+        'x-codeium-csrf-token': [csrfToken],
+      });
+
+      resolve({
+        unary(method, payload = {}) {
+          const streamId = `s${++seq}`;
+          return new Promise((resUnary, rejUnary) => {
+            let data = {};
+            const timer = setTimeout(() => {
+              listeners.delete(streamId);
+              rejUnary(new Error(`WS unary timeout: ${method}`));
+            }, 8000);
+            listeners.set(streamId, {
+              onData: (p) => {
+                data = p;
+              },
+              onEnd: (statusCode, error) => {
+                clearTimeout(timer);
+                if (error) {
+                  rejUnary(new Error(`WS ${method} error (${statusCode}): ${error.code} ${error.message}`));
+                } else if (statusCode >= 400) {
+                  rejUnary(new Error(`WS ${method} status ${statusCode}`));
+                } else {
+                  resUnary(data);
+                }
+              },
+            });
+            sendFrame({
+              streamId,
+              type: 'start',
+              procedure: `${SERVICE_PREFIX}${method}`,
+              stream: false,
+              headers: buildHeaders('application/json'),
+              payload,
+            });
+          });
+        },
+        openStream(method, payload = {}) {
+          const streamId = `s${++seq}`;
+          const frames = [];
+          let waiter = null;
+          let ended = false;
+          let endErr = null;
+          listeners.set(streamId, {
+            onData: (p) => {
+              if (waiter) {
+                const w = waiter;
+                waiter = null;
+                w.resolve(p);
+              } else {
+                frames.push(p);
+              }
+            },
+            onEnd: (statusCode, error) => {
+              ended = true;
+              if (error && error.code !== 'canceled') {
+                endErr = new Error(`WS stream ${method} error (${statusCode}): ${error.code} ${error.message}`);
+              }
+              if (waiter) {
+                const w = waiter;
+                waiter = null;
+                if (endErr) w.reject(endErr);
+                else w.resolve(null);
+              }
+            },
+          });
+          sendFrame({
+            streamId,
+            type: 'start',
+            procedure: `${SERVICE_PREFIX}${method}`,
+            stream: true,
+            headers: buildHeaders('application/connect+json'),
+            payload,
+          });
+          return {
+            nextFrame(timeoutMs = 5000) {
+              if (frames.length > 0) return Promise.resolve(frames.shift());
+              if (endErr) return Promise.reject(endErr);
+              if (ended) return Promise.resolve(null);
+              return new Promise((resNext, rejNext) => {
+                const timer = setTimeout(() => {
+                  if (waiter) {
+                    waiter = null;
+                    rejNext(new Error(`WS stream ${method} timed out waiting for data frame`));
+                  }
+                }, timeoutMs);
+                waiter = {
+                  resolve: (val) => {
+                    clearTimeout(timer);
+                    resNext(val);
+                  },
+                  reject: (err) => {
+                    clearTimeout(timer);
+                    rejNext(err);
+                  },
+                };
+              });
+            },
+            cancel() {
+              if (!closed) {
+                sendFrame({ streamId, type: 'cancel' });
+              }
+              listeners.delete(streamId);
+            },
+          };
+        },
+        close() {
+          if (!closed) {
+            closed = true;
+            try {
+              socket.write(encodeMaskedWsFrame(0x8, Buffer.alloc(0)));
+              socket.end();
+            } catch {}
+          }
+        },
+      });
+    });
+    req.end();
+  });
+}
+
+function extractReferencedAssets(indexHtml) {
+  const urls = new Set();
+  const re = /(?:src|href)=["'](\/[^"'#]+)["']/gi;
+  let m;
+  while ((m = re.exec(indexHtml)) !== null) {
+    urls.add(m[1]);
+  }
+  urls.add('/main.js');
+  return Array.from(urls);
+}
+
+async function checkStaticAssetsAndImports(host, port, indexHtml) {
+  const visited = new Set();
+  const queue = extractReferencedAssets(indexHtml);
+  const results = [];
+  const importRe = /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+\.js)['"]/g;
+
+  while (queue.length > 0) {
+    const u = queue.shift();
+    if (!u || visited.has(u)) continue;
+    visited.add(u);
+    const res = await httpRequest({ host, port, method: 'GET', reqPath: u });
+    if (res.status !== 200 || res.bytes === 0) {
+      throw new Error(`Static asset check failed for ${u}: status=${res.status}, bytes=${res.bytes}`);
+    }
+    results.push({ path: u, status: res.status, bytes: res.bytes });
+
+    const cleanPath = u.split('?')[0];
+    if (cleanPath.endsWith('.js') && res.bytes < 512 * 1024) {
+      const baseDir = path.posix.dirname(cleanPath);
+      let m;
+      importRe.lastIndex = 0;
+      while ((m = importRe.exec(res.body)) !== null) {
+        const resolved = path.posix.normalize(path.posix.join(baseDir, m[1]));
+        if (resolved.startsWith('/') && !visited.has(resolved)) {
+          queue.push(resolved);
+        }
+      }
+    }
+  }
+  return results;
+}
+
+async function spawnServer(serverBin, host, port, webDir, dataDir, csrfToken) {
+  const child = spawn(
+    serverBin,
+    ['--addr', `${host}:${port}`, '--web-bundle', webDir, '--data-dir', dataDir, '--csrf-token', csrfToken],
+    { stdio: ['ignore', 'pipe', 'pipe'] }
+  );
+  let stderrBuf = '';
+  child.stderr.on('data', (chunk) => {
+    stderrBuf += chunk.toString('utf8');
+  });
+  const indexRes = await waitForServer(host, port, child);
+  return { child, indexRes, getStderr: () => stderrBuf };
+}
+
 async function runCheck(opts) {
   const webDir = ensureWebDir(opts.mode);
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-standalone-'));
+  const ownsDataDir = !opts.dataDir;
   const dataDir = opts.dataDir || path.join(tmpDir, 'data');
   fs.mkdirSync(dataDir, { recursive: true });
   const csrfToken = opts.csrfToken || crypto.randomBytes(16).toString('hex');
+  const host = '127.0.0.1';
 
   let child = null;
+  let ws = null;
   try {
     const serverBin = buildServerBinary(tmpDir);
-    const port = await getFreePort();
-    const host = '127.0.0.1';
-    const addr = `${host}:${port}`;
+    const port1 = await getFreePort();
+    const s1 = await spawnServer(serverBin, host, port1, webDir, dataDir, csrfToken);
+    child = s1.child;
+    const indexRes = s1.indexRes;
 
-    child = spawn(
-      serverBin,
-      ['--addr', addr, '--web-bundle', webDir, '--data-dir', dataDir, '--csrf-token', csrfToken],
-      { stdio: ['ignore', 'pipe', 'pipe'] }
-    );
-
-    let stderrBuf = '';
-    child.stderr.on('data', (chunk) => {
-      stderrBuf += chunk.toString('utf8');
-    });
-
-    const indexRes = await waitForServer(host, port, child);
     if (indexRes.status !== 200) {
       throw new Error(`GET / returned HTTP ${indexRes.status}`);
     }
@@ -270,14 +646,14 @@ async function runCheck(opts) {
       throw new Error('GET / injected __APP_CONFIG__ missing expected CSRF token');
     }
 
-    const mainJsRes = await httpRequest({ host, port, method: 'GET', reqPath: '/main.js' });
+    const mainJsRes = await httpRequest({ host, port: port1, method: 'GET', reqPath: '/main.js' });
     if (mainJsRes.status !== 200 || mainJsRes.body.length === 0) {
       throw new Error(`GET /main.js failed: status=${mainJsRes.status}, bytes=${mainJsRes.body.length}`);
     }
 
     const unauthRes = await httpRequest({
       host,
-      port,
+      port: port1,
       method: 'POST',
       reqPath: HEARTBEAT_PATH,
       headers: {
@@ -290,44 +666,216 @@ async function runCheck(opts) {
       throw new Error(`Unauthenticated Heartbeat expected 401, got ${unauthRes.status}: ${unauthRes.body}`);
     }
 
-    const authRes = await httpRequest({
-      host,
-      port,
-      method: 'POST',
-      reqPath: HEARTBEAT_PATH,
-      headers: {
-        'Content-Type': 'application/json',
-        'Connect-Protocol-Version': '1',
-        'x-codeium-csrf-token': csrfToken,
+    const authRes = await rpcCall(host, port1, csrfToken, 'Heartbeat', {});
+    assertOkRpc('Heartbeat', authRes);
+
+    const report = {
+      ok: true,
+      mode: opts.mode,
+      full: opts.full,
+      webDir,
+      addr: `${host}:${port1}`,
+      checks: {
+        indexHtmlStatus: indexRes.status,
+        appConfigInjected: true,
+        mainJsStatus: mainJsRes.status,
+        mainJsBytes: mainJsRes.bytes,
+        csrfRejectStatus: unauthRes.status,
+        heartbeatAuthStatus: authRes.status,
       },
-      body: '{}',
-    });
-    if (authRes.status !== 200) {
-      throw new Error(`Authenticated Heartbeat expected 200, got ${authRes.status}: ${authRes.body}\n${stderrBuf}`);
+    };
+
+    if (opts.full) {
+      // 1. Static assets (including ES module imports) + all 12 SPA routes (0 404/500)
+      const assetResults = await checkStaticAssetsAndImports(host, port1, indexRes.body);
+      for (const route of SPA_ROUTES) {
+        const res = await httpRequest({ host, port: port1, method: 'GET', reqPath: route });
+        if (res.status !== 200 || !res.body.includes('__APP_CONFIG__')) {
+          throw new Error(`SPA route ${route} failed: status=${res.status}`);
+        }
+      }
+      report.checks.staticAssetsCount = assetResults.length;
+      report.checks.spaRoutesCount = SPA_ROUTES.length;
+      report.checks.asset404Or500 = 0;
+
+      // 2. /connect-websocket multiplexing with headers: Record<string, string[]>
+      ws = await connectWsMux(host, port1, csrfToken);
+      const liveStream = ws.openStream('StreamCascadeReactiveUpdates', { protocolVersion: 1, id: '' });
+      const [wsHb, wsModels, wsQuota, initialStreamFrame] = await Promise.all([
+        ws.unary('Heartbeat', {}),
+        ws.unary('GetCascadeModelConfigData', {}),
+        ws.unary('RetrieveUserQuotaSummary', {}),
+        liveStream.nextFrame(5000),
+      ]);
+      if (!wsHb || !wsHb.lastExtensionHeartbeat) {
+        throw new Error(`WS Heartbeat missing lastExtensionHeartbeat: ${JSON.stringify(wsHb)}`);
+      }
+      const modelConfigs = wsModels.clientModelConfigs ?? [];
+      if (!Array.isArray(modelConfigs) || modelConfigs.length === 0) {
+        throw new Error(`WS GetCascadeModelConfigData returned empty clientModelConfigs`);
+      }
+      const quotaGroups = wsQuota.response?.groups ?? wsQuota.groups ?? [];
+      if (!Array.isArray(quotaGroups)) {
+        throw new Error(`WS RetrieveUserQuotaSummary returned invalid groups: ${JSON.stringify(wsQuota)}`);
+      }
+      if (!initialStreamFrame) {
+        throw new Error('WS StreamCascadeReactiveUpdates did not emit initial frame');
+      }
+      liveStream.cancel();
+      ws.close();
+      ws = null;
+
+      report.checks.wsMultiplexed = true;
+      report.checks.wsHeadersAsStringArray = true;
+      report.checks.modelCount = modelConfigs.length;
+      report.checks.quotaGroupCount = quotaGroups.length;
+      report.checks.wsStreamInitialFrame = true;
+
+      // 3. CreateProject -> StartCascade -> SendUserCascadeMessage (2 turns) -> GetTrajectoryTurns -> GetChapterTitles
+      const projectName = `e2e-project-${Date.now()}`;
+      const projectUri = `file://${dataDir}/workspace`;
+      const createdProj = assertOkRpc(
+        'CreateProject',
+        await rpcCall(host, port1, csrfToken, 'CreateProject', {
+          name: projectName,
+          description: 'Round 2 standalone E2E verification project',
+          projectResources: { resources: [{ workspaceUri: projectUri }] },
+        })
+      );
+      const projectId = createdProj.project?.id ?? createdProj.id ?? '';
+      if (!projectId) {
+        throw new Error(`CreateProject returned no project.id: ${JSON.stringify(createdProj)}`);
+      }
+      const listed = assertOkRpc('ListProjects', await rpcCall(host, port1, csrfToken, 'ListProjects', {}));
+      if (!Array.isArray(listed.projectIds) || !listed.projectIds.includes(projectId)) {
+        throw new Error(`ListProjects missing created projectId=${projectId}: ${JSON.stringify(listed)}`);
+      }
+
+      const started = assertOkRpc(
+        'StartCascade',
+        await rpcCall(host, port1, csrfToken, 'StartCascade', { workspaceUris: [projectUri] })
+      );
+      const cascadeId = started.cascadeId ?? '';
+      if (!cascadeId) {
+        throw new Error(`StartCascade returned no cascadeId: ${JSON.stringify(started)}`);
+      }
+
+      assertOkRpc(
+        'SendUserCascadeMessage[1]',
+        await rpcCall(host, port1, csrfToken, 'SendUserCascadeMessage', {
+          cascadeId,
+          items: [{ text: 'First E2E turn: verify standalone persistence.' }],
+          model: 'gemini-2.5-pro',
+          modelId: 'gemini-2.5-pro',
+        })
+      );
+      assertOkRpc(
+        'SendUserCascadeMessage[2]',
+        await rpcCall(host, port1, csrfToken, 'SendUserCascadeMessage', {
+          cascadeId,
+          items: [{ text: 'Second E2E turn: verify turns and chapters.' }],
+          model: 'gemini-2.5-flash',
+          modelId: 'gemini-2.5-flash',
+        })
+      );
+
+      const turnsRes = assertOkRpc(
+        'GetTrajectoryTurns',
+        await rpcCall(host, port1, csrfToken, 'GetTrajectoryTurns', { cascadeId })
+      );
+      const turns = turnsRes.turns ?? [];
+      if (turns.length < 2) {
+        throw new Error(`GetTrajectoryTurns expected >=2 turns, got ${turns.length}`);
+      }
+
+      const chaptersRes = assertOkRpc(
+        'GetChapterTitles',
+        await rpcCall(host, port1, csrfToken, 'GetChapterTitles', {
+          cascadeId,
+          ranges: [{ startStepIndex: 0, endStepIndexExclusive: 4 }],
+        })
+      );
+      const chapters = chaptersRes.chapters ?? [];
+      if (chapters.length === 0 || !chapters[0].title) {
+        throw new Error(`GetChapterTitles returned no titled chapter: ${JSON.stringify(chaptersRes)}`);
+      }
+
+      const settingsMarker = `e2e-${Date.now()}`;
+      assertOkRpc(
+        'SetUserSettings',
+        await rpcCall(host, port1, csrfToken, 'SetUserSettings', {
+          userSettings: { lastSelectedModelName: 'gemini-2.5-flash', e2eMarker: settingsMarker },
+        })
+      );
+
+      report.checks.projectId = projectId;
+      report.checks.cascadeId = cascadeId;
+      report.checks.turnsBeforeRestart = turns.length;
+      report.checks.chaptersBeforeRestart = chapters.length;
+
+      // 4. Restart server against the SAME dataDir and verify state.json persistence
+      await stopChild(child);
+      child = null;
+
+      const statePath = path.join(dataDir, 'state.json');
+      if (!fs.existsSync(statePath)) {
+        throw new Error(`Expected state.json to exist at ${statePath}`);
+      }
+
+      const port2 = await getFreePort();
+      const s2 = await spawnServer(serverBin, host, port2, webDir, dataDir, csrfToken);
+      child = s2.child;
+
+      const listedAfter = assertOkRpc(
+        'ListProjects[after-restart]',
+        await rpcCall(host, port2, csrfToken, 'ListProjects', {})
+      );
+      if (!Array.isArray(listedAfter.projectIds) || !listedAfter.projectIds.includes(projectId)) {
+        throw new Error(`Project ${projectId} did NOT survive restart: ${JSON.stringify(listedAfter)}`);
+      }
+
+      const trajAfter = assertOkRpc(
+        'GetCascadeTrajectory[after-restart]',
+        await rpcCall(host, port2, csrfToken, 'GetCascadeTrajectory', { cascadeId })
+      );
+      const stepsAfter = trajAfter.trajectory?.steps ?? [];
+      if (stepsAfter.length < 4) {
+        throw new Error(`Cascade ${cascadeId} expected >=4 steps after restart, got ${stepsAfter.length}`);
+      }
+
+      const turnsAfter = assertOkRpc(
+        'GetTrajectoryTurns[after-restart]',
+        await rpcCall(host, port2, csrfToken, 'GetTrajectoryTurns', { cascadeId })
+      );
+      if ((turnsAfter.turns ?? []).length < 2) {
+        throw new Error(`Turns did NOT survive restart: ${JSON.stringify(turnsAfter)}`);
+      }
+
+      const settingsAfter = assertOkRpc(
+        'GetUserSettings[after-restart]',
+        await rpcCall(host, port2, csrfToken, 'GetUserSettings', {})
+      );
+      if (settingsAfter.userSettings?.e2eMarker !== settingsMarker) {
+        throw new Error(
+          `Settings marker did NOT survive restart: expected ${settingsMarker}, got ${JSON.stringify(settingsAfter.userSettings)}`
+        );
+      }
+
+      report.checks.stateJsonPersisted = true;
+      report.checks.restartAddr = `${host}:${port2}`;
+      report.checks.projectSurvivedRestart = true;
+      report.checks.stepsAfterRestart = stepsAfter.length;
+      report.checks.turnsAfterRestart = (turnsAfter.turns ?? []).length;
+      report.checks.settingsSurvivedRestart = true;
     }
 
-    console.log(
-      JSON.stringify(
-        {
-          ok: true,
-          mode: opts.mode,
-          webDir,
-          addr,
-          checks: {
-            indexHtmlStatus: indexRes.status,
-            appConfigInjected: true,
-            mainJsStatus: mainJsRes.status,
-            mainJsBytes: mainJsRes.body.length,
-            csrfRejectStatus: unauthRes.status,
-            heartbeatAuthStatus: authRes.status,
-          },
-        },
-        null,
-        2
-      )
-    );
+    console.log(JSON.stringify(report, null, 2));
   } finally {
+    if (ws) ws.close();
     await stopChild(child);
+    if (ownsDataDir) {
+      fs.rmSync(dataDir, { recursive: true, force: true });
+    }
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 }

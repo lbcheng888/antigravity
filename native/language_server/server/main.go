@@ -125,6 +125,7 @@ func main() {
 	}
 
 	rpcRouter := NewConnectRouter(token, logger)
+	llmCfg := LoadLLMConfigFromEnv()
 	env := &ServerEnv{
 		Store:       store,
 		AppConfig:   appCfg,
@@ -133,6 +134,7 @@ func main() {
 		GeminiDir:   filepath.Join(homeDir, ".gemini"),
 		ConfigDir:   filepath.Join(absDataDir, "config"),
 		DefaultMods: defaultModelConfigs(),
+		LLMConfig:   llmCfg,
 	}
 	RegisterHandlers(rpcRouter, env)
 
@@ -152,12 +154,17 @@ func main() {
 		_ = srv.Shutdown(ctx)
 	}()
 
+	llmMode := "local-offline (no AGY_LLM_API_KEY)"
+	if llmCfg.Enabled() {
+		llmMode = fmt.Sprintf("openai-compatible (%s)", llmCfg.BaseURL)
+	}
 	logger.Printf("antigravity standalone language_server 2.43.1")
 	logger.Printf("  url:         http://%s/", *addr)
 	logger.Printf("  grpc-web:    http://%s/?useWebSocket=false", *addr)
 	logger.Printf("  csrf-token:  %s", token)
 	logger.Printf("  web-bundle:  %s", webHost.bundleDir)
 	logger.Printf("  data-dir:    %s", absDataDir)
+	logger.Printf("  llm-mode:    %s", llmMode)
 	logger.Printf("  rpcs:        %d registered (%s)", len(rpcRouter.Methods()), LanguageServerServicePrefix)
 
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {

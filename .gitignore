@@ -11,3 +11,4 @@ native/**/build/
 native/**/bin/
 /web-ui/node_modules/
 /web-ui/dist/
+/native/language_server/server/server

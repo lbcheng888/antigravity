@@ -496,7 +496,163 @@ body {
 
 .agy-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+.agy-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.agy-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.agy-project-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+}
+
+.agy-project-row:hover {
+  background: var(--agy-ui-sidebar-hover);
+}
+
+.agy-project-row.is-active {
+  background: var(--agy-ui-secondary);
+  border-color: var(--agy-ui-line);
+}
+
+.agy-project-select {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--agy-ui-fg);
+  font: inherit;
+  text-align: left;
+  padding: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.agy-project-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.agy-icon-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--agy-ui-muted-fg);
+  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+}
+
+.agy-icon-btn:hover {
+  background: var(--agy-ui-secondary);
+  color: var(--agy-ui-fg);
+  border-color: var(--agy-ui-line);
+}
+
+.agy-project-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 4px;
+  background: var(--agy-ui-card);
+  border: 1px solid var(--agy-ui-line);
+  border-radius: 6px;
+}
+
+.agy-compact-input {
+  width: 100%;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+.agy-banner-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.agy-model-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.agy-model-select {
+  padding: 4px 8px;
+  font-size: 12px;
+  max-width: 210px;
+}
+
+.agy-quota-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--agy-ui-line);
+  background: var(--agy-ui-secondary);
+  color: var(--agy-ui-muted-fg);
+  white-space: nowrap;
+}
+
+.agy-ok-banner {
+  background: rgba(122, 174, 102, 0.14);
+  border: 1px solid var(--agy-ui-success);
+  color: var(--agy-ui-success);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.agy-btn-danger {
+  border-color: var(--agy-ui-error);
+  color: var(--agy-ui-error);
+}
+
+.agy-btn-danger:hover {
+  background: rgba(222, 85, 85, 0.14);
+  border-color: var(--agy-ui-error);
+}
+
+.agy-empty-state {
+  text-align: center;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agy-empty-state p {
+  margin: 0;
 }
 
 @media (max-width: 780px) {

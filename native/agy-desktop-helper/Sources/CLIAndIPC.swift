@@ -959,6 +959,75 @@ func handlePermGuideOp(_ op: String, _ req: [String: Any]) throws -> [String: An
     }
 }
 
+private func parseFrameHeaderInt(_ value: Any?) -> Int? {
+    guard let num = value as? NSNumber,
+          CFGetTypeID(num) != CFBooleanGetTypeID(),
+          num.doubleValue.isFinite,
+          num.doubleValue == floor(num.doubleValue),
+          num.doubleValue >= Double(Int.min),
+          num.doubleValue <= Double(Int.max) else {
+        return nil
+    }
+    return num.intValue
+}
+
+private func parseFrameHeaderInt64(_ value: Any?) -> Int64? {
+    guard let num = value as? NSNumber,
+          CFGetTypeID(num) != CFBooleanGetTypeID(),
+          num.doubleValue.isFinite,
+          num.doubleValue == floor(num.doubleValue) else {
+        return nil
+    }
+    return num.int64Value
+}
+
+private func resolveFrameHeader(from req: [String: Any], defaultStream: String, defaultKey: Bool) throws -> FrameHeader {
+    let sessionID: String
+    if let raw = req["session_id"] {
+        guard let str = raw as? String, !str.isEmpty else {
+            throw HelperError(code: HelperErrorCode.actionNotSupported, text: "AGYF frame header requires non-empty session_id")
+        }
+        sessionID = str
+    } else {
+        guard !defaultStream.isEmpty else {
+            throw HelperError(code: HelperErrorCode.actionNotSupported, text: "AGYF frame header requires non-empty session_id")
+        }
+        sessionID = defaultStream
+    }
+
+    let slot: Int
+    if let rawSlot = req["slot"] {
+        guard let parsed = parseFrameHeaderInt(rawSlot) else {
+            throw HelperError(code: HelperErrorCode.actionNotSupported, text: "AGYF frame header requires integer slot")
+        }
+        slot = parsed
+    } else {
+        slot = 0
+    }
+
+    let tsMs: Int64
+    if let rawTs = req["ts_ms"] {
+        guard let parsed = parseFrameHeaderInt64(rawTs) else {
+            throw HelperError(code: HelperErrorCode.actionNotSupported, text: "AGYF frame header requires integer ts_ms")
+        }
+        tsMs = parsed
+    } else {
+        tsMs = Int64(Date().timeIntervalSince1970 * 1000)
+    }
+
+    let key: Bool
+    if let rawKey = req["key"] {
+        guard let parsed = rawKey as? Bool else {
+            throw HelperError(code: HelperErrorCode.actionNotSupported, text: "AGYF frame header requires boolean key")
+        }
+        key = parsed
+    } else {
+        key = defaultKey
+    }
+
+    return FrameHeader(sessionID: sessionID, slot: slot, tsMs: tsMs, key: key)
+}
+
 func handlePreviewOp(_ op: String, _ req: [String: Any]) throws -> [String: Any] {
     let reg = PreviewRegistry.shared
     switch op.lowercased() {
@@ -975,16 +1044,26 @@ func handlePreviewOp(_ op: String, _ req: [String: Any]) throws -> [String: Any]
     case "frame_pipe_test":
         let text = (req["payload"] as? String) ?? "hello"
         let payload = Data(text.utf8)
-        let packet = FramePipe.framePacket(payload)
+        let stream = (req["stream"] as? String) ?? "test"
+        let header = try resolveFrameHeader(from: req, defaultStream: stream, defaultKey: true)
+        guard let headerData = FramePipe.encodeHeader(header),
+              let packet = FramePipe.framePacket(header: headerData, payload: payload) else {
+            throw HelperError(code: HelperErrorCode.actionNotSupported, text: "frame_pipe_test packet rejected by AGYF header/payload bounds")
+        }
         let sent: Bool
         if (req["write_fd3"] as? Bool) ?? FramePipe.isPipeOpen() {
-            sent = reg.framePipe.send(payload, stream: (req["stream"] as? String) ?? "test")
+            sent = reg.framePipe.send(payload, header: headerData, stream: stream)
         } else {
             sent = false
         }
         return [
             "ok": true,
             "magic": String(bytes: kFramePipeMagic, encoding: .ascii) ?? "AGYF",
+            "session_id": header.session_id,
+            "slot": header.slot,
+            "ts_ms": header.ts_ms,
+            "key": header.key,
+            "header_length": headerData.count,
             "payload_length": payload.count,
             "packet_length": packet.count,
             "packet_base64": packet.base64EncodedString(),
@@ -994,24 +1073,69 @@ func handlePreviewOp(_ op: String, _ req: [String: Any]) throws -> [String: Any]
     case "encode_test":
         let w = max(64, min((req["width"] as? NSNumber)?.intValue ?? 320, 1280))
         let h = max(64, min((req["height"] as? NSNumber)?.intValue ?? 180, 720))
+        let stream = (req["stream"] as? String) ?? "encode_test"
+        let baseHeader = try resolveFrameHeader(from: req, defaultStream: stream, defaultKey: true)
+        let writeFD3 = (req["write_fd3"] as? Bool) ?? FramePipe.isPipeOpen()
         var pb: CVPixelBuffer?
         let status = CVPixelBufferCreate(kCFAllocatorDefault, w, h, kCVPixelFormatType_32BGRA, nil, &pb)
         guard status == kCVReturnSuccess, let buffer = pb else {
             throw HelperError(code: HelperErrorCode.e2CaptureDropped, text: "CVPixelBufferCreate failed (\(status))")
         }
         let sem = DispatchSemaphore(value: 0)
+        let stateLock = NSLock()
         var encodedBytes = 0
         var gotKey = false
-        let enc = H264Encoder(fps: 15, maxBitrateBps: 500_000) { data, isKey, _ in
+        var packetBytes = 0
+        var framesWrittenFD3 = 0
+        var sentFD3 = false
+        let enc = H264Encoder(fps: 15, maxBitrateBps: 500_000) { data, isKey, hdr in
+            let frameSessionID = (hdr["session_id"] as? String) ?? baseHeader.session_id
+            let frameSlot = parseFrameHeaderInt(hdr["slot"]) ?? baseHeader.slot
+            let frameTsMs = parseFrameHeaderInt64(hdr["ts_ms"]) ?? baseHeader.ts_ms
+            let frameHeader = FrameHeader(sessionID: frameSessionID, slot: frameSlot, tsMs: frameTsMs, key: isKey)
+            let pkt = FramePipe.framePacket(data, header: frameHeader)
+            let wrote = writeFD3 ? reg.framePipe.send(data, header: frameHeader, stream: stream) : false
+            stateLock.lock()
             encodedBytes = data.count
             gotKey = isKey
+            packetBytes = pkt?.count ?? 0
+            if wrote {
+                framesWrittenFD3 += 1
+                sentFD3 = true
+            }
+            stateLock.unlock()
             sem.signal()
         }
         enc.requestKeyframe()
-        enc.encode(buffer, pts: CMTime(value: 0, timescale: 30), header: ["stream": "encode_test"])
+        enc.encode(buffer, pts: CMTime(value: 0, timescale: 30), header: [
+            "stream": stream,
+            "session_id": baseHeader.session_id,
+            "slot": baseHeader.slot,
+            "ts_ms": baseHeader.ts_ms,
+        ])
         _ = sem.wait(timeout: .now() + 2.0)
         enc.invalidate()
-        return ["ok": true, "width": w, "height": h, "encoded_bytes": encodedBytes, "is_keyframe": gotKey]
+        stateLock.lock()
+        let outEncodedBytes = encodedBytes
+        let outGotKey = gotKey
+        let outPacketBytes = packetBytes
+        let outFramesWrittenFD3 = framesWrittenFD3
+        let outSentFD3 = sentFD3
+        stateLock.unlock()
+        return [
+            "ok": true,
+            "width": w,
+            "height": h,
+            "session_id": baseHeader.session_id,
+            "slot": baseHeader.slot,
+            "ts_ms": baseHeader.ts_ms,
+            "encoded_bytes": outEncodedBytes,
+            "is_keyframe": outGotKey,
+            "packet_bytes": outPacketBytes,
+            "sent_fd3": outSentFD3,
+            "frames_written_fd3": outFramesWrittenFD3,
+            "frame_pipe_open": FramePipe.isPipeOpen(),
+        ]
     case "stop":
         let id = (req["id"] as? String) ?? ""
         reg.lock.lock()

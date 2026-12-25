@@ -503,7 +503,7 @@ func asConnectError(err error) *ConnectError {
 	if errors.As(err, &ce) {
 		return ce
 	}
-	if errors.Is(err, ErrTrajectoryNotFound) {
+	if errors.Is(err, ErrTrajectoryNotFound) || errors.Is(err, ErrProjectNotFound) || errors.Is(err, ErrItemNotFound) {
 		return NewConnectError("not_found", err.Error())
 	}
 	if errors.Is(err, ErrInvalidArgument) {

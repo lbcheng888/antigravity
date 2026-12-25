@@ -55,7 +55,17 @@ export class ConversationNavigator {
     }
 
     this.loadedCascadeId = cascadeId;
-    const turnsRes = await this.client.getTrajectoryTurns(cascadeId);
+    let turnsRes;
+    try {
+      turnsRes = await this.client.getTrajectoryTurns(cascadeId);
+    } catch {
+      if (this.loadedCascadeId === cascadeId) {
+        this.turns = [];
+        this.chapters = [];
+        this.render();
+      }
+      return;
+    }
     if (this.loadedCascadeId !== cascadeId) return;
 
     this.turns = turnsRes.turns ?? [];

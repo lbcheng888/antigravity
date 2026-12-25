@@ -25,6 +25,24 @@ import VideoToolbox
 ///   - "preview: the frame pipe (fd 3) closed; previews stop sending"
 let kFramePipeFD: Int32 = 3
 let kFramePipeMagic: [UInt8] = [0x41, 0x47, 0x59, 0x46] // "AGYF"
+let kFramePipeMaxHeaderLen: Int = 16 << 10 // 16 KiB, matches desktoprtc/frames.go
+let kFramePipeMaxPayloadLen: Int = 8 << 20 // 8 MiB, matches desktoprtc/frames.go
+
+/// Wire header matching `desktoprtc/frames.go` `frameHeader`.
+/// Packet layout: [4B "AGYF"][4B BE hdrLen (1..16384)][JSON header][4B BE payloadLen (0..8388608)][payload]
+struct FrameHeader: Codable, Equatable {
+    let session_id: String
+    let slot: Int
+    let ts_ms: Int64
+    let key: Bool
+
+    init(sessionID: String, slot: Int, tsMs: Int64, key: Bool) {
+        self.session_id = sessionID
+        self.slot = slot
+        self.ts_ms = tsMs
+        self.key = key
+    }
+}
 
 final class FramePipe {
     let q: DispatchQueue
@@ -41,13 +59,51 @@ final class FramePipe {
         self.prepared = false
     }
 
-    static func framePacket(_ payload: Data) -> Data {
-        var packet = Data(capacity: kFramePipeMagic.count + 4 + payload.count)
+    static func encodeHeader(_ header: FrameHeader) -> Data? {
+        guard !header.session_id.isEmpty else { return nil }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let data = try? encoder.encode(header),
+              !data.isEmpty,
+              data.count <= kFramePipeMaxHeaderLen else {
+            return nil
+        }
+        return data
+    }
+
+    static func framePacket(header: Data, payload: Data) -> Data? {
+        guard !header.isEmpty,
+              header.count <= kFramePipeMaxHeaderLen,
+              payload.count <= kFramePipeMaxPayloadLen,
+              let obj = (try? JSONSerialization.jsonObject(with: header)) as? [String: Any],
+              let sessionID = obj["session_id"] as? String,
+              !sessionID.isEmpty,
+              let slotNum = obj["slot"] as? NSNumber,
+              CFGetTypeID(slotNum) != CFBooleanGetTypeID(),
+              slotNum.doubleValue.isFinite,
+              slotNum.doubleValue == floor(slotNum.doubleValue),
+              slotNum.doubleValue >= Double(Int.min),
+              slotNum.doubleValue <= Double(Int.max) else {
+            return nil
+        }
+        var packet = Data(capacity: kFramePipeMagic.count + 4 + header.count + 4 + payload.count)
         packet.append(contentsOf: kFramePipeMagic)
-        var beLen = UInt32(payload.count).bigEndian
-        withUnsafeBytes(of: &beLen) { packet.append(contentsOf: $0) }
+        var beHdrLen = UInt32(header.count).bigEndian
+        withUnsafeBytes(of: &beHdrLen) { packet.append(contentsOf: $0) }
+        packet.append(header)
+        var bePayloadLen = UInt32(payload.count).bigEndian
+        withUnsafeBytes(of: &bePayloadLen) { packet.append(contentsOf: $0) }
         packet.append(payload)
         return packet
+    }
+
+    static func framePacket(_ payload: Data, header: FrameHeader) -> Data? {
+        guard let headerData = encodeHeader(header) else { return nil }
+        return framePacket(header: headerData, payload: payload)
+    }
+
+    static func framePacket(_ payload: Data, sessionID: String, slot: Int, tsMs: Int64, key: Bool) -> Data? {
+        return framePacket(payload, header: FrameHeader(sessionID: sessionID, slot: slot, tsMs: tsMs, key: key))
     }
 
     static func isPipeOpen() -> Bool {
@@ -60,7 +116,29 @@ final class FramePipe {
         lock.unlock()
     }
 
-    func send(_ data: Data, stream: String) -> Bool {
+    func send(_ data: Data, header: FrameHeader, stream: String) -> Bool {
+        guard let packet = Self.framePacket(data, header: header) else {
+            let msg = "preview: invalid AGYF frame header or payload bounds\n"
+            FileHandle.standardError.write(Data(msg.utf8))
+            return false
+        }
+        return sendPacket(packet, stream: stream)
+    }
+
+    func send(_ data: Data, header: Data, stream: String) -> Bool {
+        guard let packet = Self.framePacket(header: header, payload: data) else {
+            let msg = "preview: invalid AGYF frame header or payload bounds\n"
+            FileHandle.standardError.write(Data(msg.utf8))
+            return false
+        }
+        return sendPacket(packet, stream: stream)
+    }
+
+    func send(_ data: Data, sessionID: String, slot: Int, tsMs: Int64, key: Bool, stream: String) -> Bool {
+        return send(data, header: FrameHeader(sessionID: sessionID, slot: slot, tsMs: tsMs, key: key), stream: stream)
+    }
+
+    private func sendPacket(_ packet: Data, stream: String) -> Bool {
         lock.lock()
         if broken {
             lock.unlock()
@@ -80,7 +158,6 @@ final class FramePipe {
         waiting.insert(stream)
         lock.unlock()
 
-        let packet = Self.framePacket(data)
         let ok: Bool = q.sync {
             return packet.withUnsafeBytes { rawBuf -> Bool in
                 guard let base = rawBuf.baseAddress else { return false }
@@ -656,7 +733,7 @@ final class PreviewStream: NSObject {
     var judgeTargetWindow: AXUIElement?
     var judgeTargetWindowId: UInt32 = 0
     var stateEventObserver: (([String: Any]) -> Void)?
-    var frameRecordSender: ((Data, String) -> Bool)?
+    var frameRecordSender: ((Data, FrameHeader, String) -> Bool)?
     var judgeEvalOverride: ((PreviewStream) -> (gone: Bool, settling: Bool, minimized: Bool, effectiveBrowser: Bool, pageAllowed: Bool))?
     var judgeMetaOverride: ((UInt32) -> (pid: Int32, onScreen: Bool, title: String)?)?
 

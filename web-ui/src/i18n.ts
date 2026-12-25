@@ -182,6 +182,66 @@ const MESSAGES = {
     en: 'Send reply',
     'zh-CN': '发送回复',
   },
+  projects: {
+    id: 'projects_label',
+    en: 'Projects',
+    'zh-CN': '项目',
+  },
+  newProject: {
+    id: 'new_project_label',
+    en: 'New Project',
+    'zh-CN': '新建项目',
+  },
+  rename: {
+    id: 'rename_label',
+    en: 'Rename',
+    'zh-CN': '重命名',
+  },
+  deleteLabel: {
+    id: 'delete_label',
+    en: 'Delete',
+    'zh-CN': '删除',
+  },
+  save: {
+    id: 'save_label',
+    en: 'Save',
+    'zh-CN': '保存',
+  },
+  saved: {
+    id: 'saved_label',
+    en: 'Saved',
+    'zh-CN': '已保存',
+  },
+  model: {
+    id: 'model_label',
+    en: 'Model',
+    'zh-CN': '模型',
+  },
+  quota: {
+    id: 'quota_label',
+    en: 'Quota',
+    'zh-CN': '配额',
+  },
+  skills: {
+    id: 'skills_label',
+    en: 'Skills',
+    'zh-CN': '技能',
+  },
+  rules: {
+    id: 'rules_label',
+    en: 'Rules',
+    'zh-CN': '规则',
+  },
+  workflows: {
+    id: 'workflows_label',
+    en: 'Workflows',
+    'zh-CN': '工作流',
+  },
+  noActiveSwarm: {
+    id: 'no_active_swarm',
+    en: 'No active swarm',
+    'zh-CN': '当前无活跃 Swarm',
+  },
 } satisfies Record<string, MessageEntry>;
 
 export type MessageKey = keyof typeof MESSAGES;

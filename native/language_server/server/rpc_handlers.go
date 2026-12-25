@@ -9,6 +9,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
 )
 
@@ -20,10 +21,11 @@ type ServerEnv struct {
 	GeminiDir   string
 	ConfigDir   string
 	DefaultMods []map[string]any
+	LLMConfig   LLMConfig
 }
 
 func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
-	// --- Exact exa.language_server_pb.LanguageServerService (2.43.1) ---
+	// --- Core exa.language_server_pb.LanguageServerService (2.43.1) ---
 
 	router.HandleUnary("Heartbeat", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
@@ -32,10 +34,14 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 	})
 
 	router.HandleUnary("GetStatus", func(_ context.Context, _ []byte) (any, error) {
+		mode := "local-offline"
+		if env.LLMConfig.Enabled() {
+			mode = "openai-compatible"
+		}
 		return map[string]any{
 			"status": map[string]any{
 				"level":   "STATUS_LEVEL_INFO",
-				"message": fmt.Sprintf("standalone language_server %s ready (%d trajectories)", env.AppConfig.AppVersion, len(env.Store.SortedCascadeIDs())),
+				"message": fmt.Sprintf("standalone language_server %s ready (%d trajectories, %d projects, llm=%s)", env.AppConfig.AppVersion, len(env.Store.SortedCascadeIDs()), len(env.Store.ListProjectIDs()), mode),
 			},
 		}, nil
 	})
@@ -51,10 +57,18 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 				"acceptedLatestTermsOfService":    true,
 				"userDataCollectionForceDisabled": true,
 				"cascadeModelConfigData": map[string]any{
-					"clientModelConfigs": env.DefaultMods,
+					"clientModelConfigs": env.modelConfigs(),
+					"clientModelSorts":   defaultModelSorts(),
 				},
 			},
-			"planInfo": map[string]any{},
+			"planInfo": map[string]any{
+				"planName": func() string {
+					if env.LLMConfig.Enabled() {
+						return "OpenAI-Compatible BYOK"
+					}
+					return "Local Standalone"
+				}(),
+			},
 		}, nil
 	})
 
@@ -82,6 +96,8 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			"userSettings": updated,
 		}, nil
 	})
+
+	// --- Cascades & Multi-turn Chat ---
 
 	router.HandleUnary("GetAllCascadeTrajectories", func(_ context.Context, reqJSON []byte) (any, error) {
 		var req struct {
@@ -116,6 +132,19 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			"numTotalGeneratorMetadata": 0,
 			"numTotalExecutorMetadata":  0,
 		}, nil
+	})
+
+	router.HandleUnary("DeleteCascadeTrajectory", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			CascadeID string `json:"cascadeId"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse DeleteCascadeTrajectoryRequest: %v", err))
+		}
+		if err := env.Store.DeleteTrajectory(req.CascadeID); err != nil {
+			return nil, err
+		}
+		return map[string]any{}, nil
 	})
 
 	router.HandleUnary("GetTrajectoryTurns", func(_ context.Context, reqJSON []byte) (any, error) {
@@ -182,31 +211,132 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		}, nil
 	})
 
-	router.HandleUnary("SendUserCascadeMessage", func(_ context.Context, reqJSON []byte) (any, error) {
+	router.HandleUnary("SendUserCascadeMessage", func(ctx context.Context, reqJSON []byte) (any, error) {
 		var req struct {
-			CascadeID string            `json:"cascadeId"`
-			Items     []TextOrScopeItem `json:"items"`
+			CascadeID     string            `json:"cascadeId"`
+			Items         []TextOrScopeItem `json:"items"`
+			Model         string            `json:"model"`
+			ModelID       string            `json:"modelId"`
+			CascadeConfig struct {
+				PlannerConfig struct {
+					RequestedModel struct {
+						Model string `json:"model"`
+					} `json:"requestedModel"`
+				} `json:"plannerConfig"`
+			} `json:"cascadeConfig"`
 		}
 		if err := json.Unmarshal(reqJSON, &req); err != nil {
 			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SendUserCascadeMessageRequest: %v", err))
 		}
-		text := ""
+		var parts []string
 		for _, item := range req.Items {
 			if item.Text != "" {
-				if text != "" {
-					text += "\n"
-				}
-				text += item.Text
+				parts = append(parts, item.Text)
 			}
 		}
-		if _, err := env.Store.AppendUserMessage(req.CascadeID, text); err != nil {
-			if errors.Is(err, ErrInvalidArgument) || errors.Is(err, ErrTrajectoryNotFound) {
-				return nil, err
+		text := strings.Join(parts, "\n")
+
+		requestedModel := req.ModelID
+		if requestedModel == "" {
+			requestedModel = req.Model
+		}
+		if requestedModel == "" {
+			requestedModel = req.CascadeConfig.PlannerConfig.RequestedModel.Model
+		}
+		if requestedModel == "" {
+			if sel, ok := env.Store.GetUserSettings()["lastSelectedModelName"].(string); ok && sel != "" {
+				requestedModel = sel
 			}
+		}
+
+		rec, stepIdx, err := env.Store.BeginAssistantTurn(req.CascadeID, text)
+		if err != nil {
 			return nil, err
 		}
-		return map[string]any{}, nil
+
+		res, genErr := GenerateReply(ctx, env.LLMConfig, env.Store, rec, text, requestedModel, func(_, accumulated string) error {
+			env.Store.UpdateAssistantTurn(req.CascadeID, stepIdx, accumulated, "")
+			return nil
+		})
+		if genErr != nil {
+			_, _ = env.Store.FailAssistantTurn(req.CascadeID, stepIdx, genErr.Error())
+			return nil, genErr
+		}
+
+		updated, err := env.Store.FinishAssistantTurn(req.CascadeID, stepIdx, res.Text, res.Thinking)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"cascadeId": updated.CascadeID,
+			"stepCount": updated.Summary.StepCount,
+			"model":     res.Model,
+			"provider":  res.Provider,
+		}, nil
 	})
+
+	router.HandleUnary("GetModelResponse", func(ctx context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			Prompt    string `json:"prompt"`
+			Model     string `json:"model"`
+			ModelID   string `json:"modelId"`
+			CascadeID string `json:"cascadeId"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse GetModelResponseRequest: %v", err))
+		}
+		if strings.TrimSpace(req.Prompt) == "" {
+			return nil, NewConnectError("invalid_argument", "prompt is required")
+		}
+		var rec *TrajectoryRecord
+		if req.CascadeID != "" {
+			rec, _ = env.Store.GetTrajectory(req.CascadeID)
+		}
+		model := req.ModelID
+		if model == "" {
+			model = req.Model
+		}
+		res, err := GenerateReply(ctx, env.LLMConfig, env.Store, rec, req.Prompt, model, nil)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"response": res.Text,
+			"model":    res.Model,
+			"provider": res.Provider,
+		}, nil
+	})
+
+	router.HandleStream("StreamModelResponse", func(ctx context.Context, reqJSON []byte, emit StreamEmitter) error {
+		var req struct {
+			Prompt    string `json:"prompt"`
+			Model     string `json:"model"`
+			ModelID   string `json:"modelId"`
+			CascadeID string `json:"cascadeId"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return NewConnectError("invalid_argument", fmt.Sprintf("parse StreamModelResponseRequest: %v", err))
+		}
+		if strings.TrimSpace(req.Prompt) == "" {
+			return NewConnectError("invalid_argument", "prompt is required")
+		}
+		var rec *TrajectoryRecord
+		if req.CascadeID != "" {
+			rec, _ = env.Store.GetTrajectory(req.CascadeID)
+		}
+		model := req.ModelID
+		if model == "" {
+			model = req.Model
+		}
+		_, err := GenerateReply(ctx, env.LLMConfig, env.Store, rec, req.Prompt, model, func(delta, _ string) error {
+			return emit(map[string]any{
+				"response": delta,
+			})
+		})
+		return err
+	})
+
+	// --- Workspaces & Server Configuration ---
 
 	router.HandleUnary("GetWorkingDirectories", func(_ context.Context, _ []byte) (any, error) {
 		ws := env.Store.GetWorkspaces()
@@ -232,7 +362,6 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		}, nil
 	})
 
-	// Additional boot RPCs directly invoked by web-bundle-2.43.1/main.js.
 	router.HandleUnary("GetServerConfiguration", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
 			"config": map[string]any{
@@ -274,42 +403,368 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		}, nil
 	})
 
-	router.HandleUnary("GetMcpServerStates", func(_ context.Context, _ []byte) (any, error) {
-		return map[string]any{
-			"states":    []any{},
-			"isLoading": false,
-		}, nil
-	})
-
-	router.HandleUnary("GetCustomizationStates", func(_ context.Context, _ []byte) (any, error) {
-		return map[string]any{
-			"states": []any{},
-		}, nil
-	})
+	// --- Models & Quota ---
 
 	router.HandleUnary("GetCascadeModelConfigData", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
-			"clientModelConfigs": env.DefaultMods,
+			"clientModelConfigs": env.modelConfigs(),
+			"clientModelSorts":   defaultModelSorts(),
 		}, nil
 	})
 
 	router.HandleUnary("ListAvailableModels", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
-			"models":               []any{},
-			"defaultAgentModelId":  "gemini-2.5-pro",
-			"defaultThreadModelId": "gemini-2.5-flash",
+			"models":               defaultAvailableModelsList(),
+			"defaultAgentModelId":  defaultAgentModelID,
+			"defaultThreadModelId": defaultThreadModelID,
 		}, nil
 	})
 
 	router.HandleUnary("GetAvailableModels", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
-			"response": map[string]any{},
+			"response": map[string]any{
+				"models":               defaultAvailableModelsList(),
+				"defaultAgentModelId":  defaultAgentModelID,
+				"defaultThreadModelId": defaultThreadModelID,
+			},
 		}, nil
 	})
 
+	router.HandleUnary("RetrieveUserQuotaSummary", func(_ context.Context, _ []byte) (any, error) {
+		return defaultQuotaSummary(env.LLMConfig), nil
+	})
+
+	router.HandleUnary("GetUserQuotaSummary", func(_ context.Context, _ []byte) (any, error) {
+		return defaultQuotaSummary(env.LLMConfig), nil
+	})
+
+	// --- Projects CRUD (persisted atomically in state.json) ---
+
 	router.HandleUnary("ListProjects", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
-			"projectIds": []string{},
+			"projectIds": env.Store.ListProjectIDs(),
+		}, nil
+	})
+
+	router.HandleUnary("ReadProject", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse ReadProjectRequest: %v", err))
+		}
+		if req.ID == "" {
+			return nil, NewConnectError("invalid_argument", "project id is required")
+		}
+		p, err := env.Store.GetProject(req.ID)
+		if err != nil {
+			if errors.Is(err, ErrProjectNotFound) {
+				return map[string]any{
+					"notFoundOnDisk": true,
+					"errorMessage":   fmt.Sprintf("project %q not found", req.ID),
+				}, nil
+			}
+			return nil, err
+		}
+		return map[string]any{
+			"project":        p,
+			"notFoundOnDisk": false,
+			"errorMessage":   "",
+		}, nil
+	})
+
+	router.HandleUnary("ReadProjects", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			IDs []string `json:"ids"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse ReadProjectsRequest: %v", err))
+		}
+		projects := make([]*ProjectRecord, 0, len(req.IDs))
+		notFound := []string{}
+		for _, id := range req.IDs {
+			p, err := env.Store.GetProject(id)
+			if err != nil {
+				if errors.Is(err, ErrProjectNotFound) {
+					notFound = append(notFound, id)
+					continue
+				}
+				return nil, err
+			}
+			projects = append(projects, p)
+		}
+		return map[string]any{
+			"projects":    projects,
+			"notFoundIds": notFound,
+		}, nil
+	})
+
+	router.HandleUnary("CreateProject", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req ProjectRecord
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse CreateProjectRequest: %v", err))
+		}
+		created, err := env.Store.CreateProject(req)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"project": created,
+		}, nil
+	})
+
+	router.HandleUnary("UpdateProject", func(_ context.Context, reqJSON []byte) (any, error) {
+		var raw map[string]json.RawMessage
+		if err := json.Unmarshal(reqJSON, &raw); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse UpdateProjectRequest: %v", err))
+		}
+		var req ProjectRecord
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse UpdateProjectRequest: %v", err))
+		}
+		_, hasName := raw["name"]
+		_, hasDesc := raw["description"]
+		_, hasRes := raw["projectResources"]
+		_, hasSettings := raw["settings"]
+		_, hasWSOnly := raw["isWorkspaceOnly"]
+		_, hasArch := raw["archived"]
+		updated, err := env.Store.UpdateProject(req, hasName, hasDesc, hasRes, hasSettings, hasWSOnly, hasArch)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"project": updated,
+		}, nil
+	})
+
+	router.HandleUnary("SetProjectArchived", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			ID       string `json:"id"`
+			Archived bool   `json:"archived"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SetProjectArchivedRequest: %v", err))
+		}
+		updated, err := env.Store.SetProjectArchived(req.ID, req.Archived)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"project": updated,
+		}, nil
+	})
+
+	router.HandleUnary("DeleteProject", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse DeleteProjectRequest: %v", err))
+		}
+		if err := env.Store.DeleteProject(req.ID); err != nil {
+			return nil, err
+		}
+		return map[string]any{}, nil
+	})
+
+	// --- Skills CRUD (persisted atomically in state.json) ---
+
+	router.HandleUnary("GetAllSkills", func(_ context.Context, _ []byte) (any, error) {
+		return map[string]any{
+			"skills": env.Store.ListSkills(),
+		}, nil
+	})
+
+	router.HandleUnary("UploadSkill", func(_ context.Context, reqJSON []byte) (any, error) {
+		var raw map[string]json.RawMessage
+		if err := json.Unmarshal(reqJSON, &raw); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse UploadSkillRequest: %v", err))
+		}
+		var req SkillRecord
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse UploadSkillRequest: %v", err))
+		}
+		if _, hasEnabled := raw["enabled"]; !hasEnabled {
+			req.Enabled = true
+		}
+		saved, err := env.Store.UpsertSkill(req)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"skill": saved,
+		}, nil
+	})
+
+	router.HandleUnary("DeleteSkill", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			SkillID string `json:"skillId"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse DeleteSkillRequest: %v", err))
+		}
+		if err := env.Store.DeleteSkill(req.SkillID); err != nil {
+			return nil, err
+		}
+		return map[string]any{}, nil
+	})
+
+	// --- Rules CRUD (persisted atomically in state.json) ---
+
+	router.HandleUnary("GetAllRules", func(_ context.Context, _ []byte) (any, error) {
+		return map[string]any{
+			"memories": env.Store.ListRules(),
+		}, nil
+	})
+
+	router.HandleUnary("SaveRule", func(_ context.Context, reqJSON []byte) (any, error) {
+		var raw map[string]json.RawMessage
+		if err := json.Unmarshal(reqJSON, &raw); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SaveRuleRequest: %v", err))
+		}
+		var req RuleRecord
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SaveRuleRequest: %v", err))
+		}
+		if _, hasEnabled := raw["enabled"]; !hasEnabled {
+			req.Enabled = true
+		}
+		saved, err := env.Store.UpsertRule(req)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"memory": saved,
+		}, nil
+	})
+
+	router.HandleUnary("DeleteRule", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse DeleteRuleRequest: %v", err))
+		}
+		if err := env.Store.DeleteRule(req.ID); err != nil {
+			return nil, err
+		}
+		return map[string]any{}, nil
+	})
+
+	// --- Workflows CRUD (persisted atomically in state.json) ---
+
+	router.HandleUnary("GetAllWorkflows", func(_ context.Context, _ []byte) (any, error) {
+		return map[string]any{
+			"workflows": env.Store.ListWorkflows(),
+		}, nil
+	})
+
+	router.HandleUnary("SaveWorkflow", func(_ context.Context, reqJSON []byte) (any, error) {
+		var raw map[string]json.RawMessage
+		if err := json.Unmarshal(reqJSON, &raw); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SaveWorkflowRequest: %v", err))
+		}
+		var req WorkflowRecord
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SaveWorkflowRequest: %v", err))
+		}
+		if _, hasEnabled := raw["enabled"]; !hasEnabled {
+			req.Enabled = true
+		}
+		saved, err := env.Store.UpsertWorkflow(req)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"workflow": saved,
+		}, nil
+	})
+
+	router.HandleUnary("DeleteWorkflow", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse DeleteWorkflowRequest: %v", err))
+		}
+		if err := env.Store.DeleteWorkflow(req.ID); err != nil {
+			return nil, err
+		}
+		return map[string]any{}, nil
+	})
+
+	// --- MCP Servers CRUD (persisted atomically in state.json) ---
+
+	router.HandleUnary("GetMcpServerStates", func(_ context.Context, _ []byte) (any, error) {
+		return map[string]any{
+			"states":    env.Store.ListMcpServers(),
+			"isLoading": false,
+		}, nil
+	})
+
+	router.HandleUnary("RefreshMcpServers", func(_ context.Context, _ []byte) (any, error) {
+		return map[string]any{
+			"states":    env.Store.ListMcpServers(),
+			"isLoading": false,
+		}, nil
+	})
+
+	router.HandleUnary("SaveMcpServer", func(_ context.Context, reqJSON []byte) (any, error) {
+		var raw map[string]json.RawMessage
+		if err := json.Unmarshal(reqJSON, &raw); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SaveMcpServerRequest: %v", err))
+		}
+		var req McpServerRecord
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse SaveMcpServerRequest: %v", err))
+		}
+		if _, hasEnabled := raw["enabled"]; !hasEnabled {
+			req.Enabled = true
+		}
+		saved, err := env.Store.UpsertMcpServer(req)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"state": saved,
+		}, nil
+	})
+
+	router.HandleUnary("ToggleMcpServer", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			ServerName string `json:"serverName"`
+			Enabled    bool   `json:"enabled"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse ToggleMcpServerRequest: %v", err))
+		}
+		updated, err := env.Store.ToggleMcpServer(req.ServerName, req.Enabled)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"state": updated,
+		}, nil
+	})
+
+	router.HandleUnary("DeleteMcpServer", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			ServerName string `json:"serverName"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse DeleteMcpServerRequest: %v", err))
+		}
+		if err := env.Store.DeleteMcpServer(req.ServerName); err != nil {
+			return nil, err
+		}
+		return map[string]any{}, nil
+	})
+
+	// --- Remaining Boot & Settings RPCs ---
+
+	router.HandleUnary("GetCustomizationStates", func(_ context.Context, _ []byte) (any, error) {
+		return map[string]any{
+			"states": []any{},
 		}, nil
 	})
 
@@ -387,12 +842,6 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		return map[string]any{}, nil
 	})
 
-	router.HandleUnary("GetAllSkills", func(_ context.Context, _ []byte) (any, error) {
-		return map[string]any{
-			"skills": []any{},
-		}, nil
-	})
-
 	router.HandleUnary("GetRemoteControlInfo", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
 			"enabled":            false,
@@ -409,21 +858,9 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		}, nil
 	})
 
-	router.HandleUnary("GetAllWorkflows", func(_ context.Context, _ []byte) (any, error) {
-		return map[string]any{
-			"workflows": []any{},
-		}, nil
-	})
-
 	router.HandleUnary("ListMcpPrompts", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
 			"prompts": []any{},
-		}, nil
-	})
-
-	router.HandleUnary("GetAllRules", func(_ context.Context, _ []byte) (any, error) {
-		return map[string]any{
-			"memories": []any{},
 		}, nil
 	})
 
@@ -437,6 +874,12 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 	router.HandleUnary("GetAllPlugins", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
 			"plugins": []any{},
+		}, nil
+	})
+
+	router.HandleUnary("GetSidecars", func(_ context.Context, _ []byte) (any, error) {
+		return map[string]any{
+			"sidecars": []any{},
 		}, nil
 	})
 
@@ -464,13 +907,6 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 			return nil, err
 		}
 		return map[string]any{}, nil
-	})
-
-	router.HandleUnary("RetrieveUserQuotaSummary", func(_ context.Context, _ []byte) (any, error) {
-		return map[string]any{
-			"response":           map[string]any{},
-			"fromBusinessAiCode": false,
-		}, nil
 	})
 
 	router.HandleUnary("FetchUserInfo", func(_ context.Context, _ []byte) (any, error) {
@@ -530,17 +966,13 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 				if !ok {
 					return nil
 				}
-				if targetID != "" && upd.CascadeID != "" && upd.CascadeID != targetID {
+				if upd.CascadeID == "" {
 					continue
 				}
-				id := upd.CascadeID
-				if id == "" {
-					id = targetID
-				}
-				if id == "" {
+				if targetID != "" && upd.CascadeID != targetID {
 					continue
 				}
-				rec, err := env.Store.GetTrajectory(id)
+				rec, err := env.Store.GetTrajectory(upd.CascadeID)
 				if err != nil {
 					continue
 				}
@@ -591,11 +1023,34 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 	})
 
 	router.HandleStream("SubscribeToMcpServerStates", func(ctx context.Context, _ []byte, emit StreamEmitter) error {
-		if err := emit(map[string]any{"states": []any{}, "isLoading": false}); err != nil {
+		subID, ch := env.Store.Subscribe()
+		defer env.Store.Unsubscribe(subID)
+
+		if err := emit(map[string]any{
+			"states":    env.Store.ListMcpServers(),
+			"isLoading": false,
+		}); err != nil {
 			return err
 		}
-		<-ctx.Done()
-		return ctx.Err()
+		for {
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case upd, ok := <-ch:
+				if !ok {
+					return nil
+				}
+				if upd.Kind != "mcp" {
+					continue
+				}
+				if err := emit(map[string]any{
+					"states":    env.Store.ListMcpServers(),
+					"isLoading": false,
+				}); err != nil {
+					return err
+				}
+			}
+		}
 	})
 
 	router.HandleStream("SubscribeToSidecars", func(ctx context.Context, _ []byte, emit StreamEmitter) error {
@@ -607,11 +1062,42 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 	})
 
 	router.HandleStream("ProjectUpdatesStream", func(ctx context.Context, _ []byte, emit StreamEmitter) error {
-		if err := emit(map[string]any{}); err != nil {
+		subID, ch := env.Store.Subscribe()
+		defer env.Store.Unsubscribe(subID)
+
+		if err := emit(map[string]any{
+			"projectList": map[string]any{
+				"projectIds": env.Store.ListProjectIDs(),
+			},
+		}); err != nil {
 			return err
 		}
-		<-ctx.Done()
-		return ctx.Err()
+		for {
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case upd, ok := <-ch:
+				if !ok {
+					return nil
+				}
+				switch upd.Kind {
+				case "project_created", "project_deleted":
+					if err := emit(map[string]any{
+						"projectList": map[string]any{
+							"projectIds": env.Store.ListProjectIDs(),
+						},
+					}); err != nil {
+						return err
+					}
+				case "project_updated":
+					if err := emit(map[string]any{
+						"projectUpdatedId": upd.ProjectID,
+					}); err != nil {
+						return err
+					}
+				}
+			}
+		}
 	})
 
 	router.HandleStream("JetboxSubscribeToState", func(ctx context.Context, _ []byte, emit StreamEmitter) error {
@@ -643,6 +1129,16 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 					return nil
 				}
 				if upd.CascadeID == "" {
+					continue
+				}
+				if upd.Kind == "cascade_deleted" {
+					if err := emit(map[string]any{
+						"updates":                 map[string]CascadeTrajectorySummary{},
+						"deletes":                 []string{upd.CascadeID},
+						"listingPermissionDenied": false,
+					}); err != nil {
+						return err
+					}
 					continue
 				}
 				rec, err := env.Store.GetTrajectory(upd.CascadeID)
@@ -684,11 +1180,27 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 		return ctx.Err()
 	})
 
-	// --- Compatibility RPCs (explicitly documented in README.md; not in 2.43.1 LanguageServerService proto) ---
+	// --- Compatibility RPCs (explicitly documented in README.md) ---
+
+	router.HandleUnary("GetProject", func(_ context.Context, reqJSON []byte) (any, error) {
+		var req struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(reqJSON, &req); err != nil {
+			return nil, NewConnectError("invalid_argument", fmt.Sprintf("parse GetProjectRequest: %v", err))
+		}
+		p, err := env.Store.GetProject(req.ID)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"project": p,
+		}, nil
+	})
 
 	router.HandleUnary("ListMcpServers", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
-			"servers": []any{},
+			"servers": env.Store.ListMcpServers(),
 		}, nil
 	})
 
@@ -712,13 +1224,15 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 
 	router.HandleUnary("GetModelConfigs", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
-			"clientModelConfigs": env.DefaultMods,
+			"clientModelConfigs": env.modelConfigs(),
+			"clientModelSorts":   defaultModelSorts(),
 		}, nil
 	})
 
 	router.HandleUnary("GetCommandModelConfigs", func(_ context.Context, _ []byte) (any, error) {
 		return map[string]any{
-			"clientModelConfigs": env.DefaultMods,
+			"clientModelConfigs": env.modelConfigs(),
+			"clientModelSorts":   defaultModelSorts(),
 		}, nil
 	})
 
@@ -752,6 +1266,13 @@ func RegisterHandlers(router *ConnectRouter, env *ServerEnv) {
 	})
 }
 
+func (env *ServerEnv) modelConfigs() []map[string]any {
+	if len(env.DefaultMods) > 0 {
+		return env.DefaultMods
+	}
+	return defaultModelConfigs()
+}
+
 func buildAgentStateUpdate(rec *TrajectoryRecord) map[string]any {
 	return map[string]any{
 		"update": map[string]any{
@@ -767,23 +1288,6 @@ func buildAgentStateUpdate(rec *TrajectoryRecord) map[string]any {
 					"totalLength": len(rec.Trajectory.Steps),
 				},
 			},
-		},
-	}
-}
-
-func defaultModelConfigs() []map[string]any {
-	return []map[string]any{
-		{
-			"label":          "Gemini 2.5 Pro",
-			"modelId":        "gemini-2.5-pro",
-			"description":    "Local standalone server model metadata entry",
-			"supportsImages": true,
-		},
-		{
-			"label":          "Gemini 2.5 Flash",
-			"modelId":        "gemini-2.5-flash",
-			"description":    "Local standalone server model metadata entry",
-			"supportsImages": true,
 		},
 	}
 }
