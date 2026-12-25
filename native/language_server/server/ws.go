@@ -20,7 +20,7 @@ import (
 
 const (
 	ConnectWebSocketPath = "/connect-websocket"
-	wsGUID               = "258EAFA5-E914-47DA-95CA-C5AB0DC5B11"
+	wsGUID               = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
 	wsOpContinuation byte = 0x0
 	wsOpText         byte = 0x1

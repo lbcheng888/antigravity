@@ -125,6 +125,11 @@ node scripts/run-standalone.js --mode=bundle
 node scripts/run-standalone.js --check --full --mode=bundle
 node scripts/run-standalone.js --check --full --mode=src
 
+# 可选：通过 --server-bin <path>（或环境变量 AGY_SERVER_BIN）跳过 go build，直接对接任意协议兼容的外部服务端（如纯 Cheng antigravity_server）
+# 若文件不存在或不可执行则 fail-closed 退出；启动参数与默认 Go 服务端一致：--addr / --web-bundle / --data-dir / --csrf-token
+node scripts/run-standalone.js --server-bin /path/to/server --check --full --mode=bundle
+AGY_SERVER_BIN=/path/to/server node scripts/run-standalone.js --check --full --mode=src
+
 # 可选：显式设置 AGY_APP_DATA_DIR=<dir> 启用持久化 `agy acp --stdio` 流式会话（默认空值保持离线模式）
 # 支持环境变量：
 #   AGY_APP_DATA_DIR=<dir>             启用真实 agy 提供方（未设置则保持离线本地助手）

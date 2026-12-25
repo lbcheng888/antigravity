@@ -18,7 +18,7 @@ const EXTRACT_SCRIPT = path.join(REPO_ROOT, 'scripts', 'extract-web-bundle.js');
 const DEFAULT_DATA_DIR = path.join(os.homedir(), '.antigravity-standalone');
 const SERVICE_PREFIX = '/exa.language_server_pb.LanguageServerService/';
 const HEARTBEAT_PATH = `${SERVICE_PREFIX}Heartbeat`;
-const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC5B11';
+const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 
 const SPA_ROUTES = [
   '/',
@@ -42,6 +42,8 @@ function parseArgs(argv) {
     port: 0,
     dataDir: '',
     csrfToken: '',
+    serverBin: '',
+    serverBinExplicit: false,
     check: false,
     full: false,
     liveModel: false,
@@ -78,9 +80,27 @@ function parseArgs(argv) {
       opts.csrfToken = arg.slice('--csrf-token='.length);
     } else if (arg === '--csrf-token' && i + 1 < argv.length) {
       opts.csrfToken = argv[++i];
+    } else if (arg.startsWith('--server-bin=')) {
+      opts.serverBin = arg.slice('--server-bin='.length);
+      opts.serverBinExplicit = true;
+    } else if (arg === '--server-bin' && i + 1 < argv.length) {
+      opts.serverBin = argv[++i];
+      opts.serverBinExplicit = true;
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
+  }
+
+  if (opts.serverBinExplicit && !opts.serverBin.trim()) {
+    throw new Error('--server-bin requires a non-empty path');
+  }
+  if (!opts.serverBinExplicit) {
+    const envServerBin = (process.env.AGY_SERVER_BIN || '').trim();
+    if (envServerBin) {
+      opts.serverBin = envServerBin;
+    }
+  } else {
+    opts.serverBin = opts.serverBin.trim();
   }
 
   if (opts.mode !== 'bundle' && opts.mode !== 'src') {
@@ -100,6 +120,8 @@ function printHelp() {
       '  --port=PORT            Shortcut for 127.0.0.1:PORT',
       '  --data-dir=DIR         Persistent state directory for language_server',
       '  --csrf-token=TOKEN     Explicit CSRF token (random 32-hex if omitted)',
+      '  --server-bin=PATH      Use an existing executable server binary instead of',
+      '                         running go build (fallback env: AGY_SERVER_BIN)',
       '  --check                Run self-check on ephemeral port and exit 0',
       '  --full                 With --check: run full end-to-end suite (assets,',
       '                         /connect-websocket multiplexing, Project->Cascade->',
@@ -110,7 +132,8 @@ function printHelp() {
       '                         persistence, and clean child reap on shutdown',
       '  --help                 Show this help',
       '',
-      'Environment forwarded to the Go server:',
+      'Environment forwarded to the server:',
+      '  AGY_SERVER_BIN                   Fallback path for --server-bin',
       '  AGY_APP_DATA_DIR                 Enables live agy provider when non-empty',
       '  AGY_LLM_MODE                     "acp" (default with AGY_APP_DATA_DIR) or "cli-print"',
       '  AGY_ACP_SANDBOX                  "1" (default) or "0" to disable --sandbox',
@@ -159,6 +182,29 @@ function ensureWebDir(mode) {
     }
   }
   return SRC_DIST_DIR;
+}
+
+function resolveExternalServerBinary(rawPath) {
+  const resolved = path.resolve(rawPath);
+  let stat;
+  try {
+    stat = fs.statSync(resolved);
+  } catch (err) {
+    throw new Error(`External server binary not found or inaccessible: ${resolved} (${err.message})`);
+  }
+  if (!stat.isFile()) {
+    throw new Error(`External server binary is not a regular file: ${resolved}`);
+  }
+  try {
+    fs.accessSync(resolved, fs.constants.X_OK);
+  } catch (err) {
+    throw new Error(`External server binary is not executable: ${resolved} (${err.message})`);
+  }
+  return resolved;
+}
+
+function buildServerArgs(addr, webDir, dataDir, csrfToken) {
+  return ['--addr', addr, '--web-bundle', webDir, '--data-dir', dataDir, '--csrf-token', csrfToken];
 }
 
 function buildServerBinary(tmpDir) {
@@ -266,12 +312,15 @@ function assertOkRpc(method, res) {
   return res.json;
 }
 
-async function waitForServer(host, port, child, timeoutMs = 10000) {
+async function waitForServer(host, port, child, timeoutMs = 10000, getStderr = null) {
   const deadline = Date.now() + timeoutMs;
   let lastErr = null;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) {
-      throw new Error(`Server exited prematurely with code ${child.exitCode}`);
+      const detail = getStderr ? getStderr().trim() : '';
+      throw new Error(
+        `Server exited prematurely with code ${child.exitCode}${detail ? `: ${detail}` : ''}`
+      );
     }
     try {
       const res = await httpRequest({ host, port, method: 'GET', reqPath: '/' });
@@ -670,15 +719,16 @@ async function waitForPidExit(pid, timeoutMs = 3000) {
 async function spawnServer(serverBin, host, port, webDir, dataDir, csrfToken) {
   const child = spawn(
     serverBin,
-    ['--addr', `${host}:${port}`, '--web-bundle', webDir, '--data-dir', dataDir, '--csrf-token', csrfToken],
+    buildServerArgs(`${host}:${port}`, webDir, dataDir, csrfToken),
     { stdio: ['ignore', 'pipe', 'pipe'], env: buildServerEnv() }
   );
   let stderrBuf = '';
   child.stderr.on('data', (chunk) => {
     stderrBuf += chunk.toString('utf8');
   });
-  const indexRes = await waitForServer(host, port, child);
-  return { child, indexRes, getStderr: () => stderrBuf };
+  const getStderr = () => stderrBuf;
+  const indexRes = await waitForServer(host, port, child, 10000, getStderr);
+  return { child, indexRes, getStderr };
 }
 
 async function runCheck(opts) {
@@ -688,9 +738,16 @@ async function runCheck(opts) {
     throw new Error('--live-model requires AGY_APP_DATA_DIR or AGY_LLM_API_KEY to be set (fail-closed)');
   }
 
+  const isExternalServer = Boolean(opts.serverBin);
+  let serverBin = '';
+  if (isExternalServer) {
+    serverBin = resolveExternalServerBinary(opts.serverBin);
+    console.log(`[run-standalone] Using external server binary: ${serverBin}`);
+  }
+
   const webDir = ensureWebDir(opts.mode);
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-standalone-'));
   const ownsDataDir = !opts.dataDir;
+  const tmpDir = !isExternalServer || ownsDataDir ? fs.mkdtempSync(path.join(os.tmpdir(), 'ag-standalone-')) : '';
   const dataDir = opts.dataDir || path.join(tmpDir, 'data');
   fs.mkdirSync(dataDir, { recursive: true });
   const csrfToken = opts.csrfToken || crypto.randomBytes(16).toString('hex');
@@ -699,7 +756,9 @@ async function runCheck(opts) {
   let child = null;
   let ws = null;
   try {
-    const serverBin = buildServerBinary(tmpDir);
+    if (!isExternalServer) {
+      serverBin = buildServerBinary(tmpDir);
+    }
     const port1 = await getFreePort();
     const s1 = await spawnServer(serverBin, host, port1, webDir, dataDir, csrfToken);
     child = s1.child;
@@ -743,6 +802,8 @@ async function runCheck(opts) {
       mode: opts.mode,
       full: opts.full,
       liveModel: opts.liveModel,
+      serverSource: isExternalServer ? 'external' : 'go-build',
+      serverBin,
       webDir,
       addr: `${host}:${port1}`,
       checks: {
@@ -1192,22 +1253,33 @@ async function runCheck(opts) {
   } finally {
     if (ws) ws.close();
     await stopChild(child);
-    if (ownsDataDir) {
+    if (ownsDataDir && dataDir) {
       fs.rmSync(dataDir, { recursive: true, force: true });
     }
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    if (tmpDir) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   }
 }
 
 async function runForeground(opts) {
+  const isExternalServer = Boolean(opts.serverBin);
+  let serverBin = '';
+  if (isExternalServer) {
+    serverBin = resolveExternalServerBinary(opts.serverBin);
+    console.log(`[run-standalone] Using external server binary: ${serverBin}`);
+  }
+
   const webDir = ensureWebDir(opts.mode);
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-standalone-bin-'));
+  const tmpDir = isExternalServer ? '' : fs.mkdtempSync(path.join(os.tmpdir(), 'ag-standalone-bin-'));
   const dataDir = opts.dataDir || DEFAULT_DATA_DIR;
   fs.mkdirSync(dataDir, { recursive: true });
   const csrfToken = opts.csrfToken || crypto.randomBytes(16).toString('hex');
   const addr = opts.addr || `127.0.0.1:${opts.port || 8765}`;
 
-  const serverBin = buildServerBinary(tmpDir);
+  if (!isExternalServer) {
+    serverBin = buildServerBinary(tmpDir);
+  }
   const url = `http://${addr}/`;
   console.log(`[run-standalone] mode=${opts.mode}`);
   console.log(`[run-standalone] web-bundle=${webDir}`);
@@ -1217,12 +1289,14 @@ async function runForeground(opts) {
 
   const child = spawn(
     serverBin,
-    ['--addr', addr, '--web-bundle', webDir, '--data-dir', dataDir, '--csrf-token', csrfToken],
+    buildServerArgs(addr, webDir, dataDir, csrfToken),
     { stdio: 'inherit', env: buildServerEnv() }
   );
 
   const cleanup = () => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    if (tmpDir) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   };
   const forwardSignal = (sig) => {
     try {
